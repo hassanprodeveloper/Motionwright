@@ -70,6 +70,21 @@ describe('MCP bridge', () => {
     expect((await store.readSettings(id)).kind).toBe('video')
   })
 
+  it('advertises brandKitId in update_settings and reports an unknown kit as an error', async () => {
+    const { client } = await connect()
+    const ok = await client.callTool({
+      name: 'update_settings',
+      arguments: { patch: { brandKitId: null } },
+    })
+    expect(ok.isError).toBeFalsy()
+    const bad = await client.callTool({
+      name: 'update_settings',
+      arguments: { patch: { brandKitId: 'nope' } },
+    })
+    expect(bad.isError).toBe(true)
+    expect(JSON.stringify(bad.content)).toMatch(/unknown brand kit/i)
+  })
+
   it('rejects a missing token and unknown turns', async () => {
     const { url } = await connect()
     expect((await fetch(url, { method: 'POST' })).status).toBe(401)
