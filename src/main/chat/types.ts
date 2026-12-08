@@ -3,6 +3,7 @@ import type { ChatEvent } from '@shared/chat'
 import type { Version } from '@shared/version'
 import type { Agent } from '../agent/port'
 import type { GenerationStore } from '../generations/store'
+import type { DesignGuard } from '../guard/port'
 import type { RenderQueue } from '../render/queue'
 import type { VersionStore } from '../versions/store'
 
@@ -26,4 +27,6 @@ export type Deps = {
   emit: (event: ChatEvent) => void
   versions: VersionStore
   queue: RenderQueue
+  /** Design guards run before each draft render (spec 007). */
+  guards?: readonly DesignGuard[]
 }

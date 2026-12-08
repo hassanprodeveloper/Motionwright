@@ -3,6 +3,10 @@ import { z } from 'zod'
 import { agentTools } from '@shared/agent-tools'
 import type { ToolHost, ToolResult } from '../agent/port'
 import { writeCompositionFiles } from '../agent/write-files'
+import { existsSync } from 'node:fs'
+import { join } from 'node:path'
+import { canvasOf } from '@shared/canvas'
+import { createGuardPass } from './guard-pass'
 import { runRender } from './run'
 import type { BuildDeps } from './run'
 
@@ -39,8 +43,21 @@ export function createBuildSession(deps: Deps): Pick<ToolHost, 'call'> {
     return undefined
   }
 
+  const guardPass = createGuardPass({
+    guards: deps.guards,
+    compositionDir: () => deps.versions.compositionDir(id),
+    target: async () => {
+      const g = await deps.generations.get(id)
+      return { kind: g?.kind ?? 'video', canvas: g ? canvasOf(g.destination) : undefined }
+    },
+  })
+
   async function draft(): Promise<ToolResult> {
-    const out = await runRender(deps, id, 'draft', deps.request)
+    const pass = existsSync(join(deps.versions.compositionDir(id), 'index.html'))
+      ? await guardPass()
+      : {}
+    if ('block' in pass) return fail(pass.block)
+    const out = await runRender(deps, id, 'draft', deps.request, pass.checks)
     if (out.state === 'done')
       return ok(
         'The draft is rendered and shown to the user. Stop now: tell the user in one short line to watch it and approve it or ask for changes. Do not render again.',

@@ -15,6 +15,7 @@ export const MAX_CHECK_MESSAGES = 5
 
 /** The short summary of the guards' work that travels with a result and is saved on its version. */
 export const Checks = z.object({
+  /** Problems left after the checks. */
   errors: z.number().int().min(0),
   warnings: z.number().int().min(0),
   /** Findings that were present on the first check and gone after the automatic fix pass. */
