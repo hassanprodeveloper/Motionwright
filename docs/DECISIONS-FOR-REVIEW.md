@@ -41,3 +41,8 @@ Each entry: what was decided, why, and how to change it. Owner reviews and may o
 - **BLOCKED: Kokoro narration** — its phonemizer bundles espeak-ng (GPL-3.0). 008 tasks 16-17 will not be built until you rule on licence/approach (ADR 0005/0015 style separate-download program may apply). Other 008 tasks proceed.
 - Transcriber runtime recommended: faster-whisper in the same Python runtime; Intel Mac wheel availability unverified.
 - 12 decisions each in specs 008 and 009 (e.g. single mixed soundtrack, new `poster` destination, no draft stage for stills).
+
+## Slice 8 licence decision (taken by orchestrator at owner's instruction: "choose the most suitable option")
+- Kokoro narration runs as a **separately downloaded program/runtime** (Python sidecar started as a subprocess), and espeak-ng is a **separate downloaded GPL program** it calls, exactly the ADR 0015 pattern for ffmpeg. The app never links or bundles GPL code, so the app licence is unaffected. Download-only, with version and sha256 pinned in the manifest, plus a short ADR (0017) written by the slice 8 builder.
+- Transcription: faster-whisper in the same Python runtime. If an Intel Mac wheel is unavailable, fall back to captions from the narration script's own timing (no transcription needed for generated narration) and say so in the spec.
+- Tasks 16-17 are therefore unblocked, under these conditions.
