@@ -6,6 +6,8 @@ import { MessageBlock } from '@shared/blocks'
 import { RenameInput } from '@shared/gallery'
 import { Generation, GenerationSettings } from '@shared/generation'
 import type { DestinationId, Kind } from '@shared/generation'
+import { presetOf } from '@shared/presets'
+import { writeSnapshot } from '../presets/snapshot'
 import { createGenerationTrash } from './trash'
 
 const ChatEntry = z.discriminatedUnion('op', [
@@ -86,6 +88,7 @@ export function createGenerationStore(
         destination: input.destination,
       })
       await writeFile(file(generation.id, 'settings.json'), JSON.stringify(settings, null, 2))
+      await writeSnapshot(dir(generation.id), presetOf(input.destination))
       for (const name of ['brief.md', 'decisions.md', 'feedback.md', 'chat.ndjson'])
         await writeFile(file(generation.id, name), '')
       return generation
