@@ -9,14 +9,16 @@ import type { ClaudeStatus } from '@shared/claude'
 import { ChatPage } from './ChatPage'
 import { GalleryPage } from './GalleryPage'
 import { HomePage } from './HomePage'
+import { LibraryPage } from './LibraryPage'
 import { SetupPage } from './SetupPage'
 import { BrandMark } from './BrandMark'
 import { StatusIndicator } from './StatusIndicator'
 
-export type Page = 'home' | 'gallery' | 'settings' | 'setup'
+export type Page = 'home' | 'gallery' | 'library' | 'settings' | 'setup'
 const pages: { id: Page; label: string }[] = [
   { id: 'home', label: 'Home' },
   { id: 'gallery', label: 'Gallery' },
+  { id: 'library', label: 'Library' },
   { id: 'setup', label: 'Setup' },
   { id: 'settings', label: 'Settings' },
 ]
@@ -82,6 +84,8 @@ export function Shell({
           <HomePage onOpen={onOpen} />
         ) : page === 'gallery' ? (
           <GalleryPage onOpenChat={onOpen} />
+        ) : page === 'library' ? (
+          <LibraryPage />
         ) : page === 'setup' ? (
           <SetupPage />
         ) : (
