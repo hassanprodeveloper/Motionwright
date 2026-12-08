@@ -32,13 +32,13 @@ Onboarding detects the machine, then installs the tools the app needs (ffmpeg, a
 - **Logic (main):** `modules/registry.ts` (loads manifests, picks per-OS artifact), `modules/download.ts` (resumable, hashing), `modules/install.ts` (extract, place, mark ready), `modules/health.ts`, `machine/detect.ts`, `modules/service.ts` (queue, events, repair). Manifests are data in `src/main/modules/manifests/*.json`, validated by `ModuleManifest`.
 - **IPC** (`src/shared/ipc/contract.ts`): `modules:list` (void -> `ModuleView[]`), `modules:install` (`{id}`), `modules:cancel` (`{id}`), `modules:repair` (`{id}`), `modules:recheckAll` (void), `machine:info` (void -> `MachineInfo`); event `modules:changed` (`ModuleView`).
 - **Data / schemas** in `src/shared/modules.ts`:
-  - `ModuleManifest`: `id`, `name`, `capability`, `version` (exact, never "latest"), `license` (SPDX), `source` (URL of upstream), `required`, `sizeBytes`, `artifacts` (map `darwin-arm64 | darwin-x64 | win32-x64` to `{url, sha256, sizeBytes, archive: 'zip' | 'tar.xz' | 'none', binPath}`), `health` (`{args, expect}` regex on stdout), `fallback?`.
+  - `ModuleManifest`: `id`, `name`, `capability`, `version` (exact, never "latest"), `license` (SPDX), `source` (URL of upstream), `required`, `sizeBytes`, `artifacts` (map `darwin-arm64 | darwin-x64 | win32-x64` to `{url, sha256, sizeBytes, archive: 'zip' | 'gz' | 'none', binPath}`), `health` (`{args, expect}` regex on stdout), `fallback?`.
   - `ModuleView` = manifest summary + `state` + progress. `MachineInfo` = `{os, arch, ramBytes, freeDiskBytes, gpu?}`.
 - **Modules in this slice:**
   - ffmpeg (required). Static build per OS.
   - Browser engine (required): Chrome for Testing `chrome-headless-shell`, pinned version, per-OS zip from Google's CfT storage, SHA-256 computed by us when pinning.
   - Hyperframes (required): pinned `0.10.25` (Apache-2.0; the prototypes used 0.10.21, so we pin deliberately). See open question 1.
-- **New dependencies:** none expected (Node `fetch`, `crypto`, `zlib`). Zip extraction needs one well-known library (`yauzl` or `extract-zip`); `tar.xz` extraction needs `tar` plus xz support. Reason stated here, to be confirmed in the task.
+- **New dependencies:** none expected (Node `fetch`, `crypto`, `zlib`). Zip extraction needs one well-known library (`yauzl` or `extract-zip`). `gz` single-file archives use Node's `zlib` (no library). `extract-zip` was added for the browser archive.
 
 ## Out of scope
 
@@ -53,11 +53,11 @@ Onboarding detects the machine, then installs the tools the app needs (ffmpeg, a
 - [x] Installer (extract, place, state file) + tests with fake archives
 - [x] Health checks and repair + tests with fake tools
 - [x] Module service (queue, events, cancel) and IPC channels
-- [ ] ffmpeg manifest (blocked on the licence decision). Browser (3 platforms) and Hyperframes (bundled) manifests are done
+- [x] ffmpeg (ADR 0015), browser (3 platforms) and Hyperframes (bundled) manifests with pinned hashes
 - [x] Setup page UI with progress, skip, repair, Re-check all
 - [x] Verified in `pnpm dev` on this Mac (Intel): browser downloaded, hash-checked, extracted and Ready; Hyperframes Ready. Spec stays in-progress until ffmpeg
 
 ## Decisions (owner, 2026-12-09)
 
 1. **Hyperframes is bundled**, not downloaded: a pinned dependency inside the app, run with the app's own Electron-as-Node (`ELECTRON_RUN_AS_NODE`). Its manifest has `delivery.kind = "bundled"` and still records version, license and health check.
-2. **ffmpeg manifest is deferred** until the licence route is chosen (ADR 0005 excludes GPL builds; most static builds are GPL, and an LGPL build has no libx264, so the H.264 encoder choice must be checked against what Hyperframes needs). Everything else in this slice is built first; the ffmpeg module is the last task and is blocked on that decision.
+2. **ffmpeg** is a separately downloaded GPL program, run as its own process (ADR 0015, amends 0005): `eugeneware/ffmpeg-static` release `b6.1.1`, `.gz` per OS, pinned hashes. Chosen because Hyperframes needs `libx264`, which LGPL builds lack.
