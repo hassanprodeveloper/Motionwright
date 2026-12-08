@@ -35,6 +35,13 @@ describe('chat service', () => {
     expect(await chat.open(id)).toHaveLength(1)
   })
 
+  it('opening twice at the same time still draws the start form once', async () => {
+    const chat = make(scripted([]))
+    const [a, b] = await Promise.all([chat.open(id), chat.open(id)])
+    expect(a).toHaveLength(1)
+    expect(b).toHaveLength(1)
+  })
+
   it('submitting the start form saves settings, marks it submitted and sends it to the agent', async () => {
     const seen: AgentTurn[] = []
     const chat = make(scripted([{ say: 'Great, a few questions…' }], seen))

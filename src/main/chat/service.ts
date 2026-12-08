@@ -26,6 +26,11 @@ type Deps = {
 
 export function createChatService({ store, agent, isReady, emit }: Deps): ChatService {
   const running = new Map<string, AbortController>()
+  const opening = new Map<string, Promise<MessageBlock[]>>()
+  const openOnce = async (id: string) => {
+    if ((await history(id)).length === 0) await add(id, startForm())
+    return history(id)
+  }
   const lastPrompt = new Map<string, string>()
 
   const add = async (id: string, block: MessageBlock): Promise<void> => {
@@ -115,10 +120,11 @@ export function createChatService({ store, agent, isReady, emit }: Deps): ChatSe
 
   return {
     history,
-    open: async (id) => {
-      const blocks = await history(id)
-      if (blocks.length === 0) await add(id, startForm())
-      return history(id)
+    open: (id) => {
+      // Two quick opens (React strict mode, a double click) must not both see an empty chat.
+      const pending = opening.get(id) ?? openOnce(id).finally(() => opening.delete(id))
+      opening.set(id, pending)
+      return pending
     },
     send: async (id, message) => {
       if (running.has(id)) throw new Error('A turn is already running for this generation')
