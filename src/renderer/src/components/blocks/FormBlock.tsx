@@ -73,7 +73,12 @@ function Field({
 }
 
 export function FormBlock({ block, onSubmit }: Props) {
-  const [values, setValues] = useState<FormValues>(block.values ?? {})
+  const [values, setValues] = useState<FormValues>(
+    block.values ??
+      Object.fromEntries(
+        block.fields.flatMap((f) => (f.kind === 'toggle' && f.defaultOn ? [[f.name, true]] : [])),
+      ),
+  )
   return (
     <Card>
       <Stack gap={3}>

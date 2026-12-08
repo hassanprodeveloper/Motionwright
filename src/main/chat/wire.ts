@@ -3,16 +3,23 @@ import { app } from 'electron'
 import { createClaudeCliAgent } from '../agent/claude-cli'
 import { createMcpBridge } from '../agent/mcp-server'
 import { sendEvent } from '../claude/wire'
+import type { AudioWiring } from './types'
 import type { ClaudeService } from '../claude/service'
+import type { GenerationStore } from '../generations/store'
 import { createGenerationStore } from '../generations/store'
 import { createRealGuards } from '../guard/wire'
 import type { Renderer } from '../render/port'
 import { createRenderQueue } from '../render/queue'
+import type { VersionStore } from '../versions/store'
 import { createVersionStore } from '../versions/store'
 import { createChatService } from './service'
 
 /** Real-process wiring of the generations store, the MCP bridge, the CLI agent and the chat service. */
-export async function createRealChat(claude: ClaudeService, renderer: Renderer) {
+export async function createRealChat(
+  claude: ClaudeService,
+  renderer: Renderer,
+  makeAudio: (deps: { generations: GenerationStore; versions: VersionStore }) => AudioWiring,
+) {
   const generations = createGenerationStore(join(app.getPath('userData'), 'data', 'generations'))
   const bridge = await createMcpBridge()
   app.on('will-quit', () => void bridge.close())
@@ -30,6 +37,7 @@ export async function createRealChat(claude: ClaudeService, renderer: Renderer) 
     versions,
     queue,
     guards: createRealGuards(),
+    audio: makeAudio({ generations, versions }),
     store: generations,
     agent,
     isReady: async () => (await claude.getStatus()).state === 'ready',

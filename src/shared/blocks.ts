@@ -34,7 +34,13 @@ export const FormField = z.discriminatedUnion('kind', [
       )
       .min(1),
   }),
-  z.object({ kind: z.literal('toggle'), name: id, label: z.string() }),
+  z.object({
+    kind: z.literal('toggle'),
+    name: id,
+    label: z.string(),
+    /** The toggle starts on. */
+    defaultOn: z.boolean().optional(),
+  }),
 ])
 export type FormField = z.infer<typeof FormField>
 

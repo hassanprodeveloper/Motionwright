@@ -1,6 +1,8 @@
 import type { MessageBlock, UserMessage } from '@shared/blocks'
 import type { ChatEvent } from '@shared/chat'
 import type { Version } from '@shared/version'
+import type { AudioTools } from '../audio/tools'
+import type { AudioChoices } from '../library/choices'
 import type { Agent } from '../agent/port'
 import type { GenerationStore } from '../generations/store'
 import type { DesignGuard } from '../guard/port'
@@ -21,6 +23,12 @@ export type ChatService = {
   rollback: (id: string, to: string) => Promise<Version[]>
 }
 
+/** Voices, music and the audio tools of a generation (spec 008). Absent in tests that do not need sound. */
+export type AudioWiring = {
+  choices: () => Promise<AudioChoices>
+  tools: (id: string) => AudioTools
+}
+
 export type Deps = {
   store: GenerationStore
   agent: Agent
@@ -31,4 +39,5 @@ export type Deps = {
   queue: RenderQueue
   /** Design guards run before each draft render (spec 007). */
   guards?: readonly DesignGuard[]
+  audio?: AudioWiring
 }

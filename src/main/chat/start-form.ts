@@ -1,11 +1,19 @@
 import type { MessageBlock } from '@shared/blocks'
 import type { GenerationSettings } from '@shared/generation'
 import { listStyles } from '../knowledge'
+import {
+  emptyChoices,
+  isValidMusic,
+  isValidVoice,
+  musicOptions,
+  voiceOptions,
+} from '../library/choices'
+import type { AudioChoices } from '../library/choices'
 
 export const START_FORM_ID = 'start-form'
 
 /** The first message of every chat: drawn by the app, so it costs no tokens (ADR 0011). */
-export const startForm = (): MessageBlock => ({
+export const startForm = (choices: AudioChoices = emptyChoices): MessageBlock => ({
   type: 'form',
   id: START_FORM_ID,
   title: 'What are we making?',
@@ -32,29 +40,30 @@ export const startForm = (): MessageBlock => ({
         })),
       ],
     },
-    {
-      kind: 'select',
-      name: 'voice',
-      label: 'Voice',
-      options: [
-        { value: 'af_heart', label: 'Heart (default)' },
-        { value: '', label: 'No voiceover' },
-      ],
-    },
-    { kind: 'toggle', name: 'music', label: 'Add background music' },
+    { kind: 'select', name: 'voice', label: 'Voice', options: voiceOptions(choices) },
+    { kind: 'select', name: 'music', label: 'Music', options: musicOptions(choices) },
+    { kind: 'toggle', name: 'captions', label: 'Captions', defaultOn: true },
   ],
 })
 
 type Values = Record<string, string | boolean>
 const text = (v: Values, k: string): string => (typeof v[k] === 'string' ? v[k] : '')
 
-/** Maps the submitted start form onto the editable settings. */
-export function settingsFromStartForm(current: GenerationSettings, v: Values): GenerationSettings {
+/** Maps the submitted start form onto the editable settings. Unknown sound ids are dropped. */
+export function settingsFromStartForm(
+  current: GenerationSettings,
+  v: Values,
+  choices: AudioChoices = emptyChoices,
+): GenerationSettings {
+  const voice = text(v, 'voice') || null
+  const music = v['music'] === true ? 'generated' : text(v, 'music') || null
+  const voiceOk = voice !== null && isValidVoice(choices, voice)
   return {
     ...current,
     description: text(v, 'description').trim(),
     style: listStyles().some((p) => p.id === text(v, 'style')) ? text(v, 'style') : null,
-    voice: text(v, 'voice') || null,
-    music: v['music'] === true ? 'generated' : null,
+    voice: voiceOk ? voice : null,
+    music: music !== null && isValidMusic(choices, music) ? music : null,
+    captions: voiceOk && v['captions'] !== false,
   }
 }

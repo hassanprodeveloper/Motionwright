@@ -26,19 +26,20 @@ const pickFile = async (): Promise<string | undefined> => {
   return result.canceled ? undefined : result.filePaths[0]
 }
 
-export type RealLibrary = { service: LibraryService; store: LibraryStore }
+/** The two libraries as folders under `<userData>/data/libraries`; deleted entries go to the shared trash. */
+export function createRealLibraryStore(): LibraryStore {
+  const data = join(app.getPath('userData'), 'data')
+  return createLibraryStore({ root: join(data, 'libraries'), trashRoot: join(data, 'trash') })
+}
 
-/** Real-process wiring: libraries under `<userData>/data/libraries` and the ffprobe the setup page installed. */
+/** Real-process wiring of the library service with the ffprobe the setup page installed. */
 export function createRealLibrary(deps: {
+  store: LibraryStore
   generations: GenerationStore
   presetsReady: () => Promise<boolean>
-}): RealLibrary {
-  const data = join(app.getPath('userData'), 'data')
+}): LibraryService {
+  const { store } = deps
   const state = createStateStore(join(app.getPath('userData'), 'tools'))
-  const store = createLibraryStore({
-    root: join(data, 'libraries'),
-    trashRoot: join(data, 'trash'),
-  })
   const probe: Probe = async (file) => {
     const entry = (await state.load()).installed.ffprobe
     if (!entry || !existsSync(entry.binPath))
@@ -57,13 +58,5 @@ export function createRealLibrary(deps: {
   })
   const settingsInUse = async () =>
     Promise.all((await deps.generations.list()).map((g) => deps.generations.readSettings(g.id)))
-  return {
-    store,
-    service: createLibraryService({
-      store,
-      importer,
-      settingsInUse,
-      presetsReady: deps.presetsReady,
-    }),
-  }
+  return createLibraryService({ store, importer, settingsInUse, presetsReady: deps.presetsReady })
 }

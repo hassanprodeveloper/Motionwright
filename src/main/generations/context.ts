@@ -17,6 +17,10 @@ type Input = {
   composition?: string
   /** Guidance text of the selected style pack (spec 007). Absent when there is no style. */
   styleGuide?: string
+  /** Display names of the chosen voice and music (spec 008). */
+  audioNames?: { voice?: string; music?: string }
+  /** The voices and music the user can pick right now, as text; video generations only. */
+  audioChoices?: string
 }
 
 /** Compact summary of the state files, built by code and sent on every turn so the agent never forgets feedback. */
@@ -39,8 +43,18 @@ export function buildContext(input: Input): string {
     ...(settings.description ? [`Description: ${settings.description}`] : []),
     ...(settings.style ? [`Style: ${settings.style}`] : []),
     ...(settings.style && input.styleGuide ? ['Style guide:', input.styleGuide] : []),
-    ...(settings.voice ? [`Voice: ${settings.voice}`] : []),
-    ...(settings.music ? [`Music: ${settings.music}`] : []),
+    ...(settings.voice
+      ? [
+          `Voice: ${input.audioNames?.voice ? `${input.audioNames.voice} (${settings.voice})` : settings.voice}`,
+        ]
+      : []),
+    ...(settings.voice ? [`Captions: ${settings.captions ? 'on' : 'off'}`] : []),
+    ...(settings.music
+      ? [
+          `Music: ${input.audioNames?.music ? `${input.audioNames.music} (${settings.music})` : settings.music}`,
+        ]
+      : []),
+    ...(input.audioChoices ? [input.audioChoices] : []),
     ...(brief.trim() ? ['Brief:', brief.trim()] : []),
     ...(decisions.length ? ['Decisions:', ...decisions.map((d) => `- ${d}`)] : []),
   ].join('\n')

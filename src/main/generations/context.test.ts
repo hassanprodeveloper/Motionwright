@@ -83,3 +83,25 @@ describe('buildContext', () => {
     expect(text.indexOf('User feedback')).toBeLessThan(text.indexOf('Current composition'))
   })
 })
+
+describe('buildContext: sound', () => {
+  it('shows display names and the choices that exist', () => {
+    const text = buildContext({
+      ...base,
+      settings: { ...base.settings, voice: 'rec:abc', music: 'generated', captions: true },
+      audioNames: { voice: 'My voice', music: 'Generated music' },
+      audioChoices:
+        'Voice choices: null = No voiceover.\nMusic choices: null = None; generated = Generated music.',
+    })
+    expect(text).toContain('Voice: My voice (rec:abc)')
+    expect(text).toContain('Music: Generated music (generated)')
+    expect(text).toContain('Captions: on')
+    expect(text).toContain('Voice choices: null = No voiceover.')
+  })
+
+  it('says captions are off when there is no voice', () => {
+    expect(buildContext({ ...base, settings: { ...base.settings, voice: null } })).not.toContain(
+      'Captions:',
+    )
+  })
+})

@@ -5,6 +5,8 @@ import type { ToolName } from '@shared/agent-tools'
 import type { MessageBlock } from '@shared/blocks'
 import type { GenerationStore } from '../generations/store'
 import { listStyles } from '../knowledge'
+import { describeChoices, emptyChoices, isValidMusic, isValidVoice } from '../library/choices'
+import type { AudioChoices } from '../library/choices'
 import type { ToolHost, ToolResult } from './port'
 
 type Deps = {
@@ -13,6 +15,8 @@ type Deps = {
   emit: (block: MessageBlock) => Promise<void>
   /** Handles write_files, render and the audio tools. Without it the build tools say they are unavailable. */
   build?: Pick<ToolHost, 'call'>
+  /** The voices and music that exist right now; update_settings rejects anything else. */
+  audioChoices?: () => Promise<AudioChoices>
 }
 
 const LOCKED = ['kind', 'destination']
@@ -21,7 +25,13 @@ const fail = (error: string): ToolResult => ({ ok: false, error })
 const isToolName = (n: string): n is ToolName => Object.hasOwn(agentTools, n)
 
 /** Executes the agent's tools. Locked fields are enforced here, in the tool layer (ADR 0010, 0011). */
-export function createToolHost({ generationId: id, store, emit, build }: Deps): ToolHost {
+export function createToolHost({
+  generationId: id,
+  store,
+  emit,
+  build,
+  audioChoices,
+}: Deps): ToolHost {
   const newId = (): string => randomUUID()
   return {
     call: async (name, raw): Promise<ToolResult> => {
@@ -39,6 +49,14 @@ export function createToolHost({ generationId: id, store, emit, build }: Deps): 
         const known = listStyles().map((s) => s.id)
         if (style && !known.includes(style))
           return fail(`Unknown style "${style}". Known styles: ${known.join(', ')}.`)
+        const { voice, music } = agentTools.update_settings.parse(raw).patch
+        if (voice !== undefined || music !== undefined) {
+          const c = (await audioChoices?.()) ?? emptyChoices
+          if (voice !== undefined && !isValidVoice(c, voice))
+            return fail(`Unknown voice "${voice}". ${describeChoices(c)}`)
+          if (music !== undefined && !isValidMusic(c, music))
+            return fail(`Unknown music "${music}". ${describeChoices(c)}`)
+        }
       }
 
       switch (name) {

@@ -1,5 +1,7 @@
 import type { Generation } from '@shared/generation'
 import { canvasOf } from '@shared/canvas'
+import { describeChoices, displayName, emptyChoices } from '../library/choices'
+import type { AudioChoices } from '../library/choices'
 import { buildContext } from '../generations/context'
 import { styleGuide } from '../knowledge'
 import type { GenerationStore } from '../generations/store'
@@ -15,6 +17,7 @@ export async function turnContext(
   versions: VersionStore,
   generation: Generation,
   isNewSession: boolean,
+  choices: AudioChoices = emptyChoices,
 ): Promise<string> {
   const id = generation.id
   const all = await versions.list(id)
@@ -26,6 +29,11 @@ export async function turnContext(
     brief: await store.readBrief(id),
     decisions: await store.readDecisions(id),
     feedback: await store.readFeedback(id),
+    audioNames: {
+      voice: displayName(choices, 'voice', settings.voice),
+      music: displayName(choices, 'music', settings.music),
+    },
+    audioChoices: generation.kind === 'video' ? describeChoices(choices) : undefined,
     canvas: canvasOf(generation.destination),
     versions: all,
     composition:
