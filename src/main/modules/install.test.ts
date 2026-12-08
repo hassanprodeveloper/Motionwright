@@ -1,5 +1,5 @@
 import { execFile } from 'node:child_process'
-import { access, mkdir, mkdtemp, stat, writeFile } from 'node:fs/promises'
+import { access, mkdir, mkdtemp, readFile, stat, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { promisify } from 'node:util'
@@ -59,16 +59,19 @@ posix('installArchive', () => {
     await expect(access(join(tools, 'x', '1.0.0'))).rejects.toThrow()
   })
 
-  it('rejects an archive type it cannot unpack yet', async () => {
-    await expect(
-      installArchive({
-        toolsDir: dir,
-        id: 'x',
-        version: '1.0.0',
-        archivePath: 'a',
-        archive: 'tar.xz',
-        binPath: 'a',
-      }),
-    ).rejects.toThrow(/not supported/i)
+  it('gunzips a single-file archive into place and makes it executable', async () => {
+    const raw = join(dir, 'ffmpeg')
+    await writeFile(raw, '#!/bin/sh\necho ffmpeg\n')
+    await promisify(execFile)('gzip', ['-k', raw])
+    const bin = await installArchive({
+      toolsDir: join(dir, 'tools'),
+      id: 'ffmpeg',
+      version: '6.1.1',
+      archivePath: raw + '.gz',
+      archive: 'gz',
+      binPath: 'ffmpeg',
+    })
+    expect(await readFile(bin, 'utf8')).toContain('echo ffmpeg')
+    expect((await stat(bin)).mode & 0o111).not.toBe(0)
   })
 })

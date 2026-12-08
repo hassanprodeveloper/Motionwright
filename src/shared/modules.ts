@@ -13,7 +13,7 @@ export const Artifact = z.object({
   url: z.url(),
   sha256: z.string().regex(/^[a-f0-9]{64}$/),
   sizeBytes: z.number().int().positive(),
-  archive: z.enum(['zip', 'tar.xz', 'none']),
+  archive: z.enum(['zip', 'gz', 'none']),
   /** Path of the executable inside the extracted folder. */
   binPath: z.string().min(1),
 })
