@@ -99,6 +99,16 @@ describe('HttpPageFetcher', () => {
     const out = await local({ pageTimeoutMs: 150 }).fetch(`${base}/slow`, open)
     expect(out).toMatchObject({ ok: false })
   })
+  it('connects to the checked address, not to a second lookup of the name', async () => {
+    const { seen, base } = await serve((u) => (u === ROBOTS ? { status: 404 } : {}))
+    const port = base.split(':')[2]
+    const resolve = async () => [{ address: '127.0.0.1', family: 4 }]
+    const f = createHttpPageFetcher({ userAgent: 'Motionwright/9.9', relax, resolve })
+    const out = await f.fetch(`http://pinned.invalid:${port}/page`, open)
+    expect(out.ok).toBe(true)
+    expect(seen.map((x) => x.url)).toEqual([ROBOTS, '/page'])
+    expect(seen[1]?.headers.host).toBe(`pinned.invalid:${port}`)
+  })
   it('refuses a local address when the guard is not relaxed, and sends no request', async () => {
     const { seen, base } = await serve(() => ({}))
     const out = await createHttpPageFetcher({ userAgent: 'x' }).fetch(`${base}/page`, open)

@@ -39,7 +39,11 @@ export function httpGet(url: URL, at: Resolved, o: HttpGetOptions): Promise<Http
         method: 'GET',
         agent: false,
         signal,
-        lookup: (_host, _opts, cb) => cb(null, at.address, at.family),
+        // Node asks for every address when `all` is set (happy eyeballs); answer in the shape it asks for.
+        lookup: (_host, opts, cb) =>
+          opts.all
+            ? cb(null, [{ address: at.address, family: at.family }])
+            : cb(null, at.address, at.family),
         headers: { 'user-agent': o.userAgent, accept: o.accept, 'accept-encoding': 'gzip' },
       },
       (res) => {
