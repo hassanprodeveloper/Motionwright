@@ -98,7 +98,7 @@ Rendering pages that need JavaScript (no browser; such pages return little text 
 - [x] Parent wave-prep commit: add `defuddle`, `linkedom`, `robots-parser` pinned, rows in `docs/THIRD-PARTY.md` (no tests; `pnpm check` green)
 - [x] Schemas: `SearchResult`, `ResearchRecord`, `PageRecord`, `research` block with `kind`, `search_web` and `fetch_page` tools, `GenerationSettings.research`, three channels + tests
 - [x] `sanitize()` and `queryGuard()` pure functions + tests (wrapper break-out, tags, control characters, emails, paths, long digits)
-- [ ] `Searcher` port, `FakeSearcher` and contract suite
+- [x] `Searcher` port, `FakeSearcher` and contract suite
 - [ ] `fetch-guard.ts` pure: URL rules, `BlockList` address check, redirect loop with re-check per hop + tests (loopback hostname, IPv4-mapped IPv6, redirect to private address, credentials in URL)
 - [ ] `robots.ts` over `robots-parser` (cache, missing file, server error, disallowed path) + tests with a fake fetch
 - [ ] `page-extract.ts` (linkedom + Defuddle, `sanitize` for Markdown, wrapper) + tests on the recorded fixtures, including the hidden-instruction page
