@@ -4,6 +4,7 @@ import { MessageBlock, UserMessage } from '../blocks'
 import { ChatEvent } from '../chat'
 import { DestinationId, Generation, Kind } from '../generation'
 import { GalleryItem, RenameInput, TrashId } from '../gallery'
+import { EntryName, LibraryEntry, LibraryName, LibraryRef, LibraryView } from '../library'
 import { MachineInfo, ModuleView } from '../modules'
 import { Settings } from '../settings'
 import { Version, VersionDetail, VersionId } from '../version'
@@ -66,6 +67,17 @@ export const ipcContract = {
   /** Moves the generation to the trash. Throws while a turn or render runs. */
   'gallery:delete': { input: z.object({ id: z.uuid() }), output: z.object({ trashId: TrashId }) },
   'gallery:restore': { input: z.object({ trashId: TrashId }), output: GalleryItem },
+  'library:list': { input: z.object({ library: LibraryName }), output: LibraryView },
+  /** Opens the file dialog in main and copies the chosen file; null when cancelled. */
+  'library:import': { input: z.object({ library: LibraryName }), output: LibraryEntry.nullable() },
+  'library:rename': {
+    input: LibraryRef.extend({ name: EntryName }),
+    output: LibraryEntry,
+  },
+  /** How many generations use the entry, so delete can warn first. */
+  'library:usage': { input: LibraryRef, output: z.object({ count: z.number().int() }) },
+  'library:delete': { input: LibraryRef, output: z.void() },
+  'library:previewUrl': { input: LibraryRef, output: z.string().nullable() },
   'machine:info': { input: z.void(), output: MachineInfo },
   'modules:list': { input: z.void(), output: z.array(ModuleView) },
   'modules:install': { input: z.object({ id: z.string() }), output: ModuleView },

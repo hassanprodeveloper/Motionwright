@@ -102,3 +102,23 @@ describe('version channels', () => {
     expect(ipcContract['versions:rollback'].input.safeParse({ id, to: 'v0' }).success).toBe(false)
   })
 })
+
+const libraryId = '3f2b8c1e-5d6a-4b7c-9e8f-0a1b2c3d4e5f'
+describe('library channels', () => {
+  it('declares the six channels', () => {
+    for (const c of [
+      'library:list',
+      'library:import',
+      'library:rename',
+      'library:usage',
+      'library:delete',
+      'library:previewUrl',
+    ])
+      expect(Object.keys(ipcContract)).toContain(c)
+    expect(
+      ipcContract['library:rename'].input.safeParse({ library: 'voices', id: libraryId, name: '' })
+        .success,
+    ).toBe(false)
+    expect(ipcContract['library:list'].input.safeParse({ library: 'nope' }).success).toBe(false)
+  })
+})

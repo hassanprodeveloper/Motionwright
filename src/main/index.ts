@@ -7,6 +7,7 @@ import { createRealClaudeService, openTerminal } from './claude/wire'
 import { createHandlers } from './ipc/handlers'
 import { registerIpc } from './ipc/register'
 import { registerMediaProtocol, registerMediaScheme } from './media/protocol'
+import { createRealLibrary } from './library/wire'
 import { createRealModules } from './modules/wire'
 import { createRealRenderer } from './render/wire'
 import { createSettingsStore } from './settings/store'
@@ -25,6 +26,7 @@ void app.whenReady().then(async () => {
   const { modules, machine } = createRealModules()
   const { generations, chat, versions } = await createRealChat(claude, createRealRenderer())
   const gallery = createRealGallery({ generations, versions, chat })
+  const { service: library } = createRealLibrary({ generations, presetsReady: async () => false })
   registerIpc(
     createHandlers({
       claude,
@@ -36,6 +38,7 @@ void app.whenReady().then(async () => {
       chat,
       versions,
       gallery,
+      library,
     }),
   )
   createMainWindow()
