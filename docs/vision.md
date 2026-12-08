@@ -51,7 +51,8 @@ The v1 architecture must not block the next phase. In particular, the renderer, 
 | Area | Included in v1 |
 |---|---|
 | Setup | Onboarding with health checks for the Claude CLI (missing, uninstalled later, not logged in), required tools and model downloads. Resumable downloads. |
-| Generation | Single-item chat: the AI asks questions, then builds and returns the result. History of generations. |
+| Generation | Single-item chat: the AI asks questions, then builds and returns the result. This includes quick one-off items (for example a single poster or image) that do not need a brand kit or a collection. |
+| Gallery | One page showing everything the user has generated: videos, images, posters, sliders and PDF posts. It is also the generation history. Items can be previewed, filtered (by type, collection or brand kit), renamed, re-opened, exported and deleted. One-off generations with no brand kit or collection appear here too. |
 | Output types | Motion-graphic video, poster or image, slider or carousel, PDF post. Images are rendered from HTML/CSS, not from image-diffusion models. |
 | Brand kits | Create, edit, duplicate, delete. AI-assisted creation. A preset voice per kit. |
 | Collections | Playlist-style grid of items. Shared brand kit and destination preset. |
@@ -65,7 +66,7 @@ The v1 architecture must not block the next phase. In particular, the renderer, 
 | Deferred | Why | Revisit |
 |---|---|---|
 | Voice cloning | Unproven on typical hardware and carries misuse risk. If added, voice will be recorded inside the app only, with no file import. | A near-future version, built from scratch. |
-| Templates and gallery | Keep v1 simple. The right workflow will be clearer once the core is used. | After the core is stable. |
+| Templates (including any shared template library) | Keep v1 simple. The right workflow will be clearer once the core is used. | After the core is stable. |
 | Lemo-Opuscar styles | Its style prompts are CC BY-NC, so a commercial-use licence is needed before shipping them. | After launch, by requesting a licence from the author. |
 | Editing uploaded recordings (video, podcast, Reels, Shorts) | The next phase. v1 focuses on generated motion graphics so the core is solid first. | Next phase after v1. |
 | Clip extraction (long video into shorts) | Part of the recording-editing phase. No suitable permissively licensed tool chosen yet. | Next phase, as a new module. |
