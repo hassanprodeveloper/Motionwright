@@ -13,10 +13,12 @@ import { invoke } from '../lib/ipc'
 import { pickedMessage } from '../lib/library-view'
 import { kindLabel } from '../lib/start-view'
 import { useChat } from '../lib/use-chat'
+import { useGenerationResearch } from '../lib/use-research'
 import { useVersions } from '../lib/use-versions'
 import { versionRows, versionsKey } from '../lib/versions-view'
 import { BlockView } from './blocks/BlockView'
 import { LibrarySheet } from './LibrarySheet'
+import { ResearchSwitch } from './ResearchSwitch'
 import { VersionDrawer } from './VersionDrawer'
 
 type Props = {
@@ -31,6 +33,7 @@ export function ChatPage({ id, onBack, onNavigate }: Props) {
   const [draft, setDraft] = useState('')
   const [isDrawerOpen, setDrawerOpen] = useState(false)
   const [sheet, setSheet] = useState<LibraryName | undefined>()
+  const research = useGenerationResearch(id)
   const versions = useVersions(id, versionsKey(chat.blocks))
   const currentId = versionRows(versions.versions)[0]?.id
   useEffect(() => {
@@ -53,6 +56,11 @@ export function ChatPage({ id, onBack, onNavigate }: Props) {
         <Heading level={2}>{generation?.title ?? ''}</Heading>
         {generation && <Badge label={kindLabel(generation.kind)} />}
         {destination && <Badge label={destination.label} />}
+        <ResearchSwitch
+          app={research.app}
+          generation={research.generation}
+          onChange={research.set}
+        />
         {currentId && (
           <Button label={`${currentId} · Versions`} size="sm" onClick={() => setDrawerOpen(true)} />
         )}
@@ -68,6 +76,7 @@ export function ChatPage({ id, onBack, onNavigate }: Props) {
             retry={chat.retry}
             cancelRender={chat.cancelRender}
             retryRender={chat.retryRender}
+            onTurnOffResearch={() => void research.set(false)}
             onNavigate={(target) =>
               target === 'brand-kit' ? onNavigate(target) : setSheet(target)
             }

@@ -110,7 +110,7 @@ Rendering pages that need JavaScript (no browser; such pages return little text 
 - [x] Context research line and last queries, system prompt rules, tool description; prompt, tool-list and "`WebSearch` still denied" argv tests
 - [x] `settings:setResearch`, `generations:setResearch`, `research:openSource` handlers and wiring + tests
 - [x] UI: `lib/research-view.ts`, `use-settings.ts` + tests; Settings page with the switch and privacy text
-- [ ] UI: `ResearchBlock` with sources, page variant and notice; chat header switch
+- [x] UI: `ResearchBlock` with sources, page variant and notice; chat header switch
 - [ ] Manual run in the real app with the real CLI; mark spec done
 
 ## Decisions taken (for owner review)
