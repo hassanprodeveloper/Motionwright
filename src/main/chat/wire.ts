@@ -10,6 +10,8 @@ import { createGenerationStore } from '../generations/store'
 import { createRealGuards } from '../guard/wire'
 import type { Renderer } from '../render/port'
 import { createRenderQueue } from '../render/queue'
+import type { StillExporter } from '../still/port'
+import { createStillQueue } from '../still/queue'
 import type { VersionStore } from '../versions/store'
 import { createVersionStore } from '../versions/store'
 import { createChatService } from './service'
@@ -19,6 +21,7 @@ export async function createRealChat(
   claude: ClaudeService,
   renderer: Renderer,
   makeAudio: (deps: { generations: GenerationStore; versions: VersionStore }) => AudioWiring,
+  stillExporter: StillExporter,
 ) {
   const generations = createGenerationStore(join(app.getPath('userData'), 'data', 'generations'))
   const bridge = await createMcpBridge()
@@ -32,10 +35,13 @@ export async function createRealChat(
   })
   const queue = createRenderQueue(renderer)
   app.on('will-quit', () => queue.cancelAll()) // no render process outlives the app
+  const stills = createStillQueue(stillExporter)
+  app.on('will-quit', () => stills.cancelAll())
   const versions = createVersionStore(generations.folder)
   const chat = createChatService({
     versions,
     queue,
+    stills,
     guards: createRealGuards(),
     audio: makeAudio({ generations, versions }),
     store: generations,

@@ -38,6 +38,12 @@ export async function stillRequest(
   }
 }
 
+/** The same request without a signal, as the queue takes it. */
+export async function stillJob(kind: StillKind): Promise<Omit<StillRequest, 'signal'>> {
+  const { compositionDir, canvas, outDir } = await stillRequest(kind)
+  return { kind, compositionDir, canvas, outDir }
+}
+
 export async function collectStill(e: StillExporter, req: StillRequest): Promise<StillEvent[]> {
   const events: StillEvent[] = []
   for await (const ev of e.export(req)) events.push(ev)

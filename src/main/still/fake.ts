@@ -21,7 +21,7 @@ export function createFakeStillExporter(mode: FakeStillMode = 'normal'): StillEx
       const plan = await planStill(request.kind, request.compositionDir)
       if (!plan.ok) return yield fail(plan.error)
       if (mode === 'failing') return yield fail('The browser could not draw the page.')
-      if (mode === 'hanging')
+      if (mode === 'hanging' && !request.signal.aborted)
         await new Promise<void>((resolve) =>
           request.signal.addEventListener('abort', () => resolve(), { once: true }),
         )

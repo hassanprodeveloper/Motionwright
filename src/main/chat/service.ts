@@ -18,6 +18,7 @@ export function createChatService({
   emit,
   versions,
   queue,
+  stills,
   guards,
   audio,
 }: Deps): ChatService {
@@ -37,6 +38,7 @@ export function createChatService({
     generations: store,
     versions,
     queue,
+    stills,
     guards,
     add,
     patch,
@@ -51,7 +53,8 @@ export function createChatService({
       }
     },
   })
-  const isBusy = (id: string): boolean => running.has(id) || queue.isBusy(id)
+  const isBusy = (id: string): boolean =>
+    running.has(id) || queue.isBusy(id) || (stills?.isBusy(id) ?? false)
   const rollback = createRollback({ store, versions, log: { add, patch }, isBusy })
   const isPlanApproved = async (id: string): Promise<boolean> =>
     (await history(id)).some((b) => b.type === 'plan' && b.decision === 'approved')

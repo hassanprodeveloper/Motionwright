@@ -3,6 +3,7 @@ import type { RenderStage } from '@shared/render'
 import type { ToolHost } from '../agent/port'
 import { errorBlock } from '../chat/log'
 import { runRender } from './run'
+import { runStill } from './run-still'
 import type { BuildDeps } from './run'
 import { createBuildSession } from './session'
 
@@ -34,10 +35,13 @@ export function createBuilder(deps: BuildDeps): Builder {
 
   async function render(id: string, stage: RenderStage): Promise<void> {
     retryStage.delete(id)
-    const out = await runRender(deps, id, stage)
+    const kind = (await deps.generations.get(id))?.kind ?? 'video'
+    const out = kind === 'video' ? await runRender(deps, id, stage) : await runStill(deps, id, kind)
     if (out.state === 'failed') {
       await deps.patch(id, out.blockId, { state: 'failed', label: '' })
-      await deps.add(id, errorBlock(`The ${noun(stage)} could not be rendered: ${out.error}`, true))
+      const what =
+        kind === 'video' ? `The ${noun(stage)} could not be rendered` : 'The export failed'
+      await deps.add(id, errorBlock(`${what}: ${out.error}`, true))
       retryStage.set(id, stage)
     } else if (out.state === 'cancelled') retryStage.set(id, stage)
   }
@@ -62,9 +66,12 @@ export function createBuilder(deps: BuildDeps): Builder {
       await render(id, stage)
       return true
     },
-    cancel: (id) => deps.queue.cancel(id),
+    cancel: (id) => {
+      deps.queue.cancel(id)
+      deps.stills?.cancel(id)
+    },
     interrupt: async (id, blocks) => {
-      if (deps.queue.isBusy(id)) return
+      if (deps.queue.isBusy(id) || deps.stills?.isBusy(id)) return
       for (const b of blocks)
         if (b.type === 'progress' && LIVE.includes(b.state)) {
           await deps.patch(id, b.id, {
