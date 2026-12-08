@@ -47,4 +47,14 @@ describe('loadManifests', () => {
     expect(list.length).toBeGreaterThan(0)
     expect(new Set(list.map((m) => m.id)).size).toBe(list.length)
   })
+  it('ships ffprobe: Hyperframes cannot finish a render without it', () => {
+    const probe = loadManifests().find((m) => m.id === 'ffprobe')
+    expect(probe?.required).toBe(true)
+    for (const [platform, arch] of [
+      ['darwin', 'arm64'],
+      ['darwin', 'x64'],
+      ['win32', 'x64'],
+    ] as const)
+      expect(resolveArtifact(probe!, platform, arch).kind).toBe('download')
+  })
 })

@@ -1,0 +1,38 @@
+{
+  "id": "ffprobe",
+  "name": "ffprobe",
+  "capability": "renderer",
+  "purpose": "Checks rendered video files (separate program from the same ffmpeg release, see ADR 0015)",
+  "version": "6.1.1",
+  "license": "GPL-3.0-or-later",
+  "source": "https://github.com/eugeneware/ffmpeg-static/releases/tag/b6.1.1",
+  "required": true,
+  "sizeBytes": 25239438,
+  "delivery": {
+    "kind": "download",
+    "artifacts": {
+      "darwin-arm64": {
+        "url": "https://github.com/eugeneware/ffmpeg-static/releases/download/b6.1.1/ffprobe-darwin-arm64.gz",
+        "sha256": "d986a8ec7b030899fe66a8a288ed809a3543338705a3ce178cfb85869c5d80be",
+        "sizeBytes": 19207077,
+        "archive": "gz",
+        "binPath": "ffprobe"
+      },
+      "darwin-x64": {
+        "url": "https://github.com/eugeneware/ffmpeg-static/releases/download/b6.1.1/ffprobe-darwin-x64.gz",
+        "sha256": "d4da574d6e2e197bd259b47d69cf262df9e312af24ad960444f6d806d3d4c186",
+        "sizeBytes": 25239438,
+        "archive": "gz",
+        "binPath": "ffprobe"
+      },
+      "win32-x64": {
+        "url": "https://github.com/eugeneware/ffmpeg-static/releases/download/b6.1.1/ffprobe-win32-x64.gz",
+        "sha256": "f309e6223ad89d2fe54bccd420a7709b66fd27540674e92309578ed491a43c8d",
+        "sizeBytes": 29521644,
+        "archive": "gz",
+        "binPath": "ffprobe.exe"
+      }
+    }
+  },
+  "health": { "args": ["-version"], "expect": "^ffprobe version 6\\.1\\.1" }
+}

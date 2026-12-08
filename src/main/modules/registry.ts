@@ -2,6 +2,7 @@ import { ModuleManifest, platformKey } from '@shared/modules'
 import type { Artifact } from '@shared/modules'
 import browser from './manifests/browser.json'
 import ffmpeg from './manifests/ffmpeg.json'
+import ffprobe from './manifests/ffprobe.json'
 import hyperframes from './manifests/hyperframes.json'
 
 export type Resolved =
@@ -20,7 +21,7 @@ export function resolveArtifact(m: ModuleManifest, platform: string, arch: strin
 
 /** Shipped manifests, validated at load. Add a module by adding a JSON file and listing it here. */
 export function loadManifests(): ModuleManifest[] {
-  const list = [ffmpeg, browser, hyperframes].map((raw) => ModuleManifest.parse(raw))
+  const list = [ffmpeg, ffprobe, browser, hyperframes].map((raw) => ModuleManifest.parse(raw))
   const ids = new Set<string>()
   for (const m of list) {
     if (ids.has(m.id)) throw new Error(`Duplicate module id: ${m.id}`)
