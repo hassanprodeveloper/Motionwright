@@ -1,5 +1,6 @@
 import type { MessageBlock, UserMessage } from '@shared/blocks'
 import type { ChatEvent } from '@shared/chat'
+import type { Version } from '@shared/version'
 import type { Agent } from '../agent/port'
 import type { GenerationStore } from '../generations/store'
 import type { RenderQueue } from '../render/queue'
@@ -13,6 +14,8 @@ export type ChatService = {
   cancel: (id: string) => void
   /** Re-runs the render that failed, was cancelled or was interrupted, without an agent turn. */
   retryRender: (id: string) => Promise<void>
+  /** Makes an older version current and moves the newer ones to the trash. Refused while busy. */
+  rollback: (id: string, to: string) => Promise<Version[]>
 }
 
 export type Deps = {

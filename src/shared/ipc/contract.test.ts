@@ -89,3 +89,16 @@ describe('render channels', () => {
     ).toBe(true)
   })
 })
+
+describe('version channels', () => {
+  const id = '3f2b8a1e-9c4d-4e7a-8b1f-0a2c4d6e8f10'
+  it('declares list, detail and rollback', () => {
+    for (const c of ['versions:list', 'versions:detail', 'versions:rollback'])
+      expect(Object.keys(ipcContract)).toContain(c)
+  })
+  it('accepts only real version ids for a roll back', () => {
+    expect(ipcContract['versions:rollback'].input.safeParse({ id, to: 'v1' }).success).toBe(true)
+    expect(ipcContract['versions:rollback'].input.safeParse({ id, to: '../x' }).success).toBe(false)
+    expect(ipcContract['versions:rollback'].input.safeParse({ id, to: 'v0' }).success).toBe(false)
+  })
+})

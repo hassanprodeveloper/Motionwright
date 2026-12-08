@@ -22,8 +22,10 @@ void app.whenReady().then(async () => {
   await store.load()
   const claude = createRealClaudeService(store)
   const { modules, machine } = createRealModules()
-  const { generations, chat } = await createRealChat(claude, createRealRenderer())
-  registerIpc(createHandlers({ claude, store, modules, machine, openTerminal, generations, chat }))
+  const { generations, chat, versions } = await createRealChat(claude, createRealRenderer())
+  registerIpc(
+    createHandlers({ claude, store, modules, machine, openTerminal, generations, chat, versions }),
+  )
   createMainWindow()
   void modules.recheckAll()
   void claude.recheck() // health check at every launch (ADR 0004)

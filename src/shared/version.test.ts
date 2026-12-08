@@ -2,7 +2,13 @@ import { describe, expect, it } from 'vitest'
 import { MessageBlock } from './blocks'
 import { Version } from './version'
 
-const base = { id: 'v2', number: 2, stage: 'draft', createdAt: 'now', draftFile: 'versions/v2/d.mp4' }
+const base = {
+  id: 'v2',
+  number: 2,
+  stage: 'draft',
+  createdAt: 'now',
+  draftFile: 'versions/v2/d.mp4',
+}
 
 describe('Version', () => {
   it('keeps the request that produced it, which is optional', () => {

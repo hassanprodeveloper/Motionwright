@@ -5,6 +5,7 @@ import { ChatEvent } from '../chat'
 import { DestinationId, Generation, Kind } from '../generation'
 import { MachineInfo, ModuleView } from '../modules'
 import { Settings } from '../settings'
+import { Version, VersionDetail, VersionId } from '../version'
 
 /**
  * Single source of truth for every IPC channel.
@@ -44,6 +45,16 @@ export const ipcContract = {
   'chat:cancel': { input: z.object({ id: z.uuid() }), output: z.void() },
   'render:cancel': { input: z.object({ id: z.uuid() }), output: z.void() },
   'render:retry': { input: z.object({ id: z.uuid() }), output: z.void() },
+  'versions:list': { input: z.object({ id: z.uuid() }), output: z.array(Version) },
+  'versions:detail': {
+    input: z.object({ id: z.uuid(), versionId: VersionId }),
+    output: VersionDetail,
+  },
+  /** Makes `to` current, moves newer versions to the trash and returns the versions that remain. */
+  'versions:rollback': {
+    input: z.object({ id: z.uuid(), to: VersionId }),
+    output: z.array(Version),
+  },
   'machine:info': { input: z.void(), output: MachineInfo },
   'modules:list': { input: z.void(), output: z.array(ModuleView) },
   'modules:install': { input: z.object({ id: z.string() }), output: ModuleView },

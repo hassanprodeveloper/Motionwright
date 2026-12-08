@@ -7,6 +7,7 @@ import { compositionText } from '../versions/composition-text'
 import { buildContext } from '../generations/context'
 import { createChatLog, errorBlock } from './log'
 import { createApply } from './apply'
+import { createRollback } from './rollback'
 import type { ChatService, Deps } from './types'
 import { describeUserMessage, requestOf, transcriptOf } from './prompt'
 import { startForm } from './start-form'
@@ -31,6 +32,12 @@ export function createChatService({
   const { add, patch, live, status } = createChatLog(store, emit)
   const applyUserMessage = createApply(store, add, patch)
   const builder = createBuilder({ generations: store, versions, queue, add, patch, live })
+  const rollback = createRollback({
+    store,
+    versions,
+    log: { add, patch },
+    isBusy: (id) => running.has(id) || queue.isBusy(id),
+  })
   const isPlanApproved = async (id: string): Promise<boolean> =>
     (await history(id)).some((b) => b.type === 'plan' && b.decision === 'approved')
 
@@ -140,6 +147,7 @@ export function createChatService({
       if (last) await runTurn(id, last.prompt, last.request)
     },
     retryRender,
+    rollback,
     cancel: (id) => {
       running.get(id)?.abort()
       builder.cancel(id)

@@ -2,6 +2,8 @@ import { cp, mkdir, readFile, readdir, rename, rm, writeFile } from 'node:fs/pro
 import { join } from 'node:path'
 import { GenerationSettings } from '@shared/generation'
 import { Version } from '@shared/version'
+import type { VersionDetail } from '@shared/version'
+import { readDetail } from './detail'
 import { moveVersionsToTrash } from './trash'
 
 export type VersionStore = {
@@ -16,6 +18,8 @@ export type VersionStore = {
   /** The current version is always the highest number. */
   current: (generationId: string) => Promise<Version | undefined>
   get: (generationId: string, versionId: string) => Promise<Version | undefined>
+  /** The settings snapshot and files of a version. Throws when the version does not exist. */
+  detail: (generationId: string, versionId: string) => Promise<VersionDetail>
   /**
    * Creates v1 as a draft, creates v(N+1) when the current version is final, or replaces a draft in place.
    * A finished version is never overwritten.
@@ -72,6 +76,10 @@ export function createVersionStore(folder: (generationId: string) => string): Ve
     list,
     current,
     get,
+    detail: async (g, v) => {
+      if (!(await get(g, v))) throw new Error(`Version ${v} does not exist.`)
+      return readDetail(dir(g, v))
+    },
     saveDraft: async ({ generationId: g, rendered, settings, brief, request }) => {
       const latest = await current(g)
       const existing = latest?.stage === 'draft' ? latest : undefined

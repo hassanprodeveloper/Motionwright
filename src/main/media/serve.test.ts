@@ -22,6 +22,21 @@ beforeEach(async () => {
 const get = (path: string, init?: RequestInit, host = GEN) =>
   serveMedia(root, new Request(`app-media://${host}/${path}`, init))
 
+describe('serveMedia and the trash', () => {
+  it('cannot reach a trashed version, by any path', async () => {
+    const trashed = join(root, GEN, '.trash', '2026-01-01T00-00-00-000Z', 'v2')
+    await mkdir(trashed, { recursive: true })
+    await writeFile(join(trashed, 'draft.mp4'), 'old')
+    for (const path of [
+      '.trash/2026-01-01T00-00-00-000Z/v2/draft.mp4',
+      'versions/../.trash/2026-01-01T00-00-00-000Z/v2/draft.mp4',
+      'versions/%2e%2e/.trash/2026-01-01T00-00-00-000Z/v2/draft.mp4',
+    ])
+      expect((await get(path)).status).toBe(404)
+    expect((await get('versions/v2/draft.mp4')).status).toBe(404)
+  })
+})
+
 describe('serveMedia', () => {
   it('serves a version video with its type and length', async () => {
     const r = await get('versions/v1/draft.mp4')

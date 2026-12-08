@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { GenerationSettings } from './generation'
 import { RenderStage } from './render'
 
 /** One saved result of a generation (ADR 0010). The highest number is the current version. */
@@ -14,3 +15,13 @@ export const Version = z.object({
   request: z.string().optional(),
 })
 export type Version = z.infer<typeof Version>
+
+export const VersionId = z.string().regex(/^v[1-9]\d*$/)
+
+/** What the version drawer shows besides the video: the settings it was made with and its files. */
+export const VersionDetail = z.object({
+  settings: GenerationSettings,
+  /** Paths relative to the version folder. */
+  files: z.array(z.string()),
+})
+export type VersionDetail = z.infer<typeof VersionDetail>

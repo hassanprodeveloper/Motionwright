@@ -24,13 +24,14 @@ export async function createRealChat(claude: ClaudeService, renderer: Renderer) 
   })
   const queue = createRenderQueue(renderer)
   app.on('will-quit', () => queue.cancelAll()) // no render process outlives the app
+  const versions = createVersionStore(generations.folder)
   const chat = createChatService({
-    versions: createVersionStore(generations.folder),
+    versions,
     queue,
     store: generations,
     agent,
     isReady: async () => (await claude.getStatus()).state === 'ready',
     emit: (event) => sendEvent('chat:event', event),
   })
-  return { generations, chat }
+  return { generations, chat, versions }
 }

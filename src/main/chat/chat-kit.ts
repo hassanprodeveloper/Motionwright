@@ -23,7 +23,8 @@ const plan: FakeStep = {
 }
 
 /** A chat service on fake agent and renderer: turn 1 shows a plan, every later turn builds a draft. */
-export async function makeChat(hang = false) {
+export async function makeChat() {
+  const state = { hang: false }
   const store = createGenerationStore(await mkdtemp(join(tmpdir(), 'mw-chat-kit-')))
   const versions = createVersionStore(store.folder)
   const id = (await store.create({ kind: 'video', destination: 'youtube-short', title: 'T' })).id
@@ -35,7 +36,7 @@ export async function makeChat(hang = false) {
       createFakeAgent(turns.length === 1 ? [plan] : [...build, { say: 'Done' }]).runTurn(t)
     ),
   }
-  const queue = createRenderQueue(createFakeRenderer(hang ? [{ hang: true }] : []))
+  const queue = createRenderQueue(createFakeRenderer(() => (state.hang ? [{ hang: true }] : [])))
   const chat = createChatService({
     store,
     agent,
@@ -61,5 +62,18 @@ export async function makeChat(hang = false) {
     await chat.send(id, { kind: 'plan-decision', planId: p?.id ?? '', decision: 'approved' })
     await decide('approved')
   }
-  return { store, versions, id, turns, events, chat, queue, blocks, decide, finishV1, lastResult }
+  return {
+    store,
+    versions,
+    id,
+    turns,
+    events,
+    chat,
+    queue,
+    state,
+    blocks,
+    decide,
+    finishV1,
+    lastResult,
+  }
 }

@@ -4,6 +4,7 @@ import type { GenerationStore } from '../../generations/store'
 import type { ClaudeService } from '../../claude/service'
 import type { ModuleService } from '../../modules/service'
 import type { SettingsStore } from '../../settings/store'
+import type { VersionStore } from '../../versions/store'
 import type { IpcHandlers } from '../register'
 import { appHandlers } from './app'
 import { chatHandlers } from './chat'
@@ -11,6 +12,7 @@ import { claudeHandlers } from './claude'
 import { generationHandlers } from './generations'
 import { moduleHandlers } from './modules'
 import { renderHandlers } from './render'
+import { versionHandlers } from './versions'
 
 type Services = {
   claude: ClaudeService
@@ -20,6 +22,7 @@ type Services = {
   openTerminal: () => void
   generations: GenerationStore
   chat: ChatService
+  versions: VersionStore
 }
 
 /** Compose per-domain handler groups here. TypeScript errors if a contract channel is missing. */
@@ -31,6 +34,7 @@ export const createHandlers = ({
   openTerminal,
   generations,
   chat,
+  versions,
 }: Services): IpcHandlers => ({
   ...appHandlers,
   ...claudeHandlers(claude, store, openTerminal),
@@ -38,4 +42,5 @@ export const createHandlers = ({
   ...generationHandlers(generations),
   ...chatHandlers(chat),
   ...renderHandlers(chat),
+  ...versionHandlers(versions, chat),
 })
