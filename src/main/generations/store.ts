@@ -34,6 +34,7 @@ export type GenerationStore = {
   readSettings: (id: string) => Promise<GenerationSettings>
   writeSettings: (id: string, settings: GenerationSettings) => Promise<void>
   readBrief: (id: string) => Promise<string>
+  writeBrief: (id: string, text: string) => Promise<void>
   appendDecision: (id: string, text: string) => Promise<void>
   readDecisions: (id: string) => Promise<string[]>
   appendFeedback: (id: string, text: string) => Promise<void>
@@ -126,6 +127,7 @@ export function createGenerationStore(
         JSON.stringify(GenerationSettings.parse(settings), null, 2),
       ),
     readBrief: (id) => readText(id, 'brief.md'),
+    writeBrief: (id, text) => writeFile(file(id, 'brief.md'), text),
     appendDecision: (id, text) => appendFile(file(id, 'decisions.md'), `- ${oneLine(text)}\n`),
     readDecisions: async (id) => lines(await readText(id, 'decisions.md')),
     appendFeedback: (id, text) => appendFile(file(id, 'feedback.md'), `- ${oneLine(text)}\n`),

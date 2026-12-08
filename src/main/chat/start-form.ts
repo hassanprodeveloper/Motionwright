@@ -1,6 +1,8 @@
 import type { BrandKit } from '@shared/brand'
 import type { FormField, MessageBlock } from '@shared/blocks'
 import type { GenerationSettings, Kind } from '@shared/generation'
+import type { DestinationPreset } from '@shared/presets/schema'
+import { questionFields } from '../presets/questions'
 import { listStyles } from '../knowledge'
 import {
   emptyChoices,
@@ -18,6 +20,8 @@ export const startForm = (
   choices: AudioChoices = emptyChoices,
   kits: readonly BrandKit[] = [],
   kind: Kind = 'video',
+  /** The generation's preset: its questions are appended after the common fields (spec 013). */
+  preset?: DestinationPreset,
 ): MessageBlock => ({
   type: 'form',
   id: START_FORM_ID,
@@ -48,6 +52,7 @@ export const startForm = (
       ],
     },
     ...(kind === 'video' ? soundFields(choices, kits) : []),
+    ...(preset ? questionFields(preset) : []),
   ],
 })
 
