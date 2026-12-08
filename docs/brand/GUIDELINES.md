@@ -109,3 +109,19 @@ Use SVG wherever possible. Use PNG only where SVG is not accepted.
 `source/` holds the generator. It needs Python 3 with `fonttools` and `uharfbuzz`, plus the Manrope variable font (SIL OFL) instanced at weight 700 as `fonts/Manrope-700.ttf` next to the scripts. Then run `make_kit.py`. Edit the palette or geometry constants in `build.py` and re-run to regenerate every SVG colourway. Running it from a clean copy reproduces the committed SVGs exactly.
 
 The PNG and ICO exports, the board slides (`board-spec.json`) and the test sheet were made with the render, presentation and preview scripts of the open-source [logo-design skill](https://github.com/kaankiziltug/logo-design-skill) (MIT). They are not produced by `make_kit.py`, so re-export them with those scripts after changing the artwork.
+
+## 10. App assets
+
+`docs/brand/source/make_app_assets.py` generates everything the app and its packaging need. It needs the `logo-design` skill scripts (`LOGO_SKILL_DIR=<path>`) and runs on macOS (`iconutil`, `sips`). Sources land in `kit/app-src/`; outputs are committed.
+
+| Asset                                           | Location                                    | Used by                     |
+| ----------------------------------------------- | ------------------------------------------- | --------------------------- |
+| `icon.icns`, `icon.ico`, `icon.png` (1024)      | `build/`                                    | electron-builder (app icon) |
+| `icon.png` (512)                                | `resources/`                                | window and dev dock icon    |
+| `trayTemplate[@2x].png`, `tray-win[@2x].png`    | `resources/`                                | menu bar and system tray    |
+| `installerSidebar.bmp`, `installerHeader.bmp`   | `build/`                                    | Windows NSIS installer      |
+| `background[@2x].png`                           | `build/`                                    | macOS DMG window            |
+| Lockups, symbol, `favicon.svg`                  | `src/renderer/src/assets/brand/`, `public/` | in-app brand mark, favicon  |
+| GitHub, Open Graph, README, LinkedIn, X banners | `kit/social/`                               | repo and social profiles    |
+
+Small sizes (64px and below) use the small-size cut. Not yet verified on real installers: DMG icon positions (about 150,190 and 390,190) and NSIS BMP rendering. electron-builder is not installed yet (slice 18).
