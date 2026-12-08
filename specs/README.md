@@ -22,3 +22,19 @@ Specs are the source of truth. Code follows the spec, never the reverse.
 | ID         | Feature | Status |
 | ---------- | ------- | ------ |
 | _none yet_ |         |        |
+
+## Skills mapped to the workflow (Matt Pocock, in `.claude/skills/`)
+
+| Stage                   | Skill                                                                           |
+| ----------------------- | ------------------------------------------------------------------------------- |
+| Stress-test an idea     | `/grill-me`, `/grill-with-docs`                                                 |
+| Domain language / ADRs  | `/domain-modeling` (writes `docs/GLOSSARY.md`)                                  |
+| Spec from conversation  | `/to-spec` (or fill `_templates/feature.md` by hand)                            |
+| Break spec into tickets | `/to-tickets`                                                                   |
+| Build                   | `/tdd`, `/implement-spec`, `/implement`                                         |
+| Bugs / review / PR      | `/diagnosing-bugs`, `/code-review`, `/pr`                                       |
+| Design / research       | `/codebase-design`, `/improve-codebase-architecture`, `/prototype`, `/research` |
+| Between sessions        | `/handoff` (short summary instead of carrying a long chat)                      |
+
+First time only: run `/setup-matt-pocock-skills` to choose the issue tracker (GitHub or local markdown) and triage labels.
+Pruned from the full pack on purpose (writing/teaching/exercise skills) to keep session context small. Re-add with `npx skills@latest add mattpocock/skills`.
