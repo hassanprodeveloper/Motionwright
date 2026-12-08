@@ -1,6 +1,7 @@
 import { existsSync } from 'node:fs'
 import { join } from 'node:path'
 import { app, BrowserWindow } from 'electron'
+import { createRealBrand, createRealBrandStore } from './brand/wire'
 import { createRealChat } from './chat/wire'
 import { createRealGallery } from './gallery/wire'
 import { createRealClaudeService, openTerminal } from './claude/wire'
@@ -27,6 +28,7 @@ void app.whenReady().then(async () => {
   const claude = createRealClaudeService(store)
   const { modules, machine } = createRealModules()
   const libraryStore = createRealLibraryStore()
+  const brandStore = createRealBrandStore()
   const speech = createRealSpeech()
   const { generations, chat, versions } = await createRealChat(
     claude,
@@ -40,6 +42,7 @@ void app.whenReady().then(async () => {
     generations,
     presetsReady: async () => (await speech.voice()) !== undefined,
   })
+  const brand = createRealBrand({ store: brandStore, generations })
   registerIpc(
     createHandlers({
       claude,
@@ -52,6 +55,7 @@ void app.whenReady().then(async () => {
       versions,
       gallery,
       library,
+      brand,
     }),
   )
   createMainWindow()
