@@ -1,9 +1,12 @@
 import { createReadStream } from 'node:fs'
 import { realpath, stat } from 'node:fs/promises'
-import { join, relative, sep } from 'node:path'
+import { extname, join, relative, sep } from 'node:path'
 import { Readable } from 'node:stream'
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
+/** The only types served, by extension. A new file type is one line here plus a test (ADR 0016). */
+const TYPES: Record<string, string> = { '.mp4': 'video/mp4', '.jpg': 'image/jpeg' }
+const typeOf = (file: string): string | undefined => TYPES[extname(file).toLowerCase()]
 const notFound = (): Response => new Response(null, { status: 404 })
 
 /** `bytes=a-b`, `bytes=a-` or `bytes=-n` against a file of `size` bytes. Undefined when invalid. */
@@ -18,14 +21,14 @@ export function parseRange(
   return start <= end ? { start, end } : undefined
 }
 
-/** Maps `app-media://<generationId>/versions/...mp4` to a real file inside that generation's versions folder. */
+/** Maps `app-media://<generationId>/versions/...` (.mp4 or .jpg) to a real file inside that generation's versions folder. */
 async function resolveFile(root: string, url: URL): Promise<string | undefined> {
   if (!UUID.test(url.hostname)) return undefined
   const segments = url.pathname.split('/').slice(1).map(decodeURIComponent)
   if (segments[0] !== 'versions' || segments.length < 2) return undefined
   if (segments.some((s) => s === '' || s === '.' || s === '..' || /[\\/\0]/.test(s)))
     return undefined
-  if (!segments.at(-1)?.toLowerCase().endsWith('.mp4')) return undefined
+  if (!typeOf(segments.at(-1) ?? '')) return undefined
   try {
     const base = await realpath(join(root, url.hostname.toLowerCase(), 'versions'))
     const file = await realpath(join(base, ...segments.slice(1)))
@@ -51,7 +54,7 @@ export async function serveMedia(root: string, request: Request): Promise<Respon
   }
   if (!file) return notFound()
   const { size } = await stat(file)
-  const headers = { 'content-type': 'video/mp4', 'accept-ranges': 'bytes' }
+  const headers = { 'content-type': typeOf(file) ?? 'video/mp4', 'accept-ranges': 'bytes' }
   const wanted = request.headers.get('range')
   const range = wanted ? parseRange(wanted, size) : { start: 0, end: size - 1 }
   if (!range)

@@ -1,10 +1,12 @@
 import { randomUUID } from 'node:crypto'
 import { appendFile, mkdir, readFile, readdir, writeFile } from 'node:fs/promises'
-import { join } from 'node:path'
+import { dirname, join } from 'node:path'
 import { z } from 'zod'
 import { MessageBlock } from '@shared/blocks'
+import { RenameInput } from '@shared/gallery'
 import { Generation, GenerationSettings } from '@shared/generation'
 import type { DestinationId, Kind } from '@shared/generation'
+import { createGenerationTrash } from './trash'
 
 const ChatEntry = z.discriminatedUnion('op', [
   z.object({ op: z.literal('add'), block: MessageBlock }),
@@ -20,6 +22,12 @@ export type GenerationStore = {
   create: (input: NewGeneration) => Promise<Generation>
   list: () => Promise<Generation[]>
   get: (id: string) => Promise<Generation | undefined>
+  /** Changes the title (trimmed, 1 to 80 characters). */
+  rename: (id: string, title: string) => Promise<Generation>
+  /** Moves the whole folder to the trash and returns the trash id. */
+  moveToTrash: (id: string) => Promise<string>
+  /** Brings a trashed generation back. */
+  restoreFromTrash: (trashId: string) => Promise<Generation>
   saveSessionId: (id: string, sessionId: string | undefined) => Promise<void>
   readSettings: (id: string) => Promise<GenerationSettings>
   writeSettings: (id: string, settings: GenerationSettings) => Promise<void>
@@ -39,7 +47,10 @@ const lines = (text: string): string[] =>
     .map((l) => l.slice(2))
 
 /** Per-generation state files (ADR 0011): the agent's memory lives here, not only in the CLI session. */
-export function createGenerationStore(root: string): GenerationStore {
+export function createGenerationStore(
+  root: string,
+  trashRoot: string = join(dirname(root), 'trash'),
+): GenerationStore {
   const dir = (id: string): string => join(root, id)
   const file = (id: string, name: string): string => join(dir(id), name)
   const readText = (id: string, name: string): Promise<string> => readFile(file(id, name), 'utf8')
@@ -54,6 +65,8 @@ export function createGenerationStore(root: string): GenerationStore {
 
   const write = (g: Generation): Promise<void> =>
     writeFile(file(g.id, 'generation.json'), JSON.stringify(g, null, 2))
+
+  const trash = createGenerationTrash(root, trashRoot)
 
   return {
     folder: dir,
@@ -83,6 +96,20 @@ export function createGenerationStore(root: string): GenerationStore {
       return all
         .filter((g): g is Generation => g !== undefined)
         .sort((a, b) => b.createdAt.localeCompare(a.createdAt) || b.id.localeCompare(a.id))
+    },
+    rename: async (id, title) => {
+      const g = await get(id)
+      if (!g) throw new Error('This generation does not exist.')
+      const renamed = { ...g, title: RenameInput.shape.title.parse(title) }
+      await write(renamed)
+      return renamed
+    },
+    moveToTrash: trash.move,
+    restoreFromTrash: async (trashId) => {
+      const id = await trash.restore(trashId)
+      const g = await get(id)
+      if (!g) throw new Error('The restored generation is unreadable.')
+      return g
     },
     saveSessionId: async (id, sessionId) => {
       const g = await get(id)

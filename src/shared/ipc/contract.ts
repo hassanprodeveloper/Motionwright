@@ -3,6 +3,7 @@ import { ClaudeStatus } from '../claude'
 import { MessageBlock, UserMessage } from '../blocks'
 import { ChatEvent } from '../chat'
 import { DestinationId, Generation, Kind } from '../generation'
+import { GalleryItem, RenameInput, TrashId } from '../gallery'
 import { MachineInfo, ModuleView } from '../modules'
 import { Settings } from '../settings'
 import { Version, VersionDetail, VersionId } from '../version'
@@ -55,6 +56,16 @@ export const ipcContract = {
     input: z.object({ id: z.uuid(), to: VersionId }),
     output: z.array(Version),
   },
+  'gallery:list': { input: z.object({}), output: z.array(GalleryItem) },
+  'gallery:rename': { input: RenameInput, output: GalleryItem },
+  /** Opens a save dialog in main; `saved` is false when the user cancels. */
+  'gallery:export': {
+    input: z.object({ id: z.uuid(), versionId: VersionId.optional() }),
+    output: z.object({ saved: z.boolean() }),
+  },
+  /** Moves the generation to the trash. Throws while a turn or render runs. */
+  'gallery:delete': { input: z.object({ id: z.uuid() }), output: z.object({ trashId: TrashId }) },
+  'gallery:restore': { input: z.object({ trashId: TrashId }), output: GalleryItem },
   'machine:info': { input: z.void(), output: MachineInfo },
   'modules:list': { input: z.void(), output: z.array(ModuleView) },
   'modules:install': { input: z.object({ id: z.string() }), output: ModuleView },

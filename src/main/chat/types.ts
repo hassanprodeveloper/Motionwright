@@ -12,6 +12,8 @@ export type ChatService = {
   send: (id: string, message: UserMessage) => Promise<void>
   retry: (id: string) => Promise<void>
   cancel: (id: string) => void
+  /** True while an agent turn or a render runs for this generation. */
+  isBusy: (id: string) => boolean
   /** Re-runs the render that failed, was cancelled or was interrupted, without an agent turn. */
   retryRender: (id: string) => Promise<void>
   /** Makes an older version current and moves the newer ones to the trash. Refused while busy. */

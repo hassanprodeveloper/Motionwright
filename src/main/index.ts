@@ -2,6 +2,7 @@ import { existsSync } from 'node:fs'
 import { join } from 'node:path'
 import { app, BrowserWindow } from 'electron'
 import { createRealChat } from './chat/wire'
+import { createRealGallery } from './gallery/wire'
 import { createRealClaudeService, openTerminal } from './claude/wire'
 import { createHandlers } from './ipc/handlers'
 import { registerIpc } from './ipc/register'
@@ -23,8 +24,19 @@ void app.whenReady().then(async () => {
   const claude = createRealClaudeService(store)
   const { modules, machine } = createRealModules()
   const { generations, chat, versions } = await createRealChat(claude, createRealRenderer())
+  const gallery = createRealGallery({ generations, versions, chat })
   registerIpc(
-    createHandlers({ claude, store, modules, machine, openTerminal, generations, chat, versions }),
+    createHandlers({
+      claude,
+      store,
+      modules,
+      machine,
+      openTerminal,
+      generations,
+      chat,
+      versions,
+      gallery,
+    }),
   )
   createMainWindow()
   void modules.recheckAll()

@@ -46,3 +46,10 @@ Each entry: what was decided, why, and how to change it. Owner reviews and may o
 - Kokoro narration runs as a **separately downloaded program/runtime** (Python sidecar started as a subprocess), and espeak-ng is a **separate downloaded GPL program** it calls, exactly the ADR 0015 pattern for ffmpeg. The app never links or bundles GPL code, so the app licence is unaffected. Download-only, with version and sha256 pinned in the manifest, plus a short ADR (0017) written by the slice 8 builder.
 - Transcription: faster-whisper in the same Python runtime. If an Intel Mac wheel is unavailable, fall back to captions from the narration script's own timing (no transcription needed for generated narration) and say so in the spec.
 - Tasks 16-17 are therefore unblocked, under these conditions.
+## Slice 6 outcome (needs owner confirmation)
+
+- `GalleryItem` also carries `dependents` (names, empty today) so the delete dialog needs no sixth channel.
+- `gallery:list` waits for missing thumbnails (one ffmpeg at a time, only the first time); a thumbnail is remade when the video is newer.
+- CSP gained `img-src app-media:` (thumbnails); media server now serves `.jpg` as well as `.mp4`.
+- Added `ChatService.isBusy` (same check roll back uses) for the delete refusal.
+- Export from the native save dialog was unit-tested only (not driven in the real app).
