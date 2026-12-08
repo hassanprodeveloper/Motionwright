@@ -54,10 +54,13 @@ export function isBlockedAddress(address: string): boolean {
   return blocked.check(plain, family === 4 ? 'ipv4' : 'ipv6')
 }
 
+/** Test seam only: lets a test talk to a local server. The app never sets it. */
+export type Relax = { anyPort?: boolean; allowPrivate?: boolean }
+
 export type UrlCheck = { ok: true; url: URL } | { ok: false; error: string }
 
 /** Only http(s) on ports 80 and 443, with no credentials. */
-export function checkUrl(raw: string): UrlCheck {
+export function checkUrl(raw: string, relax?: Relax): UrlCheck {
   let url: URL
   try {
     url = new URL(raw.trim())
@@ -69,7 +72,7 @@ export function checkUrl(raw: string): UrlCheck {
   if (!url.hostname) return { ok: false, error: 'That is not a valid web address.' }
   if (url.username || url.password)
     return { ok: false, error: 'Addresses with a user name or password are not read.' }
-  if (url.port && url.port !== '80' && url.port !== '443')
+  if (!relax?.anyPort && url.port && url.port !== '80' && url.port !== '443')
     return { ok: false, error: 'Only the standard web ports are read.' }
   return { ok: true, url }
 }
@@ -81,7 +84,11 @@ export type ResolveCheck = ({ ok: true } & Resolved) | { ok: false; error: strin
 const PRIVATE = 'That address points to a private or local network, so it is not read.'
 
 /** Looks the host up once and checks every address; the request must connect to the returned one. */
-export async function resolveChecked(url: URL, resolve: Resolver): Promise<ResolveCheck> {
+export async function resolveChecked(
+  url: URL,
+  resolve: Resolver,
+  relax?: Relax,
+): Promise<ResolveCheck> {
   const host = url.hostname.replace(/^\[|\]$/g, '')
   const literal = isIP(host)
   let found: { address: string; family: number }[]
@@ -94,7 +101,8 @@ export async function resolveChecked(url: URL, resolve: Resolver): Promise<Resol
     }
   const first = found[0]
   if (!first) return { ok: false, error: 'That address could not be found.' }
-  if (found.some((f) => isBlockedAddress(f.address))) return { ok: false, error: PRIVATE }
+  if (!relax?.allowPrivate && found.some((f) => isBlockedAddress(f.address)))
+    return { ok: false, error: PRIVATE }
   return { ok: true, address: first.address, family: isIP(first.address) === 6 ? 6 : 4 }
 }
 
@@ -108,13 +116,13 @@ export type Followed<T> = { ok: true; value: T; finalUrl: string } | { ok: false
 /** Runs `hop` for the url and for each redirect, up to 3, applying the whole guard before each hop. */
 export async function followGuarded<T>(
   start: string,
-  io: { resolve: Resolver; hop: (url: URL, at: Resolved) => Promise<Hop<T>> },
+  io: { resolve: Resolver; hop: (url: URL, at: Resolved) => Promise<Hop<T>>; relax?: Relax },
 ): Promise<Followed<T>> {
   let next = start
   for (let hops = 0; hops <= MAX_REDIRECTS; hops++) {
-    const checked = checkUrl(next)
+    const checked = checkUrl(next, io.relax)
     if (!checked.ok) return checked
-    const at = await resolveChecked(checked.url, io.resolve)
+    const at = await resolveChecked(checked.url, io.resolve, io.relax)
     if (!at.ok) return at
     const result = await io.hop(checked.url, at)
     if (result.kind === 'done') return { ok: true, value: result.value, finalUrl: checked.url.href }

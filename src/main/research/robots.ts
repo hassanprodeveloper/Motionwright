@@ -3,6 +3,7 @@ import robotsParser from 'robots-parser'
 /** What the adapter returns for `<origin>/robots.txt`: a status and body, or an error text. */
 export type RobotsFetch = (
   url: string,
+  signal?: AbortSignal,
 ) => Promise<{ status: number; body: string } | { error: string }>
 
 export type RobotsCheck = { ok: true } | { ok: false; error: string }
@@ -22,9 +23,9 @@ export function createRobots({
 }) {
   const hosts = new Map<string, Promise<Rules>>()
 
-  const load = async (origin: string): Promise<Rules> => {
+  const load = async (origin: string, signal?: AbortSignal): Promise<Rules> => {
     const url = `${origin}/robots.txt`
-    const got = await fetchRobots(url)
+    const got = await fetchRobots(url, signal)
     if ('error' in got) return 'refuse'
     if (got.status >= 500) return 'refuse'
     if (got.status >= 400) return { isAllowed: () => true }
@@ -33,10 +34,11 @@ export function createRobots({
   }
 
   return {
-    check: async (url: URL): Promise<RobotsCheck> => {
-      const pending = hosts.get(url.origin) ?? load(url.origin)
+    check: async (url: URL, signal?: AbortSignal): Promise<RobotsCheck> => {
+      const pending = hosts.get(url.origin) ?? load(url.origin, signal)
       hosts.set(url.origin, pending)
       const rules = await pending
+      if (rules === 'refuse' && signal?.aborted) hosts.delete(url.origin) // a cancel is not the site's answer
       if (rules === 'refuse')
         return {
           ok: false,
