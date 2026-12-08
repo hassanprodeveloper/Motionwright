@@ -5,12 +5,16 @@ import { Heading } from '@astryxdesign/core/Heading'
 import { Stack } from '@astryxdesign/core/Stack'
 import { Text } from '@astryxdesign/core/Text'
 import { TextArea } from '@astryxdesign/core/TextArea'
+import { canvasOf } from '@shared/canvas'
 import { DESTINATIONS } from '@shared/generation'
 import type { Generation } from '@shared/generation'
 import { invoke } from '../lib/ipc'
 import { kindLabel } from '../lib/start-view'
 import { useChat } from '../lib/use-chat'
+import { useVersions } from '../lib/use-versions'
+import { versionRows, versionsKey } from '../lib/versions-view'
 import { BlockView } from './blocks/BlockView'
+import { VersionDrawer } from './VersionDrawer'
 
 type Props = {
   id: string
@@ -22,6 +26,9 @@ export function ChatPage({ id, onBack, onNavigate }: Props) {
   const chat = useChat(id)
   const [generation, setGeneration] = useState<Generation | null>(null)
   const [draft, setDraft] = useState('')
+  const [isDrawerOpen, setDrawerOpen] = useState(false)
+  const versions = useVersions(id, versionsKey(chat.blocks))
+  const currentId = versionRows(versions.versions)[0]?.id
   useEffect(() => {
     void invoke('generations:get', { id }).then(setGeneration)
   }, [id])
@@ -33,6 +40,7 @@ export function ChatPage({ id, onBack, onNavigate }: Props) {
     void chat.send({ kind: 'text', text })
   }
   const destination = DESTINATIONS.find((d) => d.id === generation?.destination)
+  const canvas = (generation && canvasOf(generation.destination)) || { width: 1920, height: 1080 }
 
   return (
     <Stack gap={4}>
@@ -41,6 +49,9 @@ export function ChatPage({ id, onBack, onNavigate }: Props) {
         <Heading level={2}>{generation?.title ?? ''}</Heading>
         {generation && <Badge label={kindLabel(generation.kind)} />}
         {destination && <Badge label={destination.label} />}
+        {currentId && (
+          <Button label={`${currentId} · Versions`} size="sm" onClick={() => setDrawerOpen(true)} />
+        )}
       </Stack>
       <Stack gap={3}>
         {chat.blocks.map((b) => (
@@ -48,6 +59,7 @@ export function ChatPage({ id, onBack, onNavigate }: Props) {
             key={b.id}
             block={b}
             generationId={id}
+            currentVersionId={currentId}
             send={(m) => void chat.send(m)}
             retry={chat.retry}
             cancelRender={chat.cancelRender}
@@ -69,6 +81,15 @@ export function ChatPage({ id, onBack, onNavigate }: Props) {
           {chat.status === 'thinking' && <Button label="Cancel" onClick={chat.cancel} />}
         </Stack>
       </Stack>
+      <VersionDrawer
+        isOpen={isDrawerOpen}
+        onOpenChange={setDrawerOpen}
+        generationId={id}
+        versions={versions.versions}
+        aspectRatio={`${canvas.width} / ${canvas.height}`}
+        onRollback={versions.rollback}
+        loadDetail={versions.detail}
+      />
     </Stack>
   )
 }

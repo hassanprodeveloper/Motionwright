@@ -10,26 +10,29 @@ import { mediaUrl, resultView } from '../../lib/build-view'
 type Props = {
   block: Extract<MessageBlock, { type: 'result' }>
   generationId: string
+  currentVersionId?: string
   onDecide: (decision: 'approved' | 'changes-requested', note?: string) => void
 }
 
-export function ResultBlock({ block, generationId, onDecide }: Props) {
-  const view = resultView(block)
+export function ResultBlock({ block, generationId, currentVersionId, onDecide }: Props) {
+  const view = resultView(block, currentVersionId)
   const [note, setNote] = useState('')
   const [isAsking, setAsking] = useState(false)
   return (
     <Card>
       <Stack gap={3}>
         <Text weight="medium">{view.title}</Text>
-        <video
-          controls
-          preload="metadata"
-          src={mediaUrl(generationId, block.file)}
-          aria-label={view.title}
-          style={{ width: '100%', maxHeight: '70vh', aspectRatio: view.aspectRatio }}
-        />
+        {!view.isRemoved && (
+          <video
+            controls
+            preload="metadata"
+            src={mediaUrl(generationId, block.file)}
+            aria-label={view.title}
+            style={{ width: '100%', maxHeight: '70vh', aspectRatio: view.aspectRatio }}
+          />
+        )}
         {view.note && <Text type="supporting">{view.note}</Text>}
-        {view.needsDecision &&
+        {(view.needsDecision || view.canRequestChanges) &&
           (isAsking ? (
             <Stack gap={2}>
               <TextArea label="What should change?" value={note} onChange={setNote} />
@@ -41,7 +44,9 @@ export function ResultBlock({ block, generationId, onDecide }: Props) {
             </Stack>
           ) : (
             <Stack direction="horizontal" gap={2}>
-              <Button label="Approve" variant="primary" onClick={() => onDecide('approved')} />
+              {view.needsDecision && (
+                <Button label="Approve" variant="primary" onClick={() => onDecide('approved')} />
+              )}
               <Button label="Request changes" onClick={() => setAsking(true)} />
             </Stack>
           ))}

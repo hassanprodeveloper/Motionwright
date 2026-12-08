@@ -109,4 +109,25 @@ describe('resultView', () => {
       needsDecision: false,
     })
   })
+  it('a removed version shows the roll back note and offers nothing', () => {
+    expect(resultView(result({ removed: true }))).toMatchObject({
+      isRemoved: true,
+      needsDecision: false,
+      canRequestChanges: false,
+      note: 'Removed by roll back',
+    })
+  })
+  it('the current final can be changed again, an older or decided one cannot', () => {
+    const final = result({ stage: 'final', versionId: 'v2', file: 'versions/v2/output.mp4' })
+    expect(resultView(final, 'v2').canRequestChanges).toBe(true)
+    expect(resultView(final, 'v3').canRequestChanges).toBe(false)
+    expect(resultView({ ...final, decision: 'changes-requested' }, 'v2').canRequestChanges).toBe(
+      false,
+    )
+    expect(resultView(final).canRequestChanges).toBe(false)
+  })
+  it('a draft of an older version needs no decision', () => {
+    expect(resultView(result({ versionId: 'v1' }), 'v2').needsDecision).toBe(false)
+    expect(resultView(result({ versionId: 'v2' }), 'v2').needsDecision).toBe(true)
+  })
 })

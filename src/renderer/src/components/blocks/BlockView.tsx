@@ -12,6 +12,7 @@ import { ResultBlock } from './ResultBlock'
 type Props = {
   block: MessageBlock
   generationId: string
+  currentVersionId?: string
   send: (message: UserMessage) => void
   retry: () => void
   cancelRender: () => void
@@ -22,6 +23,7 @@ type Props = {
 export function BlockView({
   block,
   generationId,
+  currentVersionId,
   send,
   retry,
   cancelRender,
@@ -65,10 +67,17 @@ export function BlockView({
         <ResultBlock
           block={block}
           generationId={generationId}
+          currentVersionId={currentVersionId}
           onDecide={(decision, note) =>
             send({ kind: 'result-decision', resultId: block.id, decision, note })
           }
         />
+      )
+    case 'version-note':
+      return (
+        <Card variant="muted">
+          <Text type="supporting">{block.text}</Text>
+        </Card>
       )
     case 'navigation':
       return <Button label={block.label} onClick={() => onNavigate(block.target)} />
