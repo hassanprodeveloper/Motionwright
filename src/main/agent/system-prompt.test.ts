@@ -54,3 +54,29 @@ describe('system prompt', () => {
     expect(SYSTEM_PROMPT).not.toMatch(/changing it is not available/i)
   })
 })
+
+describe('system prompt: sound', () => {
+  it('teaches the audio tools, the soundtrack element and the caption data', () => {
+    expect(SYSTEM_PROMPT).toContain('make_voiceover')
+    expect(SYSTEM_PROMPT).toContain('make_music')
+    expect(SYSTEM_PROMPT).toContain('audio/soundtrack.wav')
+    expect(SYSTEM_PROMPT).toContain('audio/captions-data.js')
+    expect(SYSTEM_PROMPT).toContain('window.CAPTIONS')
+  })
+  it('orders the work: narration first, scenes from its sentence times, then music', () => {
+    const voice = SYSTEM_PROMPT.indexOf('call make_voiceover')
+    const music = SYSTEM_PROMPT.indexOf('call make_music')
+    expect(voice).toBeGreaterThan(-1)
+    expect(music).toBeGreaterThan(voice)
+    expect(SYSTEM_PROMPT).toMatch(/sentence times/i)
+  })
+  it('never leaves the user stuck: it offers the library panel and No voiceover', () => {
+    expect(SYSTEM_PROMPT).toMatch(/open_panel/)
+    expect(SYSTEM_PROMPT).toMatch(/No voiceover/)
+    expect(SYSTEM_PROMPT).toMatch(/narration recording/i)
+  })
+  it('still allows no other external files than the sound files', () => {
+    expect(SYSTEM_PROMPT).toMatch(/no other external files/i)
+    expect(SYSTEM_PROMPT).not.toMatch(/use no other external files; use system fonts\./)
+  })
+})
