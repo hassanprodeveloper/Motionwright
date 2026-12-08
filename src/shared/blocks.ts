@@ -1,5 +1,7 @@
 import { z } from 'zod'
+import { Checks } from './checks'
 import { RenderStage } from './render'
+import { Swatch } from './style'
 
 const id = z.string().min(1)
 
@@ -20,7 +22,17 @@ export const FormField = z.discriminatedUnion('kind', [
     kind: z.literal('select'),
     name: id,
     label: z.string(),
-    options: z.array(z.object({ value: z.string(), label: z.string() })).min(1),
+    options: z
+      .array(
+        z.object({
+          value: z.string(),
+          label: z.string(),
+          /** Shown under the label; the style picker uses these two to preview a style. */
+          description: z.string().optional(),
+          swatch: Swatch.optional(),
+        }),
+      )
+      .min(1),
   }),
   z.object({ kind: z.literal('toggle'), name: id, label: z.string() }),
 ])
@@ -83,6 +95,8 @@ export const MessageBlock = z.discriminatedUnion('type', [
     decision: z.enum(['approved', 'changes-requested']).optional(),
     /** True when a roll back removed this version (ADR 0010). */
     removed: z.boolean().optional(),
+    /** What the design guards found before this draft was rendered (spec 007). */
+    checks: Checks.optional(),
   }),
   z.object({ type: z.literal('version-note'), id, text: z.string() }),
   z.object({ type: z.literal('error'), id, message: z.string(), canRetry: z.boolean() }),

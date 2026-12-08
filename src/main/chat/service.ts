@@ -17,6 +17,7 @@ export function createChatService({
   emit,
   versions,
   queue,
+  guards,
 }: Deps): ChatService {
   const running = new Map<string, AbortController>()
   const opening = new Map<string, Promise<MessageBlock[]>>()
@@ -29,7 +30,7 @@ export function createChatService({
 
   const { add, patch, live, status } = createChatLog(store, emit)
   const applyUserMessage = createApply(store, add, patch)
-  const builder = createBuilder({ generations: store, versions, queue, add, patch, live })
+  const builder = createBuilder({ generations: store, versions, queue, guards, add, patch, live })
   const isBusy = (id: string): boolean => running.has(id) || queue.isBusy(id)
   const rollback = createRollback({ store, versions, log: { add, patch }, isBusy })
   const isPlanApproved = async (id: string): Promise<boolean> =>

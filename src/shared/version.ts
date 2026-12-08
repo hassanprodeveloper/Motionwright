@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { Checks } from './checks'
 import { GenerationSettings } from './generation'
 import { RenderStage } from './render'
 
@@ -13,6 +14,8 @@ export const Version = z.object({
   outputFile: z.string().optional(),
   /** The user's request (one line) that produced this version. Absent for the first build. */
   request: z.string().optional(),
+  /** The design guards' summary for this version. */
+  checks: Checks.optional(),
 })
 export type Version = z.infer<typeof Version>
 

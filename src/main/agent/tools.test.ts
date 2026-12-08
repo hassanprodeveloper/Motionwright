@@ -19,6 +19,20 @@ beforeEach(async () => {
   host = createToolHost({ generationId: id, store, emit: async (b) => void blocks.push(b) })
 })
 
+describe('tool host: style', () => {
+  it('update_settings accepts a known style id and clearing it, and rejects an unknown id', async () => {
+    expect((await host.call('update_settings', { patch: { style: 'clean-motion' } })).ok).toBe(true)
+    expect((await store.readSettings(id)).style).toBe('clean-motion')
+    expect((await host.call('update_settings', { patch: { style: null } })).ok).toBe(true)
+    const bad = await host.call('update_settings', { patch: { style: 'made-up' } })
+    expect(bad).toMatchObject({
+      ok: false,
+      error: expect.stringMatching(/unknown style.*clean-motion/i),
+    })
+    expect((await store.readSettings(id)).style).toBeNull()
+  })
+})
+
 describe('tool host', () => {
   it('show_form emits a form block', async () => {
     const r = await host.call('show_form', {

@@ -4,7 +4,9 @@ import { join } from 'node:path'
 import type { MessageBlock } from '@shared/blocks'
 import { canvasOf } from '@shared/canvas'
 import type { RenderStage } from '@shared/render'
+import type { Checks } from '@shared/checks'
 import type { GenerationStore } from '../generations/store'
+import type { DesignGuard } from '../guard/port'
 import type { RenderQueue } from '../render/queue'
 import type { VersionStore } from '../versions/store'
 
@@ -12,6 +14,8 @@ export type BuildDeps = {
   generations: GenerationStore
   versions: VersionStore
   queue: RenderQueue
+  /** Checks run before each draft render (spec 007). Without guards nothing is checked. */
+  guards?: readonly DesignGuard[]
   /** Adds a block to the chat and saves it. */
   add: (id: string, block: MessageBlock) => Promise<void>
   /** Changes a block and saves the change. */
@@ -35,6 +39,8 @@ export async function runRender(
   stage: RenderStage,
   /** The user's request that this draft answers; recorded on the version (ADR 0010). */
   request?: string,
+  /** What the design guards found before this draft; saved on the version and shown with the result. */
+  checks?: Checks,
 ): Promise<RunOutcome> {
   const { generations, versions, queue } = deps
   const blockId = randomUUID()
@@ -72,6 +78,7 @@ export async function runRender(
             settings: await generations.readSettings(id),
             brief: await generations.readBrief(id),
             request,
+            checks,
           })
         : await versions.saveFinal({ generationId: id, rendered: outcome.outFile })
     await versions.cleanTemp(id, jobId)
@@ -87,6 +94,7 @@ export async function runRender(
       versionId: version.id,
       file: stage === 'draft' ? version.draftFile : (version.outputFile ?? version.draftFile),
       ...canvas,
+      ...(version.checks ? { checks: version.checks } : {}),
     })
     return { state: 'done', versionId: version.id }
   } catch (error) {

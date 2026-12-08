@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { agentTools } from '@shared/agent-tools'
 import { MAX_VIDEO_SECONDS } from '@shared/canvas'
 import { SYSTEM_PROMPT } from './system-prompt'
 
@@ -26,6 +27,22 @@ describe('system prompt', () => {
   })
   it('states the length cap from the shared constant', () => {
     expect(SYSTEM_PROMPT).toContain(`${MAX_VIDEO_SECONDS} seconds`)
+  })
+  it('explains the style guide and the pre-render checks, and adds no tool', async () => {
+    expect(SYSTEM_PROMPT).toMatch(/style guide/i)
+    expect(SYSTEM_PROMPT).toMatch(/checked before/i)
+    expect(SYSTEM_PROMPT).toMatch(/one fix/i)
+    expect(Object.keys(agentTools)).toEqual([
+      'show_form',
+      'show_choices',
+      'show_plan',
+      'open_panel',
+      'update_settings',
+      'record_decision',
+      'record_feedback',
+      'write_files',
+      'render',
+    ])
   })
   it('explains the edit rules: continue from the current version, complete files, no rebuild, one line', () => {
     expect(SYSTEM_PROMPT).toMatch(/current version/i)

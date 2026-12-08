@@ -53,3 +53,10 @@ Each entry: what was decided, why, and how to change it. Owner reviews and may o
 - CSP gained `img-src app-media:` (thumbnails); media server now serves `.jpg` as well as `.mp4`.
 - Added `ChatService.isBusy` (same check roll back uses) for the delete refusal.
 - Export from the native save dialog was unit-tested only (not driven in the real app).
+
+## Slice 7 outcome (needs owner confirmation)
+
+- Style packs are bundled into the main process with `import.meta.glob` (no packaging step); guides are capped by truncation at 3000 chars.
+- Severities: text under 1.5% of canvas height and contrast under 3 are errors; small text under 2.5%, extra fonts, emoji icons and purple-to-blue gradients are warnings. Only errors trigger the one fix pass, tracked per agent turn.
+- The start form drops an unknown style id instead of failing. The final result block reuses the draft checks. Real check: structural lint fix pass not seen alone; craft errors were seen to pass through (errors kept, render went ahead, checks saved on version.json).
+- Licences: iart-ai/motion-skills reports MIT but unaudited; stickman-video-director has no single official repo (ADR 0005 note).

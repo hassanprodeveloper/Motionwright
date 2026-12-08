@@ -1,0 +1,8 @@
+{
+  "id": "stickman",
+  "name": "Stickman",
+  "description": "Hand-drawn line figures on a plain page, ideal for explaining ideas.",
+  "swatch": ["#fbfaf6", "#1d1d1f", "#3b82c4"],
+  "licence": "Original text, written for Motionwright",
+  "source": "Motionwright"
+}

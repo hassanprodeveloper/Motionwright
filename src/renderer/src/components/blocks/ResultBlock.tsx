@@ -6,6 +6,7 @@ import { Text } from '@astryxdesign/core/Text'
 import { TextArea } from '@astryxdesign/core/TextArea'
 import type { MessageBlock } from '@shared/blocks'
 import { mediaUrl, resultView } from '../../lib/build-view'
+import { ChecksSummary } from './ChecksSummary'
 
 type Props = {
   block: Extract<MessageBlock, { type: 'result' }>
@@ -32,6 +33,7 @@ export function ResultBlock({ block, generationId, currentVersionId, onDecide }:
           />
         )}
         {view.note && <Text type="supporting">{view.note}</Text>}
+        {block.checks && !view.isRemoved && <ChecksSummary checks={block.checks} />}
         {(view.needsDecision || view.canRequestChanges) &&
           (isAsking ? (
             <Stack gap={2}>

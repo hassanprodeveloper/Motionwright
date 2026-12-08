@@ -5,6 +5,7 @@ import { createMcpBridge } from '../agent/mcp-server'
 import { sendEvent } from '../claude/wire'
 import type { ClaudeService } from '../claude/service'
 import { createGenerationStore } from '../generations/store'
+import { createRealGuards } from '../guard/wire'
 import type { Renderer } from '../render/port'
 import { createRenderQueue } from '../render/queue'
 import { createVersionStore } from '../versions/store'
@@ -28,6 +29,7 @@ export async function createRealChat(claude: ClaudeService, renderer: Renderer) 
   const chat = createChatService({
     versions,
     queue,
+    guards: createRealGuards(),
     store: generations,
     agent,
     isReady: async () => (await claude.getStatus()).state === 'ready',

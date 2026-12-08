@@ -1,6 +1,7 @@
 import type { Generation } from '@shared/generation'
 import { canvasOf } from '@shared/canvas'
 import { buildContext } from '../generations/context'
+import { styleGuide } from '../knowledge'
 import type { GenerationStore } from '../generations/store'
 import { compositionText } from '../versions/composition-text'
 import type { VersionStore } from '../versions/store'
@@ -17,9 +18,11 @@ export async function turnContext(
 ): Promise<string> {
   const id = generation.id
   const all = await versions.list(id)
+  const settings = await store.readSettings(id)
   return buildContext({
     generation,
-    settings: await store.readSettings(id),
+    settings,
+    styleGuide: settings.style ? styleGuide(settings.style) : undefined,
     brief: await store.readBrief(id),
     decisions: await store.readDecisions(id),
     feedback: await store.readFeedback(id),
