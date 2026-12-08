@@ -11,16 +11,18 @@ import { GalleryPage } from './GalleryPage'
 import { HomePage } from './HomePage'
 import { LibraryPage } from './LibraryPage'
 import { SetupPage } from './SetupPage'
+import { StoragePage } from './StoragePage'
 import { BrandPage } from './BrandPage'
 import { BrandMark } from './BrandMark'
 import { StatusIndicator } from './StatusIndicator'
 
-export type Page = 'home' | 'gallery' | 'library' | 'brand' | 'settings' | 'setup'
+export type Page = 'home' | 'gallery' | 'library' | 'brand' | 'storage' | 'settings' | 'setup'
 const pages: { id: Page; label: string }[] = [
   { id: 'home', label: 'Home' },
   { id: 'gallery', label: 'Gallery' },
   { id: 'library', label: 'Library' },
   { id: 'brand', label: 'Brand kits' },
+  { id: 'storage', label: 'Storage' },
   { id: 'setup', label: 'Setup' },
   { id: 'settings', label: 'Settings' },
 ]
@@ -83,13 +85,15 @@ export function Shell({
             onNavigate={() => onNavigate('brand')}
           />
         ) : page === 'home' ? (
-          <HomePage onOpen={onOpen} />
+          <HomePage onOpen={onOpen} onOpenStorage={() => onNavigate('storage')} />
         ) : page === 'gallery' ? (
           <GalleryPage onOpenChat={onOpen} />
         ) : page === 'library' ? (
           <LibraryPage />
         ) : page === 'brand' ? (
           <BrandPage />
+        ) : page === 'storage' ? (
+          <StoragePage />
         ) : page === 'setup' ? (
           <SetupPage />
         ) : (
