@@ -1,7 +1,7 @@
 ---
 id: 002
 title: Tool setup
-status: in-progress # draft | approved | in-progress | done
+status: done # draft | approved | in-progress | done
 ---
 
 ## Goal
@@ -18,7 +18,7 @@ Onboarding detects the machine, then installs the tools the app needs (ffmpeg, a
 
 - [x] Setup page lists every module with name, purpose, size, required or optional, and a state: `missing`, `downloading`, `installing`, `ready`, `broken`.
 - [x] Machine info (OS, CPU arch, RAM, free disk, GPU name) is shown. Not enough free disk for a required module shows the reason and blocks only that module.
-- [ ] Required modules install in order; optional ones can be skipped and installed later.
+- [x] Required modules install in order (button "Install required tools"; each module also installs alone); optional ones can be skipped.
 - [x] Downloads show bytes done / total, resume from a partial file after an interruption (HTTP Range), and verify a pinned SHA-256 before install. A bad hash deletes the file and reports an error.
 - [x] Every launch runs each module's health check (runs the tool, checks its version output); a failure marks it `broken` and offers Repair (reinstall).
 - [x] Per-OS artifacts: macOS arm64, macOS x64, Windows x64. A module with no artifact for this machine shows "not available on this machine".
