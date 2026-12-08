@@ -67,6 +67,8 @@ export const ModuleManifest = z.object({
     expect: z.string(),
     /** The module is data only: healthy when its installed file exists. */
     fileOnly: z.boolean().optional(),
+    /** Longer than the default for modules whose first start is slow (large native libraries). */
+    timeoutMs: z.number().int().positive().optional(),
   }),
   fallback: z.string().optional(),
 })

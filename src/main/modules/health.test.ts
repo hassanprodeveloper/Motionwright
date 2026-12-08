@@ -23,3 +23,18 @@ describe('checkHealth', () => {
     expect(r.ok).toBe(false)
   })
 })
+
+describe('checkHealth: slow modules', () => {
+  it('passes the manifest timeout to the run, so a cold first import is not cut off', async () => {
+    const slow = { ...m, health: { ...m.health, timeoutMs: 120_000 } } as unknown as ModuleManifest
+    let seen: number | undefined
+    const run: Run = async (_f, _a, timeoutMs) => (
+      (seen = timeoutMs),
+      { ok: true, stdout: '1.2.3' }
+    )
+    await checkHealth(slow, target, run)
+    expect(seen).toBe(120_000)
+    await checkHealth(m, target, run)
+    expect(seen).toBeUndefined()
+  })
+})

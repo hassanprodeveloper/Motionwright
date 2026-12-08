@@ -760,7 +760,8 @@
       "-c",
       "import kokoro_onnx, faster_whisper, espeakng_loader; print('speech-ready')"
     ],
-    "expect": "^speech-ready$"
+    "expect": "^speech-ready$",
+    "timeoutMs": 120000
   },
   "fallback": "No preset voices: use a narration recording or no voiceover"
 }

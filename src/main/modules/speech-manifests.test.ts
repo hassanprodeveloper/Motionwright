@@ -65,6 +65,10 @@ describe('speech module manifests (ADR 0017)', () => {
     expect(wheels.some((e) => e.path.includes('espeakng_loader'))).toBe(true)
   })
 
+  it('gives the runtime a long health timeout: the first import of the native libraries is slow (seen in the real app)', () => {
+    expect(byId('speech-runtime').health.timeoutMs).toBeGreaterThanOrEqual(60_000)
+  })
+
   it('model modules are data only and healthy when their file exists', () => {
     expect(byId('kokoro-voices').health.fileOnly).toBe(true)
     expect(byId('whisper-small-en').health.fileOnly).toBe(true)
