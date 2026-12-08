@@ -422,6 +422,52 @@
         background: var(--fill2);
       }
 
+      /* Generation detail (opened from the Gallery) */
+      .detail {
+        display: grid;
+        gap: 16px;
+        grid-template-columns: minmax(0, 1fr) 300px;
+        align-items: start;
+      }
+      .banner {
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        padding: 10px 12px;
+        background: var(--fill);
+        display: flex;
+        gap: 12px;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+      }
+      .vrow {
+        display: flex;
+        gap: 10px;
+        align-items: center;
+        padding: 8px 0;
+        border-top: 1px solid var(--line);
+      }
+      .vrow:first-child {
+        border-top: 0;
+      }
+      .vrow .ph {
+        width: 72px;
+        flex: none;
+      }
+      .vrow .grow {
+        flex: 1;
+        min-width: 0;
+      }
+      a.item {
+        text-decoration: none;
+        color: inherit;
+      }
+      @media (max-width: 900px) {
+        .detail {
+          grid-template-columns: 1fr;
+        }
+      }
+
       /* Start dialog */
       .kinds {
         display: grid;
@@ -696,7 +742,8 @@
             </div>
             <div class="grid g4" data-fill="recent"></div>
             <div class="note">
-              Clicking an item reopens its chat. Latest version shown, with a version badge.
+              Clicking an item opens its detail page: preview, previous versions and Continue in
+              chat. Latest version shown, with a version badge.
             </div>
           </div>
 
@@ -1067,35 +1114,86 @@
             <span class="field" style="min-width: 0">Newest &#9662;</span>
           </div>
           <div class="grid g3" data-fill="gallery"></div>
-          <div class="card stack">
-            <h2>Detail view (opens on click): Coffee intro</h2>
-            <div class="grid g2">
-              <div class="ph r169">Current version v3</div>
-              <div class="stack">
-                <div class="list">
-                  <div>
-                    <span><b>v3</b> current</span><button class="btn sm">Play</button>
+          <div class="note">
+            Clicking an item opens its detail page (next screen in the wireframe: open any item).
+          </div>
+        </section>
+
+        <!-- GENERATION DETAIL (opened from the Gallery) -->
+        <section class="page" id="detail" hidden>
+          <div class="head">
+            <div class="stack">
+              <div><a href="#gallery" class="btn sm">&larr; Gallery</a></div>
+              <h1>Coffee intro</h1>
+              <div class="row">
+                <span class="tag">Video</span><span class="tag">YouTube 16:9</span
+                ><span class="tag">Kit: Acme</span
+                ><span class="tag">Collection: Launch playlist</span>
+              </div>
+            </div>
+            <div class="row">
+              <button class="btn primary" data-go="generation">Continue in chat</button>
+              <button class="btn">Export</button>
+              <button class="btn">Rename</button>
+              <button class="btn">Delete</button>
+            </div>
+          </div>
+
+          <div class="detail">
+            <div class="stack">
+              <div class="ph r169">Preview: v3 (current)</div>
+              <div class="row between">
+                <small class="label" style="margin: 0"
+                  >0:30 &middot; 1920&times;1080 &middot; 18 MB &middot; updated today</small
+                >
+                <span class="tag">Viewing v3 (current)</span>
+              </div>
+              <div class="note">
+                Opens playing the current version. Images show in a viewer. Carousels and PDF posts
+                show a page strip.
+              </div>
+            </div>
+
+            <div class="card stack">
+              <h2>Versions</h2>
+              <div>
+                <div class="vrow">
+                  <div class="ph r169">v3</div>
+                  <div class="grow">
+                    <b>v3</b> <span class="tag">current</span><br /><small>Title bigger</small>
                   </div>
-                  <div>
-                    <span><b>v2</b></span
-                    ><span
-                      ><button class="btn sm">Play</button>
-                      <button class="btn sm">Roll back</button></span
-                    >
-                  </div>
-                  <div>
-                    <span><b>v1</b></span
-                    ><span
-                      ><button class="btn sm">Play</button>
-                      <button class="btn sm">Roll back</button></span
-                    >
-                  </div>
+                  <button class="btn sm">View</button>
                 </div>
-                <div class="row">
-                  <button class="btn sm">Open chat</button><button class="btn sm">Rename</button
-                  ><button class="btn sm">Export</button><button class="btn sm">Delete</button>
+                <div class="vrow">
+                  <div class="ph r169">v2</div>
+                  <div class="grow"><b>v2</b><br /><small>Scene 2 slower</small></div>
+                  <button class="btn sm">View</button>
+                </div>
+                <div class="vrow">
+                  <div class="ph r169">v1</div>
+                  <div class="grow"><b>v1</b><br /><small>First build</small></div>
+                  <button class="btn sm">View</button>
                 </div>
               </div>
+              <div class="note">
+                View only previews. Editing always applies to the current version. To change an
+                older one, roll back to it first.
+              </div>
+            </div>
+          </div>
+
+          <div class="stack">
+            <h2>When an older version is being previewed</h2>
+            <div class="banner">
+              <span>You are viewing <b>v1</b>. The current version is <b>v3</b>.</span>
+              <span class="row"
+                ><button class="btn sm">Back to current</button>
+                <button class="btn sm">Roll back to v1</button></span
+              >
+            </div>
+            <div class="note">
+              Rolling back to v1 makes it current and deletes v2 and v3 (to trash, with undo). It
+              asks for confirmation first.
             </div>
           </div>
         </section>
@@ -1525,7 +1623,7 @@
       ]
       function card(t, r, n) {
         return (
-          '<div class="item"><div class="ph ' +
+          '<a class="item" href="#detail"><div class="ph ' +
           r +
           '">' +
           t +
@@ -1537,7 +1635,7 @@
           '</span></div>' +
           '<small>Today &middot; Kit: Acme &middot; v' +
           ((n % 3) + 1) +
-          '</small></div>'
+          '</small></a>'
         )
       }
       function fill(name, list, tall) {
@@ -1572,7 +1670,8 @@
           p.hidden = p.id !== known
         })
         links.forEach(function (a) {
-          if (a.getAttribute('href') === '#' + known) a.setAttribute('aria-current', 'page')
+          if (a.getAttribute('href') === '#' + (known === 'detail' ? 'gallery' : known))
+            a.setAttribute('aria-current', 'page')
           else a.removeAttribute('aria-current')
         })
         window.scrollTo(0, 0)
