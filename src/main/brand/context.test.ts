@@ -45,6 +45,7 @@ describe('buildContext with a brand kit', () => {
       music: null,
       captions: false,
       brandKitId: kit.id,
+      research: true,
     },
     brief: '',
     decisions: [],

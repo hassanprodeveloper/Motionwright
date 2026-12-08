@@ -12,6 +12,7 @@ const base = {
     music: null,
     captions: false,
     brandKitId: null,
+    research: true,
   },
   brief: '',
   decisions: ['Calm tone'],

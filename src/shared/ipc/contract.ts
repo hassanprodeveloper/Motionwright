@@ -98,6 +98,15 @@ export const ipcContract = {
     output: z.array(z.object({ id: z.string(), name: z.string() })),
   },
   'brand:assetUrl': { input: BrandAssetRef, output: z.string().nullable() },
+  /** Web research on or off for the whole app (spec 011). */
+  'settings:setResearch': { input: z.object({ enabled: z.boolean() }), output: Settings },
+  /** Per-generation switch; turning it on is refused while the global switch is off. */
+  'generations:setResearch': {
+    input: z.object({ id: z.uuid(), enabled: z.boolean() }),
+    output: z.void(),
+  },
+  /** Opens a source in the default browser; main allows only addresses saved for that generation. */
+  'research:openSource': { input: z.object({ id: z.uuid(), url: z.string() }), output: z.void() },
   'machine:info': { input: z.void(), output: MachineInfo },
   'modules:list': { input: z.void(), output: z.array(ModuleView) },
   'modules:install': { input: z.object({ id: z.string() }), output: ModuleView },

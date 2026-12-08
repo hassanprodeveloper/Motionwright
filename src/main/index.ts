@@ -58,6 +58,9 @@ void app.whenReady().then(async () => {
       gallery,
       library,
       brand,
+      openSource: async () => {
+        throw new Error('Opening sources is not wired yet.')
+      },
     }),
   )
   createMainWindow()

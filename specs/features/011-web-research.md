@@ -96,7 +96,7 @@ Rendering pages that need JavaScript (no browser; such pages return little text 
 - [x] Facts (real CLI run, official docs only): one-shot `WebSearch` invocation, stream output with links, plan and region availability, time and cost; record a fixture; ADR 0012 and ADR 0002 wording note (what leaves the machine)
 - [x] Facts for page fetch: `defuddle/node` and `linkedom` load in the electron-vite main bundle and in the running app, linkedom loads no sub-resources, three real-page fixtures (incl. a hidden-instruction page); record Electron's Node version
 - [x] Parent wave-prep commit: add `defuddle`, `linkedom`, `robots-parser` pinned, rows in `docs/THIRD-PARTY.md` (no tests; `pnpm check` green)
-- [ ] Schemas: `SearchResult`, `ResearchRecord`, `PageRecord`, `research` block with `kind`, `search_web` and `fetch_page` tools, `GenerationSettings.research`, three channels + tests
+- [x] Schemas: `SearchResult`, `ResearchRecord`, `PageRecord`, `research` block with `kind`, `search_web` and `fetch_page` tools, `GenerationSettings.research`, three channels + tests
 - [ ] `sanitize()` and `queryGuard()` pure functions + tests (wrapper break-out, tags, control characters, emails, paths, long digits)
 - [ ] `Searcher` port, `FakeSearcher` and contract suite
 - [ ] `fetch-guard.ts` pure: URL rules, `BlockList` address check, redirect loop with re-check per hop + tests (loopback hostname, IPv4-mapped IPv6, redirect to private address, credentials in URL)
