@@ -4,22 +4,26 @@ Status: draft for review · Applies to: v1
 
 ## One-line vision
 
-A free, open-source desktop app that lets anyone create consistent, good-looking motion graphics, videos, posters and carousels without showing their face, using the Claude Code subscription they already have. Everything is built and stored on their own computer.
+A free, open-source desktop app that gives content creators one place to make and edit consistent, good-looking videos, motion graphics, posters and carousels, using the Claude Code subscription they already have. Everything is built and stored on their own computer.
+
+The long-term goal is a single home for a creator's whole workflow: generating motion-graphic content, and editing their own recordings (videos, podcasts, Reels and Shorts) with an LLM, without switching between tools.
 
 ## Who it is for
 
 Early-stage content creators who:
 
-- want to publish on YouTube, Instagram and LinkedIn but do not want to be on camera
+- want to publish on YouTube, Instagram and LinkedIn
 - do not know GitHub, command lines or video tools
 - want their content to look consistent and not like generic AI output
 - have a decent laptop (macOS or Windows) and a Claude Code subscription
+
+Creators who prefer not to be on camera are well served by v1, but the product is not limited to them.
 
 The creator is not expected to install or configure anything beyond the app itself. The app finds, downloads and sets up what it needs.
 
 ## Problem
 
-Strong open-source tools for AI video and motion graphics exist (Hyperframes, motion-skills, Kokoro and others), but they are scattered across GitHub, require terminal skills, and give inconsistent results unless the AI agent is given good design guidance. Non-developers cannot use them, and even developers get generic output.
+Strong open-source tools for AI video and motion graphics exist (Hyperframes, motion-skills, Kokoro and others), but they are scattered across GitHub, require terminal skills, and give inconsistent results unless the AI agent is given good design guidance. Non-developers cannot use them, and even developers get generic output. Creators who want an LLM to edit their video can already do it through Claude Code, but only if they are comfortable in a terminal. This app puts that capability in one application.
 
 ## What the product does
 
@@ -31,6 +35,16 @@ The user chats with an AI that asks the right questions. When the plan is settle
 - **Collection**: a group of items (a YouTube playlist, a Shorts series, a Reels set) that share a brand kit and a destination preset.
 - **Destination preset**: size, aspect ratio and length limits for a target (YouTube, Shorts, Reels, Instagram post, LinkedIn post, Ad).
 - **Generation**: one chat-driven build that produces a video, poster, slider or PDF post. Every generation is kept in history.
+
+## Product phases
+
+| Phase | Focus |
+|---|---|
+| **v1** | Generate motion graphics, videos, posters, sliders and PDF posts from a chat. No camera footage and no people on screen. Motion-graphic overlays and the fields around them (captions, lower-thirds, frames, icons, backgrounds). |
+| **Next** | Upload the user's own recordings and edit them with an LLM: cuts, captions, overlays, B-roll and graphics on top of real footage. Formats: long videos, podcasts, Reels and Shorts. Includes finding short clips inside a long recording. |
+| **Later** | Voice cloning, templates, further platforms and modules. |
+
+The v1 architecture must not block the next phase. In particular, the renderer, transcriber and audio modules should already accept footage as an input type even though v1 does not expose it.
 
 ## v1 scope
 
@@ -53,7 +67,8 @@ The user chats with an AI that asks the right questions. When the plan is settle
 | Voice cloning | Unproven on typical hardware and carries misuse risk. If added, voice will be recorded inside the app only, with no file import. | A near-future version, built from scratch. |
 | Templates and gallery | Keep v1 simple. The right workflow will be clearer once the core is used. | After the core is stable. |
 | Lemo-Opuscar styles | Its style prompts are CC BY-NC, so a commercial-use licence is needed before shipping them. | After launch, by requesting a licence from the author. |
-| Clip extraction (long video into shorts) | No suitable permissively licensed tool chosen yet. | Later, as a new module. |
+| Editing uploaded recordings (video, podcast, Reels, Shorts) | The next phase. v1 focuses on generated motion graphics so the core is solid first. | Next phase after v1. |
+| Clip extraction (long video into shorts) | Part of the recording-editing phase. No suitable permissively licensed tool chosen yet. | Next phase, as a new module. |
 | Linux | Reduce the testing surface for v1. | After macOS and Windows are stable. |
 | User-installed modules | Arbitrary code from a URL is a security risk. | Later, if a safe model is found. |
 
@@ -77,7 +92,8 @@ The user chats with an AI that asks the right questions. When the plan is settle
 ## Open questions
 
 - Exact hardware thresholds for features that are heavy on slower machines. To be measured, not guessed.
-- Which clip-extraction tool, if any, to adopt later.
+- Which clip-extraction and footage-editing tools to adopt for the next phase.
+- How the app handles large uploaded video files (storage, proxies and speed on ordinary machines).
 - Final app license (must be compatible with all bundled modules; AGPL code is excluded).
 
 ## Risks to watch
