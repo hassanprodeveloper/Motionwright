@@ -1,5 +1,8 @@
 import { z } from 'zod'
 import { ClaudeStatus } from '../claude'
+import { MessageBlock, UserMessage } from '../blocks'
+import { ChatEvent } from '../chat'
+import { DestinationId, Generation, Kind } from '../generation'
 import { MachineInfo, ModuleView } from '../modules'
 import { Settings } from '../settings'
 
@@ -25,6 +28,20 @@ export const ipcContract = {
   'claude:openTerminal': { input: z.void(), output: z.void() },
   'claude:installCommand': { input: z.void(), output: z.string().nullable() },
   'settings:get': { input: z.void(), output: Settings },
+  'generations:create': {
+    input: z.object({
+      kind: Kind,
+      destination: DestinationId,
+      title: z.string().trim().min(1).optional(),
+    }),
+    output: Generation,
+  },
+  'generations:list': { input: z.void(), output: z.array(Generation) },
+  'generations:get': { input: z.object({ id: z.uuid() }), output: Generation.nullable() },
+  'chat:open': { input: z.object({ id: z.uuid() }), output: z.array(MessageBlock) },
+  'chat:send': { input: z.object({ id: z.uuid(), message: UserMessage }), output: z.void() },
+  'chat:retry': { input: z.object({ id: z.uuid() }), output: z.void() },
+  'chat:cancel': { input: z.object({ id: z.uuid() }), output: z.void() },
   'machine:info': { input: z.void(), output: MachineInfo },
   'modules:list': { input: z.void(), output: z.array(ModuleView) },
   'modules:install': { input: z.object({ id: z.string() }), output: ModuleView },
@@ -37,6 +54,7 @@ export const ipcContract = {
 export const ipcEvents = {
   'claude:statusChanged': ClaudeStatus,
   'modules:changed': ModuleView,
+  'chat:event': ChatEvent,
 } as const
 
 export type IpcEvent = keyof typeof ipcEvents

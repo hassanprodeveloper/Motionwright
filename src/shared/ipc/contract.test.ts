@@ -50,3 +50,31 @@ describe('module channels', () => {
     expect(ipcContract['modules:install'].input.safeParse({}).success).toBe(false)
   })
 })
+
+describe('generation and chat channels', () => {
+  it('declares them and the chat event', () => {
+    for (const c of [
+      'generations:create',
+      'generations:list',
+      'generations:get',
+      'chat:open',
+      'chat:send',
+      'chat:retry',
+      'chat:cancel',
+    ])
+      expect(Object.keys(ipcContract)).toContain(c)
+    expect(Object.keys(ipcEvents)).toContain('chat:event')
+  })
+  it('validates ids and messages at the boundary', () => {
+    expect(
+      ipcContract['chat:send'].input.safeParse({ id: 'nope', message: { kind: 'text', text: 'x' } })
+        .success,
+    ).toBe(false)
+    expect(
+      ipcContract['chat:send'].input.safeParse({
+        id: '3f2b8c1e-5d6a-4b7c-9e8f-0a1b2c3d4e5f',
+        message: { kind: 'text', text: ' ' },
+      }).success,
+    ).toBe(false)
+  })
+})

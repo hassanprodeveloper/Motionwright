@@ -1,10 +1,14 @@
 import type { MachineInfo } from '@shared/modules'
+import type { ChatService } from '../../chat/service'
+import type { GenerationStore } from '../../generations/store'
 import type { ClaudeService } from '../../claude/service'
 import type { ModuleService } from '../../modules/service'
 import type { SettingsStore } from '../../settings/store'
 import type { IpcHandlers } from '../register'
 import { appHandlers } from './app'
+import { chatHandlers } from './chat'
 import { claudeHandlers } from './claude'
+import { generationHandlers } from './generations'
 import { moduleHandlers } from './modules'
 
 type Services = {
@@ -13,6 +17,8 @@ type Services = {
   modules: ModuleService
   machine: () => Promise<MachineInfo>
   openTerminal: () => void
+  generations: GenerationStore
+  chat: ChatService
 }
 
 /** Compose per-domain handler groups here. TypeScript errors if a contract channel is missing. */
@@ -22,8 +28,12 @@ export const createHandlers = ({
   modules,
   machine,
   openTerminal,
+  generations,
+  chat,
 }: Services): IpcHandlers => ({
   ...appHandlers,
   ...claudeHandlers(claude, store, openTerminal),
   ...moduleHandlers(modules, machine),
+  ...generationHandlers(generations),
+  ...chatHandlers(chat),
 })
