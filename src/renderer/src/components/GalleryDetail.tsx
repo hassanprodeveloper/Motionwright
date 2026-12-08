@@ -14,6 +14,7 @@ import { previewBanner } from '../lib/gallery-view'
 import { kindLabel } from '../lib/start-view'
 import { useVersions } from '../lib/use-versions'
 import { playableFile, rollbackPrompt, versionRows } from '../lib/versions-view'
+import { GalleryActions } from './GalleryActions'
 import { PreviewBanner } from './PreviewBanner'
 import { RollbackDialog } from './RollbackDialog'
 import { VersionDetail } from './VersionDetail'
@@ -25,10 +26,21 @@ type Props = {
   onContinue: () => void
   /** Called after something changed the generation (a roll back), so the grid can reload. */
   onChanged: () => void
+  onRename: (title: string) => Promise<void>
+  onExport: (versionId?: string) => Promise<boolean>
+  onDelete: () => Promise<void>
 }
 
 /** One generation: its current video, older versions (preview only), settings and Continue in chat. */
-export function GalleryDetail({ item, onBack, onContinue, onChanged }: Props) {
+export function GalleryDetail({
+  item,
+  onBack,
+  onContinue,
+  onChanged,
+  onRename,
+  onExport,
+  onDelete,
+}: Props) {
   const versions = useVersions(item.id, `${item.currentVersionId}${item.stage}`)
   const rows = versionRows(versions.versions)
   const [picked, setPicked] = useState<string | undefined>()
@@ -48,6 +60,13 @@ export function GalleryDetail({ item, onBack, onContinue, onChanged }: Props) {
         {destination && <Badge label={destination} />}
         <Button label="Continue in chat" variant="primary" onClick={onContinue} />
       </Stack>
+      <GalleryActions
+        item={item}
+        versionId={selected?.id}
+        onRename={onRename}
+        onExport={onExport}
+        onDelete={onDelete}
+      />
       {!selected && <Text type="supporting">No video yet. Continue in chat to make one.</Text>}
       {selected && (
         <Stack gap={3}>
