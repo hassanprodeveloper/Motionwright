@@ -1,6 +1,6 @@
 # 0016. A read-only `app-media://` protocol plays videos in the chat
 
-Status: Accepted · Date: 2026-12-09
+Status: Accepted · Date: 2026-12-09 · Amended in slice 8 (library audio)
 
 ## Context
 
