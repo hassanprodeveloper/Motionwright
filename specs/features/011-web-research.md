@@ -1,7 +1,7 @@
 ---
 id: 011
 title: Web research
-status: draft # draft | approved | in-progress | done
+status: in-progress # draft | approved | in-progress | done
 ---
 
 ## Goal
@@ -32,6 +32,12 @@ ADR 0012 (already decided): research is on by default; the first use shows a one
 - To be proven: the stream-json output of that call contains the search's links (title and URL) in a tool-result event that can be parsed without trusting the model's summary; whether `WebSearch` is available on every Claude plan and region; typical duration and token cost of one search. The recorded output becomes a test fixture.
 - Page fetch: `defuddle/node` and `linkedom` import in the electron-vite main bundle and run in the packaged-dev app (record the Electron `process.versions.node`); linkedom performs no network access while parsing a page that has `<script src>` and `<img src>` (test with a local server counting requests); record Defuddle's output for three real public pages as fixtures (one article, one product page, one page with a hidden "ignore previous instructions" text).
 - If the links are not machine-readable, the fallback (decision 4) asks the one-shot call for a JSON list, which is validated by the same schema.
+
+## Facts recorded (2026-12-09, real runs)
+
+- **WebSearch one-shot works** on CLI 2.1.339 (model claude-sonnet-5-5, apiKeySource none): `claude -p --tools WebSearch --permission-mode dontAsk --allowedTools WebSearch --setting-sources '' --disable-slash-commands --strict-mcp-config --mcp-config '{"mcpServers":{}}' --output-format stream-json --verbose`. The `user` event holds a `tool_result` whose `content` is a string: `Web search results for query: "..."`, then `Links: [{"title","url"},...]` (JSON array, 17 links, no snippets), then the model's summary. The links are parsed from that JSON, not from the summary. Duration 14 s, cost USD 0.035 for one search. Recorded: `src/main/research/fixtures/websearch-stream.jsonl`. Availability on other plans or regions is unverified: when the call reports it, the block says so (Open question 1).
+- **Libraries in the real Electron 45.6.1 main process (Node 24.23.0):** `linkedom` `parseHTML`, `defuddle/node` `Defuddle(document, url, {markdown:true})` and `robots-parser` all load and work (title, Markdown, `isAllowed` true and false). Parsing a page with `<script src>`, `<img src>` and an inline `fetch()` made 0 requests to a local counting server. No fallback needed.
+- **Page fixtures (real, fetched 2026-12-09 with user agent `Motionwright/0.1`):** `article-wikipedia-kinetic-typography.html` (article), `product-books-toscrape.html` (a product page of books.toscrape.com, a public scraping sandbox), `hidden-instruction-example-com.html` (the real example.com page with hidden "ignore previous instructions" paragraphs added by us; no real public page with such text was used, so this one is synthetic on purpose).
 
 ## User stories
 
@@ -87,9 +93,9 @@ Rendering pages that need JavaScript (no browser; such pages return little text 
 
 ## Tasks
 
-- [ ] Facts (real CLI run, official docs only): one-shot `WebSearch` invocation, stream output with links, plan and region availability, time and cost; record a fixture; ADR 0012 and ADR 0002 wording note (what leaves the machine)
-- [ ] Facts for page fetch: `defuddle/node` and `linkedom` load in the electron-vite main bundle and in the running app, linkedom loads no sub-resources, three real-page fixtures (incl. a hidden-instruction page); record Electron's Node version
-- [ ] Parent wave-prep commit: add `defuddle`, `linkedom`, `robots-parser` pinned, rows in `docs/THIRD-PARTY.md` (no tests; `pnpm check` green)
+- [x] Facts (real CLI run, official docs only): one-shot `WebSearch` invocation, stream output with links, plan and region availability, time and cost; record a fixture; ADR 0012 and ADR 0002 wording note (what leaves the machine)
+- [x] Facts for page fetch: `defuddle/node` and `linkedom` load in the electron-vite main bundle and in the running app, linkedom loads no sub-resources, three real-page fixtures (incl. a hidden-instruction page); record Electron's Node version
+- [x] Parent wave-prep commit: add `defuddle`, `linkedom`, `robots-parser` pinned, rows in `docs/THIRD-PARTY.md` (no tests; `pnpm check` green)
 - [ ] Schemas: `SearchResult`, `ResearchRecord`, `PageRecord`, `research` block with `kind`, `search_web` and `fetch_page` tools, `GenerationSettings.research`, three channels + tests
 - [ ] `sanitize()` and `queryGuard()` pure functions + tests (wrapper break-out, tags, control characters, emails, paths, long digits)
 - [ ] `Searcher` port, `FakeSearcher` and contract suite

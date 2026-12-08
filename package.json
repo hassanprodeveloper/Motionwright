@@ -26,10 +26,13 @@
     "@astryxdesign/theme-neutral": "^0.7.19",
     "@modelcontextprotocol/sdk": "1.32.2",
     "@stylexjs/stylex": "^0.19.2",
+    "defuddle": "0.19.13",
     "extract-zip": "2.0.1",
     "hyperframes": "0.10.25",
+    "linkedom": "0.18.15",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
+    "robots-parser": "3.1.2",
     "zod": "^4.6.7"
   },
   "devDependencies": {
