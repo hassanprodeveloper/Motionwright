@@ -1,10 +1,10 @@
-# Product Vision and Scope
+# Motionwright: Product Vision and Scope
 
 Status: draft for review · Applies to: v1
 
 ## One-line vision
 
-A free, open-source desktop app that gives content creators one place to make and edit consistent, good-looking videos, motion graphics, posters and carousels, using the Claude Code subscription they already have. Everything is built and stored on their own computer.
+Motionwright is a free, open-source desktop app that gives content creators one place to make and edit consistent, good-looking videos, motion graphics, posters and carousels, using the Claude Code subscription they already have. Everything is built and stored on their own computer.
 
 The long-term goal is a single home for a creator's whole workflow: generating motion-graphic content, and editing their own recordings (videos, podcasts, Reels and Shorts) with an LLM, without switching between tools.
 
@@ -29,7 +29,7 @@ Strong open-source tools for AI video and motion graphics exist (Hyperframes, mo
 
 The user chats with an AI that asks the right questions. When the plan is settled, the app builds the asset and returns it. The app keeps a history, a brand kit and reusable settings so the next piece looks like the last.
 
-### Core concepts (see `glossary.md` once written)
+### Core concepts (see `GLOSSARY.md`)
 
 - **Brand kit**: colors, fonts, logo, style and preset voice. Users can have several. AI can help create one.
 - **Collection**: a group of items (a YouTube playlist, a Shorts series, a Reels set) that share a brand kit and a destination preset.
