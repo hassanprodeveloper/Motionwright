@@ -8,7 +8,7 @@ export const ad = DestinationPreset.parse({
   canvas: { width: 1920, height: 1080 },
   ratio: '16:9',
   formats: { deliverable: 'MP4 (H.264, AAC)', previewMime: 'video/mp4' },
-  duration: { min: 1, max: 60, appMax: 60 },
+  duration: { min: 1, max: 60, appMax: 60, maxStatus: 'unverified' },
   fps: 30,
   safeArea: EVEN_SAFE,
   limits: [

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { canvasOf } from '../canvas'
-import type { DestinationId} from '../generation';
+import type { DestinationId } from '../generation'
 import { DESTINATIONS, kindOf } from '../generation'
 import { PRESETS, presetOf } from './index'
 import { DESTINATION_IDS, DestinationPreset } from './schema'

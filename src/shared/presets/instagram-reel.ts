@@ -8,7 +8,7 @@ export const instagramReel = DestinationPreset.parse({
   canvas: { width: 1080, height: 1920 },
   ratio: '9:16',
   formats: { deliverable: 'MP4 (H.264, AAC)', previewMime: 'video/mp4' },
-  duration: { min: 3, max: 900, appMax: 90 },
+  duration: { min: 3, max: 90, appMax: 90, maxStatus: 'unverified' },
   fps: 30,
   maxBytes: 300_000_000,
   safeArea: VERTICAL_SAFE,

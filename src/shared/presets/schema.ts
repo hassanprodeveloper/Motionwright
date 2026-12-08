@@ -61,6 +61,8 @@ const Range = z
     min: z.number().nonnegative(),
     max: z.number().positive(),
     appMax: z.number().positive(),
+    /** Whether `max` is on an official page or an app default. */
+    maxStatus: LimitStatus.default('documented'),
   })
   .refine((r) => r.appMax <= r.max && r.min <= r.appMax, {
     message: 'appMax must lie between min and the platform maximum',
