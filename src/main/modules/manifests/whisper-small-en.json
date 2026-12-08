@@ -1,0 +1,112 @@
+{
+  "id": "whisper-small-en",
+  "name": "Whisper small (English)",
+  "capability": "transcriber",
+  "purpose": "Finds when each word is spoken so captions line up (faster-whisper small.en, MIT)",
+  "version": "1.0.0",
+  "license": "MIT",
+  "source": "https://huggingface.co/Systran/faster-whisper-small.en/tree/d1d751a5f8271d482d14ca55d9e2deeebbae577f",
+  "required": false,
+  "sizeBytes": 486098798,
+  "delivery": {
+    "kind": "download",
+    "artifacts": {
+      "darwin-arm64": {
+        "url": "https://huggingface.co/Systran/faster-whisper-small.en/resolve/d1d751a5f8271d482d14ca55d9e2deeebbae577f/model.bin",
+        "sha256": "62b2a45b05ee59acb4a5341b33ee35e041395d378d418a18acfe4c9e768ee37a",
+        "sizeBytes": 483545366,
+        "archive": "none",
+        "binPath": "model.bin",
+        "extras": [
+          {
+            "url": "https://huggingface.co/Systran/faster-whisper-small.en/resolve/d1d751a5f8271d482d14ca55d9e2deeebbae577f/config.json",
+            "sha256": "666a9605530ac1f61fa8177f3702b4dacec9966749e42610839fcc32661d5fae",
+            "sizeBytes": 2657,
+            "path": "config.json",
+            "kind": "file"
+          },
+          {
+            "url": "https://huggingface.co/Systran/faster-whisper-small.en/resolve/d1d751a5f8271d482d14ca55d9e2deeebbae577f/tokenizer.json",
+            "sha256": "929c5252409436dce1b38a75d1abbcb5e132d170d8e324e4e04ed915fa2d22df",
+            "sizeBytes": 2128466,
+            "path": "tokenizer.json",
+            "kind": "file"
+          },
+          {
+            "url": "https://huggingface.co/Systran/faster-whisper-small.en/resolve/d1d751a5f8271d482d14ca55d9e2deeebbae577f/vocabulary.txt",
+            "sha256": "ff77588746d3a2595d32ab5b69ffd7b95ce2441ac57533cb66fc3eb575a115cf",
+            "sizeBytes": 422309,
+            "path": "vocabulary.txt",
+            "kind": "file"
+          }
+        ]
+      },
+      "darwin-x64": {
+        "url": "https://huggingface.co/Systran/faster-whisper-small.en/resolve/d1d751a5f8271d482d14ca55d9e2deeebbae577f/model.bin",
+        "sha256": "62b2a45b05ee59acb4a5341b33ee35e041395d378d418a18acfe4c9e768ee37a",
+        "sizeBytes": 483545366,
+        "archive": "none",
+        "binPath": "model.bin",
+        "extras": [
+          {
+            "url": "https://huggingface.co/Systran/faster-whisper-small.en/resolve/d1d751a5f8271d482d14ca55d9e2deeebbae577f/config.json",
+            "sha256": "666a9605530ac1f61fa8177f3702b4dacec9966749e42610839fcc32661d5fae",
+            "sizeBytes": 2657,
+            "path": "config.json",
+            "kind": "file"
+          },
+          {
+            "url": "https://huggingface.co/Systran/faster-whisper-small.en/resolve/d1d751a5f8271d482d14ca55d9e2deeebbae577f/tokenizer.json",
+            "sha256": "929c5252409436dce1b38a75d1abbcb5e132d170d8e324e4e04ed915fa2d22df",
+            "sizeBytes": 2128466,
+            "path": "tokenizer.json",
+            "kind": "file"
+          },
+          {
+            "url": "https://huggingface.co/Systran/faster-whisper-small.en/resolve/d1d751a5f8271d482d14ca55d9e2deeebbae577f/vocabulary.txt",
+            "sha256": "ff77588746d3a2595d32ab5b69ffd7b95ce2441ac57533cb66fc3eb575a115cf",
+            "sizeBytes": 422309,
+            "path": "vocabulary.txt",
+            "kind": "file"
+          }
+        ]
+      },
+      "win32-x64": {
+        "url": "https://huggingface.co/Systran/faster-whisper-small.en/resolve/d1d751a5f8271d482d14ca55d9e2deeebbae577f/model.bin",
+        "sha256": "62b2a45b05ee59acb4a5341b33ee35e041395d378d418a18acfe4c9e768ee37a",
+        "sizeBytes": 483545366,
+        "archive": "none",
+        "binPath": "model.bin",
+        "extras": [
+          {
+            "url": "https://huggingface.co/Systran/faster-whisper-small.en/resolve/d1d751a5f8271d482d14ca55d9e2deeebbae577f/config.json",
+            "sha256": "666a9605530ac1f61fa8177f3702b4dacec9966749e42610839fcc32661d5fae",
+            "sizeBytes": 2657,
+            "path": "config.json",
+            "kind": "file"
+          },
+          {
+            "url": "https://huggingface.co/Systran/faster-whisper-small.en/resolve/d1d751a5f8271d482d14ca55d9e2deeebbae577f/tokenizer.json",
+            "sha256": "929c5252409436dce1b38a75d1abbcb5e132d170d8e324e4e04ed915fa2d22df",
+            "sizeBytes": 2128466,
+            "path": "tokenizer.json",
+            "kind": "file"
+          },
+          {
+            "url": "https://huggingface.co/Systran/faster-whisper-small.en/resolve/d1d751a5f8271d482d14ca55d9e2deeebbae577f/vocabulary.txt",
+            "sha256": "ff77588746d3a2595d32ab5b69ffd7b95ce2441ac57533cb66fc3eb575a115cf",
+            "sizeBytes": 422309,
+            "path": "vocabulary.txt",
+            "kind": "file"
+          }
+        ]
+      }
+    }
+  },
+  "health": {
+    "args": [],
+    "expect": "",
+    "fileOnly": true
+  },
+  "fallback": "Captions for generated narration use its own timing; recordings cannot be captioned"
+}
