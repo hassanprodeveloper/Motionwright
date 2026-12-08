@@ -5,6 +5,7 @@ import {
   emptyLabel,
   libraryTitle,
   nameProblem,
+  pickedMessage,
   plainReason,
 } from './library-view'
 
@@ -43,5 +44,16 @@ describe('plainReason', () => {
     )
     expect(plainReason(wrapped, 'x')).toBe('This file has no audio in it.')
     expect(plainReason('nope', 'fallback')).toBe('fallback')
+  })
+})
+
+describe('pickedMessage', () => {
+  it('asks the agent to use the new entry', () => {
+    expect(pickedMessage('voices', 'Ana')).toBe(
+      'I added the narration recording "Ana". Please use it as the voice.',
+    )
+    expect(pickedMessage('music', 'Loop')).toBe(
+      'I added the track "Loop". Please use it as the music.',
+    )
   })
 })

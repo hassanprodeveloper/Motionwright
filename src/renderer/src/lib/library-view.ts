@@ -41,3 +41,9 @@ export function plainReason(error: unknown, fallback: string): string {
   if (!(error instanceof Error)) return fallback
   return error.message.replace(/^Error invoking remote method '[^']*': (Error: )?/, '') || fallback
 }
+
+/** The chat message sent after an entry is added from the slide-over; the agent then sets it with update_settings. */
+export const pickedMessage = (library: LibraryName, name: string): string =>
+  library === 'voices'
+    ? `I added the narration recording "${name}". Please use it as the voice.`
+    : `I added the track "${name}". Please use it as the music.`

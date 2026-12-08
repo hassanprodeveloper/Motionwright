@@ -6,14 +6,17 @@ import { Stack } from '@astryxdesign/core/Stack'
 import { Text } from '@astryxdesign/core/Text'
 import { TextArea } from '@astryxdesign/core/TextArea'
 import { canvasOf } from '@shared/canvas'
+import type { LibraryName } from '@shared/library'
 import { DESTINATIONS } from '@shared/generation'
 import type { Generation } from '@shared/generation'
 import { invoke } from '../lib/ipc'
+import { pickedMessage } from '../lib/library-view'
 import { kindLabel } from '../lib/start-view'
 import { useChat } from '../lib/use-chat'
 import { useVersions } from '../lib/use-versions'
 import { versionRows, versionsKey } from '../lib/versions-view'
 import { BlockView } from './blocks/BlockView'
+import { LibrarySheet } from './LibrarySheet'
 import { VersionDrawer } from './VersionDrawer'
 
 type Props = {
@@ -27,6 +30,7 @@ export function ChatPage({ id, onBack, onNavigate }: Props) {
   const [generation, setGeneration] = useState<Generation | null>(null)
   const [draft, setDraft] = useState('')
   const [isDrawerOpen, setDrawerOpen] = useState(false)
+  const [sheet, setSheet] = useState<LibraryName | undefined>()
   const versions = useVersions(id, versionsKey(chat.blocks))
   const currentId = versionRows(versions.versions)[0]?.id
   useEffect(() => {
@@ -64,7 +68,9 @@ export function ChatPage({ id, onBack, onNavigate }: Props) {
             retry={chat.retry}
             cancelRender={chat.cancelRender}
             retryRender={chat.retryRender}
-            onNavigate={onNavigate}
+            onNavigate={(target) =>
+              target === 'brand-kit' ? onNavigate(target) : setSheet(target)
+            }
           />
         ))}
         {chat.status === 'thinking' && <Text type="supporting">Thinking…</Text>}
@@ -81,6 +87,13 @@ export function ChatPage({ id, onBack, onNavigate }: Props) {
           {chat.status === 'thinking' && <Button label="Cancel" onClick={chat.cancel} />}
         </Stack>
       </Stack>
+      <LibrarySheet
+        library={sheet}
+        onClose={() => setSheet(undefined)}
+        onAdded={(library, entry) =>
+          void chat.send({ kind: 'text', text: pickedMessage(library, entry.name) })
+        }
+      />
       <VersionDrawer
         isOpen={isDrawerOpen}
         onOpenChange={setDrawerOpen}
