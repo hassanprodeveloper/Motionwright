@@ -5,8 +5,10 @@ import { Stack } from '@astryxdesign/core/Stack'
 import { Text } from '@astryxdesign/core/Text'
 import { TextArea } from '@astryxdesign/core/TextArea'
 import type { MessageBlock } from '@shared/blocks'
-import { mediaUrl, resultView } from '../../lib/build-view'
+import { mediaOf } from '@shared/still'
+import { resultView } from '../../lib/build-view'
 import { ChecksSummary } from './ChecksSummary'
+import { ResultMedia } from './ResultMedia'
 
 type Props = {
   block: Extract<MessageBlock, { type: 'result' }>
@@ -24,12 +26,13 @@ export function ResultBlock({ block, generationId, currentVersionId, onDecide }:
       <Stack gap={3}>
         <Text weight="medium">{view.title}</Text>
         {!view.isRemoved && (
-          <video
-            controls
-            preload="metadata"
-            src={mediaUrl(generationId, block.file)}
-            aria-label={view.title}
-            style={{ width: '100%', maxHeight: '70vh', aspectRatio: view.aspectRatio }}
+          <ResultMedia
+            generationId={generationId}
+            media={mediaOf(block)}
+            file={block.file}
+            files={block.files}
+            title={view.title}
+            aspectRatio={view.aspectRatio}
           />
         )}
         {view.note && <Text type="supporting">{view.note}</Text>}

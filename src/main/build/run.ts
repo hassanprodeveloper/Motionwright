@@ -10,12 +10,15 @@ import type { AudioTools } from '../audio/tools'
 import type { GenerationStore } from '../generations/store'
 import type { DesignGuard } from '../guard/port'
 import type { RenderQueue } from '../render/queue'
+import type { StillQueue } from '../still/queue'
 import type { VersionStore } from '../versions/store'
 
 export type BuildDeps = {
   generations: GenerationStore
   versions: VersionStore
   queue: RenderQueue
+  /** Exports images, sliders and PDF posts (spec 009). Without it only videos can be built. */
+  stills?: StillQueue
   /** Checks run before each draft render (spec 007). Without guards nothing is checked. */
   guards?: readonly DesignGuard[]
   /** Adds a block to the chat and saves it. */
@@ -92,15 +95,13 @@ export async function runRender(
     // Stems and narration clips are only needed until the video is final; the soundtrack stays in the composition.
     if (stage === 'final') await deps.audio?.(id).cleanup()
     await deps.patch(id, blockId, { state: 'done', fraction: 1, label: '' })
-    const canvas = canvasOf((await generations.readSettings(id)).destination) ?? {
-      width: 1920,
-      height: 1080,
-    }
+    const canvas = canvasOf((await generations.readSettings(id)).destination)
     await deps.add(id, {
       type: 'result',
       id: randomUUID(),
       stage,
       versionId: version.id,
+      media: 'video',
       file: stage === 'draft' ? version.draftFile : (version.outputFile ?? version.draftFile),
       ...canvas,
       ...(version.checks ? { checks: version.checks } : {}),

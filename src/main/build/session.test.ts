@@ -66,7 +66,7 @@ describe('build session: gates', () => {
     expect(existsSync(versions.compositionDir(id))).toBe(false)
   })
 
-  it('refuses every other kind', async () => {
+  it('refuses a still when no exporter is wired', async () => {
     const other = await generations.create({
       kind: 'image',
       destination: 'instagram-post',
@@ -85,9 +85,8 @@ describe('build session: gates', () => {
     })
     expect(await s.call('render', {})).toMatchObject({
       ok: false,
-      error: expect.stringMatching(/only videos/i),
+      error: expect.stringMatching(/not available/i),
     })
-    expect(await s.call('write_files', { files: html })).toMatchObject({ ok: false })
   })
 
   it('rejects bad write_files input and escapes', async () => {

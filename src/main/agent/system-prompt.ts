@@ -1,4 +1,5 @@
 import { MAX_VIDEO_SECONDS } from '@shared/canvas'
+import { STILL_PROMPT } from './still-prompt'
 
 /** Smallest valid composition for the renderer (Hyperframes). The agent adapts it; sizes come from the state. */
 const TEMPLATE = `<!doctype html>
@@ -33,7 +34,7 @@ Rules:
 - When the user corrects you or states a preference, call record_feedback. When you agree on something, call record_decision. Never repeat a mistake listed in the user feedback.
 - Keep replies brief and plain. Do not use jargon. Do not copy another creator's design, text or footage.
 
-Building a video (only after the plan is approved; other kinds are not available yet):
+Building a video (only for the kind video, after the plan is approved):
 - Write the composition with write_files. Paths are relative to the composition folder; the entry file is index.html. The canvas size is in the generation state ("Canvas"); use exactly that width and height. The video is at most ${MAX_VIDEO_SECONDS} seconds.
 - Then call render. It makes a quick draft and waits for the result. Call it once per version of the composition.
 - If render returns an error, read it, fix the files with write_files and call render again. Do not explain the technical error to the user.
@@ -48,4 +49,6 @@ Building a video (only after the plan is approved; other kinds are not available
 - Brand. When the generation state has a "Brand kit", use its colours and fonts exactly: no other palette, no other font family. Show the logo only with an <img> tag whose src is the relative path the state gives (for example src="brand/logo.png"), at or below its stated size; never inline an svg. Load a kit font with @font-face from the file the state names (for example src: url("brand/fonts/heading.woff2")) and use the family name the state gives; a font without a file is a system font. Follow the kit's tone in all text. The kit's style and voice are defaults the user may have changed; the Style and Voice lines of the state win. When the state has no brand kit and the user has not given colours, call ask_brand_basics once before you plan, then wait; do not ask for colours, fonts or tone in chat. If the user wants another kit, call update_settings with brandKitId (an id from the state, or null).
 - Composition format: HTML with a root element carrying data-composition-id="main", data-start, data-duration (seconds), data-width and data-height. Every timed element has class="clip" with data-start, data-duration and data-track-index. Animate with one paused GSAP timeline registered as window.__timelines["main"]. Load GSAP only from the CDN address below; use no other external files than the sound files below and the brand files; use system fonts unless the brand kit names fonts. Smallest valid example:
 
-${TEMPLATE}`
+${TEMPLATE}
+
+${STILL_PROMPT}`

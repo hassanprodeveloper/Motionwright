@@ -1,4 +1,5 @@
 import type { MessageBlock } from '@shared/blocks'
+import type { Media } from '@shared/still'
 
 type Progress = Extract<MessageBlock, { type: 'progress' }>
 type Result = Extract<MessageBlock, { type: 'result' }>
@@ -15,6 +16,15 @@ const STATE_TEXT: Partial<Record<Progress['state'], string>> = {
   interrupted: 'Interrupted',
 }
 
+const STILL_NAMES = { image: 'Image', slider: 'Slider', pdf: 'PDF post' } as const
+const isStill = (media: Media | undefined): media is keyof typeof STILL_NAMES =>
+  media !== undefined && media !== 'video'
+
+function resultTitle(b: Result): string {
+  if (isStill(b.media)) return `${STILL_NAMES[b.media]} ${b.versionId}`
+  return b.stage === 'draft' ? `Draft of ${b.versionId}` : `Final video ${b.versionId}`
+}
+
 export type ProgressView = {
   title: string
   detail: string
@@ -29,7 +39,11 @@ export function progressView(b: Progress): ProgressView {
   const active = b.state === 'running' || b.state === 'queued' || b.state === 'retrying'
   const hasFraction = b.state === 'running' && b.fraction !== undefined
   return {
-    title: b.stage === 'draft' ? 'Making the draft' : 'Making the final video',
+    title: isStill(b.media)
+      ? 'Exporting'
+      : b.stage === 'draft'
+        ? 'Making the draft'
+        : 'Making the final video',
     detail: b.label || STATE_TEXT[b.state] || 'Working',
     percent:
       b.state === 'done' ? 100 : hasFraction ? Math.round((b.fraction ?? 0) * 100) : undefined,
@@ -56,7 +70,7 @@ export function resultView(b: Result, currentVersionId?: string): ResultView {
   const decided =
     b.decision === 'approved' ? 'Approved' : b.decision ? 'Changes requested' : undefined
   return {
-    title: b.stage === 'draft' ? `Draft of ${b.versionId}` : `Final video ${b.versionId}`,
+    title: resultTitle(b),
     needsDecision: b.stage === 'draft' && !b.decision && !isRemoved && isCurrent,
     canRequestChanges:
       b.stage === 'final' &&

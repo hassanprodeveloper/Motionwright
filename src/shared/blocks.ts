@@ -1,6 +1,7 @@
 import { z } from 'zod'
 import { Checks } from './checks'
 import { RenderStage } from './render'
+import { Media } from './still'
 import { Swatch } from './style'
 
 const id = z.string().min(1)
@@ -90,6 +91,8 @@ export const MessageBlock = z.discriminatedUnion('type', [
     state: z.enum(['queued', 'running', 'done', 'retrying', 'failed', 'cancelled', 'interrupted']),
     fraction: z.number().min(0).max(1).optional(),
     label: z.string().optional(),
+    /** What is being made; absent for videos. Stills show an export title (spec 009). */
+    media: Media.optional(),
   }),
   z.object({
     type: z.literal('result'),
@@ -100,6 +103,10 @@ export const MessageBlock = z.discriminatedUnion('type', [
     file: z.string(),
     width: z.number().int().positive(),
     height: z.number().int().positive(),
+    /** What `file` is: a video, or the first preview image of a still. */
+    media: Media.optional(),
+    /** Slides or PDF page previews, in order (stills). */
+    files: z.array(z.string()).optional(),
     decision: z.enum(['approved', 'changes-requested']).optional(),
     /** True when a roll back removed this version (ADR 0010). */
     removed: z.boolean().optional(),

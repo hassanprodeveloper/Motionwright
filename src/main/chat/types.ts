@@ -8,6 +8,7 @@ import type { Agent } from '../agent/port'
 import type { GenerationStore } from '../generations/store'
 import type { DesignGuard } from '../guard/port'
 import type { RenderQueue } from '../render/queue'
+import type { StillQueue } from '../still/queue'
 import type { VersionStore } from '../versions/store'
 
 export type ChatService = {
@@ -38,6 +39,8 @@ export type Deps = {
   emit: (event: ChatEvent) => void
   versions: VersionStore
   queue: RenderQueue
+  /** Exports images, sliders and PDF posts (spec 009). */
+  stills?: StillQueue
   /** Design guards run before each draft render (spec 007). */
   guards?: readonly DesignGuard[]
   audio?: AudioWiring

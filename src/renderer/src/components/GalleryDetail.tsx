@@ -9,11 +9,12 @@ import { Text } from '@astryxdesign/core/Text'
 import { canvasOf } from '@shared/canvas'
 import type { GalleryItem } from '@shared/gallery'
 import { DESTINATIONS } from '@shared/generation'
-import { mediaUrl } from '../lib/build-view'
 import { previewBanner } from '../lib/gallery-view'
 import { kindLabel } from '../lib/start-view'
 import { useVersions } from '../lib/use-versions'
-import { playableFile, rollbackPrompt, versionRows } from '../lib/versions-view'
+import { previewOf } from '../lib/version-media'
+import { rollbackPrompt, versionRows } from '../lib/versions-view'
+import { ResultMedia } from './blocks/ResultMedia'
 import { GalleryActions } from './GalleryActions'
 import { PreviewBanner } from './PreviewBanner'
 import { RollbackDialog } from './RollbackDialog'
@@ -48,7 +49,7 @@ export function GalleryDetail({
   const selected = versions.versions.find((v) => v.id === picked) ?? versions.versions[0]
   const banner = selected ? previewBanner(versions.versions, selected.id) : undefined
   const prompt = selected ? rollbackPrompt(versions.versions, selected.id) : undefined
-  const canvas = canvasOf(item.destination) ?? { width: 1920, height: 1080 }
+  const canvas = canvasOf(item.destination)
   const destination = DESTINATIONS.find((d) => d.id === item.destination)?.label
 
   return (
@@ -67,7 +68,7 @@ export function GalleryDetail({
         onExport={onExport}
         onDelete={onDelete}
       />
-      {!selected && <Text type="supporting">No video yet. Continue in chat to make one.</Text>}
+      {!selected && <Text type="supporting">Nothing made yet. Continue in chat to make one.</Text>}
       {selected && (
         <Stack gap={3}>
           {banner && (
@@ -77,17 +78,12 @@ export function GalleryDetail({
               onRollBack={() => setAsking(true)}
             />
           )}
-          <video
+          <ResultMedia
             key={selected.id}
-            controls
-            preload="metadata"
-            src={mediaUrl(item.id, playableFile(selected))}
-            aria-label={`Version ${selected.id}`}
-            style={{
-              width: '100%',
-              maxHeight: '60vh',
-              aspectRatio: `${canvas.width} / ${canvas.height}`,
-            }}
+            generationId={item.id}
+            {...previewOf(selected)}
+            title={`Version ${selected.id}`}
+            aspectRatio={`${canvas.width} / ${canvas.height}`}
           />
           <List hasDividers>
             {rows.map((r) => (

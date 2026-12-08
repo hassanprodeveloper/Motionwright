@@ -8,6 +8,7 @@ import { join } from 'node:path'
 import { canvasOf } from '@shared/canvas'
 import { createGuardPass } from './guard-pass'
 import { runRender } from './run'
+import { runStill } from './run-still'
 import type { BuildDeps } from './run'
 
 /** How many times a failed render is handed back to the agent in the same turn before the user sees an error. */
@@ -34,8 +35,6 @@ export function createBuildSession(deps: Deps): Pick<ToolHost, 'call'> {
   let failures = 0
 
   async function gate(): Promise<ToolResult | undefined> {
-    if ((await deps.generations.get(id))?.kind !== 'video')
-      return fail('Only videos can be built in this version.')
     if (!(await deps.isPlanApproved()))
       return fail(
         'The plan is not approved yet. Show the plan and wait for the user to approve it.',
@@ -57,10 +56,16 @@ export function createBuildSession(deps: Deps): Pick<ToolHost, 'call'> {
       ? await guardPass()
       : {}
     if ('block' in pass) return fail(pass.block)
-    const out = await runRender(deps, id, 'draft', deps.request, pass.checks)
+    const kind = (await deps.generations.get(id))?.kind ?? 'video'
+    const out =
+      kind === 'video'
+        ? await runRender(deps, id, 'draft', deps.request, pass.checks)
+        : await runStill(deps, id, kind, deps.request, pass.checks)
     if (out.state === 'done')
       return ok(
-        'The draft is rendered and shown to the user. Stop now: tell the user in one short line to watch it and approve it or ask for changes. Do not render again.',
+        kind === 'video'
+          ? 'The draft is rendered and shown to the user. Stop now: tell the user in one short line to watch it and approve it or ask for changes. Do not render again.'
+          : 'The export is saved and shown to the user. Stop now: tell the user in one short line to look at it and ask for any changes. Do not render again.',
       )
     if (out.state === 'cancelled')
       return fail('The user cancelled the render. Stop and wait for the user.')
@@ -71,14 +76,14 @@ export function createBuildSession(deps: Deps): Pick<ToolHost, 'call'> {
         label: `Fixing and retrying (${failures} of ${MAX_FIXES})`,
       })
       return fail(
-        `The render failed:\n${out.error}\nFix the composition with write_files, then call render again.`,
+        `The ${kind === 'video' ? 'render' : 'export'} failed:\n${out.error}\nFix the composition with write_files, then call render again.`,
       )
     }
     await deps.patch(id, out.blockId, { state: 'failed', label: '' })
     await deps.add(id, {
       type: 'error',
       id: randomUUID(),
-      message: `The video could not be rendered: ${out.error}`,
+      message: `The ${kind === 'video' ? 'video' : 'export'} could not be completed: ${out.error}`,
       canRetry: true,
     })
     deps.onGaveUp('draft')
@@ -93,6 +98,8 @@ export function createBuildSession(deps: Deps): Pick<ToolHost, 'call'> {
       if (blocked) return blocked
       if (name === 'render') return draft()
       if (name === 'make_voiceover' || name === 'make_music') {
+        if ((await deps.generations.get(id))?.kind !== 'video')
+          return fail('Voiceover and music are only for videos.')
         const audio = deps.audio?.(id)
         return audio ? audio.call(name, raw) : fail('Audio is not available yet.')
       }

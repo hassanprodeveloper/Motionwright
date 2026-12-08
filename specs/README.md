@@ -29,7 +29,7 @@ Specs are the source of truth. Code follows the spec, never the reverse.
 | 006 | Gallery                       | done     |
 | 007 | Quality guardrails and styles | done     |
 | 008 | Voice, captions and music     | done     |
-| 009 | Images, sliders and PDF posts | approved |
+| 009 | Images, sliders and PDF posts | done |
 | 010 | Brand kits                    | done     |
 | 011 | Web research                  | approved |
 

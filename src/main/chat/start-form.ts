@@ -1,6 +1,6 @@
 import type { BrandKit } from '@shared/brand'
 import type { FormField, MessageBlock } from '@shared/blocks'
-import type { GenerationSettings } from '@shared/generation'
+import type { GenerationSettings, Kind } from '@shared/generation'
 import { listStyles } from '../knowledge'
 import {
   emptyChoices,
@@ -17,6 +17,7 @@ export const START_FORM_ID = 'start-form'
 export const startForm = (
   choices: AudioChoices = emptyChoices,
   kits: readonly BrandKit[] = [],
+  kind: Kind = 'video',
 ): MessageBlock => ({
   type: 'form',
   id: START_FORM_ID,
@@ -46,16 +47,21 @@ export const startForm = (
         })),
       ],
     },
-    {
-      kind: 'select',
-      name: 'voice',
-      label: 'Voice',
-      options: [...voiceOptions(choices), ...fromKit(kits)],
-    },
-    { kind: 'select', name: 'music', label: 'Music', options: musicOptions(choices) },
-    { kind: 'toggle', name: 'captions', label: 'Captions', defaultOn: true },
+    ...(kind === 'video' ? soundFields(choices, kits) : []),
   ],
 })
+
+/** Voice, music and captions are for videos only (spec 009). */
+const soundFields = (choices: AudioChoices, kits: readonly BrandKit[]): FormField[] => [
+  {
+    kind: 'select',
+    name: 'voice',
+    label: 'Voice',
+    options: [...voiceOptions(choices), ...fromKit(kits)],
+  },
+  { kind: 'select', name: 'music', label: 'Music', options: musicOptions(choices) },
+  { kind: 'toggle', name: 'captions', label: 'Captions', defaultOn: true },
+]
 
 const FROM_KIT = 'brand'
 const fromKit = (kits: readonly BrandKit[]): { value: string; label: string }[] =>

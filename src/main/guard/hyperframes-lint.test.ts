@@ -74,3 +74,15 @@ describe('HyperframesLintGuard', () => {
     await expect(guard.check(request('/comp'))).rejects.toThrow(/spawn failed/)
   })
 })
+
+describe('HyperframesLintGuard for stills', () => {
+  it('does not lint images, sliders or PDFs: they are plain pages, not video compositions', async () => {
+    let ran = false
+    const guard = guardWith(async () => ((ran = true), cleanJson))
+    for (const kind of ['image', 'slider', 'pdf'] as const)
+      expect(
+        await guard.check({ compositionDir: await dir(), canvas: { width: 1, height: 1 }, kind }),
+      ).toEqual([])
+    expect(ran).toBe(false)
+  })
+})

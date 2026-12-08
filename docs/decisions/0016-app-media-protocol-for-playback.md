@@ -30,3 +30,8 @@ The chat must play rendered videos that live in the generation folder. The windo
 - A third URL shape serves a kit's logo and fonts to the editor preview: `app-media://brand/<kitId>/<file>`. The host is the literal `brand`; `<kitId>` is a UUID; `<file>` is one plain file name.
 - Allowed only under `<data>/brand-kits/<kitId>/assets/`, with real-path checks against that folder, extensions `.png .jpg .webp .svg .ttf .otf .woff2`, GET and HEAD, range support. `kit.json` and everything else is a bare 404.
 - Brand responses carry `access-control-allow-origin: *` because the browser fetches fonts cross-origin. The renderer CSP gains `font-src app-media:` (images already allow `app-media:`). Nothing else changes; no window security flag is touched. The renderer shows an svg only through `<img>`, so it cannot run code.
+
+## Amendment (2026-12-09, slice 9): PNG stills
+
+- The allowed extensions gain `.png` (images, slides and PDF page previews under `<generation>/versions/`). Same jail, symlink and range rules. PDFs are never served to the renderer; downloads go through the Gallery export in the main process.
+- The renderer CSP already has `img-src 'self' data: app-media:` since slice 6; it gains nothing in slice 9.

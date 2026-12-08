@@ -14,7 +14,7 @@ beforeEach(async () => {
   await mkdir(dir, { recursive: true })
   await writeFile(join(dir, 'thumb.jpg'), 'jpegbytes')
   await writeFile(join(dir, 'draft.mp4'), '0123456789')
-  await writeFile(join(dir, 'pic.png'), 'png')
+  await writeFile(join(dir, 'pic.gif'), 'gif')
   await writeFile(join(root, GEN, 'cover.jpg'), 'not under versions')
   outside = join(await mkdtemp(join(tmpdir(), 'mw-thumb-secret-')), 'loot.jpg')
   await writeFile(outside, 'loot')
@@ -38,7 +38,7 @@ describe('serveMedia thumbnails', () => {
     'cover.jpg',
     'versions/../cover.jpg',
     'versions/v1/%2e%2e/%2e%2e/cover.jpg',
-    'versions/v1/pic.png',
+    'versions/v1/pic.gif',
     'versions/v1/missing.jpg',
   ])('answers 404 for %s', async (path) => {
     expect((await get(path)).status).toBe(404)

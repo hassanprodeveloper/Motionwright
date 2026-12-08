@@ -15,6 +15,7 @@ import { createRealLibrary, createRealLibraryStore } from './library/wire'
 import { createRealModules } from './modules/wire'
 import { createRealRenderer } from './render/wire'
 import { createSettingsStore } from './settings/store'
+import { createRealStillExporter } from './still/wire'
 import { createMainWindow } from './window'
 
 app.setName('Motionwright')
@@ -36,6 +37,7 @@ void app.whenReady().then(async () => {
     createRealRenderer(),
     ({ generations, versions }) =>
       createRealAudio({ library: libraryStore, generations, versions, speech }),
+    createRealStillExporter(),
     (generations) => createBrandWiring({ store: brandStore, generations }),
   )
   const gallery = createRealGallery({ generations, versions, chat })

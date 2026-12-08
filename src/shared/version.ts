@@ -2,6 +2,7 @@ import { z } from 'zod'
 import { Checks } from './checks'
 import { GenerationSettings } from './generation'
 import { RenderStage } from './render'
+import { Media } from './still'
 
 /** One saved result of a generation (ADR 0010). The highest number is the current version. */
 export const Version = z.object({
@@ -12,6 +13,10 @@ export const Version = z.object({
   /** Paths relative to the generation folder. */
   draftFile: z.string(),
   outputFile: z.string().optional(),
+  /** What the version holds. Absent on records made before stills existed: those are videos (see mediaOf). */
+  media: Media.optional(),
+  /** Every preview or deliverable file of a still (slides, PDF pages), in order. */
+  outputFiles: z.array(z.string()).optional(),
   /** The user's request (one line) that produced this version. Absent for the first build. */
   request: z.string().optional(),
   /** The design guards' summary for this version. */

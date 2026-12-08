@@ -82,7 +82,8 @@ type Deps = { target: () => Target; exec?: LintExec }
 export function createHyperframesLintGuard({ target, exec = defaultExec }: Deps): DesignGuard {
   return {
     name: 'hyperframes-lint',
-    check: async ({ compositionDir }) => {
+    check: async ({ compositionDir, kind }) => {
+      if (kind !== 'video') return [] // stills are plain pages, not Hyperframes compositions (spec 009)
       const t = target()
       const stdout = await exec(t.file, [...t.args, ...lintArgs(compositionDir)], lintEnv())
       return parseLintOutput(stdout, compositionDir)

@@ -117,3 +117,11 @@ Each entry: what was decided, why, and how to change it. Owner reviews and may o
 - Brand-basics fills the other three colours with defaults (second = accent, background white, text near black); fonts default to `sans-serif`. A kit voice stores its speed but the start form's "From brand kit" uses the voice id only.
 - The agent's context shows the generation's own copy (`brand.json`), so the block also appears for an unsaved brand-basics answer. `composition/brand/` is left out of the composition text sent to a rebuilt session.
 - Real run (real Claude CLI, Hyperframes): kit created in the UI, picked in the start form, agent used its colours, local .ttf font and .png logo rendered in the draft, kit delete kept the old draft files, "no kit" showed the basics form (invalid colour refused, valid answers with save made a kit). Not driven: the native file dialogs (assets were placed in the kit folder by script); svg and woff2 are covered by unit tests only. `astryx doctor` reports stale local theme builds (already so before this slice).
+
+## Slice 9 outcome (needs owner confirmation)
+
+- Stills run the downloaded browser directly (`--screenshot`, `--print-to-pdf`). `scriptEnabled=false` makes the capture write no file, so scripts are blocked by an injected CSP on a temporary page copy, plus `--host-resolver-rules` for the network. Files outside the composition folder are refused by a pre-check, not by the browser.
+- Added `Version.media` and `result`/`progress` `media` as optional fields (absent means video), to avoid touching existing records and tests. Stills have a separate `StillQueue` beside the render queue; the Hyperframes lint guard skips non-video kinds.
+- Real exporter tests are opt-in (`MW_REAL_STILL=1`) because Chrome runs made unrelated 5 s tests time out under load.
+- Real app with the real Claude CLI: poster (with an edit and a roll back), 4-slide carousel and 6-page PDF all exported; slide strip and Gallery thumbnails seen. Native save and folder dialogs were unit-tested only.
+- Poster destination, canvas sizes and limits (10 slides, 20 pages) are temporary until slice 13.

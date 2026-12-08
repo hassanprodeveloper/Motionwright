@@ -2,6 +2,7 @@ import { stat } from 'node:fs/promises'
 import { join } from 'node:path'
 import type { GalleryItem } from '@shared/gallery'
 import type { Generation } from '@shared/generation'
+import { mediaOf } from '@shared/still'
 import type { Version } from '@shared/version'
 import type { GenerationStore } from '../generations/store'
 import type { VersionStore } from '../versions/store'
@@ -36,6 +37,7 @@ export function createGalleryIndex({
 }: Deps): GalleryIndex {
   /** The thumbnail path of a version, made now when it is missing or older than the video. */
   async function thumbnailOf(g: Generation, v: Version): Promise<string | undefined> {
+    if (mediaOf(v) !== 'video') return v.draftFile // a still's first PNG is its own thumbnail
     const relative = `versions/${v.id}/thumb.jpg`
     const folder = generations.folder(g.id)
     const video = join(folder, v.outputFile ?? v.draftFile)

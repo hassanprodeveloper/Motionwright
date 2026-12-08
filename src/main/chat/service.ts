@@ -18,6 +18,7 @@ export function createChatService({
   emit,
   versions,
   queue,
+  stills,
   guards,
   audio,
   brand,
@@ -27,7 +28,10 @@ export function createChatService({
   const opening = new Map<string, Promise<MessageBlock[]>>()
   const openOnce = async (id: string) => {
     if ((await history(id)).length === 0)
-      await add(id, startForm(await choices(), (await brand?.kits()) ?? []))
+      await add(
+        id,
+        startForm(await choices(), (await brand?.kits()) ?? [], (await store.get(id))?.kind),
+      )
     await builder.interrupt(id, await history(id))
     return history(id)
   }
@@ -39,6 +43,7 @@ export function createChatService({
     generations: store,
     versions,
     queue,
+    stills,
     guards,
     add,
     patch,
@@ -53,7 +58,8 @@ export function createChatService({
       }
     },
   })
-  const isBusy = (id: string): boolean => running.has(id) || queue.isBusy(id)
+  const isBusy = (id: string): boolean =>
+    running.has(id) || queue.isBusy(id) || (stills?.isBusy(id) ?? false)
   const rollback = createRollback({ store, versions, log: { add, patch }, isBusy })
   const isPlanApproved = async (id: string): Promise<boolean> =>
     (await history(id)).some((b) => b.type === 'plan' && b.decision === 'approved')
