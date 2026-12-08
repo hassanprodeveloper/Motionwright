@@ -1,7 +1,7 @@
 ---
 id: 001
 title: Claude readiness
-status: in-progress # draft | approved | in-progress | done
+status: done # draft | approved | in-progress | done
 ---
 
 ## Goal
@@ -15,17 +15,17 @@ On every launch the app finds the user's Claude CLI and shows whether it is read
 
 ## Acceptance criteria
 
-- [ ] Four states are shown: `ready`, `not-installed`, `broken` (was found before, now missing or failing), `not-signed-in`.
-- [ ] Check runs at launch and on Re-check. It finds `claude` on PATH and in known install folders (macOS GUI apps do not inherit the shell PATH), runs `claude --version`, then `claude auth status`.
-- [ ] `broken` is reported when a previously saved CLI path is gone or fails to run; the saved path is updated when a working CLI is found.
-- [ ] Version is parsed with `^(\d+\.\d+\.\d+)`; the child environment drops `ANTHROPIC_API_KEY` and `ANTHROPIC_AUTH_TOKEN` (Kine pattern).
-- [ ] Only the `loggedIn` flag from `auth status` is read; email, org and plan are discarded and never stored or logged (ADR 0004).
-- [ ] Not-signed-in step opens the CLI sign-in (`claude auth login`) and re-checks when it exits.
-- [ ] App shell with navigation (Home, Gallery placeholder, Settings placeholder) and a status indicator in the header showing the state.
-- [ ] First-run screen shows the status card; when `ready`, the user continues into the shell.
-- [ ] App data folder and `settings.json` are created and validated with Zod; a corrupt file is backed up and replaced by defaults.
-- [ ] Status changes are pushed to the renderer as an event.
-- [ ] Tests use a fake `claude` script for all four states, plus a timeout case.
+- [x] Four states are shown: `ready`, `not-installed`, `broken` (was found before, now missing or failing), `not-signed-in`.
+- [x] Check runs at launch and on Re-check. It finds `claude` on PATH and in known install folders (macOS GUI apps do not inherit the shell PATH), runs `claude --version`, then `claude auth status`.
+- [x] `broken` is reported when a previously saved CLI path is gone or fails to run; the saved path is updated when a working CLI is found.
+- [x] Version is parsed with `^(\d+\.\d+\.\d+)`; the child environment drops `ANTHROPIC_API_KEY` and `ANTHROPIC_AUTH_TOKEN` (Kine pattern).
+- [x] Only the `loggedIn` flag from `auth status` is read; email, org and plan are discarded and never stored or logged (ADR 0004).
+- [x] Not-signed-in step opens the CLI sign-in (`claude auth login`) and re-checks when it exits.
+- [x] App shell with navigation (Home, Gallery placeholder, Settings placeholder) and a status indicator in the header showing the state.
+- [x] First-run screen shows the status card; when `ready`, the user continues into the shell.
+- [x] App data folder and `settings.json` are created and validated with Zod; a corrupt file is backed up and replaced by defaults.
+- [x] Status changes are pushed to the renderer as an event.
+- [x] Tests use a fake `claude` script for all four states, plus a timeout case.
 
 ## Design
 
@@ -44,13 +44,13 @@ On every launch the app finds the user's Claude CLI and shows whether it is read
 
 ## Tasks
 
-- [ ] `ClaudeStatus` and `Settings` schemas + tests
-- [ ] Settings store (create, validate, back up corrupt) + tests
-- [ ] CLI locate + probe + status logic with fake-CLI tests (4 states, timeout)
-- [ ] IPC channels `claude:*`, `settings:get`, handlers, status event
-- [ ] App shell and navigation with placeholders
-- [ ] Readiness screen, status indicator, Re-check and Sign in
-- [ ] Verify in `pnpm dev`; mark spec done
+- [x] `ClaudeStatus` and `Settings` schemas + tests
+- [x] Settings store (create, validate, back up corrupt) + tests
+- [x] CLI locate + probe + status logic with fake-CLI tests (4 states, timeout)
+- [x] IPC channels `claude:*`, `settings:get`, handlers, status event
+- [x] App shell and navigation with placeholders
+- [x] Readiness screen, status indicator, Re-check and Sign in
+- [x] Verify in `pnpm dev`; mark spec done
 
 ## Open questions
 
