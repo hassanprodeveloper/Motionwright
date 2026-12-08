@@ -18,6 +18,7 @@ On every launch the app finds the user's Claude CLI and shows whether it is read
 - [ ] Four states are shown: `ready`, `not-installed`, `broken` (was found before, now missing or failing), `not-signed-in`.
 - [ ] Check runs at launch and on Re-check. It finds `claude` on PATH and in known install folders (macOS GUI apps do not inherit the shell PATH), runs `claude --version`, then `claude auth status`.
 - [ ] `broken` is reported when a previously saved CLI path is gone or fails to run; the saved path is updated when a working CLI is found.
+- [ ] Version is parsed with `^(\d+\.\d+\.\d+)`; the child environment drops `ANTHROPIC_API_KEY` and `ANTHROPIC_AUTH_TOKEN` (Kine pattern).
 - [ ] Only the `loggedIn` flag from `auth status` is read; email, org and plan are discarded and never stored or logged (ADR 0004).
 - [ ] Not-signed-in step opens the CLI sign-in (`claude auth login`) and re-checks when it exits.
 - [ ] App shell with navigation (Home, Gallery placeholder, Settings placeholder) and a status indicator in the header showing the state.

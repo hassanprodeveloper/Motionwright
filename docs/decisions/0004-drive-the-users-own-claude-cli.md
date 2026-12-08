@@ -1,6 +1,6 @@
 # 0004. Drive the user's own Claude CLI
 
-Status: Accepted · Date: 2026-12-08 · Needs legal check before launch
+Status: Accepted · Date: 2026-12-08 · Owner decision 2026-12-08: proceed (see terms check)
 
 ## Context
 
@@ -44,3 +44,7 @@ What the text says:
 Finding: **not clearly allowed, not clearly forbidden.** Our design (unmodified user-installed CLI, user signs in through Anthropic's own flow, we never touch credentials) matches the permitted pattern's letter, but a scripted wrapper that drives it on a subscription sits in a gray area with the Consumer Terms automation clause. Status stays "needs legal check". Options if it is ruled out: API-key mode (user supplies a Console key), or ask Anthropic for written approval. Decision owner: the project owner. Slice 3 is blocked until this is settled.
 
 Design consequences already applied: `claude auth status` is used only for its logged-in flag; we discard every other field it returns.
+
+**Owner decision (2026-12-08):** proceed with driving the user's own unmodified `claude` CLI, the same approach as the owner's Kine desktop app and other open-source apps (for example Orca). The gray area above is accepted by the owner. If Anthropic's terms change, supersede this ADR (API-key mode is the fallback). Slice 3 is unblocked.
+
+Practices carried over from Kine's CLI spikes: parse the version with `^(\d+\.\d+\.\d+)`; probe `--help` for the flags we need; strip `ANTHROPIC_API_KEY` and `ANTHROPIC_AUTH_TOKEN` from the child environment so the user's subscription login is what runs; redact home paths and emails in logs.
