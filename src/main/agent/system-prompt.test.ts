@@ -81,3 +81,24 @@ describe('system prompt: sound', () => {
     expect(SYSTEM_PROMPT).not.toMatch(/use no other external files; use system fonts\./)
   })
 })
+
+describe('system prompt: brand kit', () => {
+  it('says to use the kit colours and fonts exactly', () => {
+    expect(SYSTEM_PROMPT).toMatch(/colours and fonts exactly/i)
+  })
+  it('references the logo only through an img tag with the relative path and never inlines an svg', () => {
+    expect(SYSTEM_PROMPT).toMatch(/<img>/)
+    expect(SYSTEM_PROMPT).toContain('brand/logo.png')
+    expect(SYSTEM_PROMPT).toMatch(/never inline an svg/i)
+  })
+  it('loads kit fonts with @font-face from brand/fonts', () => {
+    expect(SYSTEM_PROMPT).toContain('@font-face')
+    expect(SYSTEM_PROMPT).toContain('brand/fonts/heading.woff2')
+  })
+  it('asks the basics once through the app form when there is no kit', () => {
+    expect(SYSTEM_PROMPT).toMatch(/no brand kit[^.]*call ask_brand_basics once/i)
+  })
+  it('lets the agent switch kits through update_settings brandKitId', () => {
+    expect(SYSTEM_PROMPT).toContain('brandKitId')
+  })
+})
