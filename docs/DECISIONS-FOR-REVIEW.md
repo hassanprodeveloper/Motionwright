@@ -3,18 +3,28 @@
 Each entry: what was decided, why, and how to change it. Owner reviews and may override.
 
 ## Slice 4 (build and watch)
+
 - Video playback via a read-only custom protocol limited to generation folders; Electron security flags unchanged (owner approved the recommended option). ADR written by the builder.
 - Two-stage render: low-res draft first, full HD final only after the owner approves the draft (owner decision).
 - Failed render goes back to the agent automatically, capped retries, then error block with Retry (owner decision).
 - Generic-looking output accepted until slice 7; temporary canvas sizes per kind (see spec 004).
 
 ## Process
+
 - Workflow copied from the Kine app: see `docs/WORKFLOW-FROM-KIND.md` and `.claude/agents/mw-*.md`.
 - Orchestrator delegates all building, review and verification to workers; compacts after each slice.
 - Where a spec has an open question the ADRs don't cover, the recommended option is chosen and logged here.
 
 ## Slice 4 outcome (needs owner confirmation)
+
 - **ffprobe module** added (same pinned ffmpeg-static b6.1.1 release; Hyperframes fails without it). Noted under ADR 0015. Confirm it is within the ADR.
 - Draft is not smaller than final: Hyperframes cannot render below the canvas, so the draft is 15 fps at draft quality.
 - Compositions load GSAP from a CDN, so rendering needs internet (consider bundling GSAP locally later).
 - Retry re-renders the current composition rather than starting an agent turn.
+
+## Slices 5-7 (taken by orchestrator, owner away; full lists under "Decisions taken" in each spec)
+
+- 005: trash in `<generation>/.trash/`; rollback also restores settings and brief; edits need no new plan approval; rollback refused while busy.
+- 006: no persisted index; lazy thumbnails; global trash with undo toast; filter by kind only.
+- 007: two original style packs (upstream licences unverified); Impeccable/craft-guide adapters deferred; render proceeds after one lint auto-fix pass; swatch previews; guides capped at 3000 chars.
+- Build order: 005 first, then 006 and 007 in parallel worktrees.
