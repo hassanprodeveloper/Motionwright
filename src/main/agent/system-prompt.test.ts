@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest'
 import { agentTools } from '@shared/agent-tools'
-import { MAX_VIDEO_SECONDS } from '@shared/canvas'
 import { SYSTEM_PROMPT } from './system-prompt'
 
 describe('system prompt', () => {
@@ -25,8 +24,9 @@ describe('system prompt', () => {
     expect(SYSTEM_PROMPT).toContain('data-composition-id="main"')
     expect(SYSTEM_PROMPT).toContain('window.__timelines')
   })
-  it('states the length cap from the shared constant', () => {
-    expect(SYSTEM_PROMPT).toContain(`${MAX_VIDEO_SECONDS} seconds`)
+  it('points the length cap at the destination block', () => {
+    expect(SYSTEM_PROMPT).toMatch(/Destination. block/)
+    expect(SYSTEM_PROMPT).not.toMatch(/at most 60 seconds/)
   })
   it('explains the style guide and the pre-render checks, and adds no tool', async () => {
     expect(SYSTEM_PROMPT).toMatch(/style guide/i)

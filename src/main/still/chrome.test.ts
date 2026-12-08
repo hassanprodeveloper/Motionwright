@@ -114,7 +114,7 @@ describe('ChromeStillExporter pdf', () => {
 
   it('prints once, then makes one preview per page, and reports the pdf as the output', async () => {
     const calls: string[][] = []
-    const req = await stillRequest('pdf')
+    const req = { ...(await stillRequest('pdf')), maxCount: 20 }
     const events = await collectStill(make('normal', calls), req)
     expect(events.at(-1)).toMatchObject({
       type: 'done',
@@ -128,7 +128,7 @@ describe('ChromeStillExporter pdf', () => {
   })
 
   it('injects the page size into the printed copy but leaves the composition untouched', async () => {
-    const req = await stillRequest('pdf')
+    const req = { ...(await stillRequest('pdf')), maxCount: 20 }
     const before = await readFile(`${req.compositionDir}/index.html`, 'utf8')
     const seen: string[] = []
     const e = createChromeStillExporter({
@@ -150,7 +150,7 @@ describe('ChromeStillExporter pdf', () => {
 
   it('refuses more than 20 pages without starting the browser', async () => {
     const calls: string[][] = []
-    const req = await stillRequest('pdf')
+    const req = { ...(await stillRequest('pdf')), maxCount: 20 }
     await writeFile(`${req.compositionDir}/index.html`, pages(21))
     const last = (await collectStill(make('normal', calls), req)).at(-1)
     expect(last).toMatchObject({ type: 'error', error: expect.stringContaining('20') })

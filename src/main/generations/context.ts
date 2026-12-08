@@ -1,4 +1,4 @@
-import { MAX_PDF_PAGES, MAX_SLIDES } from '@shared/canvas'
+import { presetOf } from '@shared/presets'
 import type { Canvas } from '@shared/canvas'
 import type { Generation, GenerationSettings } from '@shared/generation'
 import type { Version } from '@shared/version'
@@ -14,10 +14,12 @@ function canvasLine(kind: Generation['kind'], c: Canvas): string {
 }
 
 /** What the output is and the most files it may have, for kinds that are not video. */
-function limitLine(kind: Generation['kind']): string[] {
+function limitLine(generation: Pick<Generation, 'kind' | 'destination'>): string[] {
+  const { kind } = generation
+  const count = presetOf(generation.destination).count?.appMax
   if (kind === 'image') return ['Output: one PNG at the canvas size']
-  if (kind === 'slider') return [`Limit: at most ${MAX_SLIDES} slides`]
-  if (kind === 'pdf') return [`Limit: at most ${MAX_PDF_PAGES} pages`]
+  if (kind === 'slider') return [`Limit: at most ${count} slides`]
+  if (kind === 'pdf') return [`Limit: at most ${count} pages`]
   return []
 }
 
@@ -50,7 +52,7 @@ export function buildContext(input: Input): string {
     `Kind: ${settings.kind} (locked)`,
     `Destination: ${settings.destination} (locked)`,
     ...(canvas ? [canvasLine(generation.kind, canvas)] : []),
-    ...limitLine(generation.kind),
+    ...limitLine(generation),
     ...(versions.length
       ? [
           'Versions (newest first; edits always continue from the current one):',

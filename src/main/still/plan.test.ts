@@ -19,7 +19,7 @@ const pages = (n: number): string =>
 describe('planStill slider', () => {
   it('lists the slides in order', async () => {
     const dir = await folder(['02.html', '01.html', '03.html'])
-    const plan = await planStill('slider', dir)
+    const plan = await planStill('slider', dir, 10)
     expect(plan.ok && plan.sources.map((s) => basename(s))).toEqual([
       '01.html',
       '02.html',
@@ -28,33 +28,33 @@ describe('planStill slider', () => {
   })
 
   it('accepts exactly 10 slides and refuses 11', async () => {
-    expect((await planStill('slider', await folder(nums(10)))).ok).toBe(true)
-    expect(await planStill('slider', await folder(nums(11)))).toMatchObject({
+    expect((await planStill('slider', await folder(nums(10)), 10)).ok).toBe(true)
+    expect(await planStill('slider', await folder(nums(11)), 10)).toMatchObject({
       ok: false,
       error: expect.stringContaining('10'),
     })
   })
 
   it('names the gap in the sequence', async () => {
-    expect(await planStill('slider', await folder(['01.html', '03.html']))).toMatchObject({
+    expect(await planStill('slider', await folder(['01.html', '03.html']), 10)).toMatchObject({
       ok: false,
       error: expect.stringContaining('02.html'),
     })
   })
 
   it('wants the sequence to start at 01', async () => {
-    expect((await planStill('slider', await folder(['02.html', '03.html']))).ok).toBe(false)
+    expect((await planStill('slider', await folder(['02.html', '03.html']), 10)).ok).toBe(false)
   })
 
   it('refuses html files that are not two-digit names', async () => {
-    expect(await planStill('slider', await folder(['01.html', 'intro.html']))).toMatchObject({
+    expect(await planStill('slider', await folder(['01.html', 'intro.html']), 10)).toMatchObject({
       ok: false,
       error: expect.stringContaining('intro.html'),
     })
   })
 
   it('refuses a folder with no slides', async () => {
-    expect(await planStill('slider', await folder([]))).toMatchObject({
+    expect(await planStill('slider', await folder([]), 10)).toMatchObject({
       ok: false,
       error: expect.stringContaining('slides/01.html'),
     })
@@ -64,28 +64,28 @@ describe('planStill slider', () => {
 describe('planStill image and pdf', () => {
   it('needs index.html', async () => {
     for (const kind of ['image', 'pdf'] as const)
-      expect(await planStill(kind, await folder([]))).toMatchObject({
+      expect(await planStill(kind, await folder([]), 20)).toMatchObject({
         ok: false,
         error: expect.stringContaining('index.html'),
       })
   })
 
   it('counts the pages of a pdf', async () => {
-    const plan = await planStill('pdf', await folder([], pages(3)))
+    const plan = await planStill('pdf', await folder([], pages(3)), 20)
     expect(plan).toMatchObject({ ok: true, pages: 3 })
   })
 
   it('accepts 20 pages and refuses 21 or none', async () => {
-    expect((await planStill('pdf', await folder([], pages(20)))).ok).toBe(true)
-    expect(await planStill('pdf', await folder([], pages(21)))).toMatchObject({ ok: false })
-    expect(await planStill('pdf', await folder([], '<p>no pages</p>'))).toMatchObject({
+    expect((await planStill('pdf', await folder([], pages(20)), 20)).ok).toBe(true)
+    expect(await planStill('pdf', await folder([], pages(21)), 20)).toMatchObject({ ok: false })
+    expect(await planStill('pdf', await folder([], '<p>no pages</p>'), 20)).toMatchObject({
       ok: false,
       error: expect.stringContaining('section class="page"'),
     })
   })
 
   it('treats an image as one page', async () => {
-    expect(await planStill('image', await folder([], '<p>x</p>'))).toMatchObject({
+    expect(await planStill('image', await folder([], '<p>x</p>'), 1)).toMatchObject({
       ok: true,
       pages: 1,
     })

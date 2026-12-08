@@ -6,6 +6,8 @@ export type StillRequest = {
   /** Folder holding the composition: index.html, or slides/NN.html for a slider. */
   compositionDir: string
   canvas: Canvas
+  /** Most slides or pages the destination allows (its preset). */
+  maxCount: number
   /** Where the files are written. The folder may not exist yet. */
   outDir: string
   signal: AbortSignal

@@ -1,7 +1,6 @@
 import { existsSync } from 'node:fs'
 import { readFile, readdir } from 'node:fs/promises'
 import { join } from 'node:path'
-import { MAX_PDF_PAGES, MAX_SLIDES } from '@shared/canvas'
 import type { StillKind } from '@shared/still'
 
 /** What an export will make, decided before any browser starts. */
@@ -16,7 +15,7 @@ export function countPages(html: string): number {
   return (html.match(/<section\b[^>]*\bclass\s*=\s*["'][^"']*\bpage\b[^"']*["']/gi) ?? []).length
 }
 
-async function planSlides(compositionDir: string): Promise<StillPlan> {
+async function planSlides(compositionDir: string, max: number): Promise<StillPlan> {
   const names = (await readdir(join(compositionDir, 'slides')).catch(() => [] as string[]))
     .filter((n) => /\.html?$/i.test(n))
     .sort()
@@ -25,8 +24,8 @@ async function planSlides(compositionDir: string): Promise<StillPlan> {
   const stray = names.find((n) => !/^\d{2}\.html$/.test(n))
   if (stray)
     return no(`"slides/${stray}" is not a slide name. Name slides 01.html, 02.html and so on.`)
-  if (names.length > MAX_SLIDES)
-    return no(`A slider has at most ${MAX_SLIDES} slides, but there are ${names.length}.`)
+  if (names.length > max)
+    return no(`A slider has at most ${max} slides, but there are ${names.length}.`)
   for (const [i, name] of names.entries())
     if (name !== `${two(i + 1)}.html`)
       return no(`The slides are not in order: slides/${two(i + 1)}.html is missing.`)
@@ -38,8 +37,13 @@ async function planSlides(compositionDir: string): Promise<StillPlan> {
 }
 
 /** Checks the composition folder for the kind and lists the HTML files to capture, in order. */
-export async function planStill(kind: StillKind, compositionDir: string): Promise<StillPlan> {
-  if (kind === 'slider') return planSlides(compositionDir)
+export async function planStill(
+  kind: StillKind,
+  compositionDir: string,
+  /** Most slides or pages the destination allows (its preset). */
+  maxCount: number,
+): Promise<StillPlan> {
+  if (kind === 'slider') return planSlides(compositionDir, maxCount)
   const index = join(compositionDir, 'index.html')
   if (!existsSync(index))
     return no('The composition has no index.html. Write it with write_files first.')
@@ -49,7 +53,7 @@ export async function planStill(kind: StillKind, compositionDir: string): Promis
     return no(
       'The PDF has no pages. Put each page in a <section class="page"> of exactly the canvas size.',
     )
-  if (pages > MAX_PDF_PAGES)
-    return no(`A PDF post has at most ${MAX_PDF_PAGES} pages, but there are ${pages}.`)
+  if (pages > maxCount)
+    return no(`A PDF post has at most ${maxCount} pages, but there are ${pages}.`)
   return { ok: true, sources: [index], pages }
 }

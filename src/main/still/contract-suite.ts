@@ -33,6 +33,7 @@ export async function stillRequest(
     kind,
     compositionDir,
     canvas: { width: 400, height: 300 },
+    maxCount: 10,
     outDir: join(dir, 'out'),
     signal,
   }
@@ -40,8 +41,8 @@ export async function stillRequest(
 
 /** The same request without a signal, as the queue takes it. */
 export async function stillJob(kind: StillKind): Promise<Omit<StillRequest, 'signal'>> {
-  const { compositionDir, canvas, outDir } = await stillRequest(kind)
-  return { kind, compositionDir, canvas, outDir }
+  const { compositionDir, canvas, maxCount, outDir } = await stillRequest(kind)
+  return { kind, compositionDir, canvas, maxCount, outDir }
 }
 
 export async function collectStill(e: StillExporter, req: StillRequest): Promise<StillEvent[]> {

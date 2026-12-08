@@ -1,4 +1,3 @@
-import { MAX_VIDEO_SECONDS } from '@shared/canvas'
 import { STILL_PROMPT } from './still-prompt'
 
 /** Smallest valid composition for the renderer (Hyperframes). The agent adapts it; sizes come from the state. */
@@ -35,7 +34,7 @@ Rules:
 - Keep replies brief and plain. Do not use jargon. Do not copy another creator's design, text or footage.
 
 Building a video (only for the kind video, after the plan is approved):
-- Write the composition with write_files. Paths are relative to the composition folder; the entry file is index.html. The canvas size is in the generation state ("Canvas"); use exactly that width and height. The video is at most ${MAX_VIDEO_SECONDS} seconds.
+- Write the composition with write_files. Paths are relative to the composition folder; the entry file is index.html. The canvas size is in the generation state ("Canvas"); use exactly that width and height. Plan the video inside the "Limit" of the "Destination" block of the state: never longer than its app limit in seconds (the render refuses a longer composition).
 - Then call render. It makes a quick draft and waits for the result. Call it once per version of the composition.
 - If render returns an error, read it, fix the files with write_files and call render again. Do not explain the technical error to the user.
 - When the generation state has a "Style guide", follow it for colour, type, layout and motion. Do not mention the guide to the user. Without one, still avoid generic design: one accent colour, one or two fonts, large readable text, no emoji icons, no purple-to-blue gradients.
