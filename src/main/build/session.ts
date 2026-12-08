@@ -3,9 +3,10 @@ import { z } from 'zod'
 import { agentTools } from '@shared/agent-tools'
 import type { ToolHost, ToolResult } from '../agent/port'
 import { writeCompositionFiles } from '../agent/write-files'
-import { existsSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { canvasOf } from '@shared/canvas'
+import { gateComposition } from '../presets/gate'
+import { presetFor } from '../presets/of-generation'
 import { createGuardPass } from './guard-pass'
 import { runRender } from './run'
 import { runStill } from './run-still'
@@ -47,11 +48,29 @@ export function createBuildSession(deps: Deps): Pick<ToolHost, 'call'> {
     compositionDir: () => deps.versions.compositionDir(id),
     target: async () => {
       const g = await deps.generations.get(id)
-      return { kind: g?.kind ?? 'video', canvas: g ? canvasOf(g.destination) : undefined }
+      return { kind: g?.kind ?? 'video', canvas: (await presetFor(deps.generations, id))?.canvas }
     },
   })
 
+  /** The agent gets a refusal back like a failed render, and it counts as a fix attempt. */
+  async function refuse(error: string): Promise<ToolResult> {
+    failures += 1
+    if (failures <= MAX_FIXES)
+      return fail(`${error}\nFix the composition with write_files, then call render again.`)
+    await deps.add(id, { type: 'error', id: randomUUID(), message: error, canRetry: true })
+    deps.onGaveUp('draft')
+    return fail(
+      'The render failed again. The user has been shown the error. Stop now and do not call render again.',
+    )
+  }
+
   async function draft(): Promise<ToolResult> {
+    const preset = await presetFor(deps.generations, id)
+    const index = join(deps.versions.compositionDir(id), 'index.html')
+    if (preset?.kind === 'video' && existsSync(index)) {
+      const refusal = gateComposition(preset, readFileSync(index, 'utf8'))
+      if (refusal) return refuse(refusal)
+    }
     const pass = existsSync(join(deps.versions.compositionDir(id), 'index.html'))
       ? await guardPass()
       : {}

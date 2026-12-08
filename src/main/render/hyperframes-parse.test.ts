@@ -55,6 +55,10 @@ describe('buildRenderArgs', () => {
     const args = buildRenderArgs({ ...base, stage: 'final' })
     expect(args).toEqual(expect.arrayContaining(['--quality', 'looks', '--fps', '30']))
   })
+  it('final uses the preset frame rate, draft stays light', () => {
+    expect(buildRenderArgs({ ...base, stage: 'final', fps: 24 })).toContain('24')
+    expect(buildRenderArgs({ ...base, stage: 'draft', fps: 24 })).toContain('15')
+  })
 })
 
 describe('renderEnv', () => {

@@ -3,7 +3,7 @@ import { existsSync } from 'node:fs'
 import { join } from 'node:path'
 import { app } from 'electron'
 import { PRESET_VOICES } from '@shared/library'
-import { canvasOf } from '@shared/canvas'
+import { presetFor } from '../presets/of-generation'
 import type { AudioWiring } from '../chat/types'
 import type { GenerationStore } from '../generations/store'
 import type { LibraryStore } from '../library/store'
@@ -57,8 +57,7 @@ export function createRealAudio(deps: {
         ffmpeg,
         run,
         portrait: async () => {
-          const g = await deps.generations.get(id)
-          const canvas = g ? canvasOf(g.destination) : undefined
+          const canvas = (await presetFor(deps.generations, id))?.canvas
           return canvas !== undefined && canvas.height > canvas.width
         },
       }),
