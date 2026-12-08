@@ -26,6 +26,17 @@ export function BrandFields({ draft, styles, onChange }: Props) {
           onChange={(v) => onChange({ [key]: v })}
         />
       ))}
+      <TextInput
+        label="Heading font"
+        value={draft.headingFamily}
+        description="A font name on this computer, or the family of the font file you upload."
+        onChange={(headingFamily) => onChange({ headingFamily })}
+      />
+      <TextInput
+        label="Body font"
+        value={draft.bodyFamily}
+        onChange={(bodyFamily) => onChange({ bodyFamily })}
+      />
       <Selector
         label="Style"
         options={[
