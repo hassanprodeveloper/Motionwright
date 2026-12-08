@@ -78,3 +78,14 @@ describe('generation and chat channels', () => {
     ).toBe(false)
   })
 })
+
+describe('render channels', () => {
+  it('declares cancel and retry, keyed by generation id', () => {
+    for (const c of ['render:cancel', 'render:retry']) expect(Object.keys(ipcContract)).toContain(c)
+    expect(ipcContract['render:cancel'].input.safeParse({ id: 'nope' }).success).toBe(false)
+    expect(
+      ipcContract['render:retry'].input.safeParse({ id: '3f2b8c1e-5d6a-4b7c-9e8f-0a1b2c3d4e5f' })
+        .success,
+    ).toBe(true)
+  })
+})

@@ -42,6 +42,8 @@ export const ipcContract = {
   'chat:send': { input: z.object({ id: z.uuid(), message: UserMessage }), output: z.void() },
   'chat:retry': { input: z.object({ id: z.uuid() }), output: z.void() },
   'chat:cancel': { input: z.object({ id: z.uuid() }), output: z.void() },
+  'render:cancel': { input: z.object({ id: z.uuid() }), output: z.void() },
+  'render:retry': { input: z.object({ id: z.uuid() }), output: z.void() },
   'machine:info': { input: z.void(), output: MachineInfo },
   'modules:list': { input: z.void(), output: z.array(ModuleView) },
   'modules:install': { input: z.object({ id: z.string() }), output: ModuleView },

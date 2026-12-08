@@ -10,6 +10,7 @@ import { chatHandlers } from './chat'
 import { claudeHandlers } from './claude'
 import { generationHandlers } from './generations'
 import { moduleHandlers } from './modules'
+import { renderHandlers } from './render'
 
 type Services = {
   claude: ClaudeService
@@ -36,4 +37,5 @@ export const createHandlers = ({
   ...moduleHandlers(modules, machine),
   ...generationHandlers(generations),
   ...chatHandlers(chat),
+  ...renderHandlers(chat),
 })

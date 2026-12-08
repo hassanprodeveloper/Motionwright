@@ -5,16 +5,19 @@ import { createRealChat } from './chat/wire'
 import { createRealClaudeService, openTerminal } from './claude/wire'
 import { createHandlers } from './ipc/handlers'
 import { registerIpc } from './ipc/register'
+import { registerMediaProtocol, registerMediaScheme } from './media/protocol'
 import { createRealModules } from './modules/wire'
 import { createRealRenderer } from './render/wire'
 import { createSettingsStore } from './settings/store'
 import { createMainWindow } from './window'
 
 app.setName('Motionwright')
+registerMediaScheme() // must run before the app is ready (ADR 0016)
 
 void app.whenReady().then(async () => {
   const dockIcon = join(import.meta.dirname, '../../resources/icon.png')
   if (process.platform === 'darwin' && existsSync(dockIcon)) app.dock?.setIcon(dockIcon)
+  registerMediaProtocol()
   const store = createSettingsStore(app.getPath('userData'))
   await store.load()
   const claude = createRealClaudeService(store)
