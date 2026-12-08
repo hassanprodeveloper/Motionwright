@@ -22,7 +22,7 @@ Specs are the source of truth. Code follows the spec, never the reverse.
 | ID  | Feature          | Status |
 | --- | ---------------- | ------ |
 | 001 | Claude readiness | done   |
-| 002 | Tool setup       | draft  |
+| 002 | Tool setup       | done   |
 
 ## Skills mapped to the workflow (Matt Pocock, in `.claude/skills/`)
 
