@@ -3,3 +3,5 @@ allowBuilds:
   esbuild: true
   '@astryxdesign/core': true
   '@astryxdesign/cli': true
+minimumReleaseAgeExclude:
+  - hyperframes@0.10.25

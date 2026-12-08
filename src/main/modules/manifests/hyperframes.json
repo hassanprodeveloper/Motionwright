@@ -1,0 +1,13 @@
+{
+  "id": "hyperframes",
+  "name": "Hyperframes",
+  "capability": "renderer",
+  "purpose": "Turns HTML compositions into video, images and PDFs",
+  "version": "0.10.25",
+  "license": "Apache-2.0",
+  "source": "https://github.com/heygen-com/hyperframes",
+  "required": true,
+  "sizeBytes": 0,
+  "delivery": { "kind": "bundled", "packageName": "hyperframes", "bin": "bin/hyperframes.mjs" },
+  "health": { "args": ["--version"], "expect": "^0\\.10\\.25" }
+}
