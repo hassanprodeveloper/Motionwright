@@ -65,5 +65,7 @@ export const GenerationSettings = z.object({
   music: MusicSetting.default(null),
   captions: z.boolean().default(false),
   brandKitId: z.string().nullable().default(null),
+  /** Web research for this generation (spec 011). Only the user changes it; the agent cannot. */
+  research: z.boolean().default(true),
 })
 export type GenerationSettings = z.infer<typeof GenerationSettings>

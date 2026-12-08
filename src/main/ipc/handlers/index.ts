@@ -18,6 +18,7 @@ import { generationHandlers } from './generations'
 import { libraryHandlers } from './library'
 import { moduleHandlers } from './modules'
 import { renderHandlers } from './render'
+import { researchHandlers } from './research'
 import { versionHandlers } from './versions'
 
 type Services = {
@@ -32,6 +33,8 @@ type Services = {
   gallery: GalleryService
   library: LibraryService
   brand: BrandService
+  /** Opens a saved research source in the browser (spec 011). */
+  openSource: (id: string, url: string) => Promise<void>
 }
 
 /** Compose per-domain handler groups here. TypeScript errors if a contract channel is missing. */
@@ -47,6 +50,7 @@ export const createHandlers = ({
   gallery,
   library,
   brand,
+  openSource,
 }: Services): IpcHandlers => ({
   ...appHandlers,
   ...claudeHandlers(claude, store, openTerminal),
@@ -58,4 +62,5 @@ export const createHandlers = ({
   ...galleryHandlers(gallery),
   ...libraryHandlers(library),
   ...brandHandlers(brand),
+  ...researchHandlers({ settings: store, generations, openSource }),
 })

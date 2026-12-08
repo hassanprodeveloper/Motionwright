@@ -21,6 +21,8 @@ type Deps = {
   audioChoices?: () => Promise<AudioChoices>
   /** The user's brand kits; update_settings accepts only their ids (spec 010). */
   brand?: BrandWiring
+  /** Handles search_web and fetch_page (spec 011). Without it they say research is unavailable. */
+  research?: Pick<ToolHost, 'call'>
 }
 
 const LOCKED = ['kind', 'destination']
@@ -36,6 +38,7 @@ export function createToolHost({
   build,
   audioChoices,
   brand,
+  research,
 }: Deps): ToolHost {
   const newId = (): string => randomUUID()
   return {
@@ -132,6 +135,9 @@ export function createToolHost({
         case 'make_voiceover':
         case 'make_music':
           return build ? build.call(name, raw) : fail('Building is not available yet.')
+        case 'search_web':
+        case 'fetch_page':
+          return research ? research.call(name, raw) : fail('Web research is not available.')
       }
     },
   }

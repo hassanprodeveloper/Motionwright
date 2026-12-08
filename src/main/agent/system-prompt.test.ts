@@ -45,6 +45,8 @@ describe('system prompt', () => {
       'render',
       'make_voiceover',
       'make_music',
+      'search_web',
+      'fetch_page',
     ])
   })
   it('explains the edit rules: continue from the current version, complete files, no rebuild, one line', () => {

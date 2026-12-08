@@ -40,6 +40,10 @@ type Input = {
   brand?: string
   /** The voices and music the user can pick right now, as text; video generations only. */
   audioChoices?: string
+  /** Whether research may run now: the app switch and this generation's switch (spec 011). Defaults to the generation's. */
+  researchOn?: boolean
+  /** The last search texts of this generation, newest first, so the agent does not repeat them. */
+  recentQueries?: readonly string[]
 }
 
 /** Compact summary of the state files, built by code and sent on every turn so the agent never forgets feedback. */
@@ -62,6 +66,10 @@ export function buildContext(input: Input): string {
       : []),
     ...(settings.description ? [`Description: ${settings.description}`] : []),
     ...(input.brand ? [input.brand] : []),
+    `Research: ${(input.researchOn ?? settings.research) ? 'on' : 'off'}`,
+    ...(input.recentQueries?.length
+      ? [`Earlier searches (do not repeat): ${input.recentQueries.join('; ')}`]
+      : []),
     ...(settings.style ? [`Style: ${settings.style}`] : []),
     ...(settings.style && input.styleGuide ? ['Style guide:', input.styleGuide] : []),
     ...(settings.voice

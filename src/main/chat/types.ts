@@ -9,6 +9,7 @@ import type { GenerationStore } from '../generations/store'
 import type { DesignGuard } from '../guard/port'
 import type { RenderQueue } from '../render/queue'
 import type { StillQueue } from '../still/queue'
+import type { ResearchWiring } from '../research/wiring'
 import type { VersionStore } from '../versions/store'
 
 export type ChatService = {
@@ -46,4 +47,6 @@ export type Deps = {
   audio?: AudioWiring
   /** Brand kits and the generation's own copy of one (spec 010). Absent in tests that do not need it. */
   brand?: BrandWiring
+  /** Web research tools and state (spec 011). Absent in tests that do not need it. */
+  research?: ResearchWiring
 }

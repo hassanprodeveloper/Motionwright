@@ -1,13 +1,11 @@
-import { randomUUID } from 'node:crypto'
 import type { MessageBlock } from '@shared/blocks'
-import { createToolHost } from '../agent/tools'
 import { createBuilder } from '../build/builder'
-import { turnContext } from './turn-context'
-import { createChatLog, errorBlock } from './log'
+import { createTurnRunner } from './turn'
+import { createChatLog } from './log'
 import { createApply } from './apply'
 import { createRollback } from './rollback'
 import type { ChatService, Deps } from './types'
-import { describeUserMessage, requestOf, transcriptOf } from './prompt'
+import { describeUserMessage, requestOf } from './prompt'
 import { displayName, emptyChoices } from '../library/choices'
 import { startForm } from './start-form'
 
@@ -22,6 +20,7 @@ export function createChatService({
   guards,
   audio,
   brand,
+  research,
 }: Deps): ChatService {
   const choices = audio?.choices ?? (async () => emptyChoices)
   const running = new Map<string, AbortController>()
@@ -64,60 +63,20 @@ export function createChatService({
   const isPlanApproved = async (id: string): Promise<boolean> =>
     (await history(id)).some((b) => b.type === 'plan' && b.decision === 'approved')
 
-  async function runTurn(
-    id: string,
-    prompt: string,
-    request?: string,
-    rebuilt = false,
-  ): Promise<void> {
-    lastPrompt.set(id, { prompt, request })
-    if (!(await isReady()))
-      return add(
-        id,
-        errorBlock('Claude is not ready. Open the Claude status page to fix it, then retry.', true),
-      )
-    const generation = await store.get(id)
-    if (!generation) return add(id, errorBlock('This generation no longer exists.', false))
-    const ctrl = new AbortController()
-    running.set(id, ctrl)
-    status(id, 'thinking')
-    try {
-      const sessionId = rebuilt ? undefined : generation.sessionId
-      const context = await turnContext(store, versions, generation, !sessionId, await choices())
-      const tools = createToolHost({
-        generationId: id,
-        store,
-        emit: (b) => add(id, b),
-        build: builder.session(id, () => isPlanApproved(id), request),
-        audioChoices: choices,
-        brand,
-      })
-      const transcript = sessionId ? undefined : transcriptOf(await store.readChat(id))
-      for await (const e of agent.runTurn({
-        prompt,
-        context,
-        transcript,
-        sessionId,
-        workingDir: store.folder(id),
-        signal: ctrl.signal,
-        tools,
-      })) {
-        if (e.type === 'text')
-          await add(id, { type: 'text', id: randomUUID(), role: 'agent', text: e.text })
-        else if (e.type === 'done') {
-          if (e.sessionId) await store.saveSessionId(id, e.sessionId)
-        } else if (e.code === 'cancelled') break
-        else if (e.code === 'session-lost' && !rebuilt) {
-          await store.saveSessionId(id, undefined)
-          running.delete(id)
-          return runTurn(id, prompt, request, true)
-        } else await add(id, errorBlock(e.message, true))
-      }
-    } finally {
-      running.delete(id)
-      status(id, 'idle')
-    }
-  }
+  const runTurn = createTurnRunner({
+    store,
+    versions,
+    agent,
+    isReady,
+    choices,
+    brand,
+    research,
+    builder,
+    log: { add, patch, status },
+    running,
+    lastPrompt,
+    isPlanApproved,
+  })
 
   /** Runs a render that needs no agent turn (final, retry) while the chat shows it is busy. */
   async function renderOnly(id: string, work: () => Promise<unknown>): Promise<void> {

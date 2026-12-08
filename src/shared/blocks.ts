@@ -2,6 +2,7 @@ import { z } from 'zod'
 import { Checks } from './checks'
 import { RenderStage } from './render'
 import { Media } from './still'
+import { ResearchBlock } from './research'
 import { Swatch } from './style'
 
 const id = z.string().min(1)
@@ -113,6 +114,7 @@ export const MessageBlock = z.discriminatedUnion('type', [
     /** What the design guards found before this draft was rendered (spec 007). */
     checks: Checks.optional(),
   }),
+  ResearchBlock,
   z.object({ type: z.literal('version-note'), id, text: z.string() }),
   z.object({ type: z.literal('error'), id, message: z.string(), canRetry: z.boolean() }),
 ])

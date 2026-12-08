@@ -14,6 +14,7 @@ import { createRealAudio } from './audio/wire'
 import { createRealLibrary, createRealLibraryStore } from './library/wire'
 import { createRealModules } from './modules/wire'
 import { createRealRenderer } from './render/wire'
+import { createRealResearch } from './research/wire'
 import { createSettingsStore } from './settings/store'
 import { createRealStillExporter } from './still/wire'
 import { createMainWindow } from './window'
@@ -32,13 +33,14 @@ void app.whenReady().then(async () => {
   const libraryStore = createRealLibraryStore()
   const brandStore = createRealBrandStore()
   const speech = createRealSpeech()
-  const { generations, chat, versions } = await createRealChat(
+  const { generations, chat, versions, research } = await createRealChat(
     claude,
     createRealRenderer(),
     ({ generations, versions }) =>
       createRealAudio({ library: libraryStore, generations, versions, speech }),
     createRealStillExporter(),
     (generations) => createBrandWiring({ store: brandStore, generations }),
+    (generations) => createRealResearch({ generations, settings: store, claude }),
   )
   const gallery = createRealGallery({ generations, versions, chat })
   const library = createRealLibrary({
@@ -60,6 +62,10 @@ void app.whenReady().then(async () => {
       gallery,
       library,
       brand,
+      openSource: async (id, url) => {
+        if (!research) throw new Error('Research is not available.')
+        await research.openSource(id, url)
+      },
     }),
   )
   createMainWindow()

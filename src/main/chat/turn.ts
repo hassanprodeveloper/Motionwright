@@ -1,0 +1,97 @@
+import { randomUUID } from 'node:crypto'
+import { createToolHost } from '../agent/tools'
+import type { createBuilder } from '../build/builder'
+import { errorBlock, type createChatLog } from './log'
+import { transcriptOf } from './prompt'
+import { turnContext } from './turn-context'
+import type { Deps } from './types'
+import type { AudioChoices } from '../library/choices'
+
+type Log = ReturnType<typeof createChatLog>
+
+type TurnDeps = Pick<Deps, 'store' | 'versions' | 'agent' | 'isReady' | 'brand' | 'research'> & {
+  choices: () => Promise<AudioChoices>
+  builder: ReturnType<typeof createBuilder>
+  log: Pick<Log, 'add' | 'patch' | 'status'>
+  running: Map<string, AbortController>
+  lastPrompt: Map<string, { prompt: string; request?: string }>
+  isPlanApproved: (id: string) => Promise<boolean>
+}
+
+/** One agent turn: context, tools, then the event loop that writes the chat. */
+export function createTurnRunner(d: TurnDeps) {
+  const { store, versions, agent, builder, running, lastPrompt } = d
+  const { add, patch, status } = d.log
+  const choices = d.choices
+  const { brand, research, isReady, isPlanApproved } = d
+  async function runTurn(
+    id: string,
+    prompt: string,
+    request?: string,
+    rebuilt = false,
+  ): Promise<void> {
+    lastPrompt.set(id, { prompt, request })
+    if (!(await isReady()))
+      return add(
+        id,
+        errorBlock('Claude is not ready. Open the Claude status page to fix it, then retry.', true),
+      )
+    const generation = await store.get(id)
+    if (!generation) return add(id, errorBlock('This generation no longer exists.', false))
+    const ctrl = new AbortController()
+    running.set(id, ctrl)
+    status(id, 'thinking')
+    try {
+      const sessionId = rebuilt ? undefined : generation.sessionId
+      const context = await turnContext(
+        store,
+        versions,
+        generation,
+        !sessionId,
+        await choices(),
+        research && {
+          enabled: await research.isEnabled(id),
+          recentQueries: await research.recentQueries(id),
+        },
+      )
+      const tools = createToolHost({
+        generationId: id,
+        store,
+        emit: (b) => add(id, b),
+        build: builder.session(id, () => isPlanApproved(id), request),
+        audioChoices: choices,
+        brand,
+        research: research?.tools(id, {
+          add: (b) => add(id, b),
+          patch: (blockId, p) => patch(id, blockId, p),
+          signal: ctrl.signal,
+        }),
+      })
+      const transcript = sessionId ? undefined : transcriptOf(await store.readChat(id))
+      for await (const e of agent.runTurn({
+        prompt,
+        context,
+        transcript,
+        sessionId,
+        workingDir: store.folder(id),
+        signal: ctrl.signal,
+        tools,
+      })) {
+        if (e.type === 'text')
+          await add(id, { type: 'text', id: randomUUID(), role: 'agent', text: e.text })
+        else if (e.type === 'done') {
+          if (e.sessionId) await store.saveSessionId(id, e.sessionId)
+        } else if (e.code === 'cancelled') break
+        else if (e.code === 'session-lost' && !rebuilt) {
+          await store.saveSessionId(id, undefined)
+          running.delete(id)
+          return runTurn(id, prompt, request, true)
+        } else await add(id, errorBlock(e.message, true))
+      }
+    } finally {
+      running.delete(id)
+      status(id, 'idle')
+    }
+  }
+  return runTurn
+}

@@ -125,3 +125,15 @@ Each entry: what was decided, why, and how to change it. Owner reviews and may o
 - Real exporter tests are opt-in (`MW_REAL_STILL=1`) because Chrome runs made unrelated 5 s tests time out under load.
 - Real app with the real Claude CLI: poster (with an edit and a roll back), 4-slide carousel and 6-page PDF all exported; slide strip and Gallery thumbnails seen. Native save and folder dialogs were unit-tested only.
 - Poster destination, canvas sizes and limits (10 slides, 20 pages) are temporary until slice 13.
+
+## Slice 11 outcome (needs owner confirmation)
+
+- All three libraries (defuddle 0.19.13, linkedom 0.18.15, robots-parser 3.1.2) were run inside the real Electron 45.6.1 main process (Node 24.23.0): they work, linkedom made 0 sub-resource requests. No fallback used.
+- Real one-shot `claude -p` with only `WebSearch` works on CLI 2.1.339: about 14 s and USD 0.035 per search; links come from the `Links: [...]` JSON in the tool result (title and url, no snippets). The "ask for a JSON list" fallback (decision 4) was not needed and is not built. Availability on other plans or regions is UNVERIFIED; the "unavailable" wording is a heuristic on the tool error text, untested against a real refusal.
+- Added a fourth channel `generations:research {id}` (read the generation's own switch) so the chat header can show it; the spec listed three.
+- Notice text now also says pages are opened from the user's computer (decision 12 / open question 4): owner to confirm the wording.
+- The pinned-address lookup initially failed in the real app (Node asks for all addresses); found by the real run, fixed, covered by a test.
+- Test seam `relax` in `fetch-guard.ts` (any port, private addresses) exists only so tests can use a local server; the app never sets it.
+- Page fixtures: Wikipedia article and books.toscrape.com product page are real; the hidden-instruction page is the real example.com page plus hidden text we added (synthetic on purpose).
+- Real run: search block with 8 sources and notice, repeat served from cache, fetch of example.com (page block, agent summarised it), refusal after the per-video switch was turned off, openSource refused an unsaved URL. Not driven: clicking a source in the UI (would open the user's browser; unit tested), Settings page screenshot, a page blocked by robots.txt in the real app (unit tested).
+- `modules/service.test.ts` and some fake-CLI tests time out (5 s) when the machine is loaded; they pass alone.

@@ -7,6 +7,7 @@ import { ChoicesBlock } from './ChoicesBlock'
 import { FormBlock } from './FormBlock'
 import { PlanBlock } from './PlanBlock'
 import { ProgressBlock } from './ProgressBlock'
+import { ResearchBlock } from './ResearchBlock'
 import { ResultBlock } from './ResultBlock'
 
 type Props = {
@@ -18,6 +19,8 @@ type Props = {
   cancelRender: () => void
   retryRender: () => void
   onNavigate: (target: 'voices' | 'music' | 'brand-kit') => void
+  /** Turns web research off for this generation (the notice button). */
+  onTurnOffResearch: () => void
 }
 
 export function BlockView({
@@ -29,6 +32,7 @@ export function BlockView({
   cancelRender,
   retryRender,
   onNavigate,
+  onTurnOffResearch,
 }: Props) {
   switch (block.type) {
     case 'text':
@@ -72,6 +76,10 @@ export function BlockView({
             send({ kind: 'result-decision', resultId: block.id, decision, note })
           }
         />
+      )
+    case 'research':
+      return (
+        <ResearchBlock block={block} generationId={generationId} onTurnOff={onTurnOffResearch} />
       )
     case 'version-note':
       return (
