@@ -2,11 +2,13 @@ import { createReadStream } from 'node:fs'
 import { realpath, stat } from 'node:fs/promises'
 import { extname, join, relative, sep } from 'node:path'
 import { Readable } from 'node:stream'
+import { audioTypeOf, resolveLibraryFile } from './serve-library'
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 /** The only types served, by extension. A new file type is one line here plus a test (ADR 0016). */
 const TYPES: Record<string, string> = { '.mp4': 'video/mp4', '.jpg': 'image/jpeg' }
-const typeOf = (file: string): string | undefined => TYPES[extname(file).toLowerCase()]
+const typeOf = (file: string): string | undefined =>
+  TYPES[extname(file).toLowerCase()] ?? audioTypeOf(file)
 const notFound = (): Response => new Response(null, { status: 404 })
 
 /** `bytes=a-b`, `bytes=a-` or `bytes=-n` against a file of `size` bytes. Undefined when invalid. */
@@ -43,12 +45,20 @@ async function resolveFile(root: string, url: URL): Promise<string | undefined> 
  * Read-only answer for the `app-media` protocol (ADR 0016): videos under a generation's versions folder,
  * GET and HEAD only, with range support. Anything else is a bare 404 that says nothing about why.
  */
-export async function serveMedia(root: string, request: Request): Promise<Response> {
+export async function serveMedia(
+  root: string,
+  request: Request,
+  libraryRoot?: string,
+): Promise<Response> {
   if (request.method !== 'GET' && request.method !== 'HEAD')
     return new Response(null, { status: 405 })
   let file: string | undefined
   try {
-    file = await resolveFile(root, new URL(request.url))
+    const url = new URL(request.url)
+    file =
+      url.hostname === 'library'
+        ? libraryRoot && (await resolveLibraryFile(libraryRoot, url))
+        : await resolveFile(root, url)
   } catch {
     return notFound()
   }

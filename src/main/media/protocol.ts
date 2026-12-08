@@ -14,5 +14,6 @@ export function registerMediaScheme(): void {
 /** Serves rendered videos from `<userData>/data/generations` to the renderer's video player. */
 export function registerMediaProtocol(): void {
   const root = join(app.getPath('userData'), 'data', 'generations')
-  protocol.handle(MEDIA_SCHEME, (request) => serveMedia(root, request))
+  const library = join(app.getPath('userData'), 'data', 'libraries')
+  protocol.handle(MEDIA_SCHEME, (request) => serveMedia(root, request, library))
 }
