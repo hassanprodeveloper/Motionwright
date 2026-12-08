@@ -1,40 +1,45 @@
 # Roadmap: v1 as vertical slices
 
-Status: draft for review · Applies to: v1
+Status: draft for review · Applies to: v1 · Revised 2026-12-08 for the agentic chat model (ADRs 0010 to 0014)
 
 ## How to read this
 
 Each slice is a complete, working feature from the screen down to the data: UI, logic, the IPC layer between Electron's windows, and storage. No slice is "just the database" or "just the UI". A slice is finished when a user can do the described thing in the real app.
 
 Working rules (from the project instructions):
+
 - Finish one slice before starting the next.
 - Break each slice into small tasks. Each task is one commit (Conventional Commits) and leaves the build working.
 - Before starting a slice, write its spec as `specs/features/NNN-name.md` (small, one slice per file, schemas in `src/shared/`).
 - When a slice is done, log one Traject entry for the whole slice.
 
-Terms are defined in [GLOSSARY.md](GLOSSARY.md). Decisions are in [decisions/](decisions/README.md). Scope is in [vision.md](vision.md).
+Terms are in [GLOSSARY.md](GLOSSARY.md). Decisions are in [decisions/](decisions/README.md). Scope is in [vision.md](vision.md). Screens are in [wireframes/index.html](wireframes/index.html).
 
 ## Order at a glance
 
-| # | Slice | User can now... |
-|---|---|---|
-| 0 | Claude terms check (gate, not code) | Know whether the product model is allowed |
-| 1 | Claude readiness | Open the app and see if Claude is ready, with a fix for each problem |
-| 2 | Tool setup | Let the app install what it needs, with progress and resume |
-| 3 | First video | Chat with the AI and get a motion-graphic video |
-| 4 | Gallery | See, preview, rename and delete everything they made |
-| 5 | Quality guardrails and styles | Pick a style and get output that doesn't look generic |
-| 6 | Voice, captions and music | Get narration, captions and background music |
-| 7 | Posters and sliders | Make single images, sliders and PDF posts |
-| 8 | Brand kits | Save a brand and apply it to anything they make |
-| 9 | AI-assisted brand kit | Build a brand kit from a description, logo or website |
-| 10 | Destination presets | Export correctly for YouTube, Shorts, Reels, Instagram, LinkedIn, Ads |
-| 11 | Collections | Group items that share a brand kit and a preset |
-| 12 | Storage and data control | See disk use, clean up, undo deletes, export everything |
-| 13 | Platform assistants | Get platform-specific help (hooks, titles) for YouTube |
-| 14 | Release | Install the app on macOS and Windows with confidence |
+| #   | Slice                                  | User can now...                                                          |
+| --- | -------------------------------------- | ------------------------------------------------------------------------ |
+| 0   | Claude terms check (gate, not code)    | Know whether the product model is allowed                                |
+| 1   | Claude readiness                       | Open the app and see if Claude is ready, with a fix for each problem     |
+| 2   | Tool setup                             | Let the app install what it needs, with progress and resume              |
+| 3   | Start and chat                         | Start a generation, answer the setup form and agree a plan with the agent |
+| 4   | Build and watch                        | Have the agent build the video and watch it in the chat                  |
+| 5   | Edits and versions                     | Ask for changes, see v1, v2, v3, and roll back                           |
+| 6   | Gallery                                | See, preview, filter and manage everything they made                     |
+| 7   | Quality guardrails and styles          | Pick a style and get output that does not look generic                   |
+| 8   | Voice, captions and music              | Get narration, captions and music from their own libraries               |
+| 9   | Images, sliders and PDF posts          | Make the other kinds of output                                           |
+| 10  | Brand kits                             | Save a brand and apply it to anything they make                          |
+| 11  | Web research                           | Let the agent research ideas, with sources shown                         |
+| 12  | AI-assisted brand kit                  | Build a brand kit from a description, logo or website                    |
+| 13  | Destination presets                    | Export correctly for every supported destination                         |
+| 14  | Design brief                           | Copy a design and use it to start another generation                     |
+| 15  | Collections                            | Group generations that share a brand kit, a preset and a design brief    |
+| 16  | Storage and data control               | See disk use, clear version history, undo deletes, export everything     |
+| 17  | Platform assistants                    | Get platform-specific help (hooks, titles) for YouTube                   |
+| 18  | Release                                | Install the app on macOS and Windows with confidence                     |
 
-Slices 8 and 10 can swap, and 12 can move earlier if disk use becomes a problem during testing. The rest depend on the ones above them.
+Slice 16 can move earlier if disk use becomes a problem during testing. Slices 10 and 13 can swap. The rest depend on the ones above them.
 
 ## Slice 0. Claude terms check (gate)
 
@@ -46,7 +51,7 @@ Not code. Read Anthropic's current terms for products built on Claude Code and d
 
 - UI: first-run screen and a status indicator in the app shell.
 - Logic: health check for the three states in ADR 0004, run at every launch.
-- IPC: a `claude.status` call and an event when status changes.
+- IPC: a `claude:status` call and an event when status changes.
 - Data: app data folder created, settings file with schema validation.
 - Tasks: app shell and navigation; data folder and settings; CLI detection; sign-in check; status screen with fix steps; tests with a fake CLI.
 
@@ -59,97 +64,125 @@ Not code. Read Anthropic's current terms for products built on Claude Code and d
 - Data: installed-module state, tool folder in the app data directory.
 - Tasks: manifest schema; registry loader; downloader with resume and checksum; hardware detection; per-module health checks; repair flow; ffmpeg module; browser module; Hyperframes module.
 
-## Slice 3. First video
+## Slice 3. Start and chat
 
-**Outcome:** the user types what they want, the AI asks questions, then builds and renders a motion-graphic video with no footage, and the app plays it back.
+**Outcome:** the user clicks New, picks what they are making (kind and destination, locked), sees the app's first message as a settings form, submits it, and chats with the agent, which asks follow-up questions and proposes a plan.
 
-- UI: chat view with streaming messages, build progress, video preview.
-- Logic: Claude CLI adapter (start, stream, cancel), per-generation working folder, Renderer capability with the Hyperframes adapter, render queue with cancel and retry.
-- IPC: start, stream, cancel and render-progress channels.
-- Data: generation record (conversation, status, output path).
-- Tasks: Claude adapter with a fake for tests; working folder layout; chat UI; Renderer interface and contract test; Hyperframes adapter; render progress; output saved and playable; error handling for model and render failures.
+- UI: start dialog, chat page with typed message blocks, form block, plan block, locked chips in the header.
+- Logic: Claude CLI adapter (start, stream, resume, cancel); generation folder and state files (settings, brief, decisions, feedback); agent session prompt with the scope rules (ADR 0011); app tools for forms and settings; locked-field enforcement.
+- IPC: generation create, send message, stream events.
+- Data: generation record and chat log.
+- Tasks: block schemas; Claude adapter plus a fake agent for tests; state files; start dialog with a minimal destination list; chat UI; form block; plan block; off-topic and locked-field tests; error states.
 
-## Slice 4. Gallery
+## Slice 4. Build and watch
 
-**Outcome:** one page with everything generated, including one-offs. The user can preview, filter by type, rename, re-open a generation's chat, export and delete.
+**Outcome:** the user approves the plan, the agent writes the composition, the app renders it, and the progress and the finished video appear in the chat.
 
-- UI: grid with thumbnails, filters, detail view.
-- Logic: thumbnail creation, delete with dependency check, re-open conversation.
-- Data: gallery index over generations and outputs, thumbnails.
-- Tasks: list and thumbnails; detail and preview; filters; rename and export; delete with confirmation; re-open a generation.
+- UI: progress block, result block with player, error block with retry.
+- Logic: Renderer capability and Hyperframes adapter; render queue with cancel and retry; app tools for writing files, rendering and showing the result.
+- Data: version v1 saved with its files, source and settings snapshot.
+- Tasks: Renderer interface and contract test; Hyperframes adapter; render progress events; result and error blocks; saving v1; failure handling for model and render errors.
 
-## Slice 5. Quality guardrails and styles
+## Slice 5. Edits and versions
+
+**Outcome:** the user asks for changes in the chat. Each change builds a new version. A drawer lists versions, any version can be played, and roll back makes an older version current and deletes the newer ones.
+
+- UI: version selector, drawer with settings (locked fields shown), versions and files; roll-back confirmation.
+- Logic: edit flow that updates the feedback file and builds the next version; roll back with trash and the number rule from ADR 0010.
+- Data: version records; feedback log used in every later turn.
+- Tasks: version schema; edit turn handling; version list and playback; roll back with trash; feedback log injected into context; tests for numbering after roll back.
+
+## Slice 6. Gallery
+
+**Outcome:** one page with every generation's current version, including one-offs and collection items. The user can preview, filter by kind, rename, re-open the chat, see older versions, export and delete.
+
+- UI: grid with thumbnails and a version badge, filters, detail view with history.
+- Logic: thumbnail creation, delete with dependency check, re-open a generation.
+- Data: gallery index over generations and versions.
+- Tasks: list and thumbnails; detail view with history; filters; rename and export; delete with confirmation; re-open.
+
+## Slice 7. Quality guardrails and styles
 
 **Outcome:** the user chooses a style, and output passes automatic checks so it does not look generic.
 
-- UI: style picker with previews; a "checks" summary on the result.
-- Logic: Style pack and Design guard capabilities (ADR 0003), lint run on every composition before render, one automatic fix pass.
-- Data: style catalog from module manifests.
-- Tasks: knowledge-module loader; first style packs (iArt motion-skills, stickman); design-guard interface and contract test; Impeccable and craft-guide adapters; wire lint-then-fix into the build; style picker.
+- UI: style dropdown in the start form with previews; a checks summary on each result.
+- Logic: Style pack and Design guard capabilities (ADR 0003); lint on every composition before render, then one automatic fix pass.
+- Tasks: knowledge-module loader; first style packs (iArt motion-skills, stickman); design-guard interface and contract test; Impeccable and craft-guide adapters; lint-then-fix in the build; style dropdown.
 
-## Slice 6. Voice, captions and music
+## Slice 8. Voice, captions and music
 
-**Outcome:** videos have narration from a preset voice, captions timed to the words, and background music that is generated locally or uploaded by the user.
+**Outcome:** videos have narration from a preset voice or an uploaded narration recording, captions timed to the words, and music that is generated, uploaded or from the optional pack. Both libraries are managed in the app and reachable from the chat.
 
-- UI: voice picker with sample play, music choice, caption style toggle.
-- Logic: Voice (Kokoro), Transcriber (Parakeet or Whisper) and Music capabilities; per-sentence pacing; timing computed from the audio in code, not hard-coded.
-- Data: voice catalog with licenses; user music assets.
-- Tasks: Kokoro module and voice catalog; voice adapter and contract test; transcription module; caption builder; music synthesizer; music upload; mixing levels; clean up intermediate audio.
+- UI: Library page (voices, music) with upload, rename, delete and preview; slide-over from the chat; "Open Voices" and "Open Music" buttons.
+- Logic: Voice (Kokoro), Transcriber and Music capabilities (ADR 0013); timing computed from audio in code; default entries so nobody is blocked.
+- Data: library folders and index files; optional music pack manifest.
+- Tasks: Kokoro module and preset list; voice adapter and contract test; transcription module; caption builder; music generator; uploads for both libraries; slide-over flow; mixing levels; clean up intermediate audio.
 
-## Slice 7. Posters and sliders
+## Slice 9. Images, sliders and PDF posts
 
-**Outcome:** the user makes a single poster or image, a multi-slide slider, or a PDF post from a chat, with no brand kit needed.
+**Outcome:** the other kinds work end to end: single image or poster, slider, and PDF post, each with its own destination options and follow-up questions.
 
-- UI: output-type choice at the start of a chat; slide strip preview.
-- Logic: HTML composition export to PNG and PDF (ADR 0008), slide sequencing.
-- Data: outputs of new types in the gallery.
-- Tasks: image export; slider export; PDF export; type-aware chat start; gallery support for new types.
+- Logic: HTML composition export to PNG and PDF (ADR 0008); slide sequencing; kind-aware agent instructions.
+- Tasks: image export; slider export; PDF export; kind-specific start options; gallery support for the new kinds.
 
-## Slice 8. Brand kits
+## Slice 10. Brand kits
 
-**Outcome:** the user creates, edits, duplicates and deletes brand kits (colors, fonts, logo, style, voice) and applies one to any new generation.
+**Outcome:** the user creates, edits, duplicates and deletes brand kits (colors, fonts, logo, style, voice) and picks one in the start form. If the user has none, the agent asks the basics in a short form and can save them as a kit.
 
-- UI: brand kit list, editor with live preview, "use this kit" in the chat start.
-- Logic: kit applied to the AI's brief and to the build; font handling.
-- Data: brand kit records and their assets; dependency tracking for delete.
-- Tasks: schema; list and editor; asset upload; font loading; voice and style fields; apply to generation; delete with dependents prompt.
+- UI: brand kit list, editor with live preview, brand kit dropdown, "no kit" mini-form.
+- Data: brand kit records and assets; dependency tracking for delete.
+- Tasks: schema; list and editor; asset upload; font loading; voice and style fields; apply to a generation; delete with dependents prompt; save answers as a kit.
 
-## Slice 9. AI-assisted brand kit
+## Slice 11. Web research
+
+**Outcome:** the agent can search the web to refine an idea, with every search and its sources shown in the chat. On by default, can be turned off globally or per generation.
+
+- Logic: search app tool (ADR 0012); results saved in the generation folder; untrusted-content handling; first-use notice.
+- Tasks: search tool; research block; setting and per-generation switch; notice; caching; tests that page text cannot trigger tools.
+
+## Slice 12. AI-assisted brand kit
 
 **Outcome:** the user describes a brand, or gives a logo or a website address, and gets a draft brand kit to edit and save.
 
 - Logic: colors and fonts extracted by code first (logo palette, website styles); the model only proposes names, pairing and gaps (ADR 0001).
 - Tasks: palette extraction from images; website style capture; draft kit proposal; review-and-save screen.
 
-## Slice 10. Destination presets
+## Slice 13. Destination presets
 
-**Outcome:** the user picks a destination (YouTube, Short, Reel, Instagram post or slider, LinkedIn post, Ad) and the output has the correct size, length limit and safe areas.
+**Outcome:** every supported destination has correct size, length limit and safe areas, and the agent asks the questions that matter for it (for example the different needs of a LinkedIn document and an Instagram carousel).
 
-- Logic: presets as data; layout rules applied in code; length warnings.
-- Tasks: preset schema and the six presets; picker in the chat start; renderer sizing; safe-area overlay in preview; limit warnings.
+- Logic: presets as data; layout rules applied in code; length warnings; destination-specific agent questions.
+- Tasks: preset schema and the full list; renderer sizing; safe-area overlay in preview; limit warnings; question sets per destination.
 
-## Slice 11. Collections
+## Slice 14. Design brief
 
-**Outcome:** the user creates a collection with a brand kit and a destination preset, adds generations to it in a playlist-style grid, and every item inherits the shared settings. Items also appear in the Gallery.
+**Outcome:** from any generation the user copies a design brief and pastes it into the start dialog or chat of another generation, which applies the look to its own kind and destination.
 
-- UI: collection list, grid, collection settings.
-- Data: collection records and membership; inheritance rules.
-- Tasks: schema; list and grid; create and edit; new generation inside a collection; move items between collections; delete with item choice.
+- Logic: brief assembled by code from saved state (ADR 0014); design-notes file kept by the agent.
+- Tasks: brief schema and builder; copy action; "start from a design brief" field; agent instructions for applying a brief; tests with a Reel-to-YouTube example.
 
-## Slice 12. Storage and data control
+## Slice 15. Collections
 
-**Outcome:** the Storage screen shows space by type, clears caches, restores deleted items from a short-lived trash, removes or reinstalls modules and exports the whole data folder.
+**Outcome:** the user creates a collection with a brand kit, a destination preset and an optional design brief, and every new generation started inside it inherits them. Items also appear in the Gallery.
 
-- Tasks: size accounting; cache cleanup; trash with undo and expiry; module remove and reinstall; data export; low-disk warning.
+- UI: collection list, playlist-style grid, collection settings.
+- Data: collection records and membership.
+- Tasks: schema; list and grid; create and edit; start a generation inside a collection; move items; delete with item choice.
 
-## Slice 13. Platform assistants
+## Slice 16. Storage and data control
 
-**Outcome:** for YouTube, the user can get hooks, titles and structure suggestions as part of planning a video.
+**Outcome:** the Storage screen shows space by type, clears caches, clears version history for selected generations or all of them (keeping current versions), restores deleted items from a short-lived trash, removes or reinstalls modules and exports the whole data folder.
+
+- Tasks: size accounting; cache cleanup; clear history (selected and all) with space-freed preview; trash with undo and expiry; module remove and reinstall; data export; low-disk warning.
+
+## Slice 17. Platform assistants
+
+**Outcome:** for YouTube, the agent can give hooks, titles and structure suggestions while planning.
 
 - Logic: Platform brain capability with the youtube-agent-skill adapter, behind a feature switch.
-- Tasks: adapter and contract test; planning-chat integration; licensing review for the pinned version.
+- Tasks: adapter and contract test; planning integration; licensing review for the pinned version.
 
-## Slice 14. Release
+## Slice 18. Release
 
 **Outcome:** a signed, installable app for macOS (Apple Silicon and Intel) and Windows, with a documented support path.
 
@@ -157,11 +190,12 @@ Not code. Read Anthropic's current terms for products built on Claude Code and d
 
 ## After v1
 
-Editing the user's own recordings (video, podcast, Reels, Shorts), clip finding, voice cloning, templates, Linux and user-installed modules. Each starts with its own decision record. The v1 interfaces already accept footage so this does not require a rewrite.
+Editing the user's own recordings (video, podcast, Reels, Shorts), clip finding, voice cloning, templates, several outputs per generation, Linux and user-installed modules. Each starts with its own decision record. The v1 interfaces already accept footage so this does not require a rewrite.
 
 ## Risks that can change the order
 
 - **Slice 0 fails.** The model for the whole app changes.
+- **The agent tool and block contract (ADR 0011) is wrong.** Slices 3 to 5 all depend on it, so it is tested with a fake agent before the real one.
 - **Hyperframes upstream changes or breaks.** Mitigated by the pinned version and the Renderer contract test.
-- **Slow machines.** If renders are too slow, slice 12 and render-queue improvements move earlier.
-- **Token use too high.** If a generation costs too much, move caching and the lighter-model work earlier.
+- **Slow machines.** If renders are too slow, slice 16 and render-queue improvements move earlier.
+- **Token use too high.** If a generation costs too much, move context-file work and the lighter-model work earlier.
