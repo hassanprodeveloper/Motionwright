@@ -5,10 +5,15 @@ import { Text } from '@astryxdesign/core/Text'
 import type { VersionDetail as Detail } from '@shared/version'
 import { settingsRows } from '../lib/versions-view'
 
-type Props = { versionId: string; load: (versionId: string) => Promise<Detail> }
+type Props = {
+  versionId: string
+  /** Changes when the version's files change, for example when a draft becomes final. */
+  stamp: string
+  load: (versionId: string) => Promise<Detail>
+}
 
 /** The settings snapshot (kind and destination locked) and the files of one version. */
-export function VersionDetail({ versionId, load }: Props) {
+export function VersionDetail({ versionId, stamp, load }: Props) {
   const [loaded, setLoaded] = useState<{ versionId: string; detail: Detail } | null>(null)
   useEffect(() => {
     let isCurrent = true
@@ -18,7 +23,7 @@ export function VersionDetail({ versionId, load }: Props) {
     return () => {
       isCurrent = false
     }
-  }, [versionId, load])
+  }, [versionId, stamp, load])
   const detail = loaded?.versionId === versionId ? loaded.detail : null
   if (!detail) return <Text type="supporting">Loading details…</Text>
   return (

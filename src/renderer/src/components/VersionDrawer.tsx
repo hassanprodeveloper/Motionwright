@@ -69,7 +69,13 @@ export function VersionDrawer(props: Props) {
           ))}
         </List>
         <Divider />
-        {selected && <VersionDetail versionId={selected.id} load={props.loadDetail} />}
+        {selected && (
+          <VersionDetail
+            versionId={selected.id}
+            stamp={`${selected.stage}${selected.outputFile ?? ''}`}
+            load={props.loadDetail}
+          />
+        )}
       </Stack>
       <RollbackDialog
         prompt={isAsking ? prompt : undefined}
