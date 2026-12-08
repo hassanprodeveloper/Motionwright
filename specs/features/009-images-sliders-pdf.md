@@ -1,7 +1,7 @@
 ---
 id: 009
 title: Images, sliders and PDF posts
-status: draft # draft | approved | in-progress | done
+status: in-progress # draft | approved | in-progress | done
 ---
 
 ## Goal
@@ -17,6 +17,13 @@ ADR 0008: all output is HTML and CSS rendered by a browser engine, no image-gene
 - The `browser` module is Chrome headless shell 158, already downloaded by setup (`modules/manifests/browser.json`). The Hyperframes CLI has no PDF output and `snapshot` is a video-timeline tool, so stills are exported by running the browser module directly as a separate process (`--screenshot`, `--print-to-pdf`). Task 1 proves the exact flags with a real run and records them here.
 - `DESTINATIONS` has `instagram-post` and `linkedin-post` (image), `instagram-carousel` (slider), `linkedin-document` (pdf) and no poster. `canvasOf` returns sizes for video destinations only. The `render` tool and the build gate refuse any kind other than `video`; `Version` stores `draftFile` and `outputFile` as video paths; the `result` block and the player assume an `.mp4`; `app-media` serves `.mp4` only (ADR 0016).
 - The system prompt says other kinds are not available yet.
+
+## Browser flags (checked with a real run, chrome-headless-shell 158.0.8127.107, 2026-12-09)
+
+- PNG: `--headless --disable-gpu --hide-scrollbars --force-device-scale-factor=1 --window-size=W,H --screenshot=<out.png> file://<page>` writes a PNG of exactly W x H.
+- PDF: `--headless --disable-gpu --no-pdf-header-footer --print-to-pdf=<out.pdf> file://<page>`; a page with `@page { size: Wpx Hpx; margin: 0 }` and one block per page gives one PDF page per block (checked: 2 blocks, `/Count 2`).
+- Offline and static: a `<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src file: data:; style-src 'unsafe-inline'; font-src file: data:">` injected into a temporary copy of the page blocks inline scripts and every remote request (checked: the inline script did not run). `--host-resolver-rules="MAP * ~NOTFOUND"` is a second guard. Chrome rejects a path in a `file:` source, so the "composition folder only" rule is enforced by checking every `src`, `href` and `url(...)` in the page before the run, plus a `<base href>` on the temporary copy so the page can sit outside the composition folder.
+- PDF per-page previews: one screenshot per page of the same temporary copy, moved up by `index * H` with `overflow: hidden` on the document.
 
 ## User stories
 
@@ -63,7 +70,7 @@ Destination presets, safe areas and length warnings (13), user-uploaded photos a
 
 ## Tasks
 
-- [ ] Docs and facts: real run of the browser module for PNG at an exact size and for PDF with `@page`, with JavaScript and network disabled; record the flags; ADR 0016 amendment for `.png` and `img-src`; poster destination note
+- [x] Docs and facts: real run of the browser module for PNG at an exact size and for PDF with `@page`, with JavaScript and network disabled; record the flags; ADR 0016 amendment for `.png` and `img-src`; poster destination note
 - [ ] Schemas: `poster`, canvas table for all destinations, limits, `Version.media` and `outputFiles`, `result` block `media` and `files`, `StillEvent` + tests (old versions still parse)
 - [ ] `StillExporter` port, `FakeStillExporter` and contract suite
 - [ ] Chrome exporter, image: argv builder, run, cancel, offline guard + tests

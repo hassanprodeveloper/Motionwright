@@ -24,3 +24,8 @@ The chat must play rendered videos that live in the generation folder. The windo
 - A second URL shape serves library audio: `app-media://library/<voices|music>/<entryId>/<file>`. The host is the literal `library`; `<entryId>` is a UUID; `<file>` is one plain file name (no separators, no `..`).
 - Allowed only under `<data>/libraries/<voices|music>/<entryId>/`, with real-path checks against that folder, extensions `.wav .mp3 .m4a .ogg .flac`, GET and HEAD, range support. Everything else is a bare 404, as before.
 - The renderer CSP already has `media-src app-media:`; nothing else changes.
+
+## Amendment (2026-12-09, slice 9): PNG stills
+
+- The allowed extensions gain `.png` (images, slides and PDF page previews under `<generation>/versions/`). Same jail, symlink and range rules. PDFs are never served to the renderer; downloads go through the Gallery export in the main process.
+- The renderer CSP already has `img-src 'self' data: app-media:` since slice 6; it gains nothing in slice 9.
