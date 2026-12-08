@@ -7,7 +7,7 @@ import { buildContext } from '../generations/context'
 import { createChatLog, errorBlock } from './log'
 import { createApply } from './apply'
 import type { ChatService, Deps } from './types'
-import { describeUserMessage, transcriptOf } from './prompt'
+import { describeUserMessage, requestOf, transcriptOf } from './prompt'
 import { startForm } from './start-form'
 
 export function createChatService({
@@ -25,7 +25,7 @@ export function createChatService({
     await builder.interrupt(id, await history(id))
     return history(id)
   }
-  const lastPrompt = new Map<string, string>()
+  const lastPrompt = new Map<string, { prompt: string; request?: string }>()
 
   const { add, patch, live, status } = createChatLog(store, emit)
   const applyUserMessage = createApply(store, add, patch)
@@ -33,8 +33,13 @@ export function createChatService({
   const isPlanApproved = async (id: string): Promise<boolean> =>
     (await history(id)).some((b) => b.type === 'plan' && b.decision === 'approved')
 
-  async function runTurn(id: string, prompt: string, rebuilt = false): Promise<void> {
-    lastPrompt.set(id, prompt)
+  async function runTurn(
+    id: string,
+    prompt: string,
+    request?: string,
+    rebuilt = false,
+  ): Promise<void> {
+    lastPrompt.set(id, { prompt, request })
     if (!(await isReady()))
       return add(
         id,
@@ -60,7 +65,7 @@ export function createChatService({
         generationId: id,
         store,
         emit: (b) => add(id, b),
-        build: builder.session(id, () => isPlanApproved(id)),
+        build: builder.session(id, () => isPlanApproved(id), request),
       })
       const transcript = sessionId ? undefined : transcriptOf(await store.readChat(id))
       for await (const e of agent.runTurn({
@@ -80,7 +85,7 @@ export function createChatService({
         else if (e.code === 'session-lost' && !rebuilt) {
           await store.saveSessionId(id, undefined)
           running.delete(id)
-          return runTurn(id, prompt, true)
+          return runTurn(id, prompt, request, true)
         } else await add(id, errorBlock(e.message, true))
       }
     } finally {
@@ -121,13 +126,14 @@ export function createChatService({
       await applyUserMessage(id, message)
       if (message.kind === 'result-decision' && message.decision === 'approved')
         return renderOnly(id, () => builder.final(id))
-      await runTurn(id, describeUserMessage(message, blocks))
+      const request = (await versions.current(id)) ? requestOf(message) : undefined
+      await runTurn(id, describeUserMessage(message, blocks), request)
     },
     retry: async (id) => {
       if (running.has(id)) throw new Error('A turn is already running for this generation')
       if (builder.hasRetry(id)) return retryRender(id)
-      const prompt = lastPrompt.get(id)
-      if (prompt) await runTurn(id, prompt)
+      const last = lastPrompt.get(id)
+      if (last) await runTurn(id, last.prompt, last.request)
     },
     retryRender,
     cancel: (id) => {

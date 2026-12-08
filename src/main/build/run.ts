@@ -33,6 +33,8 @@ export async function runRender(
   deps: BuildDeps,
   id: string,
   stage: RenderStage,
+  /** The user's request that this draft answers; recorded on the version (ADR 0010). */
+  request?: string,
 ): Promise<RunOutcome> {
   const { generations, versions, queue } = deps
   const blockId = randomUUID()
@@ -69,6 +71,7 @@ export async function runRender(
             rendered: outcome.outFile,
             settings: await generations.readSettings(id),
             brief: await generations.readBrief(id),
+            request,
           })
         : await versions.saveFinal({ generationId: id, rendered: outcome.outFile })
     await versions.cleanTemp(id, jobId)

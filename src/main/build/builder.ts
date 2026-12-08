@@ -8,7 +8,11 @@ import { createBuildSession } from './session'
 
 export type Builder = {
   /** The agent's build tools for one turn. */
-  session: (id: string, isPlanApproved: () => Promise<boolean>) => Pick<ToolHost, 'call'>
+  session: (
+    id: string,
+    isPlanApproved: () => Promise<boolean>,
+    request?: string,
+  ) => Pick<ToolHost, 'call'>
   /** Renders the final video after the user approved the draft. Never throws. */
   final: (id: string) => Promise<void>
   /** Re-runs the render that failed, was cancelled or was interrupted. False when there is none. */
@@ -39,11 +43,12 @@ export function createBuilder(deps: BuildDeps): Builder {
   }
 
   return {
-    session: (id, isPlanApproved) =>
+    session: (id, isPlanApproved, request) =>
       createBuildSession({
         ...deps,
         id,
         isPlanApproved,
+        request,
         onGaveUp: (stage) => void retryStage.set(id, stage),
       }),
     final: (id) => render(id, 'final'),

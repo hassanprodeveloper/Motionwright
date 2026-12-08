@@ -12,6 +12,8 @@ export const MAX_FIXES = 2
 type Deps = BuildDeps & {
   id: string
   isPlanApproved: () => Promise<boolean>
+  /** What the user asked for in this turn when it edits an existing version. */
+  request?: string
   /** Called when the fix attempts ran out and an error block was shown. */
   onGaveUp: (stage: 'draft') => void
 }
@@ -34,13 +36,11 @@ export function createBuildSession(deps: Deps): Pick<ToolHost, 'call'> {
       return fail(
         'The plan is not approved yet. Show the plan and wait for the user to approve it.',
       )
-    if ((await deps.versions.current(id))?.stage === 'final')
-      return fail('The final video is already made. Changing it is not available yet.')
     return undefined
   }
 
   async function draft(): Promise<ToolResult> {
-    const out = await runRender(deps, id, 'draft')
+    const out = await runRender(deps, id, 'draft', deps.request)
     if (out.state === 'done')
       return ok(
         'The draft is rendered and shown to the user. Stop now: tell the user in one short line to watch it and approve it or ask for changes. Do not render again.',

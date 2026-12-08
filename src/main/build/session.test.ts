@@ -1,5 +1,5 @@
 import { existsSync } from 'node:fs'
-import { mkdtemp, readdir, writeFile } from 'node:fs/promises'
+import { mkdir, mkdtemp, readdir, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { beforeEach, describe, expect, it } from 'vitest'
@@ -155,18 +155,15 @@ describe('build session: render', () => {
     expect(await versions.current(id)).toBeUndefined()
   })
 
-  it('refuses to change a finished video', async () => {
+  it('after a final, render makes the next version instead of refusing', async () => {
     const s = session([[]])
     await s.call('write_files', { files: html })
     await s.call('render', {})
-    await writeFile(join(generations.folder(id), 'x'), '')
     const tmp = join(versions.tempDir(id, 'f'), 'o.mp4')
-    await (await import('node:fs/promises')).mkdir(versions.tempDir(id, 'f'), { recursive: true })
+    await mkdir(versions.tempDir(id, 'f'), { recursive: true })
     await writeFile(tmp, 'F')
     await versions.saveFinal({ generationId: id, rendered: tmp })
-    expect(await s.call('render', {})).toMatchObject({
-      ok: false,
-      error: expect.stringMatching(/final/i),
-    })
+    expect(await s.call('render', {})).toMatchObject({ ok: true })
+    expect((await versions.current(id))?.id).toBe('v2')
   })
 })

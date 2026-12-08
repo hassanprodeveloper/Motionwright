@@ -19,13 +19,23 @@ export function describeUserMessage(msg: UserMessage, blocks: readonly MessageBl
     )
     return `The user chose: ${names.join(', ')}`
   }
-  if (msg.kind === 'result-decision')
+  if (msg.kind === 'result-decision') {
+    const shown = blocks.find((b) => b.type === 'result' && b.id === msg.resultId)
+    const what = shown?.type === 'result' && shown.stage === 'final' ? 'final video' : 'draft'
     return msg.decision === 'approved'
-      ? 'The user approved the draft.'
-      : `The user watched the draft and asked for changes${msg.note ? `: ${msg.note}` : '.'} Update the composition with write_files, then call render for a new draft.`
+      ? `The user approved the ${what}.`
+      : `The user watched the ${what} and asked for changes${msg.note ? `: ${msg.note}` : '.'} Update the current composition with write_files, then call render for a new draft.`
+  }
   return msg.decision === 'approved'
     ? 'The user approved the plan. Build it now: write the composition with write_files, then call render to make a draft for the user to watch.'
     : `The user asked for changes to the plan${msg.note ? `: ${msg.note}` : '.'}`
+}
+
+/** The one-line request a message makes when the user wants something changed; undefined for anything else. */
+export function requestOf(msg: UserMessage): string | undefined {
+  if (msg.kind === 'text') return msg.text
+  if (msg.kind === 'result-decision' && msg.decision === 'changes-requested') return msg.note
+  return undefined
 }
 
 /** Last few chat lines, handed to the agent only when a lost CLI session is rebuilt. */
