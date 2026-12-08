@@ -1,0 +1,28 @@
+# 0005. Licensing policy for bundled and borrowed code
+
+Status: Accepted · Date: 2026-12-08
+
+## Context
+
+The app is open source and will be downloaded and used by many people. Several candidate repos have licenses that limit how they can be used or distributed.
+
+## Decision
+
+1. Each module's license is recorded in its manifest and checked when the version is pinned.
+2. Permissive licenses (MIT, Apache-2.0, BSD) are fine to depend on and, where needed, redistribute with attribution.
+3. Strong copyleft (AGPL, GPL) code is not bundled or linked. We may read it for ideas only.
+4. Non-commercial or source-available licenses are not shipped. Examples decided so far:
+   - Lemo-Opuscar: its code is MIT but its style prompts and guides are CC BY-NC 4.0. Not in v1. We will request a commercial license after launch.
+   - OpenMontage: AGPL-3.0. Ideas only.
+   - Remotion: special company license. Not a dependency; Hyperframes covers the need.
+5. Cloud-dependent repos are skipped, because they conflict with local-first (0002). Example: vox-director, which needs a paid cloud API.
+6. Voice-cloning models need a license and weights check before adoption. F5-TTS code is MIT but its pretrained weights may be non-commercial (unverified).
+7. The app's own license must be compatible with everything it bundles. The leading choice is MIT or Apache-2.0. This is decided before the first public release.
+8. Reference videos from third-party brands (for example in OpenDesign's motion-template library) are not bundled.
+9. Anything we borrow is credited in a `NOTICE` file.
+
+## Consequences
+
+- Some attractive repos are excluded or deferred.
+- Adding a module requires a licensing review. This is part of the manifest checklist.
+- A relicensed upstream is handled by pinning the last permissive version or replacing the module (0003).
