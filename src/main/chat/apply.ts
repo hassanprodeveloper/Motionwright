@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto'
 import type { UserMessage } from '@shared/blocks'
+import type { BrandWiring } from '../brand/port'
 import type { GenerationStore } from '../generations/store'
 import type { AudioChoices } from '../library/choices'
 import type { ChatLog } from './log'
@@ -11,16 +12,23 @@ export function createApply(
   add: ChatLog['add'],
   patch: ChatLog['patch'],
   choices: () => Promise<AudioChoices>,
+  brand?: BrandWiring,
 ) {
   return async function applyUserMessage(id: string, msg: UserMessage): Promise<void> {
     if (msg.kind === 'text')
       return add(id, { type: 'text', id: randomUUID(), role: 'user', text: msg.text })
     if (msg.kind === 'form') {
-      if (msg.formId === START_FORM_ID)
-        await store.writeSettings(
-          id,
-          settingsFromStartForm(await store.readSettings(id), msg.values, await choices()),
+      if (msg.formId === START_FORM_ID) {
+        const kits = (await brand?.kits()) ?? []
+        const next = settingsFromStartForm(
+          await store.readSettings(id),
+          msg.values,
+          await choices(),
+          kits,
         )
+        await store.writeSettings(id, next)
+        if (next.brandKitId) await brand?.attach(id, next.brandKitId)
+      }
       return patch(id, msg.formId, { isSubmitted: true, values: msg.values })
     }
     if (msg.kind === 'choice') return patch(id, msg.choicesId, { selected: msg.selected })

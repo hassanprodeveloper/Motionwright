@@ -1,6 +1,7 @@
 import { existsSync } from 'node:fs'
 import { join } from 'node:path'
 import { app, BrowserWindow } from 'electron'
+import { createBrandWiring } from './brand/attach'
 import { createRealBrand, createRealBrandStore } from './brand/wire'
 import { createRealChat } from './chat/wire'
 import { createRealGallery } from './gallery/wire'
@@ -35,6 +36,7 @@ void app.whenReady().then(async () => {
     createRealRenderer(),
     ({ generations, versions }) =>
       createRealAudio({ library: libraryStore, generations, versions, speech }),
+    (generations) => createBrandWiring({ store: brandStore, generations }),
   )
   const gallery = createRealGallery({ generations, versions, chat })
   const library = createRealLibrary({

@@ -1,6 +1,7 @@
 import type { MessageBlock, UserMessage } from '@shared/blocks'
 import type { ChatEvent } from '@shared/chat'
 import type { Version } from '@shared/version'
+import type { BrandWiring } from '../brand/port'
 import type { AudioTools } from '../audio/tools'
 import type { AudioChoices } from '../library/choices'
 import type { Agent } from '../agent/port'
@@ -40,4 +41,6 @@ export type Deps = {
   /** Design guards run before each draft render (spec 007). */
   guards?: readonly DesignGuard[]
   audio?: AudioWiring
+  /** Brand kits and the generation's own copy of one (spec 010). Absent in tests that do not need it. */
+  brand?: BrandWiring
 }

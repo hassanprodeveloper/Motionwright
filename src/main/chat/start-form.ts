@@ -1,4 +1,5 @@
-import type { MessageBlock } from '@shared/blocks'
+import type { BrandKit } from '@shared/brand'
+import type { FormField, MessageBlock } from '@shared/blocks'
 import type { GenerationSettings } from '@shared/generation'
 import { listStyles } from '../knowledge'
 import {
@@ -13,13 +14,17 @@ import type { AudioChoices } from '../library/choices'
 export const START_FORM_ID = 'start-form'
 
 /** The first message of every chat: drawn by the app, so it costs no tokens (ADR 0011). */
-export const startForm = (choices: AudioChoices = emptyChoices): MessageBlock => ({
+export const startForm = (
+  choices: AudioChoices = emptyChoices,
+  kits: readonly BrandKit[] = [],
+): MessageBlock => ({
   type: 'form',
   id: START_FORM_ID,
   title: 'What are we making?',
   submitLabel: 'Start planning',
   isSubmitted: false,
   fields: [
+    ...(kits.length ? [kitField(kits)] : []),
     {
       kind: 'textarea',
       name: 'description',
@@ -32,6 +37,7 @@ export const startForm = (choices: AudioChoices = emptyChoices): MessageBlock =>
       label: 'Style',
       options: [
         { value: '', label: 'No preference' },
+        ...fromKit(kits),
         ...listStyles().map((p) => ({
           value: p.id,
           label: p.name,
@@ -40,28 +46,59 @@ export const startForm = (choices: AudioChoices = emptyChoices): MessageBlock =>
         })),
       ],
     },
-    { kind: 'select', name: 'voice', label: 'Voice', options: voiceOptions(choices) },
+    {
+      kind: 'select',
+      name: 'voice',
+      label: 'Voice',
+      options: [...voiceOptions(choices), ...fromKit(kits)],
+    },
     { kind: 'select', name: 'music', label: 'Music', options: musicOptions(choices) },
     { kind: 'toggle', name: 'captions', label: 'Captions', defaultOn: true },
+  ],
+})
+
+const FROM_KIT = 'brand'
+const fromKit = (kits: readonly BrandKit[]): { value: string; label: string }[] =>
+  kits.length ? [{ value: FROM_KIT, label: 'From brand kit' }] : []
+
+const kitField = (kits: readonly BrandKit[]): FormField => ({
+  kind: 'select',
+  name: 'brandKitId',
+  label: 'Brand kit',
+  options: [
+    { value: '', label: 'No brand kit' },
+    ...kits.map((k) => ({
+      value: k.id,
+      label: k.name,
+      swatch: [k.colors.primary, k.colors.secondary, k.colors.accent] as [string, string, string],
+    })),
   ],
 })
 
 type Values = Record<string, string | boolean>
 const text = (v: Values, k: string): string => (typeof v[k] === 'string' ? v[k] : '')
 
+const styleOk = (id: string | null): string | null =>
+  id !== null && listStyles().some((p) => p.id === id) ? id : null
+
 /** Maps the submitted start form onto the editable settings. Unknown sound ids are dropped. */
 export function settingsFromStartForm(
   current: GenerationSettings,
   v: Values,
   choices: AudioChoices = emptyChoices,
+  kits: readonly BrandKit[] = [],
 ): GenerationSettings {
-  const voice = text(v, 'voice') || null
+  const kit = kits.find((k) => k.id === text(v, 'brandKitId'))
+  const pick = (key: 'style' | 'voice', fallback: string | null): string | null =>
+    text(v, key) === FROM_KIT ? fallback : text(v, key) || null
+  const voice = pick('voice', kit?.voice?.id ?? null)
   const music = v['music'] === true ? 'generated' : text(v, 'music') || null
   const voiceOk = voice !== null && isValidVoice(choices, voice)
   return {
     ...current,
     description: text(v, 'description').trim(),
-    style: listStyles().some((p) => p.id === text(v, 'style')) ? text(v, 'style') : null,
+    brandKitId: kit?.id ?? null,
+    style: styleOk(pick('style', kit?.style ?? null)),
     voice: voiceOk ? voice : null,
     music: music !== null && isValidMusic(choices, music) ? music : null,
     captions: voiceOk && v['captions'] !== false,
