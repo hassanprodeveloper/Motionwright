@@ -7,8 +7,8 @@ import { createRealClaudeService, openTerminal } from './claude/wire'
 import { createHandlers } from './ipc/handlers'
 import { registerIpc } from './ipc/register'
 import { registerMediaProtocol, registerMediaScheme } from './media/protocol'
+import { createRealSpeech } from './audio/speech-wire'
 import { createRealAudio } from './audio/wire'
-import type { Speech } from './audio/wire'
 import { createRealLibrary, createRealLibraryStore } from './library/wire'
 import { createRealModules } from './modules/wire'
 import { createRealRenderer } from './render/wire'
@@ -27,7 +27,7 @@ void app.whenReady().then(async () => {
   const claude = createRealClaudeService(store)
   const { modules, machine } = createRealModules()
   const libraryStore = createRealLibraryStore()
-  const speech: Speech = { voice: async () => undefined, transcriber: async () => undefined }
+  const speech = createRealSpeech()
   const { generations, chat, versions } = await createRealChat(
     claude,
     createRealRenderer(),
