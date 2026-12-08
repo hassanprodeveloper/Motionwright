@@ -4,6 +4,7 @@ import {
   deleteBrandPrompt,
   draftFromKit,
   emptyDraft,
+  fontFaceCss,
   fontFamilyCss,
   inputFromDraft,
   kitProblems,
@@ -94,5 +95,14 @@ describe('labels', () => {
     expect(some.body).toMatch(/keep their own copy/i)
     expect(some.body).toMatch(/look the same/i)
     expect(deleteBrandPrompt('Acme', 1).body).toMatch(/1 generation uses it/)
+  })
+})
+
+describe('fontFaceCss', () => {
+  it('declares the uploaded font under the family name and cannot be broken out of', () => {
+    expect(fontFaceCss('Inter', 'app-media://brand/x/heading.woff2')).toBe(
+      '@font-face { font-family: "Inter"; src: url("app-media://brand/x/heading.woff2"); }',
+    )
+    expect(fontFaceCss('A"}body{x', 'app-media://b/f.woff2')).not.toContain('}body')
   })
 })

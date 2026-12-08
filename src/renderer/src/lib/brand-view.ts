@@ -116,3 +116,7 @@ export function deleteBrandPrompt(name: string, count: number): { title: string;
         : base,
   }
 }
+
+/** An @font-face rule that makes an uploaded font available under the kit's family name (preview only). */
+export const fontFaceCss = (family: string, url: string): string =>
+  `@font-face { font-family: "${family.replace(/["\\;{}]/g, '').trim()}"; src: url("${encodeURI(url)}"); }`
