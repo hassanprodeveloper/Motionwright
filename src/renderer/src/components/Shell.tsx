@@ -6,12 +6,14 @@ import { SideNav, SideNavHeading, SideNavItem } from '@astryxdesign/core/SideNav
 import { Stack } from '@astryxdesign/core/Stack'
 import { Text } from '@astryxdesign/core/Text'
 import type { ClaudeStatus } from '@shared/claude'
+import { SetupPage } from './SetupPage'
 import { StatusIndicator } from './StatusIndicator'
 
-export type Page = 'home' | 'gallery' | 'settings'
+export type Page = 'home' | 'gallery' | 'settings' | 'setup'
 const pages: { id: Page; label: string }[] = [
   { id: 'home', label: 'Home' },
   { id: 'gallery', label: 'Gallery' },
+  { id: 'setup', label: 'Setup' },
   { id: 'settings', label: 'Settings' },
 ]
 
@@ -58,7 +60,7 @@ export function Shell({ page, onNavigate, status, onOpenStatus }: Props): ReactN
           <Button label="Claude status" variant="ghost" size="sm" onClick={onOpenStatus} />
           <StatusIndicator status={status} />
         </Stack>
-        <Placeholder page={page} />
+        {page === 'setup' ? <SetupPage /> : <Placeholder page={page} />}
       </Stack>
     </AppShell>
   )
