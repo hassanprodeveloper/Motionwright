@@ -11,7 +11,7 @@ export default tseslint.config(
       'release',
       'coverage',
       'node_modules',
-      'src/renderer/src/astryx-themes.ts',
+      'src/astryx-themes.ts',
       'src/themes/*/motionwright.*',
     ],
   },

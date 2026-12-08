@@ -3,4 +3,4 @@ out
 dist
 release
 pnpm-lock.yaml
-src/renderer/src/astryx-themes.ts
+src/astryx-themes.ts

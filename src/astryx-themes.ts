@@ -3,8 +3,8 @@
  * @astryx-theme-record {"themes":{"motionwright":"./src/themes"},"defaultThemeSlug":"motionwright"}
  */
 
-import {motionwrightTheme as _astryxTheme0} from "../../themes/motionwright/motionwright.js";
-import "../../themes/motionwright/motionwright.css";
+import {motionwrightTheme as _astryxTheme0} from "./themes/motionwright/motionwright.js";
+import "./themes/motionwright/motionwright.css";
 
 export const themes = {
   "motionwright": _astryxTheme0,

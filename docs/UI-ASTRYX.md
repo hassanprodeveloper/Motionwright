@@ -5,11 +5,11 @@ CLI (use instead of guessing APIs): `pnpm exec astryx <cmd>`
 
 - `component <Name>` read props before using a component · `search "<q>"` find components/templates/docs
 - `template <name> <path>` scaffold a page from a template · `docs <topic>` (theme, tokens, layout, styling-overview)
-- `doctor` verify setup · `theme add <slug>` add a theme (regenerates `src/renderer/src/astryx-themes.ts`)
+- `doctor` verify setup · `theme add <slug>` add a theme (regenerates `src/astryx-themes.ts`)
 
 Setup already done: `globals.css` imports reset + astryx CSS; `<Theme>` wraps the app in `main.tsx`.
 
-Brand theme: `src/themes/motionwright/motionwrightTheme.ts` (extends neutral; Ember accent, Paper/Ink neutrals). After editing run `pnpm exec astryx theme build src/themes/motionwright/motionwrightTheme.ts`; the built `motionwright.*` files are committed. `astryx theme add` writes `src/astryx-themes.ts`; move it to `src/renderer/src/` and rewrite `./themes/` to `../../themes/`.
+Brand theme: `src/themes/motionwright/motionwrightTheme.ts` (extends neutral; Ember accent, Paper/Ink neutrals). After editing run `pnpm exec astryx theme build src/themes/motionwright/motionwrightTheme.ts`; the built `motionwright.*` files are committed. Then `pnpm exec astryx theme add motionwright` regenerates `src/astryx-themes.ts`.
 
 Rules:
 
