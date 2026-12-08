@@ -1,6 +1,6 @@
 # 0005. Licensing policy for bundled and borrowed code
 
-Status: Accepted · Date: 2026-12-08
+Status: Accepted · Date: 2026-12-08 · Amended by 0015 (ffmpeg)
 
 ## Context
 
