@@ -21,6 +21,7 @@ export function createChatService({
   guards,
   audio,
   brand,
+  research,
 }: Deps): ChatService {
   const choices = audio?.choices ?? (async () => emptyChoices)
   const running = new Map<string, AbortController>()
@@ -77,7 +78,17 @@ export function createChatService({
     status(id, 'thinking')
     try {
       const sessionId = rebuilt ? undefined : generation.sessionId
-      const context = await turnContext(store, versions, generation, !sessionId, await choices())
+      const context = await turnContext(
+        store,
+        versions,
+        generation,
+        !sessionId,
+        await choices(),
+        research && {
+          enabled: await research.isEnabled(id),
+          recentQueries: await research.recentQueries(id),
+        },
+      )
       const tools = createToolHost({
         generationId: id,
         store,
@@ -85,6 +96,11 @@ export function createChatService({
         build: builder.session(id, () => isPlanApproved(id), request),
         audioChoices: choices,
         brand,
+        research: research?.tools(id, {
+          add: (b) => add(id, b),
+          patch: (blockId, p) => patch(id, blockId, p),
+          signal: ctrl.signal,
+        }),
       })
       const transcript = sessionId ? undefined : transcriptOf(await store.readChat(id))
       for await (const e of agent.runTurn({

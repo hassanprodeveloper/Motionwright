@@ -31,7 +31,10 @@ describe('context research lines', () => {
     )
   })
   it('lists the last queries as plain text so the agent does not repeat them', () => {
-    const text = buildContext({ ...base, recentQueries: ['kinetic type trends', 'fintech colours'] })
+    const text = buildContext({
+      ...base,
+      recentQueries: ['kinetic type trends', 'fintech colours'],
+    })
     expect(text).toContain('Earlier searches (do not repeat): kinetic type trends; fintech colours')
     expect(buildContext(base)).not.toContain('Earlier searches')
   })

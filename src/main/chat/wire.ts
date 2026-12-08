@@ -4,6 +4,7 @@ import { createClaudeCliAgent } from '../agent/claude-cli'
 import { createMcpBridge } from '../agent/mcp-server'
 import { sendEvent } from '../claude/wire'
 import type { BrandWiring } from '../brand/port'
+import type { ResearchWiring } from '../research/wiring'
 import type { AudioWiring } from './types'
 import type { ClaudeService } from '../claude/service'
 import type { GenerationStore } from '../generations/store'
@@ -21,6 +22,7 @@ export async function createRealChat(
   renderer: Renderer,
   makeAudio: (deps: { generations: GenerationStore; versions: VersionStore }) => AudioWiring,
   makeBrand?: (generations: GenerationStore) => BrandWiring,
+  makeResearch?: (generations: GenerationStore) => ResearchWiring,
 ) {
   const generations = createGenerationStore(join(app.getPath('userData'), 'data', 'generations'))
   const bridge = await createMcpBridge()
@@ -32,6 +34,7 @@ export async function createRealChat(
       return s.state === 'ready' ? s.path : undefined
     },
   })
+  const research = makeResearch?.(generations)
   const queue = createRenderQueue(renderer)
   app.on('will-quit', () => queue.cancelAll()) // no render process outlives the app
   const versions = createVersionStore(generations.folder)
@@ -41,10 +44,11 @@ export async function createRealChat(
     guards: createRealGuards(),
     audio: makeAudio({ generations, versions }),
     brand: makeBrand?.(generations),
+    research,
     store: generations,
     agent,
     isReady: async () => (await claude.getStatus()).state === 'ready',
     emit: (event) => sendEvent('chat:event', event),
   })
-  return { generations, chat, versions }
+  return { generations, chat, versions, research }
 }

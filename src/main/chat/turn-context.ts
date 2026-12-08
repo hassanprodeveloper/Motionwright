@@ -20,6 +20,7 @@ export async function turnContext(
   generation: Generation,
   isNewSession: boolean,
   choices: AudioChoices = emptyChoices,
+  research?: { enabled: boolean; recentQueries: readonly string[] },
 ): Promise<string> {
   const id = generation.id
   const all = await versions.list(id)
@@ -37,6 +38,7 @@ export async function turnContext(
       voice: displayName(choices, 'voice', settings.voice),
       music: displayName(choices, 'music', settings.music),
     },
+    ...(research ? { researchOn: research.enabled, recentQueries: research.recentQueries } : {}),
     audioChoices: generation.kind === 'video' ? describeChoices(choices) : undefined,
     canvas: canvasOf(generation.destination),
     versions: all,
