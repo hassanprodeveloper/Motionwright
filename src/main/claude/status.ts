@@ -1,5 +1,6 @@
 import { z } from 'zod'
 import type { ClaudeStatus } from '@shared/claude'
+import { MIN_CLAUDE_VERSION, isOutdated } from '@shared/claude-install'
 import type { Run } from './probe'
 
 export type CheckInput = {
@@ -26,6 +27,8 @@ export async function checkClaude(input: CheckInput): Promise<ClaudeStatus> {
       lastFailure = { path, reason: v.ok ? 'gave an unexpected answer' : v.detail }
       continue
     }
+    if (isOutdated(version))
+      return { state: 'outdated', version, path, minimum: MIN_CLAUDE_VERSION, checkedAt }
     const a = await run(path, ['auth', 'status'])
     // `auth status` exits non-zero when signed out but still prints the JSON flag.
     const out = a.ok ? a.stdout : ''

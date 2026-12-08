@@ -4,10 +4,11 @@ import { ClaudeStatus } from './claude'
 const base = { checkedAt: '2026-12-08T10:00:00.000Z' }
 
 describe('ClaudeStatus', () => {
-  it('accepts each of the four states', () => {
+  it('accepts each state', () => {
     const states = [
       { state: 'ready', version: '2.1.337', path: '/bin/claude' },
       { state: 'not-installed' },
+      { state: 'outdated', version: '2.0.0', path: '/bin/claude', minimum: '2.1.330' },
       { state: 'broken', reason: 'exited with code 1', lastPath: '/bin/claude' },
       { state: 'not-signed-in', version: '2.1.337', path: '/bin/claude' },
     ]

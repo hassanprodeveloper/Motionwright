@@ -1,4 +1,5 @@
 import type { ClaudeStatus } from '@shared/claude'
+import { installerInvocation } from '@shared/claude-install'
 import type { SettingsStore } from '../settings/store'
 import type { Run } from './probe'
 import { checkClaude } from './status'
@@ -7,6 +8,10 @@ export type ClaudeService = {
   getStatus: () => Promise<ClaudeStatus>
   recheck: () => Promise<ClaudeStatus>
   login: () => Promise<ClaudeStatus>
+  /** Runs Anthropic's official installer (no admin needed), then re-checks. */
+  install: () => Promise<ClaudeStatus>
+  /** Runs `claude update`, then re-checks. */
+  update: () => Promise<ClaudeStatus>
 }
 
 type Deps = {
@@ -14,6 +19,9 @@ type Deps = {
   run: Run
   /** Runs `claude auth login`; needs a long timeout because the user signs in in a browser. */
   loginRun: Run
+  /** Runs the official installer; it can take minutes and prints no progress. */
+  installRun: Run
+  platform: string
   /** Existing CLI files to try, saved path first. */
   findCandidates: (savedPath?: string) => Promise<string[]>
   onChange: (status: ClaudeStatus) => void
@@ -46,6 +54,16 @@ export function createClaudeService(deps: Deps): ClaudeService {
     login: async () => {
       const status = current ?? (await recheck())
       if (status.state === 'not-signed-in') await deps.loginRun(status.path, ['auth', 'login'])
+      return recheck()
+    },
+    install: async () => {
+      const invocation = installerInvocation(deps.platform)
+      if (invocation) await deps.installRun(invocation.file, invocation.args)
+      return recheck()
+    },
+    update: async () => {
+      const status = current ?? (await recheck())
+      if ('path' in status) await deps.installRun(status.path, ['update'])
       return recheck()
     },
   }

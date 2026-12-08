@@ -1,5 +1,7 @@
+import { execFile } from 'node:child_process'
 import { homedir } from 'node:os'
 import { BrowserWindow } from 'electron'
+import { terminalInvocation } from '@shared/claude-install'
 import type { IpcEvent, IpcEventPayload } from '@shared/ipc/contract'
 import type { SettingsStore } from '../settings/store'
 import { candidatePaths, existingFiles } from './locate'
@@ -16,6 +18,8 @@ export function createRealClaudeService(store: SettingsStore) {
     store,
     run: createRun(10_000),
     loginRun: createRun(5 * 60_000),
+    installRun: createRun(10 * 60_000),
+    platform: process.platform,
     findCandidates: async (savedPath) =>
       existingFiles(
         candidatePaths({
@@ -28,4 +32,10 @@ export function createRealClaudeService(store: SettingsStore) {
       ),
     onChange: (status) => sendEvent('claude:statusChanged', status),
   })
+}
+
+/** Opens a terminal window for the guided fallback (the user pastes the command there). */
+export function openTerminal(): void {
+  const t = terminalInvocation(process.platform)
+  if (t) execFile(t.file, t.args, { windowsHide: false }, () => undefined)
 }

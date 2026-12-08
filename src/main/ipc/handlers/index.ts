@@ -12,11 +12,18 @@ type Services = {
   store: SettingsStore
   modules: ModuleService
   machine: () => Promise<MachineInfo>
+  openTerminal: () => void
 }
 
 /** Compose per-domain handler groups here. TypeScript errors if a contract channel is missing. */
-export const createHandlers = ({ claude, store, modules, machine }: Services): IpcHandlers => ({
+export const createHandlers = ({
+  claude,
+  store,
+  modules,
+  machine,
+  openTerminal,
+}: Services): IpcHandlers => ({
   ...appHandlers,
-  ...claudeHandlers(claude, store),
+  ...claudeHandlers(claude, store, openTerminal),
   ...moduleHandlers(modules, machine),
 })

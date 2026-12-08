@@ -5,25 +5,16 @@ import type { Page } from './components/Shell'
 import { useClaudeStatus } from './lib/use-claude-status'
 
 export function App() {
-  const { status, isBusy, recheck, signIn } = useClaudeStatus()
+  const claude = useClaudeStatus()
   const [page, setPage] = useState<Page>('home')
   const [showShell, setShowShell] = useState(false)
 
-  if (!showShell)
-    return (
-      <ReadinessScreen
-        status={status}
-        isBusy={isBusy}
-        onRecheck={() => void recheck()}
-        onSignIn={() => void signIn()}
-        onContinue={() => setShowShell(true)}
-      />
-    )
+  if (!showShell) return <ReadinessScreen claude={claude} onContinue={() => setShowShell(true)} />
   return (
     <Shell
       page={page}
       onNavigate={setPage}
-      status={status}
+      status={claude.status}
       onOpenStatus={() => setShowShell(false)}
     />
   )

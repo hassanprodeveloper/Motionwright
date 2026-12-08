@@ -41,6 +41,18 @@ posix('checkClaude with a fake CLI', () => {
     })
   })
 
+  it('is outdated below the minimum version, before checking sign-in', async () => {
+    const path = await fakeCli(
+      'claude',
+      `case "$1" in --version) echo "2.1.100 (Claude Code)";; esac`,
+    )
+    expect(await checkClaude({ candidates: [path], run })).toMatchObject({
+      state: 'outdated',
+      version: '2.1.100',
+      minimum: '2.1.330',
+    })
+  })
+
   it('is not-installed when nothing exists and nothing was saved', async () => {
     expect((await checkClaude({ candidates: [], run })).state).toBe('not-installed')
   })
@@ -64,7 +76,7 @@ posix('checkClaude with a fake CLI', () => {
   it('is broken when auth status is not JSON', async () => {
     const path = await fakeCli(
       'claude',
-      `case "$1" in --version) echo 2.0.0;; auth) echo hi;; esac`,
+      `case "$1" in --version) echo 2.1.337;; auth) echo hi;; esac`,
     )
     expect((await checkClaude({ candidates: [path], run })).state).toBe('broken')
   })

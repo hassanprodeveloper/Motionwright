@@ -1,7 +1,7 @@
 import { existsSync } from 'node:fs'
 import { join } from 'node:path'
 import { app, BrowserWindow } from 'electron'
-import { createRealClaudeService } from './claude/wire'
+import { createRealClaudeService, openTerminal } from './claude/wire'
 import { createHandlers } from './ipc/handlers'
 import { registerIpc } from './ipc/register'
 import { createRealModules } from './modules/wire'
@@ -17,7 +17,7 @@ void app.whenReady().then(async () => {
   await store.load()
   const claude = createRealClaudeService(store)
   const { modules, machine } = createRealModules()
-  registerIpc(createHandlers({ claude, store, modules, machine }))
+  registerIpc(createHandlers({ claude, store, modules, machine, openTerminal }))
   createMainWindow()
   void modules.recheckAll()
   void claude.recheck() // health check at every launch (ADR 0004)

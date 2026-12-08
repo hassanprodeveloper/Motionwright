@@ -17,7 +17,16 @@ describe('ipcContract', () => {
 
 describe('claude and settings channels', () => {
   it('declares the readiness channels and the status event', () => {
-    for (const c of ['claude:status', 'claude:recheck', 'claude:login', 'settings:get'])
+    for (const c of [
+      'claude:status',
+      'claude:recheck',
+      'claude:login',
+      'claude:install',
+      'claude:update',
+      'claude:openTerminal',
+      'claude:installCommand',
+      'settings:get',
+    ])
       expect(Object.keys(ipcContract)).toContain(c)
     expect(Object.keys(ipcEvents)).toContain('claude:statusChanged')
   })

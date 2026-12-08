@@ -7,6 +7,13 @@ export const ClaudeStatus = z.discriminatedUnion('state', [
   z.object({ state: z.literal('ready'), version: z.string(), path: z.string(), checkedAt }),
   z.object({ state: z.literal('not-installed'), checkedAt }),
   z.object({
+    state: z.literal('outdated'),
+    version: z.string(),
+    path: z.string(),
+    minimum: z.string(),
+    checkedAt,
+  }),
+  z.object({
     state: z.literal('broken'),
     reason: z.string(),
     lastPath: z.string(),
