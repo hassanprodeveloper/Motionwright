@@ -1,12 +1,10 @@
 import { existsSync } from 'node:fs'
-import { rm } from 'node:fs/promises'
-import { join } from 'node:path'
 import type { ModuleManifest, ModuleState, ModuleView } from '@shared/modules'
 import type { Run } from '../claude/probe'
 import { downloadFile } from './download'
 import { checkHealth } from './health'
 import type { Target } from './health'
-import { installArchive } from './install'
+import { installModule, totalBytes } from './pipeline'
 import { resolveArtifact } from './registry'
 import type { StateStore } from './state'
 
@@ -25,6 +23,8 @@ type Deps = {
   arch: string
   state: StateStore
   run: Run
+  /** For long jobs such as the pip install; defaults to `run`. */
+  runLong?: Run
   freeDiskBytes: () => Promise<number>
   /** Absolute script path of a bundled package, run with the app's own Node. */
   bundledTarget: (packageName: string, bin: string) => Target
@@ -42,7 +42,7 @@ export function createModuleService(deps: Deps): ModuleService {
   // Show the size of the file this machine will actually download.
   const sizeHere = (m: ModuleManifest): number => {
     const how = resolveArtifact(m, deps.platform, deps.arch)
-    return how.kind === 'download' ? how.artifact.sizeBytes : m.sizeBytes
+    return how.kind === 'download' ? totalBytes(how.artifact) : m.sizeBytes
   }
   const manifest = (id: string): ModuleManifest => {
     const m = deps.manifests.find((x) => x.id === id)
@@ -85,7 +85,9 @@ export function createModuleService(deps: Deps): ModuleService {
       return publish(m, 'unavailable', { error: 'Not available on this machine' })
     const target = await targetFor(m)
     if (!target) return publish(m, 'missing')
-    const health = await checkHealth(m, target, deps.run)
+    const health = m.health.fileOnly
+      ? { ok: true as const }
+      : await checkHealth(m, target, deps.run)
     return health.ok ? publish(m, 'ready') : publish(m, 'broken', { error: health.reason })
   }
 
@@ -95,36 +97,23 @@ export function createModuleService(deps: Deps): ModuleService {
     if (how.kind !== 'download') return refresh(m)
     if (aborts.has(id)) return views.get(id) ?? publish(m, 'downloading')
     const { artifact } = how
-    if ((await deps.freeDiskBytes()) < artifact.sizeBytes * DISK_FACTOR)
+    if ((await deps.freeDiskBytes()) < totalBytes(artifact) * DISK_FACTOR)
       return publish(m, 'missing', { error: 'Not enough free disk space' })
     const ctrl = new AbortController()
     aborts.set(id, ctrl)
-    const archivePath = join(
-      deps.toolsDir,
-      '_downloads',
-      `${m.id}-${m.version}.${artifact.archive}`,
-    )
     try {
-      publish(m, 'downloading', { progress: { doneBytes: 0, totalBytes: artifact.sizeBytes } })
-      await download({
-        url: artifact.url,
-        dest: archivePath,
-        sha256: artifact.sha256,
+      const binPath = await installModule({
+        manifest: m,
+        artifact,
+        toolsDir: deps.toolsDir,
+        download,
+        run: deps.runLong ?? deps.run,
         signal: ctrl.signal,
         onProgress: (doneBytes, totalBytes) =>
           publish(m, 'downloading', { progress: { doneBytes, totalBytes } }),
-      })
-      publish(m, 'installing')
-      const binPath = await installArchive({
-        toolsDir: deps.toolsDir,
-        id: m.id,
-        version: m.version,
-        archivePath,
-        archive: artifact.archive,
-        binPath: artifact.binPath,
+        onInstalling: () => publish(m, 'installing'),
       })
       await deps.state.setInstalled(m.id, { version: m.version, binPath })
-      await rm(archivePath, { force: true }) // the archive is no longer needed once installed
       return await refresh(m)
     } catch (error) {
       const cancelled = ctrl.signal.aborted

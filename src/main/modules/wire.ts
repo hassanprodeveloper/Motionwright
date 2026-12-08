@@ -37,6 +37,7 @@ export function createRealModules() {
     state: createStateStore(toolsDir),
     // Bundled tools run on the app's own Node, so users need no Node install.
     run: createRun(15_000, { ELECTRON_RUN_AS_NODE: '1' }),
+    runLong: createRun(600_000), // pip installing the speech packages
     freeDiskBytes: async () => (await machine()).freeDiskBytes,
     bundledTarget: (packageName, bin) => ({
       file: process.execPath,

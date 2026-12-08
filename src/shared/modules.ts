@@ -9,13 +9,35 @@ export function platformKey(platform: string, arch: string): PlatformKey | undef
   return parsed.success ? parsed.data : undefined
 }
 
+/** A safe relative path inside the module folder: no `..`, no drive or root. */
+const RelativePath = z
+  .string()
+  .min(1)
+  .refine((p) => !p.startsWith('/') && !/^[a-zA-Z]:/.test(p) && !p.split(/[\\/]/).includes('..'), {
+    message: 'Must stay inside the module folder',
+  })
+
+/** Another hash-pinned file a module needs: a model file, or a Python wheel installed offline by pip. */
+export const ExtraFile = z
+  .object({
+    url: z.url(),
+    sha256: z.string().regex(/^[a-f0-9]{64}$/),
+    sizeBytes: z.number().int().positive(),
+    path: RelativePath,
+    kind: z.enum(['file', 'wheel']),
+  })
+  .refine((e) => e.kind !== 'wheel' || e.path.endsWith('.whl'), { message: 'A wheel ends in .whl' })
+export type ExtraFile = z.infer<typeof ExtraFile>
+
 export const Artifact = z.object({
   url: z.url(),
   sha256: z.string().regex(/^[a-f0-9]{64}$/),
   sizeBytes: z.number().int().positive(),
-  archive: z.enum(['zip', 'gz', 'none']),
+  archive: z.enum(['zip', 'gz', 'tar.gz', 'none']),
   /** Path of the executable inside the extracted folder. */
   binPath: z.string().min(1),
+  /** More pinned files installed with this one (ADR 0017): models placed in the folder, wheels given to pip. */
+  extras: z.array(ExtraFile).optional(),
 })
 export type Artifact = z.infer<typeof Artifact>
 
@@ -40,7 +62,12 @@ export const ModuleManifest = z.object({
   required: z.boolean(),
   sizeBytes: z.number().int().nonnegative(),
   delivery: Delivery,
-  health: z.object({ args: z.array(z.string()), expect: z.string() }),
+  health: z.object({
+    args: z.array(z.string()),
+    expect: z.string(),
+    /** The module is data only: healthy when its installed file exists. */
+    fileOnly: z.boolean().optional(),
+  }),
   fallback: z.string().optional(),
 })
 export type ModuleManifest = z.infer<typeof ModuleManifest>

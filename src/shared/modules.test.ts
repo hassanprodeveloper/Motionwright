@@ -83,3 +83,51 @@ describe('views', () => {
     ).toBe(true)
   })
 })
+
+describe('Artifact extras and tar.gz', () => {
+  const artifact = {
+    url: 'https://example.com/python.tar.gz',
+    sha256: 'a'.repeat(64),
+    sizeBytes: 100,
+    archive: 'tar.gz',
+    binPath: 'python/bin/python3',
+  }
+  const extra = {
+    url: 'https://example.com/x.whl',
+    sha256: 'b'.repeat(64),
+    sizeBytes: 5,
+    path: 'x-1.0-py3-none-any.whl',
+    kind: 'wheel',
+  }
+  const withArtifact = (a: unknown) => ({
+    ...download,
+    delivery: { kind: 'download', artifacts: { 'darwin-x64': a } },
+  })
+
+  it('accepts a tar.gz archive with hash-pinned wheel and file extras', () => {
+    const m = withArtifact({
+      ...artifact,
+      extras: [extra, { ...extra, kind: 'file', path: 'models/a.bin' }],
+    })
+    expect(ModuleManifest.safeParse(m).success).toBe(true)
+  })
+
+  it('rejects extras that escape the module folder or have no checksum', () => {
+    for (const bad of [
+      { ...extra, kind: 'file', path: '../x.bin' },
+      { ...extra, kind: 'file', path: '/etc/x.bin' },
+      { ...extra, sha256: 'nope' },
+      { ...extra, path: 'notawheel.txt' },
+    ])
+      expect(ModuleManifest.safeParse(withArtifact({ ...artifact, extras: [bad] })).success).toBe(
+        false,
+      )
+  })
+
+  it('can mark a module whose health is only that its files exist', () => {
+    expect(
+      ModuleManifest.safeParse({ ...download, health: { args: [], expect: '', fileOnly: true } })
+        .success,
+    ).toBe(true)
+  })
+})

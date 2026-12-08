@@ -75,3 +75,39 @@ posix('installArchive', () => {
     expect((await stat(bin)).mode & 0o111).not.toBe(0)
   })
 })
+
+posix('installArchive tar.gz', () => {
+  it('extracts a tar.gz with the OS tar and makes the binary executable', async () => {
+    const src = join(dir, 'src', 'python', 'bin')
+    await mkdir(src, { recursive: true })
+    await writeFile(join(src, 'python3'), '#!/bin/sh\necho py\n')
+    const tgz = join(dir, 'py.tar.gz')
+    await promisify(execFile)('tar', ['czf', tgz, 'python'], { cwd: join(dir, 'src') })
+    const bin = await installArchive({
+      toolsDir: join(dir, 'tools'),
+      id: 'speech-runtime',
+      version: '3.11.18.1',
+      archivePath: tgz,
+      archive: 'tar.gz',
+      binPath: 'python/bin/python3',
+    })
+    expect(bin).toBe(join(dir, 'tools', 'speech-runtime', '3.11.18.1', 'python', 'bin', 'python3'))
+    expect((await stat(bin)).mode & 0o111).not.toBe(0)
+  })
+
+  it('leaves nothing behind when the tar.gz is broken', async () => {
+    const bad = join(dir, 'bad.tar.gz')
+    await writeFile(bad, 'not a tarball')
+    await expect(
+      installArchive({
+        toolsDir: join(dir, 'tools'),
+        id: 'y',
+        version: '1.0.0',
+        archivePath: bad,
+        archive: 'tar.gz',
+        binPath: 'a',
+      }),
+    ).rejects.toThrow()
+    await expect(access(join(dir, 'tools', 'y', '1.0.0'))).rejects.toThrow()
+  })
+})
