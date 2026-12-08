@@ -22,8 +22,13 @@ export type Version = z.infer<typeof Version>
 export const VersionId = z.string().regex(/^v[1-9]\d*$/)
 
 /** What the version drawer shows besides the video: the settings it was made with and its files. */
+export const AudioNames = z.object({ voice: z.string().optional(), music: z.string().optional() })
+export type AudioNames = z.infer<typeof AudioNames>
+
 export const VersionDetail = z.object({
   settings: GenerationSettings,
+  /** Display names of the voice and music at the time; the entries may have been deleted since. */
+  audioNames: AudioNames.optional(),
   /** Paths relative to the version folder. */
   files: z.array(z.string()),
 })

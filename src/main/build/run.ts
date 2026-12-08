@@ -4,6 +4,7 @@ import { join } from 'node:path'
 import type { MessageBlock } from '@shared/blocks'
 import { canvasOf } from '@shared/canvas'
 import type { RenderStage } from '@shared/render'
+import type { AudioNames } from '@shared/version'
 import type { Checks } from '@shared/checks'
 import type { AudioTools } from '../audio/tools'
 import type { GenerationStore } from '../generations/store'
@@ -23,6 +24,8 @@ export type BuildDeps = {
   patch: (id: string, blockId: string, patch: Record<string, unknown>) => Promise<void>
   /** The audio tools of a generation (spec 008). Without them the audio tools are unavailable. */
   audio?: (id: string) => AudioTools
+  /** Display names of the voice and music, saved with each draft version. */
+  audioNames?: (id: string) => Promise<AudioNames>
   /** Changes a block on screen only. Used for live progress, which is not worth saving. */
   live: (id: string, blockId: string, patch: Record<string, unknown>) => void
 }
@@ -82,6 +85,7 @@ export async function runRender(
             brief: await generations.readBrief(id),
             request,
             checks,
+            audioNames: await deps.audioNames?.(id),
           })
         : await versions.saveFinal({ generationId: id, rendered: outcome.outFile })
     await versions.cleanTemp(id, jobId)

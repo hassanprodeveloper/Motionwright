@@ -30,7 +30,7 @@ export function VersionDetail({ versionId, stamp, load }: Props) {
     <Stack gap={3}>
       <Text weight="medium">Settings</Text>
       <Stack gap={1}>
-        {settingsRows(detail.settings).map((r) => (
+        {settingsRows(detail.settings, detail.audioNames).map((r) => (
           <Stack key={r.label} direction="horizontal" gap={2}>
             <Text type="supporting">{r.label}</Text>
             <Text>{r.value}</Text>

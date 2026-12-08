@@ -8,7 +8,7 @@ import { createApply } from './apply'
 import { createRollback } from './rollback'
 import type { ChatService, Deps } from './types'
 import { describeUserMessage, requestOf, transcriptOf } from './prompt'
-import { emptyChoices } from '../library/choices'
+import { displayName, emptyChoices } from '../library/choices'
 import { startForm } from './start-form'
 
 export function createChatService({
@@ -42,6 +42,14 @@ export function createChatService({
     patch,
     live,
     audio: audio?.tools,
+    audioNames: async (id) => {
+      const settings = await store.readSettings(id)
+      const c = await choices()
+      return {
+        voice: displayName(c, 'voice', settings.voice),
+        music: displayName(c, 'music', settings.music),
+      }
+    },
   })
   const isBusy = (id: string): boolean => running.has(id) || queue.isBusy(id)
   const rollback = createRollback({ store, versions, log: { add, patch }, isBusy })

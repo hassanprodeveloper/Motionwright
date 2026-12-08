@@ -86,3 +86,29 @@ describe('version store', () => {
     expect(existsSync(store.tempDir(id, 'job1'))).toBe(false)
   })
 })
+
+describe('version store: sound names', () => {
+  it('keeps the voice and music display names with the version so deleting an entry changes nothing', async () => {
+    await store.saveDraft({
+      generationId: id,
+      rendered: await rendered('draft.mp4', 'D'),
+      settings,
+      brief: '',
+      audioNames: { voice: 'My voice', music: 'Generated music' },
+    })
+    expect((await store.detail(id, 'v1')).audioNames).toEqual({
+      voice: 'My voice',
+      music: 'Generated music',
+    })
+  })
+
+  it('has no names when the version had no sound', async () => {
+    await store.saveDraft({
+      generationId: id,
+      rendered: await rendered('draft.mp4', 'D'),
+      settings,
+      brief: '',
+    })
+    expect((await store.detail(id, 'v1')).audioNames).toBeUndefined()
+  })
+})

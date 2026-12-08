@@ -3,7 +3,7 @@ import { join } from 'node:path'
 import type { Checks } from '@shared/checks'
 import { GenerationSettings } from '@shared/generation'
 import { Version } from '@shared/version'
-import type { VersionDetail } from '@shared/version'
+import type { AudioNames, VersionDetail } from '@shared/version'
 import { readDetail } from './detail'
 import { moveVersionsToTrash } from './trash'
 
@@ -32,6 +32,8 @@ export type VersionStore = {
     brief: string
     request?: string
     checks?: Checks
+    /** Display names of the chosen voice and music, kept with the version. */
+    audioNames?: AudioNames
   }) => Promise<Version>
   saveFinal: (input: { generationId: string; rendered: string }) => Promise<Version>
   /**
@@ -82,7 +84,15 @@ export function createVersionStore(folder: (generationId: string) => string): Ve
       if (!(await get(g, v))) throw new Error(`Version ${v} does not exist.`)
       return readDetail(dir(g, v))
     },
-    saveDraft: async ({ generationId: g, rendered, settings, brief, request, checks }) => {
+    saveDraft: async ({
+      generationId: g,
+      rendered,
+      settings,
+      brief,
+      request,
+      checks,
+      audioNames,
+    }) => {
       const latest = await current(g)
       const existing = latest?.stage === 'draft' ? latest : undefined
       const number = existing?.number ?? (latest ? latest.number + 1 : 1)
@@ -94,6 +104,9 @@ export function createVersionStore(folder: (generationId: string) => string): Ve
       await cp(join(folder(g), 'composition'), join(target, 'composition'), { recursive: true })
       await writeFile(join(target, 'settings.json'), JSON.stringify(settings, null, 2))
       await writeFile(join(target, 'brief.md'), brief)
+      if (audioNames?.voice || audioNames?.music)
+        await writeFile(join(target, 'audio.json'), JSON.stringify(audioNames, null, 2))
+      else await rm(join(target, 'audio.json'), { force: true })
       const note = request ? oneLine(request) : existing?.request
       const version: Version = {
         id,

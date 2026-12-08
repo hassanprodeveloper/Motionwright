@@ -91,3 +91,22 @@ describe('versionsKey', () => {
     expect(versionsKey([{ type: 'text', id: 't', role: 'user', text: 'x' }, result('1')])).toBe(a)
   })
 })
+
+describe('settingsRows: sound', () => {
+  const s = GenerationSettings.parse({
+    kind: 'video',
+    destination: 'youtube-short',
+    voice: 'af_heart',
+    music: 'generated',
+    captions: true,
+  })
+  it('shows the saved display names instead of ids, and captions', () => {
+    const rows = settingsRows(s, { voice: 'Heart', music: 'Generated music' })
+    expect(rows).toContainEqual({ label: 'Voice', value: 'Heart', isLocked: false })
+    expect(rows).toContainEqual({ label: 'Music', value: 'Generated music', isLocked: false })
+    expect(rows).toContainEqual({ label: 'Captions', value: 'On', isLocked: false })
+  })
+  it('falls back to the id for versions made before names were saved', () => {
+    expect(settingsRows(s)).toContainEqual({ label: 'Voice', value: 'af_heart', isLocked: false })
+  })
+})

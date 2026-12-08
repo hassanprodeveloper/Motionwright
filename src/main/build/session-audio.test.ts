@@ -97,3 +97,19 @@ describe('intermediate audio', () => {
     expect(cleaned).toBe(1)
   })
 })
+
+describe('version snapshots', () => {
+  it('keep the voice and music display names of the draft', async () => {
+    const withNames = {
+      ...deps(),
+      audioNames: async () => ({ voice: 'Heart', music: 'Generated music' }),
+    }
+    const s = createBuildSession(withNames)
+    await s.call('write_files', { files: [{ path: 'index.html', content: '<p/>' }] })
+    await s.call('render', {})
+    expect((await versions.detail(id, 'v1')).audioNames).toEqual({
+      voice: 'Heart',
+      music: 'Generated music',
+    })
+  })
+})

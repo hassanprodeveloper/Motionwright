@@ -1,7 +1,7 @@
 import type { MessageBlock } from '@shared/blocks'
 import { DESTINATIONS } from '@shared/generation'
 import type { GenerationSettings } from '@shared/generation'
-import type { Version } from '@shared/version'
+import type { AudioNames, Version } from '@shared/version'
 import { kindLabel } from './start-view'
 
 export type VersionRowView = {
@@ -53,13 +53,14 @@ export function rollbackPrompt(
 export type SettingRow = { label: string; value: string; isLocked: boolean }
 
 /** The settings snapshot of a version. Kind and destination are shown as locked. */
-export function settingsRows(s: GenerationSettings): SettingRow[] {
+export function settingsRows(s: GenerationSettings, names?: AudioNames): SettingRow[] {
   const destination = DESTINATIONS.find((d) => d.id === s.destination)?.label ?? s.destination
   const optional: [string, string | null][] = [
     ['Description', s.description || null],
     ['Style', s.style],
-    ['Voice', s.voice],
-    ['Music', s.music],
+    ['Voice', s.voice ? (names?.voice ?? s.voice) : null],
+    ['Music', s.music ? (names?.music ?? s.music) : null],
+    ['Captions', s.voice && s.captions ? 'On' : null],
   ]
   return [
     { label: 'Kind', value: kindLabel(s.kind), isLocked: true },

@@ -1,6 +1,7 @@
 import { readFile, readdir } from 'node:fs/promises'
 import { join } from 'node:path'
 import { GenerationSettings } from '@shared/generation'
+import { AudioNames } from '@shared/version'
 import type { VersionDetail } from '@shared/version'
 
 async function walk(dir: string, prefix = ''): Promise<string[]> {
@@ -15,7 +16,12 @@ async function walk(dir: string, prefix = ''): Promise<string[]> {
 
 /** The settings snapshot and the file list of one version folder. */
 export async function readDetail(versionDir: string): Promise<VersionDetail> {
+  const audioNames = await readFile(join(versionDir, 'audio.json'), 'utf8').then(
+    (text) => AudioNames.parse(JSON.parse(text)),
+    () => undefined,
+  )
   return {
+    ...(audioNames ? { audioNames } : {}),
     settings: GenerationSettings.parse(
       JSON.parse(await readFile(join(versionDir, 'settings.json'), 'utf8')),
     ),
