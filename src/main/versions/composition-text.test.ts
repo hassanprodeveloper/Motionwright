@@ -16,6 +16,13 @@ describe('compositionText', () => {
     expect(text).toContain('--- css/a.css\np{}')
     expect(text).not.toContain('logo.png')
   })
+  it('leaves out the brand folder (an svg logo is not code the agent wrote)', async () => {
+    const dir = await mkdtemp(join(tmpdir(), 'mw-comp-'))
+    await mkdir(join(dir, 'brand'))
+    await writeFile(join(dir, 'index.html'), '<p>a</p>')
+    await writeFile(join(dir, 'brand', 'logo.svg'), '<svg></svg>')
+    expect(await compositionText(dir)).not.toContain('brand')
+  })
   it('stops at the size cap and says so', async () => {
     const dir = await mkdtemp(join(tmpdir(), 'mw-comp-'))
     await writeFile(join(dir, 'index.html'), 'x'.repeat(500))
