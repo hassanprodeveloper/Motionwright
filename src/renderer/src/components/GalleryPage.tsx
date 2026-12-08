@@ -12,6 +12,7 @@ import { kindLabel } from '../lib/start-view'
 import { useGallery } from '../lib/use-gallery'
 import { useGenerations } from '../lib/use-generations'
 import { GalleryCard } from './GalleryCard'
+import { GalleryDetail } from './GalleryDetail'
 import { StartDialog } from './StartDialog'
 
 /** Everything the user made: one card per generation, with its current version. */
@@ -20,8 +21,20 @@ export function GalleryPage({ onOpenChat }: { onOpenChat: (id: string) => void }
   const { create } = useGenerations()
   const [kind, setKind] = useState<Kind | 'all'>('all')
   const [isStarting, setStarting] = useState(false)
+  const [openId, setOpenId] = useState<string | null>(null)
   const kinds = kindsWithItems(gallery.items)
   const shown = filterByKind(gallery.items, kind)
+  const opened = gallery.items.find((i) => i.id === openId)
+
+  if (opened)
+    return (
+      <GalleryDetail
+        item={opened}
+        onBack={() => setOpenId(null)}
+        onContinue={() => onOpenChat(opened.id)}
+        onChanged={() => void gallery.reload()}
+      />
+    )
 
   return (
     <Stack gap={4}>
@@ -56,7 +69,7 @@ export function GalleryPage({ onOpenChat }: { onOpenChat: (id: string) => void }
       )}
       <Grid columns={{ minWidth: 280, repeat: 'fill' }} gap={4}>
         {shown.map((item) => (
-          <GalleryCard key={item.id} item={item} onOpen={() => onOpenChat(item.id)} />
+          <GalleryCard key={item.id} item={item} onOpen={() => setOpenId(item.id)} />
         ))}
       </Grid>
       <StartDialog
