@@ -24,8 +24,18 @@
         "sizeBytes": 111826542,
         "archive": "zip",
         "binPath": "chrome-headless-shell-mac-x64/chrome-headless-shell"
+      },
+      "win32-x64": {
+        "url": "https://storage.googleapis.com/chrome-for-testing-public/158.0.8127.107/win64/chrome-headless-shell-win64.zip",
+        "sha256": "8d16d67cab7cd6a45a90af8cb56446c02afad7e5d6f2e3741f026054607b7de8",
+        "sizeBytes": 129064493,
+        "archive": "zip",
+        "binPath": "chrome-headless-shell-win64/chrome-headless-shell.exe"
       }
     }
   },
-  "health": { "args": ["--version"], "expect": "158\\.0\\.8127\\.107" }
+  "health": {
+    "args": ["--version"],
+    "expect": "158\\.0\\.8127\\.107"
+  }
 }
