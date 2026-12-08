@@ -14,5 +14,11 @@
     "noEmit": true,
     "paths": { "@shared/*": ["./src/shared/*"], "@renderer/*": ["./src/renderer/src/*"] }
   },
-  "include": ["src/renderer/src/**/*", "src/shared/**/*", "src/preload/index.d.ts"]
+  "include": [
+    "src/renderer/src/**/*",
+    "src/astryx-themes.ts",
+    "src/themes/**/*",
+    "src/shared/**/*",
+    "src/preload/index.d.ts"
+  ]
 }

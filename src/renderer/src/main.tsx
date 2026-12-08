@@ -2,7 +2,7 @@ import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { Theme } from '@astryxdesign/core/theme'
 import { App } from './App'
-import { defaultThemeSlug, themes } from './astryx-themes'
+import { defaultThemeSlug, themes } from '../../astryx-themes'
 import './globals.css'
 
 const root = document.getElementById('root')
