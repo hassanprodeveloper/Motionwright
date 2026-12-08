@@ -114,6 +114,7 @@ export function createVersionStore(folder: (generationId: string) => string): Ve
         stage: 'draft',
         createdAt: existing?.createdAt ?? new Date().toISOString(),
         draftFile: rel(id, 'draft.mp4'),
+        media: 'video',
         ...(note ? { request: note } : {}),
         ...(checks ? { checks } : {}),
       }

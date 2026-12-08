@@ -58,7 +58,7 @@ describe('canvasOf', () => {
     expect(canvasOf('youtube-short')).toEqual({ width: 1080, height: 1920 })
     expect(canvasOf('instagram-reel')).toEqual({ width: 1080, height: 1920 })
   })
-  it('has none for kinds that arrive later', () => {
-    expect(canvasOf('instagram-post')).toBeUndefined()
+  it('has a size for still kinds too', () => {
+    expect(canvasOf('instagram-post')).toEqual({ width: 1080, height: 1350 })
   })
 })

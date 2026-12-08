@@ -92,15 +92,13 @@ export async function runRender(
     // Stems and narration clips are only needed until the video is final; the soundtrack stays in the composition.
     if (stage === 'final') await deps.audio?.(id).cleanup()
     await deps.patch(id, blockId, { state: 'done', fraction: 1, label: '' })
-    const canvas = canvasOf((await generations.readSettings(id)).destination) ?? {
-      width: 1920,
-      height: 1080,
-    }
+    const canvas = canvasOf((await generations.readSettings(id)).destination)
     await deps.add(id, {
       type: 'result',
       id: randomUUID(),
       stage,
       versionId: version.id,
+      media: 'video',
       file: stage === 'draft' ? version.draftFile : (version.outputFile ?? version.draftFile),
       ...canvas,
       ...(version.checks ? { checks: version.checks } : {}),
