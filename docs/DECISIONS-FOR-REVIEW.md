@@ -125,3 +125,8 @@ Each entry: what was decided, why, and how to change it. Owner reviews and may o
 - Real exporter tests are opt-in (`MW_REAL_STILL=1`) because Chrome runs made unrelated 5 s tests time out under load.
 - Real app with the real Claude CLI: poster (with an edit and a roll back), 4-slide carousel and 6-page PDF all exported; slide strip and Gallery thumbnails seen. Native save and folder dialogs were unit-tested only.
 - Poster destination, canvas sizes and limits (10 slides, 20 pages) are temporary until slice 13.
+
+## Slice 16 (storage and data control)
+
+- Spec 016 decisions 1-11 stand (14-day trash, clear history is permanent, export only, zip via yazl, thresholds 5 GB and 1 GB).
+- Added `@types/yazl` 3.3.1 (dev) because yazl ships no types. `pnpm-lock.yaml` changed only for yazl and its types.
