@@ -13,6 +13,8 @@ const frame = {
   aspectRatio: '16 / 9',
   display: 'grid',
   placeItems: 'center',
+  position: 'relative',
+  overflow: 'hidden',
   background: 'var(--color-background-muted)',
 } as const
 
@@ -29,7 +31,13 @@ export function GalleryCard({ item, onOpen }: { item: GalleryItem; onOpen: () =>
             <img
               src={url}
               alt={`Thumbnail of ${item.title}`}
-              style={{ width: '100%', height: '100%', objectFit: 'contain' }}
+              style={{
+                position: 'absolute',
+                inset: 0,
+                width: '100%',
+                height: '100%',
+                objectFit: 'contain',
+              }}
             />
           ) : (
             <Text type="supporting">{item.currentVersionId ? 'No preview' : 'No video yet'}</Text>
