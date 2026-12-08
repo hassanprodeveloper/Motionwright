@@ -30,12 +30,8 @@ export function createChatService({
   const { add, patch, live, status } = createChatLog(store, emit)
   const applyUserMessage = createApply(store, add, patch)
   const builder = createBuilder({ generations: store, versions, queue, add, patch, live })
-  const rollback = createRollback({
-    store,
-    versions,
-    log: { add, patch },
-    isBusy: (id) => running.has(id) || queue.isBusy(id),
-  })
+  const isBusy = (id: string): boolean => running.has(id) || queue.isBusy(id)
+  const rollback = createRollback({ store, versions, log: { add, patch }, isBusy })
   const isPlanApproved = async (id: string): Promise<boolean> =>
     (await history(id)).some((b) => b.type === 'plan' && b.decision === 'approved')
 
@@ -135,6 +131,7 @@ export function createChatService({
     },
     retryRender,
     rollback,
+    isBusy,
     cancel: (id) => {
       running.get(id)?.abort()
       builder.cancel(id)

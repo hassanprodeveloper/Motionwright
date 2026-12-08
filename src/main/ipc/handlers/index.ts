@@ -1,5 +1,6 @@
 import type { MachineInfo } from '@shared/modules'
 import type { ChatService } from '../../chat/types'
+import type { GalleryService } from '../../gallery/service'
 import type { GenerationStore } from '../../generations/store'
 import type { ClaudeService } from '../../claude/service'
 import type { ModuleService } from '../../modules/service'
@@ -24,6 +25,7 @@ type Services = {
   generations: GenerationStore
   chat: ChatService
   versions: VersionStore
+  gallery: GalleryService
 }
 
 /** Compose per-domain handler groups here. TypeScript errors if a contract channel is missing. */
@@ -36,6 +38,7 @@ export const createHandlers = ({
   generations,
   chat,
   versions,
+  gallery,
 }: Services): IpcHandlers => ({
   ...appHandlers,
   ...claudeHandlers(claude, store, openTerminal),
@@ -44,5 +47,5 @@ export const createHandlers = ({
   ...chatHandlers(chat),
   ...renderHandlers(chat),
   ...versionHandlers(versions, chat),
-  ...galleryHandlers,
+  ...galleryHandlers(gallery),
 })
