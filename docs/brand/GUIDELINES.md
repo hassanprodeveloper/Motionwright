@@ -89,7 +89,6 @@ docs/brand/
     png/                   ready-made PNG exports of the symbol and lockups
     board-slides/          presentation board, one PNG per slide
     preview-sheet.png      the test sheet: sizes, backgrounds, one-colour, blur, mirror
-  concepts/                the three first-round concepts (A Keyframe M, B Ease, C Zoom trail)
   source/                  scripts that generate the SVG artwork in kit/
 ```
 
