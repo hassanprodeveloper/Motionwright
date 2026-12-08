@@ -18,3 +18,9 @@ The chat must play rendered videos that live in the generation folder. The windo
 - The renderer gets read access to rendered videos only, never to other files. A page cannot guess other users' folders: the folder is the user's own.
 - Later slices (gallery thumbnails, older versions) extend the allowed extensions and prefix in one function, with a new test, not a new mechanism.
 - If a future change needs the renderer to read other files, it needs its own ADR.
+
+## Amendment (2026-12-09, slice 8): library audio
+
+- A second URL shape serves library audio: `app-media://library/<voices|music>/<entryId>/<file>`. The host is the literal `library`; `<entryId>` is a UUID; `<file>` is one plain file name (no separators, no `..`).
+- Allowed only under `<data>/libraries/<voices|music>/<entryId>/`, with real-path checks against that folder, extensions `.wav .mp3 .m4a .ogg .flac`, GET and HEAD, range support. Everything else is a bare 404, as before.
+- The renderer CSP already has `media-src app-media:`; nothing else changes.

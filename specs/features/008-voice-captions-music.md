@@ -1,7 +1,7 @@
 ---
 id: 008
 title: Voice, captions and music
-status: draft # draft | approved | in-progress | done
+status: in-progress # draft | approved | in-progress | done
 ---
 
 ## Goal
@@ -18,6 +18,14 @@ ADR 0013: two libraries as plain folders with an `index.json`; uploads are copie
 - Hyperframes render has a `process_audio` stage and reads `<audio src data-start data-duration data-track-index data-volume>` from the composition. To be proven in task 1 with a real run: a local `.wav` and a local `.js` file next to `index.html` load during render.
 - The agent can already call `open_panel {panel: 'voices'|'music'|'brand-kit'}`; it shows a `navigation` block whose button currently only navigates. `EditableSettings` already has `voice` and `music`; the start form hard-codes one voice and a music toggle.
 - The module manifest supports one-file downloads (`zip`, `gz`, `none`) and bundled packages, nothing that installs a Python environment or a model folder.
+
+## Facts verified for real on a darwin-x64 Intel Mac (2026-12-09, task 1)
+
+- **Runtime:** python-build-standalone 3.11.18 (release 20261201, `install_only_stripped`) matches the published `SHA256SUMS`; pip inside it installs 34 wheels with `--no-index --no-deps` from hash-pinned files (about 104 MB on darwin-x64, 81 MB on arm64, 106 MB on win32-x64). Every wheel exists for all three platforms (checked with `pip download --platform`). `numpy` is pinned to 2.2.6 because 2.4.x needs macOS 14.
+- **Kokoro** (`kokoro-onnx` 0.6.1 with the int8 model, 92 MB, plus `voices-v1.0.bin`, 28 MB) speaks on the Intel Mac: 5.2 s of audio took 7.7 s wall including the model load (about 1.5 s of compute per second of audio, cold start). The fp32 model (325 MB) was not needed.
+- **Transcription works on Intel:** `ctranslate2` 4.9.2 ships `macosx_11_0_x86_64` wheels and `faster-whisper` 1.2.1 with Systran `faster-whisper-small.en` (MIT, 484 MB, pinned to a Hugging Face commit) gave correct word times for the Kokoro sample in 4.4 s. So the fallback "captions from the narration's own timing" is only used when the transcriber module is not installed.
+- **Hyperframes 0.10.25 render:** a composition with `<audio src="audio/soundtrack.wav" data-start data-duration data-track-index data-volume>` and `<script src="audio/captions-data.js">` next to `index.html` renders with a 6 s audio stream and the script ran (its text is on the frame). Local files work offline.
+- **Licences:** kokoro-onnx MIT; Kokoro weights Apache-2.0; faster-whisper, ctranslate2, onnxruntime MIT; Whisper weights MIT; `phonemizer` GPL-3.0 and `espeakng-loader` (eSpeak NG data and library) GPL-3.0-or-later, both only in the separately downloaded runtime (ADR 0017).
 
 ## User stories
 
@@ -67,7 +75,7 @@ Voice cloning and recorded in-app voices (ADR 0007), brand kit voice field (10),
 
 ## Tasks
 
-- [ ] Docs and facts (researcher, official sources only, then one real Hyperframes run): runtime options for Kokoro and transcription per platform, licence chain of each dependency and weight file, wheel availability on `darwin-x64`; local audio and script files in a render; ADR 0016 amendment for library audio; ADR 0005 note
+- [x] Docs and facts (researcher, official sources only, then one real Hyperframes run): runtime options for Kokoro and transcription per platform, licence chain of each dependency and weight file, wheel availability on `darwin-x64`; local audio and script files in a render; ADR 0016 amendment for library audio; ADR 0005 note
 - [ ] Schemas: library, audio, `captions` setting, settings id formats, six `library:*` channels + tests
 - [ ] Library store (index, add, rename, delete, dependents, corrupt-index recovery) + tests
 - [ ] Import with ffprobe validation, limits and fake dialog + tests
@@ -104,6 +112,6 @@ Voice cloning and recorded in-app voices (ADR 0007), brand kit voice field (10),
 
 ## Open questions
 
-1. **Licence and runtime for Kokoro (needs an owner ruling, task 16 is blocked).** Kokoro weights are believed Apache-2.0, but `kokoro-onnx` pulls in a phonemizer that bundles espeak-ng, which is GPL-3.0. ADR 0005 forbids bundling or linking GPL, and ADR 0015 covers ffmpeg only. Options: (a) extend ADR 0015's separate-downloaded-process exception to this runtime, with legal advice; (b) a different voice engine without GPL parts; (c) ship without preset voices (recordings only) until resolved. Recommended: (b) if task 1 finds one with acceptable quality, else (a). Not decided here.
-2. **Transcriber and the Python runtime.** Recommended `faster-whisper` (MIT) small English model inside the same runtime, because Parakeet is Apple-only and `whisper-cpp` needs Homebrew or cmake. Needs task 1 to confirm wheel availability and model licence, especially on Intel Mac, and the owner to accept shipping a Python runtime download (about 300 to 500 MB with models, to be measured).
-3. **Dependency approval:** none added to `package.json`. If the owner prefers a tar library over the OS `tar`, say so.
+1. **Licence and runtime for Kokoro: ruled** by the owner (slice 8 licence decision in `docs/DECISIONS-FOR-REVIEW.md`): separately downloaded runtime and subprocess, ADR 0017.
+2. **Transcriber: ruled** the same way: faster-whisper in the same runtime; Intel wheels exist (see Facts).
+3. **Dependency approval:** none added to `package.json`; the OS `tar` extracts `tar.gz`.
