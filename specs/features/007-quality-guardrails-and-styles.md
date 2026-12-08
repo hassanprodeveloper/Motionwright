@@ -1,7 +1,7 @@
 ---
 id: 007
 title: Quality guardrails and styles
-status: draft # draft | approved | in-progress | done
+status: done # draft | approved | in-progress | done
 ---
 
 ## Goal
@@ -25,17 +25,17 @@ ADR 0003: Style pack and Design guard are capabilities behind interfaces with a 
 
 ## Acceptance criteria
 
-- [ ] Style packs are folders `resources/styles/<id>/` with `pack.json` (`StylePack`: id, name, description, three swatch colours, licence, source) and `guide.md` (guidance text). The loader validates with Zod, skips invalid packs with a logged reason, and caps each guide at 3000 characters (tested).
-- [ ] The start form's Style select lists "No preference" plus every pack, each option showing its swatch strip and one-line description (drawn by the app, no images). The chosen id is saved in settings.
-- [ ] `update_settings` rejects an unknown style id with a tool error; changing the style later is allowed (it is an editable setting).
-- [ ] The selected pack's guide is added to the context on every turn (inside the 6000-character context cap, newest feedback still wins space; tested). No style means no guide.
-- [ ] `DesignGuard` capability (`check({compositionDir, canvas, kind}) -> Finding[]`) with `FakeGuard`; one contract suite runs against `FakeGuard`, `HyperframesLintGuard` and `CraftGuard`.
-- [ ] `HyperframesLintGuard` runs `hyperframes lint --json` through the same Electron-as-Node launch as the renderer; maps findings; drops `studio_*` and info findings; parser test on recorded output.
-- [ ] `CraftGuard` (own code, static HTML and CSS, no browser) flags: text smaller than 2.5% of canvas height (error below 1.5%), more than 2 font families, low contrast between a literal text colour and the literal background (ratio under 3), emoji used as icons, and the generic default gradient pair purple-to-blue. Each rule has a failing and a passing fixture.
-- [ ] Lint-then-fix: the `render` tool runs the guards first. Error findings on the first call return a tool error listing them with fix hints and no render happens (the one automatic fix pass); on the next `render` call the render proceeds even if errors remain, and remaining findings are shown as notes. Warnings never block. A guard that crashes or times out (20 s) is skipped with a note, never fails the build (tested).
-- [ ] The draft `result` block carries `checks` (`errors`, `warnings`, `fixed`, up to 5 messages). The UI shows "Checks passed", "Fixed 2 issues automatically" or "3 notes", expandable. `checks` is also saved in `version.json`.
-- [ ] System prompt build rules mention the style guide and the checks; a prompt test asserts it. The agent still has no new tool (tools list unchanged).
-- [ ] Covered by tests with `FakeAgent`, `FakeRenderer`, `FakeGuard`; manual run in the real app: pick each style, see a lint fix pass happen on a deliberately broken composition, read the summary.
+- [x] Style packs are folders `resources/styles/<id>/` with `pack.json` (`StylePack`: id, name, description, three swatch colours, licence, source) and `guide.md` (guidance text). The loader validates with Zod, skips invalid packs with a logged reason, and caps each guide at 3000 characters (tested).
+- [x] The start form's Style select lists "No preference" plus every pack, each option showing its swatch strip and one-line description (drawn by the app, no images). The chosen id is saved in settings.
+- [x] `update_settings` rejects an unknown style id with a tool error; changing the style later is allowed (it is an editable setting).
+- [x] The selected pack's guide is added to the context on every turn (inside the 6000-character context cap, newest feedback still wins space; tested). No style means no guide.
+- [x] `DesignGuard` capability (`check({compositionDir, canvas, kind}) -> Finding[]`) with `FakeGuard`; one contract suite runs against `FakeGuard`, `HyperframesLintGuard` and `CraftGuard`.
+- [x] `HyperframesLintGuard` runs `hyperframes lint --json` through the same Electron-as-Node launch as the renderer; maps findings; drops `studio_*` and info findings; parser test on recorded output.
+- [x] `CraftGuard` (own code, static HTML and CSS, no browser) flags: text smaller than 2.5% of canvas height (error below 1.5%), more than 2 font families, low contrast between a literal text colour and the literal background (ratio under 3), emoji used as icons, and the generic default gradient pair purple-to-blue. Each rule has a failing and a passing fixture.
+- [x] Lint-then-fix: the `render` tool runs the guards first. Error findings on the first call return a tool error listing them with fix hints and no render happens (the one automatic fix pass); on the next `render` call the render proceeds even if errors remain, and remaining findings are shown as notes. Warnings never block. A guard that crashes or times out (20 s) is skipped with a note, never fails the build (tested).
+- [x] The draft `result` block carries `checks` (`errors`, `warnings`, `fixed`, up to 5 messages). The UI shows "Checks passed", "Fixed 2 issues automatically" or "3 notes", expandable. `checks` is also saved in `version.json`.
+- [x] System prompt build rules mention the style guide and the checks; a prompt test asserts it. The agent still has no new tool (tools list unchanged).
+- [x] Covered by tests with `FakeAgent`, `FakeRenderer`, `FakeGuard`; manual run in the real app: pick each style, see a lint fix pass happen on a deliberately broken composition, read the summary.
 
 ## Design
 
@@ -59,19 +59,19 @@ Impeccable, Hallmark and OpenDesign craft-guide adapters (need a licence check a
 
 ## Tasks
 
-- [ ] Docs: record licence status of iArt motion-skills and stickman-video-director (researcher, official repos only); ADR 0005 note
-- [ ] Schemas: `StylePack`, `Finding`, `Checks`, version and result `checks`, select option preview fields + tests
-- [ ] Style loader, two original packs ("Clean motion", "Stickman") and tests (invalid pack skipped, cap)
-- [ ] Context includes the style guide; `update_settings` validates style id; start form options from packs + tests
-- [ ] `DesignGuard` port, `FakeGuard` and contract suite
-- [ ] `HyperframesLintGuard`: argv, JSON parser on recorded output, filters + tests
-- [ ] `CraftGuard` rules, one file per rule + fixtures and tests
-- [ ] Guard runner with timeout and crash isolation + tests
-- [ ] Lint-then-fix in the `render` tool; checks saved on the version and the result block + tests
-- [ ] System prompt rules for style and checks + prompt test
-- [ ] UI: style option preview in `FormBlock`
-- [ ] UI: `ChecksSummary` in `ResultBlock`
-- [ ] Manual run in the real app with the real CLI; mark spec done
+- [x] Docs: record licence status of iArt motion-skills and stickman-video-director (researcher, official repos only); ADR 0005 note
+- [x] Schemas: `StylePack`, `Finding`, `Checks`, version and result `checks`, select option preview fields + tests
+- [x] Style loader, two original packs ("Clean motion", "Stickman") and tests (invalid pack skipped, cap)
+- [x] Context includes the style guide; `update_settings` validates style id; start form options from packs + tests
+- [x] `DesignGuard` port, `FakeGuard` and contract suite
+- [x] `HyperframesLintGuard`: argv, JSON parser on recorded output, filters + tests
+- [x] `CraftGuard` rules, one file per rule + fixtures and tests
+- [x] Guard runner with timeout and crash isolation + tests
+- [x] Lint-then-fix in the `render` tool; checks saved on the version and the result block + tests
+- [x] System prompt rules for style and checks + prompt test
+- [x] UI: style option preview in `FormBlock`
+- [x] UI: `ChecksSummary` in `ResultBlock`
+- [x] Manual run in the real app with the real CLI; mark spec done
 
 ## Decisions taken (for owner review)
 
