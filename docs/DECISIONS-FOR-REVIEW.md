@@ -98,3 +98,10 @@ Each entry: what was decided, why, and how to change it. Owner reviews and may o
 - 013 UNVERIFIED: Instagram in-app Reel length/min fps/resolution (help page would not load; default 90 s), safe areas for all destinations (app-chosen, labelled as such), organic LinkedIn image sizes (only the ads page is official). Re-verify before release.
 - 014: DESIGN.md format; `@google/design.md` (Apache-2.0, pre-1.0) as dev-dependency lint only; `yaml` (ISC) new dependency (approved under ADR 0018).
 - 015: no fitting project; Immich (AGPL) / Jellyfin (GPL) ideas only; dnd-kit (MIT) noted for later, not used.
+
+## Slices 16-18 (specs written; verified-vs-unverified flagged)
+- 016: yazl 3.3.1 (MIT) for the data export zip; own size walker (candidate libs had unclear licences).
+- 017: no library; text adapted from Jakeschincariol/youtube-agent-skill (MIT, pinned by commit, no tags). Only fetched YouTube help-page facts are stated as rules (URL + date); title-length/thumbnail-word claims are marked opinion.
+- 018 (release PREPARATION only): electron-builder 26.18.0 (MIT) config only, ajv dev dep to validate config, `pnpm licenses` for notices, CI files manual-dispatch only with `if: false` on packaging and no publishing. **App licence recommendation: Apache-2.0** (patent grant, NOTICE mechanism, fits Hyperframes Apache-2.0); ADR 0017's "our own MIT code" wording for speech.py to be amended.
+- UNVERIFIED: Electron docs recommend Forge, we chose electron-builder (owner may overrule); electron-builder v26 docs site didn't render (keys checked against scheme.json only); asar unpacking for the Hyperframes child process; `pnpm licenses` on all three platforms; Chromium module licence.
+- LEGAL REVIEW ITEM: `sharp-libvips` (LGPL-3.0-or-later) appears in production dependencies.
