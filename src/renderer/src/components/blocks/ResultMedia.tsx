@@ -1,5 +1,8 @@
 import type { Media } from '@shared/still'
 import { mediaUrl } from '../../lib/build-view'
+import { useState } from 'react'
+import { useSafeArea } from '../../lib/use-safe-area'
+import { SafeAreaOverlay } from '../SafeAreaOverlay'
 import { SlideStrip } from './SlideStrip'
 
 type Props = {
@@ -14,7 +17,20 @@ type Props = {
 }
 
 /** The picture of a version: a video player, one image, or a strip of slides or PDF pages (spec 009). */
-export function ResultMedia({ generationId, media, file, files, title, aspectRatio }: Props) {
+export function ResultMedia(props: Props) {
+  const safeArea = useSafeArea(props.generationId)
+  const [isOn, setOn] = useState(false)
+  const picture = <Picture {...props} />
+  return safeArea ? (
+    <SafeAreaOverlay safeArea={safeArea} isOn={isOn} onToggle={setOn}>
+      {picture}
+    </SafeAreaOverlay>
+  ) : (
+    picture
+  )
+}
+
+function Picture({ generationId, media, file, files, title, aspectRatio }: Props) {
   if (media === 'slider' || media === 'pdf')
     return (
       <SlideStrip
