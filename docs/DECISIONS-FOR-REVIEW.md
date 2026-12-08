@@ -12,3 +12,9 @@ Each entry: what was decided, why, and how to change it. Owner reviews and may o
 - Workflow copied from the Kine app: see `docs/WORKFLOW-FROM-KIND.md` and `.claude/agents/mw-*.md`.
 - Orchestrator delegates all building, review and verification to workers; compacts after each slice.
 - Where a spec has an open question the ADRs don't cover, the recommended option is chosen and logged here.
+
+## Slice 4 outcome (needs owner confirmation)
+- **ffprobe module** added (same pinned ffmpeg-static b6.1.1 release; Hyperframes fails without it). Noted under ADR 0015. Confirm it is within the ADR.
+- Draft is not smaller than final: Hyperframes cannot render below the canvas, so the draft is 15 fps at draft quality.
+- Compositions load GSAP from a CDN, so rendering needs internet (consider bundling GSAP locally later).
+- Retry re-renders the current composition rather than starting an agent turn.
