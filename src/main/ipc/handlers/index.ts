@@ -9,6 +9,7 @@ import type { IpcHandlers } from '../register'
 import { appHandlers } from './app'
 import { chatHandlers } from './chat'
 import { claudeHandlers } from './claude'
+import { galleryHandlers } from './gallery'
 import { generationHandlers } from './generations'
 import { moduleHandlers } from './modules'
 import { renderHandlers } from './render'
@@ -43,4 +44,5 @@ export const createHandlers = ({
   ...chatHandlers(chat),
   ...renderHandlers(chat),
   ...versionHandlers(versions, chat),
+  ...galleryHandlers,
 })
