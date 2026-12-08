@@ -7,6 +7,7 @@ import type { ClaudeService } from '../../claude/service'
 import type { LibraryService } from '../../library/service'
 import type { ModuleService } from '../../modules/service'
 import type { SettingsStore } from '../../settings/store'
+import type { StorageService } from '../../storage/service'
 import type { VersionStore } from '../../versions/store'
 import type { IpcHandlers } from '../register'
 import { appHandlers } from './app'
@@ -18,6 +19,7 @@ import { generationHandlers } from './generations'
 import { libraryHandlers } from './library'
 import { moduleHandlers } from './modules'
 import { renderHandlers } from './render'
+import { storageHandlers } from './storage'
 import { versionHandlers } from './versions'
 
 type Services = {
@@ -32,6 +34,7 @@ type Services = {
   gallery: GalleryService
   library: LibraryService
   brand: BrandService
+  storage: StorageService
 }
 
 /** Compose per-domain handler groups here. TypeScript errors if a contract channel is missing. */
@@ -47,6 +50,7 @@ export const createHandlers = ({
   gallery,
   library,
   brand,
+  storage,
 }: Services): IpcHandlers => ({
   ...appHandlers,
   ...claudeHandlers(claude, store, openTerminal),
@@ -58,4 +62,5 @@ export const createHandlers = ({
   ...galleryHandlers(gallery),
   ...libraryHandlers(library),
   ...brandHandlers(brand),
+  ...storageHandlers(storage),
 })

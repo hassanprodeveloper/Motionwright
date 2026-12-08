@@ -16,6 +16,7 @@ import { createRealModules } from './modules/wire'
 import { createRealRenderer } from './render/wire'
 import { createSettingsStore } from './settings/store'
 import { createRealStillExporter } from './still/wire'
+import { createRealStorage } from './storage/wire'
 import { createMainWindow } from './window'
 
 app.setName('Motionwright')
@@ -28,7 +29,9 @@ void app.whenReady().then(async () => {
   const store = createSettingsStore(app.getPath('userData'))
   await store.load()
   const claude = createRealClaudeService(store)
-  const { modules, machine } = createRealModules()
+  // Removing a tool waits while any generation is busy; set once the chat exists.
+  let anyBusy: () => Promise<boolean> = async () => false
+  const { modules, machine } = createRealModules(() => anyBusy())
   const libraryStore = createRealLibraryStore()
   const brandStore = createRealBrandStore()
   const speech = createRealSpeech()
@@ -47,6 +50,9 @@ void app.whenReady().then(async () => {
     presetsReady: async () => (await speech.voice()) !== undefined,
   })
   const brand = createRealBrand({ store: brandStore, generations })
+  anyBusy = async () => (await generations.list()).some((g) => chat.isBusy(g.id))
+  const storage = createRealStorage({ generations, versions, chat, library: libraryStore })
+  void storage.start()
   registerIpc(
     createHandlers({
       claude,
@@ -60,6 +66,7 @@ void app.whenReady().then(async () => {
       gallery,
       library,
       brand,
+      storage,
     }),
   )
   createMainWindow()

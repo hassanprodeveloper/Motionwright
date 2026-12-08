@@ -8,6 +8,13 @@ import { GalleryItem, RenameInput, TrashId } from '../gallery'
 import { EntryName, LibraryEntry, LibraryName, LibraryRef, LibraryView } from '../library'
 import { MachineInfo, ModuleView } from '../modules'
 import { Settings } from '../settings'
+import {
+  ClearHistoryInput,
+  ClearPreview,
+  ExportProgress,
+  StorageUsage,
+  TrashItem,
+} from '../storage'
 import { Version, VersionDetail, VersionId } from '../version'
 
 /**
@@ -104,6 +111,25 @@ export const ipcContract = {
   'modules:cancel': { input: z.object({ id: z.string() }), output: z.void() },
   'modules:repair': { input: z.object({ id: z.string() }), output: ModuleView },
   'modules:recheckAll': { input: z.void(), output: z.array(ModuleView) },
+  /** Deletes a downloaded module's files; refused for bundled modules and while a job runs. */
+  'modules:remove': { input: z.object({ id: z.string() }), output: ModuleView },
+  'storage:usage': { input: z.object({}), output: StorageUsage },
+  /** `dryRun` returns the bytes a real run would free without deleting. */
+  'storage:clearCaches': {
+    input: z.object({ dryRun: z.boolean() }),
+    output: z.object({ bytes: z.number().int().min(0) }),
+  },
+  'storage:clearHistory': { input: ClearHistoryInput, output: ClearPreview },
+  'storage:trashList': { input: z.object({}), output: z.array(TrashItem) },
+  'storage:trashRestore': { input: z.object({ trashId: z.string().min(1) }), output: z.void() },
+  /** Deletes one item, or everything when `trashId` is absent. */
+  'storage:trashEmpty': {
+    input: z.object({ trashId: z.string().min(1).optional(), dryRun: z.boolean().optional() }),
+    output: z.object({ bytes: z.number().int().min(0) }),
+  },
+  /** Opens a save dialog in main and writes the zip; progress arrives as `storage:exportProgress`. */
+  'storage:export': { input: z.object({}), output: z.object({ saved: z.boolean() }) },
+  'storage:exportCancel': { input: z.object({}), output: z.void() },
 } as const
 
 /** Events pushed from main to the renderer. Naming: `<domain>:<event>`. */
@@ -111,6 +137,7 @@ export const ipcEvents = {
   'claude:statusChanged': ClaudeStatus,
   'modules:changed': ModuleView,
   'chat:event': ChatEvent,
+  'storage:exportProgress': ExportProgress,
 } as const
 
 export type IpcEvent = keyof typeof ipcEvents
