@@ -9,14 +9,14 @@ import { runStillContract } from './contract-suite'
 import type { StillRequest } from './port'
 
 /**
- * Runs the real Chrome headless shell that the Setup page installed (skipped when it is not installed).
+ * Runs the real Chrome headless shell that the Setup page installed when `MW_REAL_STILL=1` is set and it is installed: `MW_REAL_STILL=1 pnpm vitest run chrome.real`.
  * It proves the exporter's flags on the pinned browser version and the offline and static rules.
  */
 const browserPath = join(
   homedir(),
   'Library/Application Support/motionwright/tools/browser/158.0.8127.107/chrome-headless-shell-mac-x64/chrome-headless-shell',
 )
-const real = existsSync(browserPath)
+const real = existsSync(browserPath) && process.env['MW_REAL_STILL'] === '1'
 const exporter = () => createChromeStillExporter({ browser: async () => browserPath })
 
 const page = (body: string, head = ''): string =>
@@ -82,6 +82,50 @@ describe.skipIf(!real)('ChromeStillExporter with the real browser', () => {
     await collectStill(exporter(), blank)
     const a = await readFile(join(req.outDir, 'output.png'))
     const b = await readFile(join(blank.outDir, 'output.png'))
+    expect(a.equals(b)).toBe(false)
+  })
+})
+
+describe.skipIf(!real)('ChromeStillExporter slider with the real browser', () => {
+  it('makes one PNG of the canvas size per slide, in order', { timeout: 90_000 }, async () => {
+    const req = await stillRequest('slider')
+    const last = (await collectStill(exporter(), req)).at(-1)
+    expect(last).toMatchObject({ type: 'done', files: ['slide-01.png', 'slide-02.png'] })
+    for (const f of ['slide-01.png', 'slide-02.png'])
+      expect(pngSize(await readFile(join(req.outDir, f)))).toEqual([400, 300])
+  })
+})
+
+describe.skipIf(!real)('ChromeStillExporter pdf with the real browser', () => {
+  it('prints one PDF page per section and previews each page', { timeout: 90_000 }, async () => {
+    const req = await stillRequest('pdf')
+    const last = (await collectStill(exporter(), req)).at(-1)
+    expect(last).toMatchObject({
+      type: 'done',
+      files: ['page-01.png', 'page-02.png'],
+      output: 'output.pdf',
+    })
+    const pdf = (await readFile(join(req.outDir, 'output.pdf'))).toString('latin1')
+    expect(pdf.startsWith('%PDF')).toBe(true)
+    expect(pdf).toMatch(/\/Count 2\b/)
+    const box = /\/MediaBox \[([\d. ]+)\]/.exec(pdf)?.[1]
+    const [w, h] = box!.split(' ').slice(2).map(Number)
+    expect([Math.round(w!), Math.round(h!)]).toEqual([300, 225]) // 400 x 300 CSS px
+    for (const f of ['page-01.png', 'page-02.png'])
+      expect(pngSize(await readFile(join(req.outDir, f)))).toEqual([400, 300])
+  })
+
+  it('shows a different page in each preview', { timeout: 90_000 }, async () => {
+    const req = await stillRequest('pdf')
+    await writeFile(
+      join(req.compositionDir, 'index.html'),
+      page(
+        '<section class="page" style="background:#e00"></section><section class="page" style="background:#00e"></section>',
+      ),
+    )
+    await collectStill(exporter(), req)
+    const a = await readFile(join(req.outDir, 'page-01.png'))
+    const b = await readFile(join(req.outDir, 'page-02.png'))
     expect(a.equals(b)).toBe(false)
   })
 })

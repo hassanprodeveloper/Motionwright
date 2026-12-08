@@ -71,11 +71,11 @@ Destination presets, safe areas and length warnings (13), user-uploaded photos a
 ## Tasks
 
 - [x] Docs and facts: real run of the browser module for PNG at an exact size and for PDF with `@page`, with JavaScript and network disabled; record the flags; ADR 0016 amendment for `.png` and `img-src`; poster destination note
-- [ ] Schemas: `poster`, canvas table for all destinations, limits, `Version.media` and `outputFiles`, `result` block `media` and `files`, `StillEvent` + tests (old versions still parse)
-- [ ] `StillExporter` port, `FakeStillExporter` and contract suite
-- [ ] Chrome exporter, image: argv builder, run, cancel, offline guard + tests
-- [ ] Chrome exporter, slider: ordered `slides/NN.html`, gap and limit errors + tests
-- [ ] Chrome exporter, PDF: inject `@page`, print, per-page previews, limit + tests
+- [x] Schemas: `poster`, canvas table for all destinations, limits, `Version.media` and `outputFiles`, `result` block `media` and `files`, `StillEvent` + tests (old versions still parse)
+- [x] `StillExporter` port, `FakeStillExporter` and contract suite
+- [x] Chrome exporter, image: argv builder, run, cancel, offline guard + tests
+- [x] Chrome exporter, slider: ordered `slides/NN.html`, gap and limit errors + tests
+- [x] Chrome exporter, PDF: inject `@page`, print, per-page previews, limit + tests
 - [ ] Version store `saveStill`, roll back, trash and file list for the new kinds + tests
 - [ ] Build: `run-still`, `render` tool and gate by kind, fix-retry accounting, result block + tests with fakes
 - [ ] `app-media` serves `.png`, CSP `img-src`, path-jail tests
