@@ -1,4 +1,4 @@
-import type { ChatService } from '../../chat/service'
+import type { ChatService } from '../../chat/types'
 import type { IpcHandlers } from '../register'
 
 export const chatHandlers = (

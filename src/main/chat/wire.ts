@@ -5,10 +5,13 @@ import { createMcpBridge } from '../agent/mcp-server'
 import { sendEvent } from '../claude/wire'
 import type { ClaudeService } from '../claude/service'
 import { createGenerationStore } from '../generations/store'
+import type { Renderer } from '../render/port'
+import { createRenderQueue } from '../render/queue'
+import { createVersionStore } from '../versions/store'
 import { createChatService } from './service'
 
 /** Real-process wiring of the generations store, the MCP bridge, the CLI agent and the chat service. */
-export async function createRealChat(claude: ClaudeService) {
+export async function createRealChat(claude: ClaudeService, renderer: Renderer) {
   const generations = createGenerationStore(join(app.getPath('userData'), 'data', 'generations'))
   const bridge = await createMcpBridge()
   app.on('will-quit', () => void bridge.close())
@@ -19,7 +22,11 @@ export async function createRealChat(claude: ClaudeService) {
       return s.state === 'ready' ? s.path : undefined
     },
   })
+  const queue = createRenderQueue(renderer)
+  app.on('will-quit', () => queue.cancelAll()) // no render process outlives the app
   const chat = createChatService({
+    versions: createVersionStore(generations.folder),
+    queue,
     store: generations,
     agent,
     isReady: async () => (await claude.getStatus()).state === 'ready',

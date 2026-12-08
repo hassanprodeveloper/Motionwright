@@ -8,6 +8,9 @@ import type { FakeStep } from '../agent/fake'
 import type { Agent, AgentTurn } from '../agent/port'
 import { createGenerationStore } from '../generations/store'
 import type { GenerationStore } from '../generations/store'
+import { createFakeRenderer } from '../render/fake'
+import { createRenderQueue } from '../render/queue'
+import { createVersionStore } from '../versions/store'
 import { createChatService } from './service'
 
 let store: GenerationStore
@@ -21,7 +24,14 @@ beforeEach(async () => {
 })
 
 const make = (agent: Agent, ready = true) =>
-  createChatService({ store, agent, isReady: async () => ready, emit: (e) => void events.push(e) })
+  createChatService({
+    store,
+    agent,
+    isReady: async () => ready,
+    emit: (e) => void events.push(e),
+    versions: createVersionStore(store.folder),
+    queue: createRenderQueue(createFakeRenderer()),
+  })
 
 const scripted = (steps: FakeStep[], seen: AgentTurn[] = []): Agent => {
   const inner = createFakeAgent(steps, 'sess-1')

@@ -1,0 +1,74 @@
+import type { MessageBlock } from '@shared/blocks'
+import type { RenderStage } from '@shared/render'
+import type { ToolHost } from '../agent/port'
+import { errorBlock } from '../chat/log'
+import { runRender } from './run'
+import type { BuildDeps } from './run'
+import { createBuildSession } from './session'
+
+export type Builder = {
+  /** The agent's build tools for one turn. */
+  session: (id: string, isPlanApproved: () => Promise<boolean>) => Pick<ToolHost, 'call'>
+  /** Renders the final video after the user approved the draft. Never throws. */
+  final: (id: string) => Promise<void>
+  /** Re-runs the render that failed, was cancelled or was interrupted. False when there is none. */
+  retry: (id: string, blocks: readonly MessageBlock[]) => Promise<boolean>
+  /** True when the last error block shown for this generation came from a render. */
+  hasRetry: (id: string) => boolean
+  cancel: (id: string) => void
+  /** Marks progress blocks left running by a closed app as interrupted and removes their temporary files. */
+  interrupt: (id: string, blocks: readonly MessageBlock[]) => Promise<void>
+}
+
+const LIVE = ['queued', 'running', 'retrying']
+const RETRYABLE = ['failed', 'cancelled', 'interrupted']
+
+/** Orchestrates renders for the chat: the agent's draft, the app's final, retry, cancel and interrupted. */
+export function createBuilder(deps: BuildDeps): Builder {
+  const retryStage = new Map<string, RenderStage>()
+  const noun = (stage: RenderStage): string => (stage === 'draft' ? 'draft' : 'final video')
+
+  async function render(id: string, stage: RenderStage): Promise<void> {
+    retryStage.delete(id)
+    const out = await runRender(deps, id, stage)
+    if (out.state === 'failed') {
+      await deps.patch(id, out.blockId, { state: 'failed', label: '' })
+      await deps.add(id, errorBlock(`The ${noun(stage)} could not be rendered: ${out.error}`, true))
+      retryStage.set(id, stage)
+    } else if (out.state === 'cancelled') retryStage.set(id, stage)
+  }
+
+  return {
+    session: (id, isPlanApproved) =>
+      createBuildSession({
+        ...deps,
+        id,
+        isPlanApproved,
+        onGaveUp: (stage) => void retryStage.set(id, stage),
+      }),
+    final: (id) => render(id, 'final'),
+    hasRetry: (id) => retryStage.has(id),
+    retry: async (id, blocks) => {
+      const last = blocks.findLast((b) => b.type === 'progress')
+      const stage =
+        retryStage.get(id) ??
+        (last?.type === 'progress' && RETRYABLE.includes(last.state) ? last.stage : undefined)
+      if (!stage) return false
+      await render(id, stage)
+      return true
+    },
+    cancel: (id) => deps.queue.cancel(id),
+    interrupt: async (id, blocks) => {
+      if (deps.queue.isBusy(id)) return
+      for (const b of blocks)
+        if (b.type === 'progress' && LIVE.includes(b.state)) {
+          await deps.patch(id, b.id, {
+            state: 'interrupted',
+            label: 'The app closed during this render.',
+          })
+          retryStage.set(id, b.stage)
+        }
+      await deps.versions.cleanAllTemp(id)
+    },
+  }
+}

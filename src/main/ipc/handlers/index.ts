@@ -1,5 +1,5 @@
 import type { MachineInfo } from '@shared/modules'
-import type { ChatService } from '../../chat/service'
+import type { ChatService } from '../../chat/types'
 import type { GenerationStore } from '../../generations/store'
 import type { ClaudeService } from '../../claude/service'
 import type { ModuleService } from '../../modules/service'

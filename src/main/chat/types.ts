@@ -1,0 +1,26 @@
+import type { MessageBlock, UserMessage } from '@shared/blocks'
+import type { ChatEvent } from '@shared/chat'
+import type { Agent } from '../agent/port'
+import type { GenerationStore } from '../generations/store'
+import type { RenderQueue } from '../render/queue'
+import type { VersionStore } from '../versions/store'
+
+export type ChatService = {
+  open: (id: string) => Promise<MessageBlock[]>
+  history: (id: string) => Promise<MessageBlock[]>
+  send: (id: string, message: UserMessage) => Promise<void>
+  retry: (id: string) => Promise<void>
+  cancel: (id: string) => void
+  /** Re-runs the render that failed, was cancelled or was interrupted, without an agent turn. */
+  retryRender: (id: string) => Promise<void>
+}
+
+export type Deps = {
+  store: GenerationStore
+  agent: Agent
+  /** True when the Claude CLI is installed, current and signed in. */
+  isReady: () => Promise<boolean>
+  emit: (event: ChatEvent) => void
+  versions: VersionStore
+  queue: RenderQueue
+}

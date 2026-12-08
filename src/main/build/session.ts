@@ -57,7 +57,7 @@ export function createBuildSession(deps: Deps): Pick<ToolHost, 'call'> {
         `The render failed:\n${out.error}\nFix the composition with write_files, then call render again.`,
       )
     }
-    await deps.patch(id, out.blockId, { state: 'failed', label: undefined })
+    await deps.patch(id, out.blockId, { state: 'failed', label: '' })
     await deps.add(id, {
       type: 'error',
       id: randomUUID(),

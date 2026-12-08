@@ -56,7 +56,7 @@ export async function runRender(
 
   if (outcome.state === 'cancelled') {
     await versions.cleanTemp(id, jobId)
-    await deps.patch(id, blockId, { state: 'cancelled', label: undefined })
+    await deps.patch(id, blockId, { state: 'cancelled', label: '' })
     return outcome
   }
   if (outcome.state === 'failed') return failed(outcome.error)
@@ -72,7 +72,7 @@ export async function runRender(
           })
         : await versions.saveFinal({ generationId: id, rendered: outcome.outFile })
     await versions.cleanTemp(id, jobId)
-    await deps.patch(id, blockId, { state: 'done', fraction: 1, label: undefined })
+    await deps.patch(id, blockId, { state: 'done', fraction: 1, label: '' })
     const canvas = canvasOf((await generations.readSettings(id)).destination) ?? {
       width: 1920,
       height: 1080,

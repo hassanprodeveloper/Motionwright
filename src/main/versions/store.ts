@@ -8,6 +8,8 @@ export type VersionStore = {
   /** Where a render writes before it is a version. Removed after success, kept on failure for diagnosis. */
   tempDir: (generationId: string, jobId: string) => string
   cleanTemp: (generationId: string, jobId: string) => Promise<void>
+  /** Removes every leftover temporary render, for example after the app closed mid-render. */
+  cleanAllTemp: (generationId: string) => Promise<void>
   current: (generationId: string) => Promise<Version | undefined>
   /** Creates v1 as a draft, or replaces the draft in place. A finished version is never overwritten. */
   saveDraft: (input: {
@@ -46,6 +48,7 @@ export function createVersionStore(folder: (generationId: string) => string): Ve
     compositionDir: (g) => join(folder(g), 'composition'),
     tempDir: (g, job) => join(folder(g), '.render', job),
     cleanTemp: (g, job) => rm(join(folder(g), '.render', job), { recursive: true, force: true }),
+    cleanAllTemp: (g) => rm(join(folder(g), '.render'), { recursive: true, force: true }),
     current,
     saveDraft: async ({ generationId: g, rendered, settings, brief }) => {
       const existing = await current(g)
