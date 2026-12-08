@@ -92,6 +92,11 @@ export const ipcContract = {
   'brand:usage': { input: BrandRef, output: BrandUsage },
   /** Moves the kit's folder to the trash. */
   'brand:delete': { input: BrandRef, output: z.void() },
+  /** The style packs the editor can offer (id and name). */
+  'brand:styles': {
+    input: z.void(),
+    output: z.array(z.object({ id: z.string(), name: z.string() })),
+  },
   'brand:assetUrl': { input: BrandAssetRef, output: z.string().nullable() },
   'machine:info': { input: z.void(), output: MachineInfo },
   'modules:list': { input: z.void(), output: z.array(ModuleView) },

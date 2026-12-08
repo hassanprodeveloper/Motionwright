@@ -1,3 +1,4 @@
+import { listStyles } from '../../knowledge'
 import type { BrandService } from '../../brand/service'
 import type { IpcHandlers } from '../register'
 
@@ -13,5 +14,6 @@ export const brandHandlers = (brand: BrandService): Pick<IpcHandlers, BrandChann
   'brand:clearAsset': ({ id, role }) => brand.clearAsset(id, role),
   'brand:usage': ({ id }) => brand.usage(id),
   'brand:delete': ({ id }) => brand.remove(id),
+  'brand:styles': () => listStyles().map(({ id, name }) => ({ id, name })),
   'brand:assetUrl': ({ id, role }) => brand.assetUrl(id, role),
 })

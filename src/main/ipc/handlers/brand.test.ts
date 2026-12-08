@@ -48,6 +48,11 @@ describe('brand handlers', () => {
     expect(await h['brand:assetUrl']({ id: kit.id, role: 'heading-font' })).toBeNull()
   })
 
+  it('lists the style packs for the editor', async () => {
+    const styles = await (await setup())['brand:styles']()
+    expect(styles.some((s) => s.id === 'clean-motion' && s.name.length > 0)).toBe(true)
+  })
+
   it('answers every brand channel with output that the contract accepts', async () => {
     const h = await setup()
     const kit = await h['brand:create'](input())
