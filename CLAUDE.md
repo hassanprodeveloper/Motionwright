@@ -4,7 +4,7 @@ Desktop app: Electron + React 19 + TypeScript (electron-vite), UI via Astryx des
 
 ## Commands
 
-- `pnpm dev` run app · `pnpm build` · `pnpm package` installer
+- `pnpm dev` run app · `pnpm build`
 - `pnpm check` = typecheck + lint + test. **Run before every commit.**
 
 ## Folder map
