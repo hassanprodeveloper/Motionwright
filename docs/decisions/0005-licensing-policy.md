@@ -26,3 +26,9 @@ The app is open source and will be downloaded and used by many people. Several c
 - Some attractive repos are excluded or deferred.
 - Adding a module requires a licensing review. This is part of the manifest checklist.
 - A relicensed upstream is handled by pinning the last permissive version or replacing the module (0003).
+
+## Note (2026-12-09, slice 7): style pack sources
+
+- `iart-ai/motion-skills`: GitHub reports MIT. Per-skill licences and the origin of any bundled prompts were not audited, so nothing is copied yet.
+- `stickman-video-director`: no single official repo found. Forks report MIT, "Other" or no licence, so the origin is unverified.
+- Result: the first two style packs ("Clean motion", "Stickman") are original text written for Motionwright. Upstream content may be adopted later only after a per-file licence check, and credited in `NOTICE`.
