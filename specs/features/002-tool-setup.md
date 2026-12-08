@@ -1,7 +1,7 @@
 ---
 id: 002
 title: Tool setup
-status: draft # draft | approved | in-progress | done
+status: in-progress # draft | approved | in-progress | done
 ---
 
 ## Goal
@@ -57,7 +57,7 @@ Onboarding detects the machine, then installs the tools the app needs (ffmpeg, a
 - [ ] Setup page UI with progress, skip, repair, Re-check all
 - [ ] Verify in `pnpm dev` on this Mac; mark spec done
 
-## Open questions (need a decision before approval)
+## Decisions (owner, 2026-12-09)
 
-1. **How Hyperframes is delivered.** It is an npm package needing Node >= 22.19 and ~18 dependencies. Installing it by download would need npm on the user's machine. Recommendation: ship it as a pinned dependency inside the app and run it with the app's own Electron-as-Node (`ELECTRON_RUN_AS_NODE`), so there is no download and no user Node. Its manifest still records version, license and health check, and the Renderer adapter (slice 4) is unchanged. This differs from the roadmap's "downloads Hyperframes".
-2. **ffmpeg licence.** ADR 0005 excludes GPL code from bundling. Most static ffmpeg builds (including `ffmpeg-static`) are GPL builds. We need an LGPL-only build per OS (for example BtbN `win64-lgpl` on Windows; a macOS LGPL source still has to be chosen and verified). Until chosen, the ffmpeg manifest cannot be written.
+1. **Hyperframes is bundled**, not downloaded: a pinned dependency inside the app, run with the app's own Electron-as-Node (`ELECTRON_RUN_AS_NODE`). Its manifest has `delivery.kind = "bundled"` and still records version, license and health check.
+2. **ffmpeg manifest is deferred** until the licence route is chosen (ADR 0005 excludes GPL builds; most static builds are GPL, and an LGPL build has no libx264, so the H.264 encoder choice must be checked against what Hyperframes needs). Everything else in this slice is built first; the ffmpeg module is the last task and is blocked on that decision.
