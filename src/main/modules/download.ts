@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto'
 import { createReadStream, createWriteStream } from 'node:fs'
-import { rename, rm, stat } from 'node:fs/promises'
+import { mkdir, rename, rm, stat } from 'node:fs/promises'
+import { dirname } from 'node:path'
 import { Readable } from 'node:stream'
 import { pipeline } from 'node:stream/promises'
 
@@ -30,6 +31,7 @@ async function hashFile(file: string): Promise<string> {
  */
 export async function downloadFile(opts: DownloadOptions): Promise<void> {
   const part = `${opts.dest}.part`
+  await mkdir(dirname(opts.dest), { recursive: true })
   let have = await sizeOf(part)
   const res = await fetch(opts.url, {
     headers: have > 0 ? { range: `bytes=${have}-` } : {},

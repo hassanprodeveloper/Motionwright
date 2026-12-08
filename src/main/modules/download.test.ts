@@ -45,6 +45,12 @@ describe('downloadFile', () => {
     await expect(stat(dest + '.part')).rejects.toThrow()
   })
 
+  it('creates missing parent folders', async () => {
+    const dest = join(dir, 'a', 'b', 'f.bin')
+    await downloadFile({ url, dest, sha256: sha })
+    expect((await readFile(dest)).equals(body)).toBe(true)
+  })
+
   it('resumes from a partial file with a Range request', async () => {
     const dest = join(dir, 'f.bin')
     await writeFile(dest + '.part', body.subarray(0, 4000))

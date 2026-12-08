@@ -38,6 +38,11 @@ export function createModuleService(deps: Deps): ModuleService {
   const views = new Map<string, ModuleView>()
   const aborts = new Map<string, AbortController>()
   const download = deps.download ?? downloadFile
+  // Show the size of the file this machine will actually download.
+  const sizeHere = (m: ModuleManifest): number => {
+    const how = resolveArtifact(m, deps.platform, deps.arch)
+    return how.kind === 'download' ? how.artifact.sizeBytes : m.sizeBytes
+  }
   const manifest = (id: string): ModuleManifest => {
     const m = deps.manifests.find((x) => x.id === id)
     if (!m) throw new Error(`Unknown module: ${id}`)
@@ -56,7 +61,7 @@ export function createModuleService(deps: Deps): ModuleService {
       version: m.version,
       license: m.license,
       required: m.required,
-      sizeBytes: m.sizeBytes,
+      sizeBytes: sizeHere(m),
       state,
       ...extra,
     }
