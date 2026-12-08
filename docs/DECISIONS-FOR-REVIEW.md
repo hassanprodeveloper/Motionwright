@@ -117,3 +117,15 @@ Each entry: what was decided, why, and how to change it. Owner reviews and may o
 - Brand-basics fills the other three colours with defaults (second = accent, background white, text near black); fonts default to `sans-serif`. A kit voice stores its speed but the start form's "From brand kit" uses the voice id only.
 - The agent's context shows the generation's own copy (`brand.json`), so the block also appears for an unsaved brand-basics answer. `composition/brand/` is left out of the composition text sent to a rebuilt session.
 - Real run (real Claude CLI, Hyperframes): kit created in the UI, picked in the start form, agent used its colours, local .ttf font and .png logo rendered in the draft, kit delete kept the old draft files, "no kit" showed the basics form (invalid colour refused, valid answers with save made a kit). Not driven: the native file dialogs (assets were placed in the kit folder by script); svg and woff2 are covered by unit tests only. `astryx doctor` reports stale local theme builds (already so before this slice).
+
+## Slice 11 outcome (needs owner confirmation)
+
+- All three libraries (defuddle 0.19.13, linkedom 0.18.15, robots-parser 3.1.2) were run inside the real Electron 45.6.1 main process (Node 24.23.0): they work, linkedom made 0 sub-resource requests. No fallback used.
+- Real one-shot `claude -p` with only `WebSearch` works on CLI 2.1.339: about 14 s and USD 0.035 per search; links come from the `Links: [...]` JSON in the tool result (title and url, no snippets). The "ask for a JSON list" fallback (decision 4) was not needed and is not built. Availability on other plans or regions is UNVERIFIED; the "unavailable" wording is a heuristic on the tool error text, untested against a real refusal.
+- Added a fourth channel `generations:research {id}` (read the generation's own switch) so the chat header can show it; the spec listed three.
+- Notice text now also says pages are opened from the user's computer (decision 12 / open question 4): owner to confirm the wording.
+- The pinned-address lookup initially failed in the real app (Node asks for all addresses); found by the real run, fixed, covered by a test.
+- Test seam `relax` in `fetch-guard.ts` (any port, private addresses) exists only so tests can use a local server; the app never sets it.
+- Page fixtures: Wikipedia article and books.toscrape.com product page are real; the hidden-instruction page is the real example.com page plus hidden text we added (synthetic on purpose).
+- Real run: search block with 8 sources and notice, repeat served from cache, fetch of example.com (page block, agent summarised it), refusal after the per-video switch was turned off, openSource refused an unsaved URL. Not driven: clicking a source in the UI (would open the user's browser; unit tested), Settings page screenshot, a page blocked by robots.txt in the real app (unit tested).
+- `modules/service.test.ts` and some fake-CLI tests time out (5 s) when the machine is loaded; they pass alone.
