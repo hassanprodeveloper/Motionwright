@@ -105,8 +105,8 @@ Rendering pages that need JavaScript (no browser; such pages return little text 
 - [x] `PageFetcher` port, `FakePageFetcher`, contract suite, then `HttpPageFetcher` (size cap, timeout, content type, pinned address, cancel) + tests against a local test server
 - [x] `ClaudeSearcher`: argv builder (only `WebSearch`, no MCP, deny list) and stream parser on the recorded fixture, timeout and cancel + tests
 - [x] Research store (save, cache lookup, last queries, source check, page records, allowed-address check) + tests
-- [ ] `search_web` in the tool host: switches, per-turn cap, block add and patch, wrapped result + tests with Fakes, including poisoned-result tests
-- [ ] `fetch_page` in the tool host: allowed-address rule, switches, cap, page block, wrapped result + tests with Fakes, including a poisoned page
+- [x] `search_web` in the tool host: switches, per-turn cap, block add and patch, wrapped result + tests with Fakes, including poisoned-result tests
+- [x] `fetch_page` in the tool host: allowed-address rule, switches, cap, page block, wrapped result + tests with Fakes, including a poisoned page
 - [ ] Context research line and last queries, system prompt rules, tool description; prompt, tool-list and "`WebSearch` still denied" argv tests
 - [ ] `settings:setResearch`, `generations:setResearch`, `research:openSource` handlers and wiring + tests
 - [ ] UI: `lib/research-view.ts`, `use-settings.ts` + tests; Settings page with the switch and privacy text
