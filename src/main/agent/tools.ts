@@ -1,0 +1,89 @@
+import { randomUUID } from 'node:crypto'
+import { z } from 'zod'
+import { agentTools } from '@shared/agent-tools'
+import type { ToolName } from '@shared/agent-tools'
+import type { MessageBlock } from '@shared/blocks'
+import type { GenerationStore } from '../generations/store'
+import type { ToolHost, ToolResult } from './port'
+
+type Deps = {
+  generationId: string
+  store: GenerationStore
+  emit: (block: MessageBlock) => Promise<void>
+}
+
+const LOCKED = ['kind', 'destination']
+const ok = (message: string): ToolResult => ({ ok: true, message })
+const fail = (error: string): ToolResult => ({ ok: false, error })
+const isToolName = (n: string): n is ToolName => Object.hasOwn(agentTools, n)
+
+/** Executes the agent's tools. Locked fields are enforced here, in the tool layer (ADR 0010, 0011). */
+export function createToolHost({ generationId: id, store, emit }: Deps): ToolHost {
+  const newId = (): string => randomUUID()
+  return {
+    call: async (name, raw): Promise<ToolResult> => {
+      if (!isToolName(name)) return fail(`Unknown tool: ${name}`)
+      if (name === 'update_settings') {
+        const patch = (raw as { patch?: Record<string, unknown> } | null)?.patch
+        const locked = Object.keys(patch ?? {}).filter((k) => LOCKED.includes(k))
+        if (locked.length)
+          return fail(`${locked.join(' and ')} is locked for this generation and cannot be changed`)
+      }
+      const parsed = agentTools[name].safeParse(raw)
+      if (!parsed.success) return fail(z.prettifyError(parsed.error))
+
+      switch (name) {
+        case 'show_form': {
+          const i = agentTools.show_form.parse(raw)
+          await emit({
+            type: 'form',
+            id: newId(),
+            title: i.title,
+            fields: i.fields,
+            submitLabel: i.submitLabel,
+            isSubmitted: false,
+          })
+          return ok('Form shown. Wait for the user to submit it.')
+        }
+        case 'show_choices': {
+          const i = agentTools.show_choices.parse(raw)
+          await emit({
+            type: 'choices',
+            id: newId(),
+            prompt: i.prompt,
+            options: i.options,
+            allowMultiple: i.allowMultiple,
+          })
+          return ok('Choices shown. Wait for the user to answer.')
+        }
+        case 'show_plan': {
+          const i = agentTools.show_plan.parse(raw)
+          await emit({
+            type: 'plan',
+            id: newId(),
+            title: i.title,
+            summary: i.summary,
+            steps: i.steps,
+          })
+          return ok('Plan shown. Wait for the user to approve or ask for changes.')
+        }
+        case 'open_panel': {
+          const i = agentTools.open_panel.parse(raw)
+          await emit({ type: 'navigation', id: newId(), label: `Open ${i.panel}`, target: i.panel })
+          return ok('Button shown.')
+        }
+        case 'update_settings': {
+          const i = agentTools.update_settings.parse(raw)
+          await store.writeSettings(id, { ...(await store.readSettings(id)), ...i.patch })
+          return ok('Settings updated.')
+        }
+        case 'record_decision':
+          await store.appendDecision(id, agentTools.record_decision.parse(raw).text)
+          return ok('Decision recorded.')
+        case 'record_feedback':
+          await store.appendFeedback(id, agentTools.record_feedback.parse(raw).text)
+          return ok('Feedback recorded.')
+      }
+    },
+  }
+}

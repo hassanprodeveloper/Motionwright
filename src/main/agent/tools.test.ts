@@ -1,0 +1,93 @@
+import { mkdtemp } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { beforeEach, describe, expect, it } from 'vitest'
+import type { MessageBlock } from '@shared/blocks'
+import { createGenerationStore } from '../generations/store'
+import type { GenerationStore } from '../generations/store'
+import { createToolHost } from './tools'
+
+let store: GenerationStore
+let id: string
+let blocks: MessageBlock[]
+let host: ReturnType<typeof createToolHost>
+
+beforeEach(async () => {
+  store = createGenerationStore(await mkdtemp(join(tmpdir(), 'mw-tools-')))
+  id = (await store.create({ kind: 'video', destination: 'youtube-short', title: 'T' })).id
+  blocks = []
+  host = createToolHost({ generationId: id, store, emit: async (b) => void blocks.push(b) })
+})
+
+describe('tool host', () => {
+  it('show_form emits a form block', async () => {
+    const r = await host.call('show_form', {
+      title: 'Tone',
+      fields: [{ kind: 'text', name: 'tone', label: 'Tone' }],
+    })
+    expect(r.ok).toBe(true)
+    expect(blocks[0]).toMatchObject({
+      type: 'form',
+      title: 'Tone',
+      isSubmitted: false,
+      submitLabel: 'Send',
+    })
+  })
+
+  it('show_choices and show_plan and open_panel emit blocks', async () => {
+    await host.call('show_choices', {
+      prompt: 'Pick',
+      options: [
+        { id: 'a', label: 'A' },
+        { id: 'b', label: 'B' },
+      ],
+    })
+    await host.call('show_plan', { title: 'Plan', summary: 's', steps: [{ title: 'Intro' }] })
+    await host.call('open_panel', { panel: 'voices' })
+    expect(blocks.map((b) => b.type)).toEqual(['choices', 'plan', 'navigation'])
+  })
+
+  it('update_settings changes editable fields and saves them', async () => {
+    const r = await host.call('update_settings', {
+      patch: { description: 'Launch teaser', voice: 'af_heart' },
+    })
+    expect(r.ok).toBe(true)
+    expect(await store.readSettings(id)).toMatchObject({
+      description: 'Launch teaser',
+      voice: 'af_heart',
+    })
+  })
+
+  it('update_settings rejects kind and destination with a clear message and changes nothing', async () => {
+    for (const patch of [
+      { kind: 'pdf' },
+      { destination: 'ad' },
+      { kind: 'pdf', description: 'x' },
+    ]) {
+      const r = await host.call('update_settings', { patch })
+      expect(r).toMatchObject({ ok: false, error: expect.stringMatching(/locked/i) })
+    }
+    expect(await store.readSettings(id)).toMatchObject({
+      kind: 'video',
+      destination: 'youtube-short',
+      description: '',
+    })
+  })
+
+  it('record_decision and record_feedback write the state files', async () => {
+    await host.call('record_decision', { text: 'Calm tone' })
+    await host.call('record_feedback', { text: 'Too fast' })
+    expect(await store.readDecisions(id)).toEqual(['Calm tone'])
+    expect(await store.readFeedback(id)).toEqual(['Too fast'])
+  })
+
+  it('rejects invalid input and unknown tools, including shell-like names', async () => {
+    expect((await host.call('show_choices', { prompt: 'x', options: [] })).ok).toBe(false)
+    for (const name of ['bash', 'run_command', 'write_file', 'nope'])
+      expect(await host.call(name, {})).toMatchObject({
+        ok: false,
+        error: expect.stringMatching(/unknown tool/i),
+      })
+    expect(blocks).toHaveLength(0)
+  })
+})
