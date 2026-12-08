@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { GenerationSettings } from '@shared/generation'
+import type { DestinationId } from '@shared/generation'
+import { presetOf } from '@shared/presets'
 import { buildContext } from '../generations/context'
 import { settingsFromStartForm, startForm } from './start-form'
 
@@ -37,24 +39,24 @@ const ctx = (kind: 'image' | 'slider' | 'pdf', destination: string, w: number, h
     brief: '',
     decisions: [],
     feedback: [],
-    canvas: { width: w, height: h },
+    preset: { ...presetOf(destination as DestinationId), canvas: { width: w, height: h } },
   })
 
 describe('context line for stills', () => {
   it('states the canvas and the output of an image', () => {
     const t = ctx('image', 'poster', 1080, 1620)
     expect(t).toContain('Canvas: 1080x1620')
-    expect(t).toMatch(/one PNG/i)
+    expect(t).toMatch(/Deliverable: PNG/)
   })
   it('states the canvas per slide and the slide limit', () => {
     const t = ctx('slider', 'instagram-carousel', 1080, 1350)
     expect(t).toContain('Canvas: 1080x1350 per slide')
-    expect(t).toMatch(/at most 10 slides/)
+    expect(t).toMatch(/Slides: at most 10/)
   })
   it('states the canvas per page and the page limit', () => {
     const t = ctx('pdf', 'linkedin-document', 1080, 1350)
     expect(t).toContain('Canvas: 1080x1350 per page')
-    expect(t).toMatch(/at most 20 pages/)
+    expect(t).toMatch(/Pages: at most 20/)
   })
   it('does not call a still version a draft that waits for approval', () => {
     const t = buildContext({

@@ -1,7 +1,7 @@
 import type { Generation } from '@shared/generation'
-import { canvasOf } from '@shared/canvas'
 import { describeChoices, displayName, emptyChoices } from '../library/choices'
 import type { AudioChoices } from '../library/choices'
+import { readPreset } from '../presets/snapshot'
 import { brandBlock } from '../brand/context'
 import { readSnapshot } from '../brand/snapshot'
 import { buildContext } from '../generations/context'
@@ -38,7 +38,7 @@ export async function turnContext(
       music: displayName(choices, 'music', settings.music),
     },
     audioChoices: generation.kind === 'video' ? describeChoices(choices) : undefined,
-    canvas: canvasOf(generation.destination),
+    preset: await readPreset(store.folder(id), generation.destination),
     versions: all,
     composition:
       isNewSession && all.length ? await compositionText(versions.compositionDir(id)) : undefined,
