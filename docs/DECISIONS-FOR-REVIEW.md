@@ -73,3 +73,8 @@ Each entry: what was decided, why, and how to change it. Owner reviews and may o
 - Picking a new library entry from the slide-over sends a chat message so the agent calls `update_settings`.
 - Gaps: preset voice preview samples not built; native import dialog unit-tested only; Windows and arm64 runtime runs not done (hashes and wheels verified by download only). Captions use transcript spelling when script word count differs.
 - Measured on Intel Mac: Kokoro about 1.5 s compute per audio second (cold), Whisper small.en about 4 s for 5 s of audio.
+
+## Slice 11 prior art (see docs/research/011-web-research-prior-art.md)
+- Keep one-shot WebSearch through the user's own Claude CLI (every alternative needs an API key, a server or Python, or is AGPL: SearXNG, Firecrawl).
+- ADD page fetching using Defuddle (MIT, TypeScript, Markdown output) with linkedom; borrow robots.txt check, private-IP block and size caps from the MCP fetch server (ideas only). New npm deps: defuddle, linkedom (reason: reuse-before-build rule).
+- Unverified: Brave key requirement, Tavily pricing, DuckDuckGo scraping terms — not used.
