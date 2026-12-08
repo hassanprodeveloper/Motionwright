@@ -5,6 +5,7 @@ import { Stack } from '@astryxdesign/core/Stack'
 import { Text } from '@astryxdesign/core/Text'
 import { TextArea } from '@astryxdesign/core/TextArea'
 import type { MessageBlock } from '@shared/blocks'
+import { mediaOf } from '@shared/still'
 import { resultView } from '../../lib/build-view'
 import { ChecksSummary } from './ChecksSummary'
 import { ResultMedia } from './ResultMedia'
@@ -26,8 +27,10 @@ export function ResultBlock({ block, generationId, currentVersionId, onDecide }:
         <Text weight="medium">{view.title}</Text>
         {!view.isRemoved && (
           <ResultMedia
-            block={block}
             generationId={generationId}
+            media={mediaOf(block)}
+            file={block.file}
+            files={block.files}
             title={view.title}
             aspectRatio={view.aspectRatio}
           />

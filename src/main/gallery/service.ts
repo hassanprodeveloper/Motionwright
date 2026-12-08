@@ -2,7 +2,7 @@ import type { GalleryItem } from '@shared/gallery'
 import type { GenerationStore } from '../generations/store'
 import type { VersionStore } from '../versions/store'
 import { exportVideo } from './export'
-import type { SaveDialog } from './export'
+import type { FolderDialog, SaveDialog } from './export'
 import { createGalleryIndex } from './index'
 import type { Thumbnailer } from './thumbnail'
 
@@ -19,6 +19,8 @@ type Deps = {
   versions: VersionStore
   thumbnailer: Thumbnailer
   dialog: SaveDialog
+  /** Where a slider's slides are saved. */
+  folder?: FolderDialog
   /** True while an agent turn or a render runs for this generation. */
   isBusy: (id: string) => boolean
   dependentsOf: (id: string) => Promise<string[]>
@@ -26,7 +28,7 @@ type Deps = {
 
 /** Everything the Gallery page can do, behind the five `gallery:*` channels. */
 export function createGalleryService(deps: Deps): GalleryService {
-  const { generations, versions, dialog, isBusy } = deps
+  const { generations, versions, dialog, folder, isBusy } = deps
   const index = createGalleryIndex(deps)
   const itemOf = async (id: string): Promise<GalleryItem> => {
     const item = await index.get(id)
@@ -39,7 +41,8 @@ export function createGalleryService(deps: Deps): GalleryService {
       await generations.rename(id, title)
       return itemOf(id)
     },
-    export: (id, versionId) => exportVideo({ generations, versions, dialog }, id, versionId),
+    export: (id, versionId) =>
+      exportVideo({ generations, versions, dialog, folder }, id, versionId),
     delete: async (id) => {
       if (isBusy(id)) throw new Error('Wait for the current work to finish before deleting.')
       return { trashId: await generations.moveToTrash(id) }
