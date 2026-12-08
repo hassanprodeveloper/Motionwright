@@ -9,6 +9,7 @@ import type { SettingsStore } from '../../settings/store'
 import type { VersionStore } from '../../versions/store'
 import type { IpcHandlers } from '../register'
 import { appHandlers } from './app'
+import { brandHandlers } from './brand'
 import { chatHandlers } from './chat'
 import { claudeHandlers } from './claude'
 import { galleryHandlers } from './gallery'
@@ -53,4 +54,5 @@ export const createHandlers = ({
   ...versionHandlers(versions, chat),
   ...galleryHandlers(gallery),
   ...libraryHandlers(library),
+  ...brandHandlers(),
 })

@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { BrandAssetRef, BrandKit, BrandKitInput, BrandRef, BrandUsage } from '../brand'
 import { ClaudeStatus } from '../claude'
 import { MessageBlock, UserMessage } from '../blocks'
 import { ChatEvent } from '../chat'
@@ -78,6 +79,20 @@ export const ipcContract = {
   'library:usage': { input: LibraryRef, output: z.object({ count: z.number().int() }) },
   'library:delete': { input: LibraryRef, output: z.void() },
   'library:previewUrl': { input: LibraryRef, output: z.string().nullable() },
+  'brand:list': { input: z.void(), output: z.array(BrandKit) },
+  'brand:get': { input: BrandRef, output: BrandKit.nullable() },
+  'brand:create': { input: BrandKitInput, output: BrandKit },
+  'brand:update': { input: BrandKitInput.extend(BrandRef.shape), output: BrandKit },
+  /** Copies the kit and its files as "Copy of <name>". */
+  'brand:duplicate': { input: BrandRef, output: BrandKit },
+  /** Opens the file dialog in main; null when cancelled. */
+  'brand:importAsset': { input: BrandAssetRef, output: BrandKit.nullable() },
+  'brand:clearAsset': { input: BrandAssetRef, output: BrandKit },
+  /** Titles of the generations using the kit, so delete can say what depends on it. */
+  'brand:usage': { input: BrandRef, output: BrandUsage },
+  /** Moves the kit's folder to the trash. */
+  'brand:delete': { input: BrandRef, output: z.void() },
+  'brand:assetUrl': { input: BrandAssetRef, output: z.string().nullable() },
   'machine:info': { input: z.void(), output: MachineInfo },
   'modules:list': { input: z.void(), output: z.array(ModuleView) },
   'modules:install': { input: z.object({ id: z.string() }), output: ModuleView },
