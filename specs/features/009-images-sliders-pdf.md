@@ -78,7 +78,7 @@ Destination presets, safe areas and length warnings (13), user-uploaded photos a
 - [x] Chrome exporter, PDF: inject `@page`, print, per-page previews, limit + tests
 - [x] Version store `saveStill`, roll back, trash and file list for the new kinds + tests
 - [x] Build: `run-still`, `render` tool and gate by kind, fix-retry accounting, result block + tests with fakes
-- [ ] `app-media` serves `.png`, CSP `img-src`, path-jail tests
+- [x] `app-media` serves `.png`, CSP `img-src`, path-jail tests
 - [ ] Start form per kind, context line with canvas and limits, `canvasOf` use in the build + tests
 - [ ] System prompt per-kind sections and tool description text + prompt tests
 - [ ] UI: image and slide strip in `ResultBlock`, progress label, `SlideStrip`

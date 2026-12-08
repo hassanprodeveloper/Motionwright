@@ -6,7 +6,11 @@ import { audioTypeOf, resolveLibraryFile } from './serve-library'
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 /** The only types served, by extension. A new file type is one line here plus a test (ADR 0016). */
-const TYPES: Record<string, string> = { '.mp4': 'video/mp4', '.jpg': 'image/jpeg' }
+const TYPES: Record<string, string> = {
+  '.mp4': 'video/mp4',
+  '.jpg': 'image/jpeg',
+  '.png': 'image/png',
+}
 const typeOf = (file: string): string | undefined =>
   TYPES[extname(file).toLowerCase()] ?? audioTypeOf(file)
 const notFound = (): Response => new Response(null, { status: 404 })
@@ -23,7 +27,7 @@ export function parseRange(
   return start <= end ? { start, end } : undefined
 }
 
-/** Maps `app-media://<generationId>/versions/...` (.mp4 or .jpg) to a real file inside that generation's versions folder. */
+/** Maps `app-media://<generationId>/versions/...` (.mp4, .jpg or .png) to a real file inside that generation's versions folder. */
 async function resolveFile(root: string, url: URL): Promise<string | undefined> {
   if (!UUID.test(url.hostname)) return undefined
   const segments = url.pathname.split('/').slice(1).map(decodeURIComponent)
