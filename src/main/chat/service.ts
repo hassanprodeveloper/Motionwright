@@ -1,10 +1,8 @@
 import { randomUUID } from 'node:crypto'
 import type { MessageBlock } from '@shared/blocks'
-import { canvasOf } from '@shared/canvas'
 import { createToolHost } from '../agent/tools'
 import { createBuilder } from '../build/builder'
-import { compositionText } from '../versions/composition-text'
-import { buildContext } from '../generations/context'
+import { turnContext } from './turn-context'
 import { createChatLog, errorBlock } from './log'
 import { createApply } from './apply'
 import { createRollback } from './rollback'
@@ -60,18 +58,7 @@ export function createChatService({
     status(id, 'thinking')
     try {
       const sessionId = rebuilt ? undefined : generation.sessionId
-      const all = await versions.list(id)
-      const context = buildContext({
-        generation,
-        settings: await store.readSettings(id),
-        brief: await store.readBrief(id),
-        decisions: await store.readDecisions(id),
-        feedback: await store.readFeedback(id),
-        canvas: canvasOf(generation.destination),
-        versions: all,
-        composition:
-          !sessionId && all.length ? await compositionText(versions.compositionDir(id)) : undefined,
-      })
+      const context = await turnContext(store, versions, generation, !sessionId)
       const tools = createToolHost({
         generationId: id,
         store,
