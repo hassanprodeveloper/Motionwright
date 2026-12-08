@@ -36,3 +36,11 @@ Each entry: what was decided, why, and how to change it. Owner reviews and may o
 - Request text is recorded on a version only for edits (when a version already exists); v1 has no request.
 - Rolling back to a draft version is allowed; the next render then replaces that draft in place (slice 4 rule).
 - The trash holds whole version folders and is never cleaned yet (slice 16).
+
+## Slice 6 outcome (needs owner confirmation)
+
+- `GalleryItem` also carries `dependents` (names, empty today) so the delete dialog needs no sixth channel.
+- `gallery:list` waits for missing thumbnails (one ffmpeg at a time, only the first time); a thumbnail is remade when the video is newer.
+- CSP gained `img-src app-media:` (thumbnails); media server now serves `.jpg` as well as `.mp4`.
+- Added `ChatService.isBusy` (same check roll back uses) for the delete refusal.
+- Export from the native save dialog was unit-tested only (not driven in the real app).

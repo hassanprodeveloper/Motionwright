@@ -1,7 +1,7 @@
 ---
 id: 006
 title: Gallery
-status: draft # draft | approved | in-progress | done
+status: done # draft | approved | in-progress | done
 ---
 
 ## Goal
@@ -21,16 +21,16 @@ ADR 0010: the Gallery shows current versions; the detail page shows a preview of
 
 ## Acceptance criteria
 
-- [ ] `gallery:list` returns one item per generation: id, title, kind, destination, createdAt, current version id and stage, version count, thumbnail path (optional). Generations with no version yet are included with "No video yet" and open into the chat. Newest first (tested with a fake store).
-- [ ] Thumbnails: a JPEG frame is made with ffmpeg for the current version (`versions/vN/thumb.jpg`), lazily and one at a time, when the list is requested and the file is missing. Failure or missing ffmpeg shows a placeholder, never an error. Served through `app-media://` (extension `.jpg` added with a test; path jail unchanged).
-- [ ] The grid shows thumbnail, title, destination, a version badge ("v2") and a "Draft" tag when not final. Filter chips by kind. Empty state with a New button. Only kind `video` exists today; filters list kinds that have items.
-- [ ] Detail page: player for the selected version, settings (kind and destination shown as locked), version list. Selecting an older version previews it with a banner "Previewing v1" and the buttons "Back to current" and "Roll back to this version" (calls `versions:rollback` from slice 5, with the same confirmation).
-- [ ] **Continue in chat** opens that generation's chat (same navigation as Home).
-- [ ] Rename updates the title (validated, non-empty, max 80 chars); the chat header and Home list show it.
-- [ ] Export saves the final video (or the draft when no final exists) to a location chosen in a save dialog opened by main. The renderer never touches the filesystem or dialogs.
-- [ ] Delete asks for confirmation and moves the generation folder to `<data>/trash/<id>-<timestamp>`; a toast offers Undo (`gallery:restore`). It refuses while a turn or render runs. The dependency check exists as `dependentsOf(id)` returning an empty list today (brand kits and collections arrive later) and the dialog lists dependents when there are any (tested with a fake).
-- [ ] Gallery and Home list stay in sync after rename and delete.
-- [ ] Covered by tests (fake store, fake ffmpeg runner, fake dialog); manual run: make two generations, thumbnails appear, open detail, preview v1, roll back, continue in chat, rename, export, delete and undo.
+- [x] `gallery:list` returns one item per generation: id, title, kind, destination, createdAt, current version id and stage, version count, thumbnail path (optional). Generations with no version yet are included with "No video yet" and open into the chat. Newest first (tested with a fake store).
+- [x] Thumbnails: a JPEG frame is made with ffmpeg for the current version (`versions/vN/thumb.jpg`), lazily and one at a time, when the list is requested and the file is missing. Failure or missing ffmpeg shows a placeholder, never an error. Served through `app-media://` (extension `.jpg` added with a test; path jail unchanged).
+- [x] The grid shows thumbnail, title, destination, a version badge ("v2") and a "Draft" tag when not final. Filter chips by kind. Empty state with a New button. Only kind `video` exists today; filters list kinds that have items.
+- [x] Detail page: player for the selected version, settings (kind and destination shown as locked), version list. Selecting an older version previews it with a banner "Previewing v1" and the buttons "Back to current" and "Roll back to this version" (calls `versions:rollback` from slice 5, with the same confirmation).
+- [x] **Continue in chat** opens that generation's chat (same navigation as Home).
+- [x] Rename updates the title (validated, non-empty, max 80 chars); the chat header and Home list show it.
+- [x] Export saves the final video (or the draft when no final exists) to a location chosen in a save dialog opened by main. The renderer never touches the filesystem or dialogs.
+- [x] Delete asks for confirmation and moves the generation folder to `<data>/trash/<id>-<timestamp>`; a toast offers Undo (`gallery:restore`). It refuses while a turn or render runs. The dependency check exists as `dependentsOf(id)` returning an empty list today (brand kits and collections arrive later) and the dialog lists dependents when there are any (tested with a fake).
+- [x] Gallery and Home list stay in sync after rename and delete.
+- [x] Covered by tests (fake store, fake ffmpeg runner, fake dialog); manual run: make two generations, thumbnails appear, open detail, preview v1, roll back, continue in chat, rename, export, delete and undo.
 
 ## Design
 
@@ -54,18 +54,18 @@ Collections and their grid (15), search by text, sorting options, bulk actions, 
 
 ## Tasks
 
-- [ ] Schemas: `GalleryItem` and the five `gallery:*` channels in the contract + tests
-- [ ] Gallery index from generations and versions (including generations without a version) + tests
-- [ ] `Thumbnailer` port, fake, ffmpeg argv builder and serial queue + tests
-- [ ] `app-media` serves `.jpg` under `versions/` + path-jail tests
-- [ ] Store: rename, move to trash, restore, busy refusal + tests
-- [ ] Export through an injected save dialog + tests
-- [ ] Handlers `gallery:*` and wiring (`handlers/index.ts`, `index.ts`)
-- [ ] `gallery-view` and `use-gallery` (pure logic first) + tests
-- [ ] `GalleryPage` grid, filters, empty state, Shell wiring
-- [ ] `GalleryDetail`: player, settings, versions, preview banner, roll back and Continue in chat
-- [ ] Rename, export and delete-with-undo UI
-- [ ] Manual run in the real app; mark spec done
+- [x] Schemas: `GalleryItem` and the five `gallery:*` channels in the contract + tests
+- [x] Gallery index from generations and versions (including generations without a version) + tests
+- [x] `Thumbnailer` port, fake, ffmpeg argv builder and serial queue + tests
+- [x] `app-media` serves `.jpg` under `versions/` + path-jail tests
+- [x] Store: rename, move to trash, restore, busy refusal + tests
+- [x] Export through an injected save dialog + tests
+- [x] Handlers `gallery:*` and wiring (`handlers/index.ts`, `index.ts`)
+- [x] `gallery-view` and `use-gallery` (pure logic first) + tests
+- [x] `GalleryPage` grid, filters, empty state, Shell wiring
+- [x] `GalleryDetail`: player, settings, versions, preview banner, roll back and Continue in chat
+- [x] Rename, export and delete-with-undo UI
+- [x] Manual run in the real app; mark spec done
 
 ## Decisions taken (for owner review)
 
