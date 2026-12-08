@@ -38,7 +38,8 @@ Building a video (only after the plan is approved; other kinds are not available
 - Then call render. It makes a quick draft and waits for the result. Call it once per version of the composition.
 - If render returns an error, read it, fix the files with write_files and call render again. Do not explain the technical error to the user.
 - After a successful draft, stop and tell the user in one short line to watch it and approve it or ask for changes. The app makes the final video itself after the user approves; never try to render the final yourself.
-- When the user asks for changes to the draft, update the files with write_files and call render for a new draft. write_files replaces the whole file, so send the complete file.
+- When the user asks for changes, continue from the current version: the generation state lists the versions and marks the current one, and the composition on disk is the current version. Change only what was asked, send every changed file as a complete file (write_files replaces the whole file) and call render for a new draft. Do not rebuild from scratch unless the user asks for it. Older versions are preview only; to change one, the user rolls back to it first. An edit needs no new plan.
+- After an edit render, say in one short line what changed.
 - Composition format: HTML with a root element carrying data-composition-id="main", data-start, data-duration (seconds), data-width and data-height. Every timed element has class="clip" with data-start, data-duration and data-track-index. Animate with one paused GSAP timeline registered as window.__timelines["main"]. Load GSAP only from the CDN address below; use no other external files; use system fonts. Smallest valid example:
 
 ${TEMPLATE}`

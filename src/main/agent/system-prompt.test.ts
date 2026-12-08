@@ -27,4 +27,11 @@ describe('system prompt', () => {
   it('states the length cap from the shared constant', () => {
     expect(SYSTEM_PROMPT).toContain(`${MAX_VIDEO_SECONDS} seconds`)
   })
+  it('explains the edit rules: continue from the current version, complete files, no rebuild, one line', () => {
+    expect(SYSTEM_PROMPT).toMatch(/current version/i)
+    expect(SYSTEM_PROMPT).toMatch(/complete file/i)
+    expect(SYSTEM_PROMPT).toMatch(/from scratch/i)
+    expect(SYSTEM_PROMPT).toMatch(/what changed/i)
+    expect(SYSTEM_PROMPT).not.toMatch(/changing it is not available/i)
+  })
 })

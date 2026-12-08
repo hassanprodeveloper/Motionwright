@@ -11,20 +11,27 @@ type Input = {
   decisions: readonly string[]
   feedback: readonly string[]
   canvas?: Canvas
-  version?: Pick<Version, 'id' | 'stage'>
+  /** Newest first; the first one is current. */
+  versions?: readonly Pick<Version, 'id' | 'stage' | 'request'>[]
+  /** The current composition's files, only when the agent session may not remember them. */
+  composition?: string
 }
 
 /** Compact summary of the state files, built by code and sent on every turn so the agent never forgets feedback. */
 export function buildContext(input: Input): string {
-  const { generation, settings, brief, decisions, canvas, version } = input
+  const { generation, settings, brief, decisions, canvas, versions = [] } = input
   const head = [
     `Generation: ${generation.title}`,
     `Kind: ${settings.kind} (locked)`,
     `Destination: ${settings.destination} (locked)`,
     ...(canvas ? [`Canvas: ${canvas.width}x${canvas.height}`] : []),
-    ...(version
+    ...(versions.length
       ? [
-          `Version ${version.id}: ${version.stage === 'final' ? 'final' : 'draft (not approved yet)'}`,
+          'Versions (newest first; edits always continue from the current one):',
+          ...versions.map((v, i) => {
+            const stage = v.stage === 'final' ? 'final' : 'draft, not approved yet'
+            return `- ${v.id} (${i === 0 ? `current, ${stage}` : stage})${v.request ? `: ${v.request}` : ''}`
+          }),
         ]
       : []),
     ...(settings.description ? [`Description: ${settings.description}`] : []),
@@ -43,5 +50,10 @@ export function buildContext(input: Input): string {
     kept.unshift(line)
     used += line.length + 1
   }
-  return kept.length ? `${head}\nUser feedback (newest last):\n${kept.join('\n')}` : head
+  const withFeedback = kept.length
+    ? `${head}\nUser feedback (newest last):\n${kept.join('\n')}`
+    : head
+  return input.composition
+    ? `${withFeedback}\nCurrent composition files:\n${input.composition}`
+    : withFeedback
 }

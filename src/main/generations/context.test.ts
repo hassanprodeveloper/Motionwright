@@ -40,19 +40,29 @@ describe('buildContext', () => {
     expect(text).toContain('Correction number 399')
     expect(text).not.toContain('Correction number 0 ')
   })
-  it('lists the canvas, and the version once there is one', () => {
+  it('lists the canvas, and every version with its request once there are some', () => {
     const text = buildContext({
       ...base,
       canvas: { width: 1080, height: 1920 },
-      version: { id: 'v1', stage: 'draft' },
+      versions: [
+        { id: 'v2', stage: 'draft', request: 'Slower intro' },
+        { id: 'v1', stage: 'final' },
+      ],
     })
     expect(text).toContain('Canvas: 1080x1920')
-    expect(text).toContain('Version v1: draft (not approved yet)')
+    expect(text).toContain('Versions (newest first; edits always continue from the current one):')
+    expect(text).toContain('- v2 (current, draft, not approved yet): Slower intro')
+    expect(text).toContain('- v1 (final)')
     expect(buildContext(base)).not.toContain('Version')
   })
-  it('says when v1 is final', () => {
-    expect(buildContext({ ...base, version: { id: 'v1', stage: 'final' } })).toContain(
-      'Version v1: final',
+  it('says when the current version is final', () => {
+    expect(buildContext({ ...base, versions: [{ id: 'v1', stage: 'final' }] })).toContain(
+      '- v1 (current, final)',
     )
+  })
+  it('appends the current composition when given, after the feedback', () => {
+    const text = buildContext({ ...base, composition: '--- index.html\n<p>hi</p>' })
+    expect(text).toContain('Current composition files:\n--- index.html\n<p>hi</p>')
+    expect(text.indexOf('User feedback')).toBeLessThan(text.indexOf('Current composition'))
   })
 })

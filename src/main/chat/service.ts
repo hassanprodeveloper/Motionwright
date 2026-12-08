@@ -3,6 +3,7 @@ import type { MessageBlock } from '@shared/blocks'
 import { canvasOf } from '@shared/canvas'
 import { createToolHost } from '../agent/tools'
 import { createBuilder } from '../build/builder'
+import { compositionText } from '../versions/composition-text'
 import { buildContext } from '../generations/context'
 import { createChatLog, errorBlock } from './log'
 import { createApply } from './apply'
@@ -52,6 +53,7 @@ export function createChatService({
     status(id, 'thinking')
     try {
       const sessionId = rebuilt ? undefined : generation.sessionId
+      const all = await versions.list(id)
       const context = buildContext({
         generation,
         settings: await store.readSettings(id),
@@ -59,7 +61,9 @@ export function createChatService({
         decisions: await store.readDecisions(id),
         feedback: await store.readFeedback(id),
         canvas: canvasOf(generation.destination),
-        version: await versions.current(id),
+        versions: all,
+        composition:
+          !sessionId && all.length ? await compositionText(versions.compositionDir(id)) : undefined,
       })
       const tools = createToolHost({
         generationId: id,
