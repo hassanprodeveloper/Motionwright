@@ -2,24 +2,9 @@ import { mkdir, mkdtemp, readdir, readFile, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { beforeEach, describe, expect, it } from 'vitest'
-import type { BrandKitInput } from '@shared/brand'
+import { input } from './test-kit'
 import { createBrandStore } from './store'
 import type { BrandStore } from './store'
-
-export const input = (name = 'Acme'): BrandKitInput => ({
-  name,
-  colors: {
-    primary: '#112233',
-    secondary: '#445566',
-    accent: '#ff5500',
-    background: '#ffffff',
-    text: '#000000',
-  },
-  fonts: { heading: { family: 'Inter' }, body: { family: 'Georgia' } },
-  style: null,
-  voice: null,
-  tone: 'Friendly',
-})
 
 let dir: string
 let store: BrandStore
