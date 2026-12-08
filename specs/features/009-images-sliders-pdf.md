@@ -1,7 +1,7 @@
 ---
 id: 009
 title: Images, sliders and PDF posts
-status: in-progress # draft | approved | in-progress | done
+status: done # draft | approved | in-progress | done
 ---
 
 ## Goal
@@ -34,18 +34,18 @@ ADR 0008: all output is HTML and CSS rendered by a browser engine, no image-gene
 
 ## Acceptance criteria
 
-- [ ] **Start dialog** lists Poster (new), Instagram post, LinkedIn post, Instagram carousel and LinkedIn document under their kinds. Temporary canvas sizes (replaced by presets in slice 13): poster 1080x1620, instagram-post 1080x1350, linkedin-post 1200x627, instagram-carousel 1080x1350 per slide, linkedin-document 1080x1350 per page. Limits: slider 10 slides, PDF 20 pages.
-- [ ] **Capability `StillExporter`** (`export({kind, compositionDir, canvas, outDir, signal}) -> AsyncIterable<StillEvent>`): `progress`, `done {files}` (ordered), `error`. One contract suite runs against `FakeStillExporter` and `ChromeStillExporter`. Cancel kills the process tree (reuse `kill-tree`).
-- [ ] **Image:** `index.html` is captured at exactly the canvas size to `output.png`. **Slider:** `slides/NN.html` (two-digit order, up to 10) are captured in order to `slide-NN.png`; a missing or gapped sequence is a clear error. **PDF post:** `index.html` contains one `<section class="page">` per page, each exactly the canvas size; the app injects `@page { size: W H; margin: 0 }` and a page break into a temporary copy, prints to `output.pdf`, and makes one preview PNG per page. Counts above the limits are errors (tested with fixtures).
-- [ ] **Static and offline:** stills run no scripts and load no remote files. The exporter disables JavaScript and blocks network requests; images only from the composition folder (tested: a fixture with a remote image and a script produces neither).
-- [ ] **One stage:** a still has no draft. `render` exports straight to a `final` version and shows a `result` block; there is no Approve step. Request changes is a normal chat message, and the next export creates the next version (ADR 0010).
-- [ ] **Versions:** `Version` gains `media` (`video` default, `image`, `slider`, `pdf`) and optional `outputFiles`; `draftFile` stays the primary preview image for stills, `outputFile` the deliverable (`output.png` or `output.pdf`, the first slide for sliders). Roll back, trash and the file list work for the new kinds (tested). Old version records still parse.
-- [ ] **Tools:** `write_files` and `render` work for every kind after plan approval; the tool list is unchanged. A failed export goes back to the agent in the same turn (same 2 fix attempts as video, then an error block with Retry), through the same fix-retry accounting.
-- [ ] **Chat:** the `result` block carries `media` and `files`; the UI shows one image, a slide strip with previous and next (sliders and PDF previews), and a "Download PDF" is only offered in the Gallery export. Progress shows "Exporting slide 3 of 8".
-- [ ] **Playback security:** `app-media` additionally serves `.png` under `versions/` (same jail, symlink and range tests); the CSP gains `img-src app-media:` and nothing else. PDFs are never served to the renderer.
-- [ ] **Kind-specific agent behaviour:** the system prompt has one section per kind (rules, composition format, limits, what to ask) and keeps the video section; a prompt test asserts each section and that video rules do not leak into stills. Start form: stills show description and style only (no voice, music or captions).
-- [ ] **Gallery** (after 006): thumbnails for stills are the first PNG, served as is; export saves the PNG, the PDF, or copies the slides into a folder chosen in a dialog opened by main; the kind filter lists the new kinds.
-- [ ] Covered by tests with `FakeAgent` and `FakeStillExporter`; the real exporter has an argv test and a real run; manual run in the real app with the real CLI: one of each kind, edit, roll back.
+- [x] **Start dialog** lists Poster (new), Instagram post, LinkedIn post, Instagram carousel and LinkedIn document under their kinds. Temporary canvas sizes (replaced by presets in slice 13): poster 1080x1620, instagram-post 1080x1350, linkedin-post 1200x627, instagram-carousel 1080x1350 per slide, linkedin-document 1080x1350 per page. Limits: slider 10 slides, PDF 20 pages.
+- [x] **Capability `StillExporter`** (`export({kind, compositionDir, canvas, outDir, signal}) -> AsyncIterable<StillEvent>`): `progress`, `done {files}` (ordered), `error`. One contract suite runs against `FakeStillExporter` and `ChromeStillExporter`. Cancel kills the process tree (reuse `kill-tree`).
+- [x] **Image:** `index.html` is captured at exactly the canvas size to `output.png`. **Slider:** `slides/NN.html` (two-digit order, up to 10) are captured in order to `slide-NN.png`; a missing or gapped sequence is a clear error. **PDF post:** `index.html` contains one `<section class="page">` per page, each exactly the canvas size; the app injects `@page { size: W H; margin: 0 }` and a page break into a temporary copy, prints to `output.pdf`, and makes one preview PNG per page. Counts above the limits are errors (tested with fixtures).
+- [x] **Static and offline:** stills run no scripts and load no remote files. The exporter disables JavaScript and blocks network requests; images only from the composition folder (tested: a fixture with a remote image and a script produces neither).
+- [x] **One stage:** a still has no draft. `render` exports straight to a `final` version and shows a `result` block; there is no Approve step. Request changes is a normal chat message, and the next export creates the next version (ADR 0010).
+- [x] **Versions:** `Version` gains `media` (`video` default, `image`, `slider`, `pdf`) and optional `outputFiles`; `draftFile` stays the primary preview image for stills, `outputFile` the deliverable (`output.png` or `output.pdf`, the first slide for sliders). Roll back, trash and the file list work for the new kinds (tested). Old version records still parse.
+- [x] **Tools:** `write_files` and `render` work for every kind after plan approval; the tool list is unchanged. A failed export goes back to the agent in the same turn (same 2 fix attempts as video, then an error block with Retry), through the same fix-retry accounting.
+- [x] **Chat:** the `result` block carries `media` and `files`; the UI shows one image, a slide strip with previous and next (sliders and PDF previews), and a "Download PDF" is only offered in the Gallery export. Progress shows "Exporting slide 3 of 8".
+- [x] **Playback security:** `app-media` additionally serves `.png` under `versions/` (same jail, symlink and range tests); the CSP gains `img-src app-media:` and nothing else. PDFs are never served to the renderer.
+- [x] **Kind-specific agent behaviour:** the system prompt has one section per kind (rules, composition format, limits, what to ask) and keeps the video section; a prompt test asserts each section and that video rules do not leak into stills. Start form: stills show description and style only (no voice, music or captions).
+- [x] **Gallery** (after 006): thumbnails for stills are the first PNG, served as is; export saves the PNG, the PDF, or copies the slides into a folder chosen in a dialog opened by main; the kind filter lists the new kinds.
+- [x] Covered by tests with `FakeAgent` and `FakeStillExporter`; the real exporter has an argv test and a real run; manual run in the real app with the real CLI: one of each kind, edit, roll back.
 
 ## Design
 
@@ -83,7 +83,7 @@ Destination presets, safe areas and length warnings (13), user-uploaded photos a
 - [x] System prompt per-kind sections and tool description text + prompt tests
 - [x] UI: image and slide strip in `ResultBlock`, progress label, `SlideStrip`
 - [x] Gallery support for stills (thumbnail, export, filter); gated on slice 006 being merged
-- [ ] Manual run in the real app with the real CLI, one of each kind; mark spec done
+- [x] Manual run in the real app with the real CLI, one of each kind; mark spec done
 
 ## Decisions taken (for owner review)
 

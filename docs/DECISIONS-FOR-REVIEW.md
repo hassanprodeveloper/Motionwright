@@ -38,14 +38,17 @@ Each entry: what was decided, why, and how to change it. Owner reviews and may o
 - The trash holds whole version folders and is never cleaned yet (slice 16).
 
 ## Slices 8-9 (specs written; OWNER DECISION NEEDED for 008)
+
 - **BLOCKED: Kokoro narration** — its phonemizer bundles espeak-ng (GPL-3.0). 008 tasks 16-17 will not be built until you rule on licence/approach (ADR 0005/0015 style separate-download program may apply). Other 008 tasks proceed.
 - Transcriber runtime recommended: faster-whisper in the same Python runtime; Intel Mac wheel availability unverified.
 - 12 decisions each in specs 008 and 009 (e.g. single mixed soundtrack, new `poster` destination, no draft stage for stills).
 
 ## Slice 8 licence decision (taken by orchestrator at owner's instruction: "choose the most suitable option")
+
 - Kokoro narration runs as a **separately downloaded program/runtime** (Python sidecar started as a subprocess), and espeak-ng is a **separate downloaded GPL program** it calls, exactly the ADR 0015 pattern for ffmpeg. The app never links or bundles GPL code, so the app licence is unaffected. Download-only, with version and sha256 pinned in the manifest, plus a short ADR (0017) written by the slice 8 builder.
 - Transcription: faster-whisper in the same Python runtime. If an Intel Mac wheel is unavailable, fall back to captions from the narration script's own timing (no transcription needed for generated narration) and say so in the spec.
 - Tasks 16-17 are therefore unblocked, under these conditions.
+
 ## Slice 6 outcome (needs owner confirmation)
 
 - `GalleryItem` also carries `dependents` (names, empty today) so the delete dialog needs no sixth channel.
@@ -62,6 +65,7 @@ Each entry: what was decided, why, and how to change it. Owner reviews and may o
 - Licences: iart-ai/motion-skills reports MIT but unaudited; stickman-video-director has no single official repo (ADR 0005 note).
 
 ## Slices 10-11 (specs written, open questions for owner)
+
 - 011: WebSearch availability on every plan and fit with Anthropic terms, privacy wording, and cost per search are open. Default: research on with notice and switch; degrade gracefully if WebSearch is unavailable.
 - 010: font-preview CSP/app-media, font licence wording, whether the agent sees the logo. Recommended defaults are in the spec.
 
@@ -73,3 +77,11 @@ Each entry: what was decided, why, and how to change it. Owner reviews and may o
 - Picking a new library entry from the slide-over sends a chat message so the agent calls `update_settings`.
 - Gaps: preset voice preview samples not built; native import dialog unit-tested only; Windows and arm64 runtime runs not done (hashes and wheels verified by download only). Captions use transcript spelling when script word count differs.
 - Measured on Intel Mac: Kokoro about 1.5 s compute per audio second (cold), Whisper small.en about 4 s for 5 s of audio.
+
+## Slice 9 outcome (needs owner confirmation)
+
+- Stills run the downloaded browser directly (`--screenshot`, `--print-to-pdf`). `scriptEnabled=false` makes the capture write no file, so scripts are blocked by an injected CSP on a temporary page copy, plus `--host-resolver-rules` for the network. Files outside the composition folder are refused by a pre-check, not by the browser.
+- Added `Version.media` and `result`/`progress` `media` as optional fields (absent means video), to avoid touching existing records and tests. Stills have a separate `StillQueue` beside the render queue; the Hyperframes lint guard skips non-video kinds.
+- Real exporter tests are opt-in (`MW_REAL_STILL=1`) because Chrome runs made unrelated 5 s tests time out under load.
+- Real app with the real Claude CLI: poster (with an edit and a roll back), 4-slide carousel and 6-page PDF all exported; slide strip and Gallery thumbnails seen. Native save and folder dialogs were unit-tested only.
+- Poster destination, canvas sizes and limits (10 slides, 20 pages) are temporary until slice 13.
