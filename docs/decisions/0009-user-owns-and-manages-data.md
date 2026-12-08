@@ -11,6 +11,7 @@ Video work produces large files quickly. Without management the app would silent
 Every user-created object supports create, read, update and delete: brand kits, collections, assets, generations and their outputs. The Gallery (see glossary) lists every output, including those inside collections.
 
 The app also manages storage on the user's behalf:
+
 - A Storage screen shows space used by outputs, assets, caches and downloaded models.
 - Intermediate files (sentence audio clips, preview renders, caches) are cleaned up automatically after a generation succeeds, and the user can clear them manually.
 - Deleting something that others depend on (for example a brand kit used by a collection) asks what should happen to the dependents first.

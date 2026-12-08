@@ -17,27 +17,27 @@ Terms are in [GLOSSARY.md](GLOSSARY.md). Decisions are in [decisions/](decisions
 
 ## Order at a glance
 
-| #   | Slice                                  | User can now...                                                          |
-| --- | -------------------------------------- | ------------------------------------------------------------------------ |
-| 0   | Claude terms check (gate, not code)    | Know whether the product model is allowed                                |
-| 1   | Claude readiness                       | Open the app and see if Claude is ready, with a fix for each problem     |
-| 2   | Tool setup                             | Let the app install what it needs, with progress and resume              |
-| 3   | Start and chat                         | Start a generation, answer the setup form and agree a plan with the agent |
-| 4   | Build and watch                        | Have the agent build the video and watch it in the chat                  |
-| 5   | Edits and versions                     | Ask for changes, see v1, v2, v3, and roll back                           |
-| 6   | Gallery                                | See, preview, filter and manage everything they made                     |
-| 7   | Quality guardrails and styles          | Pick a style and get output that does not look generic                   |
-| 8   | Voice, captions and music              | Get narration, captions and music from their own libraries               |
-| 9   | Images, sliders and PDF posts          | Make the other kinds of output                                           |
-| 10  | Brand kits                             | Save a brand and apply it to anything they make                          |
-| 11  | Web research                           | Let the agent research ideas, with sources shown                         |
-| 12  | AI-assisted brand kit                  | Build a brand kit from a description, logo or website                    |
-| 13  | Destination presets                    | Export correctly for every supported destination                         |
-| 14  | Design brief                           | Copy a design and use it to start another generation                     |
-| 15  | Collections                            | Group generations that share a brand kit, a preset and a design brief    |
-| 16  | Storage and data control               | See disk use, clear version history, undo deletes, export everything     |
-| 17  | Platform assistants                    | Get platform-specific help (hooks, titles) for YouTube                   |
-| 18  | Release                                | Install the app on macOS and Windows with confidence                     |
+| #   | Slice                               | User can now...                                                           |
+| --- | ----------------------------------- | ------------------------------------------------------------------------- |
+| 0   | Claude terms check (gate, not code) | Know whether the product model is allowed                                 |
+| 1   | Claude readiness                    | Open the app and see if Claude is ready, with a fix for each problem      |
+| 2   | Tool setup                          | Let the app install what it needs, with progress and resume               |
+| 3   | Start and chat                      | Start a generation, answer the setup form and agree a plan with the agent |
+| 4   | Build and watch                     | Have the agent build the video and watch it in the chat                   |
+| 5   | Edits and versions                  | Ask for changes, see v1, v2, v3, and roll back                            |
+| 6   | Gallery                             | See, preview, filter and manage everything they made                      |
+| 7   | Quality guardrails and styles       | Pick a style and get output that does not look generic                    |
+| 8   | Voice, captions and music           | Get narration, captions and music from their own libraries                |
+| 9   | Images, sliders and PDF posts       | Make the other kinds of output                                            |
+| 10  | Brand kits                          | Save a brand and apply it to anything they make                           |
+| 11  | Web research                        | Let the agent research ideas, with sources shown                          |
+| 12  | AI-assisted brand kit               | Build a brand kit from a description, logo or website                     |
+| 13  | Destination presets                 | Export correctly for every supported destination                          |
+| 14  | Design brief                        | Copy a design and use it to start another generation                      |
+| 15  | Collections                         | Group generations that share a brand kit, a preset and a design brief     |
+| 16  | Storage and data control            | See disk use, clear version history, undo deletes, export everything      |
+| 17  | Platform assistants                 | Get platform-specific help (hooks, titles) for YouTube                    |
+| 18  | Release                             | Install the app on macOS and Windows with confidence                      |
 
 Slice 16 can move earlier if disk use becomes a problem during testing. Slices 10 and 13 can swap. The rest depend on the ones above them.
 

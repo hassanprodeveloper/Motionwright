@@ -9,6 +9,7 @@ v1 produces motion-graphic videos, posters, sliders and PDF posts. Local image-d
 ## Decision
 
 All v1 visual output is built as HTML, CSS and JavaScript compositions and rendered by a headless browser engine:
+
 - Video: through the Renderer capability (Hyperframes first).
 - Posters, sliders and PDF posts: the same HTML approach, exported as images or PDF.
 

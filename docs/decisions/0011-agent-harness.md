@@ -13,6 +13,7 @@ The chat is the main interface. Left alone, a general-purpose agent drifts into 
 **2. The first message is from the app.** It is a settings form: what the user is making, brand kit, style, voice, music and a description. If there is no brand kit, the agent asks the basic questions (colors, fonts, tone) as a short form, not as a long conversation.
 
 **3. The agent acts through tools the app provides**, exposed to the Claude CLI:
+
 - show a form, open a settings panel (voice, music, brand kit), update the generation's settings
 - write composition files inside the generation's folder
 - start a render, show a result

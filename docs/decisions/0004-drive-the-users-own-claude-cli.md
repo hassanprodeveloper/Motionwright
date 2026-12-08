@@ -14,10 +14,10 @@ The app never reads, copies, stores or forwards the user's Claude credentials, a
 
 Onboarding and every launch run a health check for three states, each with its own fix:
 
-| State | Action shown to the user |
-|---|---|
-| CLI not installed | Explain and guide the install |
-| CLI was installed but is gone or broken | Detect it, explain, offer repair |
+| State                                              | Action shown to the user               |
+| -------------------------------------------------- | -------------------------------------- |
+| CLI not installed                                  | Explain and guide the install          |
+| CLI was installed but is gone or broken            | Detect it, explain, offer repair       |
 | CLI present but not signed in or no active session | Open the CLI sign-in flow and re-check |
 
 The skills and knowledge modules the AI needs are given to it through the working folder or the CLI's own plugin mechanism, not by modifying the user's global Claude settings without telling them.

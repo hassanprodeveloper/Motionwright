@@ -4,19 +4,19 @@ One file per decision. Numbered in the order they were made. To change a decisio
 
 Format: Context, Decision, Consequences, with a status line.
 
-| # | Decision | Status |
-|---|---|---|
-| 0001 | [Code first, model second](0001-code-first-model-second.md) | Accepted |
-| 0002 | [Local-first data](0002-local-first-data.md) | Accepted |
-| 0003 | [Modular capabilities and adapters](0003-modular-capabilities-and-adapters.md) | Accepted |
-| 0004 | [Drive the user's own Claude CLI](0004-drive-the-users-own-claude-cli.md) | Accepted, needs legal check |
-| 0005 | [Licensing policy](0005-licensing-policy.md) | Accepted |
-| 0006 | [Platforms and hardware](0006-platforms-and-hardware.md) | Accepted |
-| 0007 | [Preset voices only; cloning deferred](0007-preset-voices-no-cloning-in-v1.md) | Accepted |
-| 0008 | [Render from HTML, not image models](0008-html-rendered-output.md) | Accepted |
-| 0009 | [User owns and manages their data](0009-user-owns-and-manages-data.md) | Accepted |
-| 0010 | [One generation, one output, many versions](0010-one-generation-one-output-many-versions.md) | Accepted |
-| 0011 | [Agent harness: scope, context, app tools](0011-agent-harness.md) | Accepted |
-| 0012 | [Web research on by default](0012-web-research-on-by-default.md) | Accepted, amends 0002 |
-| 0013 | [Voice and music libraries](0013-voice-and-music-libraries.md) | Accepted, amends 0007 |
-| 0014 | [Design brief](0014-design-brief.md) | Accepted |
+| #    | Decision                                                                                     | Status                      |
+| ---- | -------------------------------------------------------------------------------------------- | --------------------------- |
+| 0001 | [Code first, model second](0001-code-first-model-second.md)                                  | Accepted                    |
+| 0002 | [Local-first data](0002-local-first-data.md)                                                 | Accepted                    |
+| 0003 | [Modular capabilities and adapters](0003-modular-capabilities-and-adapters.md)               | Accepted                    |
+| 0004 | [Drive the user's own Claude CLI](0004-drive-the-users-own-claude-cli.md)                    | Accepted, needs legal check |
+| 0005 | [Licensing policy](0005-licensing-policy.md)                                                 | Accepted                    |
+| 0006 | [Platforms and hardware](0006-platforms-and-hardware.md)                                     | Accepted                    |
+| 0007 | [Preset voices only; cloning deferred](0007-preset-voices-no-cloning-in-v1.md)               | Accepted                    |
+| 0008 | [Render from HTML, not image models](0008-html-rendered-output.md)                           | Accepted                    |
+| 0009 | [User owns and manages their data](0009-user-owns-and-manages-data.md)                       | Accepted                    |
+| 0010 | [One generation, one output, many versions](0010-one-generation-one-output-many-versions.md) | Accepted                    |
+| 0011 | [Agent harness: scope, context, app tools](0011-agent-harness.md)                            | Accepted                    |
+| 0012 | [Web research on by default](0012-web-research-on-by-default.md)                             | Accepted, amends 0002       |
+| 0013 | [Voice and music libraries](0013-voice-and-music-libraries.md)                               | Accepted, amends 0007       |
+| 0014 | [Design brief](0014-design-brief.md)                                                         | Accepted                    |

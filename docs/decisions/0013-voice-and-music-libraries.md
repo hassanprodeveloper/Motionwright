@@ -11,11 +11,13 @@ Users want to choose a voice and music for each video, and to bring their own au
 **Two libraries, both plain folders on disk with a small index file.** The user can add, rename and delete entries. Uploads are copied into the app folder, so the original file is untouched. Anything in a library appears in the dropdowns in the generation form, the brand kit and the drawer.
 
 **Voice library**
+
 - **Preset voices** come with the Kokoro voice module that onboarding downloads. They are not in the installer.
 - **Narration recordings:** the user can upload a finished recording of narration. It is played as-is as the voiceover for a generation. The app transcribes it locally to time captions. A recording does not speak new text, because that would be voice cloning, which is deferred.
 - Voice choices always include "No voiceover".
 
 **Music library**
+
 - **Generated music** is the default. It is made locally by code, so there is nothing to download.
 - **Uploaded tracks:** any number, any time.
 - **Optional music pack:** a small set of CC0 (public domain) tracks downloaded on request from static files published with our releases, described by a manifest with checksums. No server code of our own. If this is not ready for v1, we ship one or two small CC0 tracks and users manage the rest.
