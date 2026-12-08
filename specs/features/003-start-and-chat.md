@@ -34,7 +34,7 @@ The user starts a generation (kind and destination, locked), answers the app's s
 - **App tools** (`src/shared/agent-tools.ts`, Zod input per tool): `show_form`, `show_choices`, `show_plan`, `open_panel` (voices, music, brand-kit), `update_settings({patch})`, `record_decision`, `record_feedback`. Executed in main by `agent/tools.ts`, which validates input and enforces locked fields. Build tools (`write_files`, `render`, `show_result`) arrive in slice 4.
 - **Blocks** (`src/shared/blocks.ts`): discriminated union on `type`: `text`, `form`, `choices`, `navigation`, `plan`, `error`. Other ADR 0011 types are added by their slices (progress and result: 4; version note: 5; research: 11). Forms and buttons are drawn by the app and cost no tokens.
 - **Generation** (`src/shared/generation.ts`): `Kind` (video, image, slider, pdf), `Destination` (minimal list: youtube-video, youtube-short, instagram-reel, instagram-post, instagram-carousel, linkedin-post, linkedin-document, ad; full presets in slice 13), `Generation` record. Folder: `<userData>/data/generations/<id>/`.
-- **Claude CLI adapter** (`src/main/agent/claude-cli.ts`), flags per Kine's verified set: `-p --input-format stream-json --output-format stream-json --verbose --session-id|--resume --tools "" --permission-mode dontAsk --safe-mode --strict-mcp-config --mcp-config <ours> --allowedTools mcp__motionwright__* --append-system-prompt-file`; env without `ANTHROPIC_API_KEY` and `ANTHROPIC_AUTH_TOKEN`. Session prompt carries the scope rule (decline unrelated requests in one line). It is a soft layer; the docs say so.
+- **Claude CLI adapter** (`src/main/agent/claude-cli.ts`), flags per Kine's verified set: `-p --input-format stream-json --output-format stream-json --verbose --session-id|--resume --tools "" --permission-mode dontAsk --setting-sources "" --disable-slash-commands --strict-mcp-config --mcp-config <ours> --allowedTools mcp__motionwright__* --append-system-prompt-file`; env without `ANTHROPIC_API_KEY` and `ANTHROPIC_AUTH_TOKEN`. Session prompt carries the scope rule (decline unrelated requests in one line). It is a soft layer; the docs say so.
 - **UI:** `StartDialog`, `ChatPage` (header chips, message list, composer, cancel), block renderers (`TextBlock`, `FormBlock`, `ChoicesBlock`, `PlanBlock`, `ErrorBlock`). Astryx components; read `docs/UI-ASTRYX.md` first. Wireframes `#new`, `#generation`.
 - **IPC:** `generations:create`, `generations:list`, `generations:get`, `chat:send` (user message, form submission or choice), `chat:cancel`, `chat:history`; event `chat:event` (`{generationId, block | status}`).
 - **Data:** state files above; `chat.ndjson` is the source of truth for the transcript. The context summary (settings, brief, decisions, last feedback, version list) is built by code, capped in size.
@@ -60,6 +60,12 @@ The user starts a generation (kind and destination, locked), answers the app's s
 - [ ] Form block, choices block and plan block
 - [ ] `ClaudeCliAgent`: spawn arguments, stream parsing, in-app MCP tool server, session rebuild + tests (fake `claude` script)
 - [ ] Error states and Retry; manual run with the real CLI; mark spec done
+
+## Findings during build
+
+- `--safe-mode` also drops our `--mcp-config` server (verified on CLI 2.1.337), so it is not used. Isolation from the user's own setup is `--setting-sources ""`, `--disable-slash-commands` and `CLAUDE_CODE_DISABLE_CLAUDE_MDS=1`. Verified on the real CLI: the agent sees exactly our seven tools and does not see the user's global CLAUDE.md (without these it did). Plugin-defined hooks are not covered.
+- IPC uses `chat:open` (returns the transcript and creates the start form on first open) instead of `chat:history`.
+- The start form has no brand kit field yet (slice 10 adds it).
 
 ## Decisions (owner, 2026-12-09)
 

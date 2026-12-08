@@ -89,7 +89,8 @@ export function createClaudeCliAgent({ bridge, claudePath }: Deps): Agent {
           buildArgv({ sessionId: turn.sessionId, newSessionId, mcpConfigPath, systemPromptPath }),
           {
             cwd: turn.workingDir,
-            env: childEnv(),
+            // The user's own CLAUDE.md files must not steer the agent; settings are off via --setting-sources.
+            env: { ...childEnv(), CLAUDE_CODE_DISABLE_CLAUDE_MDS: '1' },
             stdio: ['pipe', 'pipe', 'pipe'],
             windowsHide: true,
           },

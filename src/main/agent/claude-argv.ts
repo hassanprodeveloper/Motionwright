@@ -11,8 +11,9 @@ export type ArgvInput = {
 
 /**
  * Arguments for one agent turn. Three independent barriers keep the agent inside the app tools (ADR 0011):
- * no built-in tools, deny-by-default permissions, and an explicit deny list. Flags follow the set
- * verified for Kine on CLI 2.1.330.
+ * no built-in tools, deny-by-default permissions, and an explicit deny list. `--safe-mode` is not used
+ * because it also drops our MCP server (verified on CLI 2.1.337); user settings, slash commands and
+ * CLAUDE.md files are switched off instead (the env var is set in claude-cli.ts).
  */
 export function buildArgv(input: ArgvInput): string[] {
   return [
@@ -27,7 +28,9 @@ export function buildArgv(input: ArgvInput): string[] {
     '',
     '--permission-mode',
     'dontAsk',
-    '--safe-mode',
+    '--setting-sources',
+    '',
+    '--disable-slash-commands',
     '--strict-mcp-config',
     '--mcp-config',
     input.mcpConfigPath,

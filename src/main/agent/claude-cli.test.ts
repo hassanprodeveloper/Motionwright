@@ -90,7 +90,9 @@ posix('ClaudeCliAgent with a fake claude', () => {
     const bin = await fakeClaude('env', `cat >/dev/null\nenv > ${log}\n${RESULT_OK}`)
     await collect(agentFor(bin), turn())
     delete process.env['ANTHROPIC_API_KEY']
-    expect(await readFile(log, 'utf8')).not.toContain('ANTHROPIC_API_KEY')
+    const env = await readFile(log, 'utf8')
+    expect(env).not.toContain('ANTHROPIC_API_KEY')
+    expect(env).toContain('CLAUDE_CODE_DISABLE_CLAUDE_MDS=1')
   })
 })
 
