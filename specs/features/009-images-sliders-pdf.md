@@ -81,7 +81,7 @@ Destination presets, safe areas and length warnings (13), user-uploaded photos a
 - [x] `app-media` serves `.png`, CSP `img-src`, path-jail tests
 - [x] Start form per kind, context line with canvas and limits, `canvasOf` use in the build + tests
 - [x] System prompt per-kind sections and tool description text + prompt tests
-- [ ] UI: image and slide strip in `ResultBlock`, progress label, `SlideStrip`
+- [x] UI: image and slide strip in `ResultBlock`, progress label, `SlideStrip`
 - [ ] Gallery support for stills (thumbnail, export, filter); gated on slice 006 being merged
 - [ ] Manual run in the real app with the real CLI, one of each kind; mark spec done
 

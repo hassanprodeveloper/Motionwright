@@ -89,6 +89,8 @@ export const MessageBlock = z.discriminatedUnion('type', [
     state: z.enum(['queued', 'running', 'done', 'retrying', 'failed', 'cancelled', 'interrupted']),
     fraction: z.number().min(0).max(1).optional(),
     label: z.string().optional(),
+    /** What is being made; absent for videos. Stills show an export title (spec 009). */
+    media: Media.optional(),
   }),
   z.object({
     type: z.literal('result'),

@@ -38,6 +38,7 @@ export async function runStill(
     stage: 'final',
     state: 'running',
     fraction: 0,
+    media: kind,
   })
   const jobId = randomUUID()
   const outDir = versions.tempDir(id, jobId)
