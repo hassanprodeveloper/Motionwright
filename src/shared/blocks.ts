@@ -26,6 +26,7 @@ export const FormField = z.discriminatedUnion('kind', [
 export type FormField = z.infer<typeof FormField>
 
 export const FormValues = z.record(z.string(), z.union([z.string(), z.boolean()]))
+export type FormValues = z.infer<typeof FormValues>
 
 /** One typed element of the chat (ADR 0011). Forms and buttons are drawn by the app and cost no tokens. */
 export const MessageBlock = z.discriminatedUnion('type', [

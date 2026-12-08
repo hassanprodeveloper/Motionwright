@@ -7,12 +7,15 @@ import { useClaudeStatus } from './lib/use-claude-status'
 export function App() {
   const claude = useClaudeStatus()
   const [page, setPage] = useState<Page>('home')
+  const [openId, setOpenId] = useState<string | null>(null)
   const [showShell, setShowShell] = useState(false)
 
   if (!showShell) return <ReadinessScreen claude={claude} onContinue={() => setShowShell(true)} />
   return (
     <Shell
       page={page}
+      openId={openId}
+      onOpen={setOpenId}
       onNavigate={setPage}
       status={claude.status}
       onOpenStatus={() => setShowShell(false)}

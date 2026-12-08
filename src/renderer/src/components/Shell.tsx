@@ -6,6 +6,8 @@ import { SideNav, SideNavItem } from '@astryxdesign/core/SideNav'
 import { Stack } from '@astryxdesign/core/Stack'
 import { Text } from '@astryxdesign/core/Text'
 import type { ClaudeStatus } from '@shared/claude'
+import { ChatPage } from './ChatPage'
+import { HomePage } from './HomePage'
 import { SetupPage } from './SetupPage'
 import { BrandMark } from './BrandMark'
 import { StatusIndicator } from './StatusIndicator'
@@ -20,6 +22,8 @@ const pages: { id: Page; label: string }[] = [
 
 type Props = {
   page: Page
+  openId: string | null
+  onOpen: (id: string | null) => void
   onNavigate: (page: Page) => void
   status: ClaudeStatus | null
   onOpenStatus: () => void
@@ -30,16 +34,19 @@ function Placeholder({ page }: { page: Page }) {
   return (
     <Stack gap={2}>
       <Heading level={1}>{label}</Heading>
-      <Text type="supporting">
-        {page === 'home'
-          ? 'Nothing here yet. Generations arrive in a later slice.'
-          : 'Coming soon.'}
-      </Text>
+      <Text type="supporting">Coming soon.</Text>
     </Stack>
   )
 }
 
-export function Shell({ page, onNavigate, status, onOpenStatus }: Props): ReactNode {
+export function Shell({
+  page,
+  openId,
+  onOpen,
+  onNavigate,
+  status,
+  onOpenStatus,
+}: Props): ReactNode {
   return (
     <AppShell
       contentPadding={6}
@@ -50,7 +57,10 @@ export function Shell({ page, onNavigate, status, onOpenStatus }: Props): ReactN
               key={p.id}
               label={p.label}
               isSelected={page === p.id}
-              onClick={() => onNavigate(p.id)}
+              onClick={() => {
+                onOpen(null)
+                onNavigate(p.id)
+              }}
             />
           ))}
         </SideNav>
@@ -61,7 +71,19 @@ export function Shell({ page, onNavigate, status, onOpenStatus }: Props): ReactN
           <Button label="Claude status" variant="ghost" size="sm" onClick={onOpenStatus} />
           <StatusIndicator status={status} />
         </Stack>
-        {page === 'setup' ? <SetupPage /> : <Placeholder page={page} />}
+        {openId ? (
+          <ChatPage
+            id={openId}
+            onBack={() => onOpen(null)}
+            onNavigate={() => onNavigate('settings')}
+          />
+        ) : page === 'home' ? (
+          <HomePage onOpen={onOpen} />
+        ) : page === 'setup' ? (
+          <SetupPage />
+        ) : (
+          <Placeholder page={page} />
+        )}
       </Stack>
     </AppShell>
   )
