@@ -60,6 +60,22 @@ describe('buildContext', () => {
       '- v1 (current, final)',
     )
   })
+  it('adds the style guide after the style line, and nothing without one', () => {
+    const guide = 'Use one accent colour.'
+    const settings = { ...base.settings, style: 'clean-motion' }
+    const text = buildContext({ ...base, settings, styleGuide: guide })
+    expect(text).toContain('Style: clean-motion')
+    expect(text).toContain(`Style guide:\n${guide}`)
+    expect(buildContext(base)).not.toContain('Style guide')
+  })
+  it('keeps the whole guide and the newest feedback inside the cap', () => {
+    const feedback = Array.from({ length: 400 }, (_, i) => `Correction number ${i} with detail`)
+    const settings = { ...base.settings, style: 'clean-motion' }
+    const text = buildContext({ ...base, settings, styleGuide: 'g'.repeat(3000), feedback })
+    expect(text.length).toBeLessThanOrEqual(6000)
+    expect(text).toContain('g'.repeat(3000))
+    expect(text).toContain('Correction number 399')
+  })
   it('appends the current composition when given, after the feedback', () => {
     const text = buildContext({ ...base, composition: '--- index.html\n<p>hi</p>' })
     expect(text).toContain('Current composition files:\n--- index.html\n<p>hi</p>')

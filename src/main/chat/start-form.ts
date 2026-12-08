@@ -1,5 +1,6 @@
 import type { MessageBlock } from '@shared/blocks'
 import type { GenerationSettings } from '@shared/generation'
+import { listStyles } from '../knowledge'
 
 export const START_FORM_ID = 'start-form'
 
@@ -21,7 +22,15 @@ export const startForm = (): MessageBlock => ({
       kind: 'select',
       name: 'style',
       label: 'Style',
-      options: [{ value: '', label: 'No preference' }],
+      options: [
+        { value: '', label: 'No preference' },
+        ...listStyles().map((p) => ({
+          value: p.id,
+          label: p.name,
+          description: p.description,
+          swatch: p.swatch,
+        })),
+      ],
     },
     {
       kind: 'select',
@@ -44,7 +53,7 @@ export function settingsFromStartForm(current: GenerationSettings, v: Values): G
   return {
     ...current,
     description: text(v, 'description').trim(),
-    style: text(v, 'style') || null,
+    style: listStyles().some((p) => p.id === text(v, 'style')) ? text(v, 'style') : null,
     voice: text(v, 'voice') || null,
     music: v['music'] === true ? 'generated' : null,
   }

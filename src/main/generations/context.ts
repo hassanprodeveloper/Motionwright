@@ -15,6 +15,8 @@ type Input = {
   versions?: readonly Pick<Version, 'id' | 'stage' | 'request'>[]
   /** The current composition's files, only when the agent session may not remember them. */
   composition?: string
+  /** Guidance text of the selected style pack (spec 007). Absent when there is no style. */
+  styleGuide?: string
 }
 
 /** Compact summary of the state files, built by code and sent on every turn so the agent never forgets feedback. */
@@ -36,6 +38,7 @@ export function buildContext(input: Input): string {
       : []),
     ...(settings.description ? [`Description: ${settings.description}`] : []),
     ...(settings.style ? [`Style: ${settings.style}`] : []),
+    ...(settings.style && input.styleGuide ? ['Style guide:', input.styleGuide] : []),
     ...(settings.voice ? [`Voice: ${settings.voice}`] : []),
     ...(settings.music ? [`Music: ${settings.music}`] : []),
     ...(brief.trim() ? ['Brief:', brief.trim()] : []),

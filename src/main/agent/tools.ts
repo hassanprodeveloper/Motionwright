@@ -4,6 +4,7 @@ import { agentTools } from '@shared/agent-tools'
 import type { ToolName } from '@shared/agent-tools'
 import type { MessageBlock } from '@shared/blocks'
 import type { GenerationStore } from '../generations/store'
+import { listStyles } from '../knowledge'
 import type { ToolHost, ToolResult } from './port'
 
 type Deps = {
@@ -33,6 +34,12 @@ export function createToolHost({ generationId: id, store, emit, build }: Deps): 
       }
       const parsed = agentTools[name].safeParse(raw)
       if (!parsed.success) return fail(z.prettifyError(parsed.error))
+      if (name === 'update_settings') {
+        const style = agentTools.update_settings.parse(raw).patch.style
+        const known = listStyles().map((s) => s.id)
+        if (style && !known.includes(style))
+          return fail(`Unknown style "${style}". Known styles: ${known.join(', ')}.`)
+      }
 
       switch (name) {
         case 'show_form': {
