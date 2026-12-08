@@ -1,5 +1,5 @@
 import { execFile } from 'node:child_process'
-import { mkdir, mkdtemp, writeFile, copyFile } from 'node:fs/promises'
+import { access, mkdir, mkdtemp, writeFile, copyFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { promisify } from 'node:util'
@@ -75,6 +75,7 @@ posix('module service', () => {
     const { service, events } = setup()
     expect((await service.list())[0]?.state).toBe('missing')
     expect((await service.install('tool')).state).toBe('ready')
+    await expect(access(join(dir, 'tools', '_downloads', 'tool-1.2.3.zip'))).rejects.toThrow()
     expect(events.map((e) => e.state)).toEqual(
       expect.arrayContaining(['downloading', 'installing', 'ready']),
     )

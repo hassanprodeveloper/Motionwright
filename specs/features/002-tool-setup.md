@@ -55,7 +55,7 @@ Onboarding detects the machine, then installs the tools the app needs (ffmpeg, a
 - [x] Module service (queue, events, cancel) and IPC channels
 - [ ] ffmpeg manifest (blocked on the licence decision). Browser (3 platforms) and Hyperframes (bundled) manifests are done
 - [x] Setup page UI with progress, skip, repair, Re-check all
-- [ ] Verify in `pnpm dev` on this Mac; mark spec done
+- [x] Verified in `pnpm dev` on this Mac (Intel): browser downloaded, hash-checked, extracted and Ready; Hyperframes Ready. Spec stays in-progress until ffmpeg
 
 ## Decisions (owner, 2026-12-09)
 

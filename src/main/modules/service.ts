@@ -1,4 +1,5 @@
 import { existsSync } from 'node:fs'
+import { rm } from 'node:fs/promises'
 import { join } from 'node:path'
 import type { ModuleManifest, ModuleState, ModuleView } from '@shared/modules'
 import type { Run } from '../claude/probe'
@@ -123,6 +124,7 @@ export function createModuleService(deps: Deps): ModuleService {
         binPath: artifact.binPath,
       })
       await deps.state.setInstalled(m.id, { version: m.version, binPath })
+      await rm(archivePath, { force: true }) // the archive is no longer needed once installed
       return await refresh(m)
     } catch (error) {
       const cancelled = ctrl.signal.aborted

@@ -7,7 +7,7 @@
  */
 
 /// <reference path="./motionwright.variants.d.ts" />
-import type { DefinedTheme } from '@astryxdesign/core/theme';
-import type { IconRegistry } from '@astryxdesign/core/Icon';
-export declare const themeIcons: IconRegistry;
-export declare const motionwrightTheme: DefinedTheme;
+import type { DefinedTheme } from '@astryxdesign/core/theme'
+import type { IconRegistry } from '@astryxdesign/core/Icon'
+export declare const themeIcons: IconRegistry
+export declare const motionwrightTheme: DefinedTheme
