@@ -24,3 +24,9 @@ The chat must play rendered videos that live in the generation folder. The windo
 - A second URL shape serves library audio: `app-media://library/<voices|music>/<entryId>/<file>`. The host is the literal `library`; `<entryId>` is a UUID; `<file>` is one plain file name (no separators, no `..`).
 - Allowed only under `<data>/libraries/<voices|music>/<entryId>/`, with real-path checks against that folder, extensions `.wav .mp3 .m4a .ogg .flac`, GET and HEAD, range support. Everything else is a bare 404, as before.
 - The renderer CSP already has `media-src app-media:`; nothing else changes.
+
+## Amendment (2026-12-09, slice 10): brand kit assets
+
+- A third URL shape serves a kit's logo and fonts to the editor preview: `app-media://brand/<kitId>/<file>`. The host is the literal `brand`; `<kitId>` is a UUID; `<file>` is one plain file name.
+- Allowed only under `<data>/brand-kits/<kitId>/assets/`, with real-path checks against that folder, extensions `.png .jpg .webp .svg .ttf .otf .woff2`, GET and HEAD, range support. `kit.json` and everything else is a bare 404.
+- Brand responses carry `access-control-allow-origin: *` because the browser fetches fonts cross-origin. The renderer CSP gains `font-src app-media:` (images already allow `app-media:`). Nothing else changes; no window security flag is touched. The renderer shows an svg only through `<img>`, so it cannot run code.
