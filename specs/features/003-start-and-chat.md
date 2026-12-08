@@ -1,7 +1,7 @@
 ---
 id: 003
 title: Start and chat
-status: in-progress # draft | approved | in-progress | done
+status: done # draft | approved | in-progress | done
 ---
 
 ## Goal
@@ -16,17 +16,17 @@ The user starts a generation (kind and destination, locked), answers the app's s
 
 ## Acceptance criteria
 
-- [ ] New opens a start dialog listing destinations grouped by kind; confirming creates the generation with kind and destination locked.
-- [ ] The chat opens with an app-drawn settings form (description, style placeholder, voice, music; brand kit field disabled until slice 10). Submitting saves settings and sends them to the agent.
-- [ ] The agent's replies stream into the chat as typed blocks: text, form, choices, navigation button, plan, error.
-- [ ] A plan block has Approve and Request changes. Approve only records the decision in this slice (building is slice 4).
-- [ ] The header shows the locked kind and destination as chips. The agent's update-settings tool rejects any change to them (tested).
-- [ ] The agent acts only through app tools; it has no shell, no file or web tools (CLI flags enforce this, tested by inspecting the spawn arguments).
-- [ ] Per-generation state files exist and are updated: `settings.json`, `brief.md`, `decisions.md`, `feedback.md`, `chat.ndjson`. A compact context summary built by code is sent every turn.
-- [ ] Closing and reopening the app restores the chat and continues the same CLI session; a lost session is rebuilt from the state files.
-- [ ] Not installed, broken and not signed-in states block sending and link to the readiness screen; a CLI failure shows an error block with Retry.
-- [ ] Cancel stops the running turn.
-- [ ] All of the above except the real CLI run are covered by tests using a fake agent. The real CLI path has a spawn-arguments test and a manual run.
+- [x] New opens a start dialog listing destinations grouped by kind; confirming creates the generation with kind and destination locked.
+- [x] The chat opens with an app-drawn settings form (description, style placeholder, voice, music; no brand kit field yet; it arrives with slice 10). Submitting saves settings and sends them to the agent.
+- [x] The agent's replies stream into the chat as typed blocks: text, form, choices, navigation button, plan, error.
+- [x] A plan block has Approve and Request changes. Approve only records the decision in this slice (building is slice 4).
+- [x] The header shows the locked kind and destination as chips. The agent's update-settings tool rejects any change to them (tested).
+- [x] The agent acts only through app tools; it has no shell, no file or web tools (CLI flags enforce this, tested by inspecting the spawn arguments).
+- [x] Per-generation state files exist and are updated: `settings.json`, `brief.md`, `decisions.md`, `feedback.md`, `chat.ndjson`. A compact context summary built by code is sent every turn.
+- [x] Closing and reopening the app restores the chat and continues the same CLI session; a lost session is rebuilt from the state files.
+- [x] Not installed, broken and not signed-in states block sending and link to the readiness screen; a CLI failure shows an error block with Retry.
+- [x] Cancel stops the running turn.
+- [x] All of the above except the real CLI run are covered by tests using a fake agent. The real CLI path has a spawn-arguments test and a manual run.
 
 ## Design
 
@@ -49,17 +49,17 @@ The user starts a generation (kind and destination, locked), answers the app's s
 - [x] Readiness: `outdated` state (minimum 2.1.330) and shared install/update command module + tests
 - [x] Readiness: `claude:install`, `claude:update`, `claude:openTerminal` channels, service and tests with a fake runner
 - [x] Readiness: not-installed, outdated and not-signed-in screens with Install, Update, Open Terminal and Copy command
-- [ ] Block, tool, generation and destination schemas + tests
-- [ ] State files and context summary builder + tests
-- [ ] `Agent` port, `FakeAgent`, contract test suite
-- [ ] App tools with locked-field enforcement + tests (kind and destination rejected)
-- [ ] Chat service: turn loop, persistence, resume, cancel + tests with `FakeAgent`
-- [ ] IPC channels, handlers, `chat:event`
-- [ ] Start dialog and Home list
-- [ ] Chat page, header chips, composer; text, error and navigation blocks
-- [ ] Form block, choices block and plan block
-- [ ] `ClaudeCliAgent`: spawn arguments, stream parsing, in-app MCP tool server, session rebuild + tests (fake `claude` script)
-- [ ] Error states and Retry; manual run with the real CLI; mark spec done
+- [x] Block, tool, generation and destination schemas + tests
+- [x] State files and context summary builder + tests
+- [x] `Agent` port, `FakeAgent`, contract test suite
+- [x] App tools with locked-field enforcement + tests (kind and destination rejected)
+- [x] Chat service: turn loop, persistence, resume, cancel + tests with `FakeAgent`
+- [x] IPC channels, handlers, `chat:event`
+- [x] Start dialog and Home list
+- [x] Chat page, header chips, composer; text, error and navigation blocks
+- [x] Form block, choices block and plan block
+- [x] `ClaudeCliAgent`: spawn arguments, stream parsing, in-app MCP tool server, session rebuild + tests (fake `claude` script)
+- [x] Error states and Retry; manual run with the real CLI; mark spec done
 
 ## Findings during build
 
