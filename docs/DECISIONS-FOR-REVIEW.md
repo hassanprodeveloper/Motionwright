@@ -36,3 +36,8 @@ Each entry: what was decided, why, and how to change it. Owner reviews and may o
 - Request text is recorded on a version only for edits (when a version already exists); v1 has no request.
 - Rolling back to a draft version is allowed; the next render then replaces that draft in place (slice 4 rule).
 - The trash holds whole version folders and is never cleaned yet (slice 16).
+
+## Slices 8-9 (specs written; OWNER DECISION NEEDED for 008)
+- **BLOCKED: Kokoro narration** — its phonemizer bundles espeak-ng (GPL-3.0). 008 tasks 16-17 will not be built until you rule on licence/approach (ADR 0005/0015 style separate-download program may apply). Other 008 tasks proceed.
+- Transcriber runtime recommended: faster-whisper in the same Python runtime; Intel Mac wheel availability unverified.
+- 12 decisions each in specs 008 and 009 (e.g. single mixed soundtrack, new `poster` destination, no draft stage for stills).
