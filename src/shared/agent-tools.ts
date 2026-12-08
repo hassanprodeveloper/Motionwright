@@ -4,7 +4,7 @@ import { EditableSettings } from './generation'
 
 /**
  * The agent's whole vocabulary (ADR 0011). It can do nothing outside these tools and its generation folder.
- * Build tools (write_files, render, show_result) are added in slice 4.
+ * Build tools: write_files and render (the draft). The final render is done by the app after the user approves the draft.
  */
 export const agentTools = {
   show_form: z.object({
@@ -26,6 +26,10 @@ export const agentTools = {
   update_settings: z.object({ patch: EditableSettings.partial() }),
   record_decision: z.object({ text: z.string().min(1) }),
   record_feedback: z.object({ text: z.string().min(1) }),
+  write_files: z.object({
+    files: z.array(z.object({ path: z.string().min(1), content: z.string() })).min(1),
+  }),
+  render: z.object({}),
 } as const
 
 export type ToolName = keyof typeof agentTools

@@ -111,6 +111,8 @@ export function createChatService({ store, agent, isReady, emit }: Deps): ChatSe
       return patch(id, msg.formId, { isSubmitted: true, values: msg.values })
     }
     if (msg.kind === 'choice') return patch(id, msg.choicesId, { selected: msg.selected })
+    if (msg.kind === 'result-decision')
+      return patch(id, msg.resultId, { decision: msg.decision })
     await patch(id, msg.planId, { decision: msg.decision })
     if (msg.decision === 'approved') await store.appendDecision(id, 'Plan approved')
     else if (msg.note) await store.appendFeedback(id, msg.note)

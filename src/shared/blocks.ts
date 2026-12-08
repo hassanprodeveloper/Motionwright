@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { RenderStage } from './render'
 
 const id = z.string().min(1)
 
@@ -62,6 +63,33 @@ export const MessageBlock = z.discriminatedUnion('type', [
     steps: z.array(z.object({ title: z.string(), detail: z.string().optional() })).min(1),
     decision: z.enum(['approved', 'changes-requested']).optional(),
   }),
+  z.object({
+    type: z.literal('progress'),
+    id,
+    stage: RenderStage,
+    state: z.enum([
+      'queued',
+      'running',
+      'done',
+      'retrying',
+      'failed',
+      'cancelled',
+      'interrupted',
+    ]),
+    fraction: z.number().min(0).max(1).optional(),
+    label: z.string().optional(),
+  }),
+  z.object({
+    type: z.literal('result'),
+    id,
+    stage: RenderStage,
+    versionId: z.string(),
+    /** Path relative to the generation folder; played through the app-media protocol (ADR 0016). */
+    file: z.string(),
+    width: z.number().int().positive(),
+    height: z.number().int().positive(),
+    decision: z.enum(['approved', 'changes-requested']).optional(),
+  }),
   z.object({ type: z.literal('error'), id, message: z.string(), canRetry: z.boolean() }),
 ])
 export type MessageBlock = z.infer<typeof MessageBlock>
@@ -74,6 +102,12 @@ export const UserMessage = z.discriminatedUnion('kind', [
   z.object({
     kind: z.literal('plan-decision'),
     planId: id,
+    decision: z.enum(['approved', 'changes-requested']),
+    note: z.string().optional(),
+  }),
+  z.object({
+    kind: z.literal('result-decision'),
+    resultId: id,
     decision: z.enum(['approved', 'changes-requested']),
     note: z.string().optional(),
   }),

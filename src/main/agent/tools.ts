@@ -83,6 +83,9 @@ export function createToolHost({ generationId: id, store, emit }: Deps): ToolHos
         case 'record_feedback':
           await store.appendFeedback(id, agentTools.record_feedback.parse(raw).text)
           return ok('Feedback recorded.')
+        case 'write_files':
+        case 'render':
+          return fail('Building is not available yet.')
       }
     },
   }

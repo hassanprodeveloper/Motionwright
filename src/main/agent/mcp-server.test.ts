@@ -38,10 +38,12 @@ describe('MCP bridge', () => {
       'open_panel',
       'record_decision',
       'record_feedback',
+      'render',
       'show_choices',
       'show_form',
       'show_plan',
       'update_settings',
+      'write_files',
     ])
   })
 

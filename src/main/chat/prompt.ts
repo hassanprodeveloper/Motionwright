@@ -19,6 +19,10 @@ export function describeUserMessage(msg: UserMessage, blocks: readonly MessageBl
     )
     return `The user chose: ${names.join(', ')}`
   }
+  if (msg.kind === 'result-decision')
+    return msg.decision === 'approved'
+      ? 'The user approved the draft.'
+      : `The user watched the draft and asked for changes${msg.note ? `: ${msg.note}` : '.'}`
   return msg.decision === 'approved'
     ? 'The user approved the plan.'
     : `The user asked for changes to the plan${msg.note ? `: ${msg.note}` : '.'}`

@@ -15,4 +15,8 @@ export const TOOL_DESCRIPTIONS: Record<ToolName, string> = {
   record_decision: 'Record a decision the user and you agreed on, in one short sentence.',
   record_feedback:
     'Record a correction or preference the user gave you, in one short sentence, so you never repeat the mistake.',
+  write_files:
+    'Write or replace files of the composition. Paths are relative to the composition folder (the entry file is index.html). Only after the plan is approved. Each call overwrites the files it names.',
+  render:
+    'Render a quick draft of the composition for the user to watch. It waits until the render finishes and returns the result, or the error text if it failed; then fix the files with write_files and call render again. Only after the plan is approved. Never use it for the final video: the app renders that after the user approves the draft.',
 }

@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { TOOL_NAMES, agentTools } from './agent-tools'
 
 describe('agentTools', () => {
-  it('declares the slice 3 tools and nothing like a shell', () => {
+  it('declares the app tools and nothing like a shell', () => {
     expect([...TOOL_NAMES].sort()).toEqual(
       [
         'open_panel',
@@ -11,7 +11,9 @@ describe('agentTools', () => {
         'show_choices',
         'show_form',
         'show_plan',
+        'render',
         'update_settings',
+        'write_files',
       ].sort(),
     )
     for (const n of TOOL_NAMES) expect(n).not.toMatch(/shell|bash|exec|command/)
@@ -22,6 +24,16 @@ describe('agentTools', () => {
       false,
     )
     expect(agentTools.update_settings.safeParse({ patch: { description: 'x' } }).success).toBe(true)
+  })
+  it('write_files needs at least one file with a relative-looking path and text', () => {
+    expect(agentTools.write_files.safeParse({ files: [] }).success).toBe(false)
+    expect(
+      agentTools.write_files.safeParse({ files: [{ path: 'index.html', content: '<p/>' }] })
+        .success,
+    ).toBe(true)
+  })
+  it('render takes no input', () => {
+    expect(agentTools.render.safeParse({}).success).toBe(true)
   })
   it('requires at least two options for choices and a step for plans', () => {
     expect(
