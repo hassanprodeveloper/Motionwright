@@ -1,116 +1,87 @@
-import { readFile } from 'node:fs/promises'
+import { mkdir, readdir, rename, rm, stat } from 'node:fs/promises'
 import { join } from 'node:path'
-import { TRASH_DAYS } from '@shared/storage'
 import type { TrashItem } from '@shared/storage'
-import type { StorageFs } from './fs'
-import { parseTrashName, stampToDate } from './trash-names'
-import type { TrashName } from './trash-names'
-import { dirSize } from './usage'
+import { scanTrash } from './trash-scan'
+import type { TrashDeps, TrashEntry } from './trash-scan'
 
-export type TrashDeps = {
-  /** `<userData>/data`. */
-  dataRoot: string
-  fs: StorageFs
-  now: () => Date
-  /** The live title of a generation, for naming its rolled back versions. */
-  titleOf: (generationId: string) => Promise<string | undefined>
+export type { TrashDeps } from './trash-scan'
+
+/** What restore needs from the rest of the app, so the existing restores are reused (ADR 0009). */
+export type TrashActions = {
+  isBusy: (generationId: string) => boolean
+  /** `GenerationStore.restoreFromTrash`: takes the trash folder name. */
+  restoreGeneration: (folder: string) => Promise<void>
+  restoreLibrary: (library: 'voices' | 'music', folder: string) => Promise<void>
+  /** After version folders came back: make the highest one current again and unmark its chat results. */
+  versionsRestored: (generationId: string, versions: string[]) => Promise<void>
 }
 
-/** A trash item on disk, with what restore and empty need. */
-export type TrashEntry = {
-  item: TrashItem
-  /** The folder to delete. */
-  path: string
-  /** The generation a version set belongs to. */
-  generationId?: string
-  /** The folder name of a global trash item, or the stamp of a version set. */
-  folder: string
-  parsed?: TrashName
-}
+const exists = (path: string): Promise<boolean> =>
+  stat(path).then(
+    () => true,
+    () => false,
+  )
 
-const DAY_MS = 86_400_000
-
-async function readName(path: string, field: string, fallback: string): Promise<string> {
-  try {
-    const value: unknown = JSON.parse(await readFile(path, 'utf8'))
-    const name =
-      value && typeof value === 'object' ? (value as Record<string, unknown>)[field] : undefined
-    return typeof name === 'string' && name ? name : fallback
-  } catch {
-    return fallback
+/** The unified trash: list, restore, empty, expire. IDs are `t:<folder>` or `v:<generation>:<stamp>`. */
+export function createTrash(deps: TrashDeps, actions?: TrashActions) {
+  const find = async (id: string): Promise<TrashEntry> => {
+    const entry = (await scanTrash(deps)).find((e) => e.item.id === id)
+    if (!entry) throw new Error('This item is no longer in the trash.')
+    return entry
   }
-}
-
-const FILE_OF = {
-  generation: ['generation.json', 'title'],
-  library: ['entry.json', 'name'],
-  'brand-kit': ['kit.json', 'name'],
-} as const
-
-/** Both trashes as one list (ADR 0009): the global `data/trash/` and each generation's `.trash/`. */
-export async function scanTrash({ dataRoot, fs, now, titleOf }: TrashDeps): Promise<TrashEntry[]> {
-  const entries: TrashEntry[] = []
-  const expires = (at: Date): string => new Date(at.getTime() + TRASH_DAYS * DAY_MS).toISOString()
-  const root = join(dataRoot, 'trash')
-  for (const e of await fs.list(root).catch(() => [])) {
-    const parsed = e.kind === 'dir' ? parseTrashName(e.name) : undefined
-    if (!parsed) continue
-    const path = join(root, e.name)
-    const [file, field] = FILE_OF[parsed.kind]
-    const name = await readName(
-      join(path, file),
-      field,
-      parsed.kind === 'generation' ? 'Deleted video' : parsed.kind,
-    )
-    entries.push({
-      path,
-      folder: e.name,
-      parsed,
-      item: {
-        id: `t:${e.name}`,
-        kind: parsed.kind,
-        name,
-        deletedAt: parsed.deletedAt.toISOString(),
-        expiresAt: expires(parsed.deletedAt),
-        bytes: (await dirSize(fs, path)).bytes,
-        restorable: true,
-      },
-    })
-  }
-  const generations = join(dataRoot, 'generations')
-  for (const g of await fs.list(generations).catch(() => [])) {
-    if (g.kind !== 'dir') continue
-    const base = join(generations, g.name, '.trash')
-    for (const s of await fs.list(base).catch(() => [])) {
-      const deletedAt = s.kind === 'dir' ? stampToDate(s.name) : undefined
-      if (!deletedAt) continue
-      const versions = (await fs.list(join(base, s.name)).catch(() => []))
-        .filter((v) => v.kind === 'dir' && /^v[1-9]\d*$/.test(v.name))
-        .map((v) => v.name)
-        .sort((a, b) => Number(a.slice(1)) - Number(b.slice(1)))
-      const title = (await titleOf(g.name)) ?? 'Video'
-      entries.push({
-        path: join(base, s.name),
-        folder: s.name,
-        generationId: g.name,
-        item: {
-          id: `v:${g.name}:${s.name}`,
-          kind: 'version-set',
-          name: `${title}: ${versions.join(', ')}`,
-          deletedAt: deletedAt.toISOString(),
-          expiresAt: expires(deletedAt),
-          bytes: (await dirSize(fs, join(base, s.name))).bytes,
-          restorable: true,
-        },
-      })
+  const dropped = async (entry: TrashEntry): Promise<void> => {
+    await rm(entry.path, { recursive: true, force: true })
+    if (entry.generationId) {
+      const trash = join(deps.dataRoot, 'generations', entry.generationId, '.trash')
+      if ((await readdir(trash).catch(() => ['x'])).length === 0)
+        await rm(trash, { recursive: true })
     }
   }
-  void now
-  return entries.sort((a, b) => b.item.deletedAt.localeCompare(a.item.deletedAt))
-}
 
-export function createTrash(deps: TrashDeps) {
   return {
     list: async (): Promise<TrashItem[]> => (await scanTrash(deps)).map((e) => e.item),
+
+    restore: async (id: string): Promise<void> => {
+      if (!actions) throw new Error('Restore is not available.')
+      const entry = await find(id)
+      const { item, parsed, generationId } = entry
+      if (!item.restorable) throw new Error(item.reason ?? 'This item cannot be restored.')
+      if (item.kind === 'generation') return actions.restoreGeneration(entry.folder)
+      if (item.kind === 'library' && parsed?.library)
+        return actions.restoreLibrary(parsed.library, entry.folder)
+      if (item.kind === 'brand-kit' && parsed) {
+        const target = join(deps.dataRoot, 'brand-kits', parsed.id)
+        if (await exists(target)) throw new Error('A brand kit with this id already exists.')
+        await mkdir(join(deps.dataRoot, 'brand-kits'), { recursive: true })
+        return rename(entry.path, target)
+      }
+      if (generationId && entry.versions) {
+        if (actions.isBusy(generationId))
+          throw new Error('Wait for the current work to finish before restoring versions.')
+        await mkdir(join(deps.dataRoot, 'generations', generationId, 'versions'), {
+          recursive: true,
+        })
+        for (const v of entry.versions)
+          await rename(
+            join(entry.path, v),
+            join(deps.dataRoot, 'generations', generationId, 'versions', v),
+          )
+        await dropped(entry)
+        await actions.versionsRestored(generationId, entry.versions)
+      }
+    },
+
+    /** Deletes one item, or all of them. With `dryRun` it only returns the size that would be freed. */
+    empty: async ({
+      trashId,
+      dryRun = false,
+    }: {
+      trashId?: string
+      dryRun?: boolean
+    }): Promise<{ bytes: number }> => {
+      const chosen = trashId ? [await find(trashId)] : await scanTrash(deps)
+      if (!dryRun) for (const entry of chosen) await dropped(entry)
+      return { bytes: chosen.reduce((n, e) => n + e.item.bytes, 0) }
+    },
   }
 }
