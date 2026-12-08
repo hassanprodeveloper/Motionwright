@@ -1,5 +1,5 @@
 import { existsSync } from 'node:fs'
-import { mkdtemp, writeFile } from 'node:fs/promises'
+import { mkdtemp, readdir, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { beforeEach, describe, expect, it } from 'vitest'
@@ -122,7 +122,7 @@ describe('build session: render', () => {
       height: 1080,
     })
     expect(patches.at(-1)?.patch).toMatchObject({ state: 'done' })
-    expect(existsSync(join(generations.folder(id), '.render'))).toBe(true) // folder kept, job folder removed
+    expect(await readdir(join(generations.folder(id), '.render'))).toEqual([]) // intermediates removed (ADR 0009)
   })
 
   it('hands a failure back to the agent and shows fixing and retrying', async () => {

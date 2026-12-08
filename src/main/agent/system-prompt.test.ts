@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { MAX_VIDEO_SECONDS } from '@shared/canvas'
 import { SYSTEM_PROMPT } from './system-prompt'
 
 describe('system prompt', () => {
@@ -10,5 +11,20 @@ describe('system prompt', () => {
   it('uses the glossary words and avoids banned ones', () => {
     expect(SYSTEM_PROMPT).toContain('generation')
     expect(SYSTEM_PROMPT).not.toMatch(/\bproject\b/i)
+  })
+  it('explains the build rules: files, draft render, fixing errors, and that the app makes the final', () => {
+    expect(SYSTEM_PROMPT).toMatch(/write_files/)
+    expect(SYSTEM_PROMPT).toMatch(/render/)
+    expect(SYSTEM_PROMPT).toMatch(/draft/i)
+    expect(SYSTEM_PROMPT).toMatch(/final/i)
+    expect(SYSTEM_PROMPT).toMatch(/error/i)
+    expect(SYSTEM_PROMPT).not.toMatch(/building is not available/i)
+  })
+  it('carries the composition template the renderer needs', () => {
+    expect(SYSTEM_PROMPT).toContain('data-composition-id="main"')
+    expect(SYSTEM_PROMPT).toContain('window.__timelines')
+  })
+  it('states the length cap from the shared constant', () => {
+    expect(SYSTEM_PROMPT).toContain(`${MAX_VIDEO_SECONDS} seconds`)
   })
 })

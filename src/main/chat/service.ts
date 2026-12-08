@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto'
 import type { MessageBlock } from '@shared/blocks'
+import { canvasOf } from '@shared/canvas'
 import { createToolHost } from '../agent/tools'
 import { createBuilder } from '../build/builder'
 import { buildContext } from '../generations/context'
@@ -52,6 +53,8 @@ export function createChatService({
         brief: await store.readBrief(id),
         decisions: await store.readDecisions(id),
         feedback: await store.readFeedback(id),
+        canvas: canvasOf(generation.destination),
+        version: await versions.current(id),
       })
       const tools = createToolHost({
         generationId: id,

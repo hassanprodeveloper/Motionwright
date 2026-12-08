@@ -40,4 +40,19 @@ describe('buildContext', () => {
     expect(text).toContain('Correction number 399')
     expect(text).not.toContain('Correction number 0 ')
   })
+  it('lists the canvas, and the version once there is one', () => {
+    const text = buildContext({
+      ...base,
+      canvas: { width: 1080, height: 1920 },
+      version: { id: 'v1', stage: 'draft' },
+    })
+    expect(text).toContain('Canvas: 1080x1920')
+    expect(text).toContain('Version v1: draft (not approved yet)')
+    expect(buildContext(base)).not.toContain('Version')
+  })
+  it('says when v1 is final', () => {
+    expect(buildContext({ ...base, version: { id: 'v1', stage: 'final' } })).toContain(
+      'Version v1: final',
+    )
+  })
 })
