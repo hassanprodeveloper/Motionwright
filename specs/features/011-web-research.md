@@ -101,7 +101,7 @@ Rendering pages that need JavaScript (no browser; such pages return little text 
 - [x] `Searcher` port, `FakeSearcher` and contract suite
 - [x] `fetch-guard.ts` pure: URL rules, `BlockList` address check, redirect loop with re-check per hop + tests (loopback hostname, IPv4-mapped IPv6, redirect to private address, credentials in URL)
 - [x] `robots.ts` over `robots-parser` (cache, missing file, server error, disallowed path) + tests with a fake fetch
-- [ ] `page-extract.ts` (linkedom + Defuddle, `sanitize` for Markdown, wrapper) + tests on the recorded fixtures, including the hidden-instruction page
+- [x] `page-extract.ts` (linkedom + Defuddle, `sanitize` for Markdown, wrapper) + tests on the recorded fixtures, including the hidden-instruction page
 - [ ] `PageFetcher` port, `FakePageFetcher`, contract suite, then `HttpPageFetcher` (size cap, timeout, content type, pinned address, cancel) + tests against a local test server
 - [ ] `ClaudeSearcher`: argv builder (only `WebSearch`, no MCP, deny list) and stream parser on the recorded fixture, timeout and cancel + tests
 - [ ] Research store (save, cache lookup, last queries, source check, page records, allowed-address check) + tests
