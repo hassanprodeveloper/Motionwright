@@ -1,0 +1,35 @@
+{
+  "brand": "Motionwright",
+  "tagline": "Make motion. Make it yours.",
+  "brief": "A free, open-source desktop app that lets creators make consistent motion graphics, videos, posters and carousels from a chat, using the Claude Code subscription they already have. Everything is built and stored on their own computer.",
+  "adjectives": ["crafted", "kinetic", "precise", "approachable"],
+  "criteria": "Success: distinct from the play-button and sparkle clichés of video tools, recognisable at 16 px, works in one colour, and feels like a maker's tool rather than a toy.",
+  "industry": "software",
+  "nav": ["Features", "Docs", "Download"],
+  "brand_color": "#F2542D",
+  "tile_color": "#14110F",
+  "greyscale": false,
+  "final": true,
+  "designer": "Motionwright",
+  "concepts": [
+    {
+      "name": "Ease",
+      "symbol": "../kit/symbol/motionwright-symbol-color.svg",
+      "lockup": "../kit/lockup/motionwright-horizontal-color.svg",
+      "stacked": "../kit/lockup/motionwright-stacked-color.svg",
+      "avatar": "../kit/icons/avatar-square.svg",
+      "symbol_on_tile": "../kit/symbol/motionwright-symbol-reversed.svg",
+      "symbol_on_dark": "../kit/symbol/motionwright-symbol-reversed.svg",
+      "lockup_on_dark": "../kit/lockup/motionwright-horizontal-reversed.svg",
+      "stacked_on_dark": "../kit/lockup/motionwright-stacked-reversed.svg",
+      "idea": "A lowercase m drawn as one smooth path, ending in the ball that is being moved.",
+      "rationale": [
+        "The path with a ball at its end says motion without a play button, film strip or sparkle",
+        "The ember ball is the single accent and repeats as the dots on both i letters in the wordmark",
+        "Monoline construction reads at 16 px and stays recognisable in one colour",
+        "Wordmark uses Manrope (SIL OFL), outlined and kerned, so it carries no font dependency"
+      ]
+    }
+  ],
+  "recommendation": "Ease, final artwork. Use the full-colour lockup on light backgrounds, the reversed lockup on ink, and the ink tile for the app icon."
+}
