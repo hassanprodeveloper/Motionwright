@@ -1,7 +1,8 @@
 import { cp, mkdir, readFile, readdir, rename, rm, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
-import type { GenerationSettings } from '@shared/generation'
+import { GenerationSettings } from '@shared/generation'
 import { Version } from '@shared/version'
+import { moveVersionsToTrash } from './trash'
 
 export type VersionStore = {
   compositionDir: (generationId: string) => string
@@ -27,6 +28,11 @@ export type VersionStore = {
     request?: string
   }) => Promise<Version>
   saveFinal: (input: { generationId: string; rendered: string }) => Promise<Version>
+  /**
+   * Makes version `to` current: newer versions go to the trash, and the composition, brief and editable
+   * settings come back from `to`. Kind and destination never change. Returns the removed ids, newest first.
+   */
+  rollback: (input: { generationId: string; to: string }) => Promise<string[]>
 }
 
 const oneLine = (text: string): string => text.replace(/\s+/g, ' ').trim().slice(0, 200)
@@ -101,6 +107,26 @@ export function createVersionStore(folder: (generationId: string) => string): Ve
       }
       await writeRecord(g, version)
       return version
+    },
+    rollback: async ({ generationId: g, to }) => {
+      const all = await list(g)
+      const target = all.find((v) => v.id === to)
+      if (!target) throw new Error(`Version ${to} does not exist.`)
+      if (all[0]?.id === to) throw new Error(`${to} is already the current version.`)
+      const removed = all.filter((v) => v.number > target.number).map((v) => v.id)
+      const from = dir(g, to)
+      const settingsFile = join(folder(g), 'settings.json')
+      const locked = GenerationSettings.parse(JSON.parse(await readFile(settingsFile, 'utf8')))
+      const snapshot = GenerationSettings.parse(
+        JSON.parse(await readFile(join(from, 'settings.json'), 'utf8')),
+      )
+      await moveVersionsToTrash(folder(g), removed)
+      await rm(join(folder(g), 'composition'), { recursive: true, force: true })
+      await cp(join(from, 'composition'), join(folder(g), 'composition'), { recursive: true })
+      await cp(join(from, 'brief.md'), join(folder(g), 'brief.md'))
+      const restored = { ...snapshot, kind: locked.kind, destination: locked.destination }
+      await writeFile(settingsFile, JSON.stringify(GenerationSettings.parse(restored), null, 2))
+      return removed
     },
   }
 }
