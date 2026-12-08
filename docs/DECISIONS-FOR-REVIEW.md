@@ -78,3 +78,12 @@ Each entry: what was decided, why, and how to change it. Owner reviews and may o
 - Keep one-shot WebSearch through the user's own Claude CLI (every alternative needs an API key, a server or Python, or is AGPL: SearXNG, Firecrawl).
 - ADD page fetching using Defuddle (MIT, TypeScript, Markdown output) with linkedom; borrow robots.txt check, private-IP block and size caps from the MCP fetch server (ideas only). New npm deps: defuddle, linkedom (reason: reuse-before-build rule).
 - Unverified: Brave key requirement, Tavily pricing, DuckDuckGo scraping terms — not used.
+
+## Slice 12 approach (owner delegated: "decide what the better approach will be")
+- **Decision:** reuse the existing chat engine and UI (chat service, Agent port, block renderers, ChatPage) with a new **session scope** `brand-kit`, instead of a second chat stack or bolting brand-kit creation onto generations. A brand-kit session has its own folder and chat log, **never appears in the generations list or gallery**, and is opened only from the Brands page ("Create with AI" / "Improve with AI"). It has its own tool set (brand-kit tools, no render/build tools) and system prompt, and locks no kind/destination.
+- Why: the engine is already generic (typed blocks, forms, choices, plan, retry, cancel, resume); a scope keeps one chat code path, avoids polluting the generations list, and keeps tool permissions separate.
+
+## Owner directive (final, owner unavailable afterwards)
+- Complete all remaining slices (11-18) using real data only: every claim in specs/ADRs/code must come from verified sources (official docs/repos, running the thing); mark anything unverified as unverified; never invent hashes, URLs, versions or licences.
+- Open ONE pull request to `main` with all work. Do NOT merge it. Do NOT create a release, bundle, installer or publish anything (the GitHub repo is private and unconfigured). Running the normal build (`pnpm build`) to check it compiles is fine; no packaging/signing/publishing.
+- Slice 18 therefore covers release *preparation* only (config, docs, checks), not creating artifacts.
