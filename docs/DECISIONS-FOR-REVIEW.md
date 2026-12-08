@@ -87,3 +87,8 @@ Each entry: what was decided, why, and how to change it. Owner reviews and may o
 - Complete all remaining slices (11-18) using real data only: every claim in specs/ADRs/code must come from verified sources (official docs/repos, running the thing); mark anything unverified as unverified; never invent hashes, URLs, versions or licences.
 - Open ONE pull request to `main` with all work. Do NOT merge it. Do NOT create a release, bundle, installer or publish anything (the GitHub repo is private and unconfigured). Running the normal build (`pnpm build`) to check it compiles is fine; no packaging/signing/publishing.
 - Slice 18 therefore covers release *preparation* only (config, docs, checks), not creating artifacts.
+
+## Slices 11-12 libraries (verified by scout in plain Node 24.18; NOT yet run inside Electron 45.6.1 / Node 24.23)
+- defuddle 0.19.13 (MIT), linkedom 0.18.15 (ISC), robots-parser 3.1.2 (MIT, third new dep — approved under ADR 0018), node-vibrant 4.0.4 (MIT) + css-tree 3.2.1 (MIT). The builder must verify each inside the real Electron app and fall back to the spec's alternatives if one fails.
+- node-vibrant fails on svg/webp, so the renderer rasterises logos to PNG first.
+- WCAG contrast formula was written from memory: the builder must check it against the W3C WCAG 2.x spec text before relying on it.
