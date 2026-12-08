@@ -17,27 +17,27 @@ Terms are in [GLOSSARY.md](GLOSSARY.md). Decisions are in [decisions/](decisions
 
 ## Order at a glance
 
-| #   | Slice                               | User can now...                                                           |
-| --- | ----------------------------------- | ------------------------------------------------------------------------- |
-| 0   | Claude terms check (gate, not code) | Know whether the product model is allowed                                 |
-| 1   | Claude readiness                    | Open the app and see if Claude is ready, with a fix for each problem      |
-| 2   | Tool setup                          | Let the app install what it needs, with progress and resume               |
-| 3   | Start and chat                      | Start a generation, answer the setup form and agree a plan with the agent |
-| 4   | Build and watch                     | Have the agent build the video and watch it in the chat                   |
-| 5   | Edits and versions                  | Ask for changes, see v1, v2, v3, and roll back                            |
-| 6   | Gallery                             | See, preview, filter and manage everything they made                      |
-| 7   | Quality guardrails and styles       | Pick a style and get output that does not look generic                    |
-| 8   | Voice, captions and music           | Get narration, captions and music from their own libraries                |
-| 9   | Images, sliders and PDF posts       | Make the other kinds of output                                            |
-| 10  | Brand kits                          | Save a brand and apply it to anything they make                           |
-| 11  | Web research                        | Let the agent research ideas, with sources shown                          |
-| 12  | AI-assisted brand kit               | Build a brand kit from a description, logo or website                     |
-| 13  | Destination presets                 | Export correctly for every supported destination                          |
-| 14  | Design brief                        | Copy a design and use it to start another generation                      |
-| 15  | Collections                         | Group generations that share a brand kit, a preset and a design brief     |
-| 16  | Storage and data control            | See disk use, clear version history, undo deletes, export everything      |
-| 17  | Platform assistants                 | Get platform-specific help (hooks, titles) for YouTube                    |
-| 18  | Release                             | Install the app on macOS and Windows with confidence                      |
+| #   | Slice                               | User can now...                                                                         |
+| --- | ----------------------------------- | --------------------------------------------------------------------------------------- |
+| 0   | Claude terms check (gate, not code) | Know whether the product model is allowed                                               |
+| 1   | Claude readiness                    | Open the app and see if Claude is ready, with a fix for each problem                    |
+| 2   | Tool setup                          | Let the app install what it needs, with progress and resume                             |
+| 3   | Start and chat                      | Start a generation, answer the setup form and agree a plan with the agent               |
+| 4   | Build and watch                     | Have the agent build the video and watch it in the chat                                 |
+| 5   | Edits and versions                  | Ask for changes, see v1, v2, v3, and roll back                                          |
+| 6   | Gallery                             | See everything they made, browse older versions, and jump back into a generation's chat |
+| 7   | Quality guardrails and styles       | Pick a style and get output that does not look generic                                  |
+| 8   | Voice, captions and music           | Get narration, captions and music from their own libraries                              |
+| 9   | Images, sliders and PDF posts       | Make the other kinds of output                                                          |
+| 10  | Brand kits                          | Save a brand and apply it to anything they make                                         |
+| 11  | Web research                        | Let the agent research ideas, with sources shown                                        |
+| 12  | AI-assisted brand kit               | Build a brand kit from a description, logo or website                                   |
+| 13  | Destination presets                 | Export correctly for every supported destination                                        |
+| 14  | Design brief                        | Copy a design and use it to start another generation                                    |
+| 15  | Collections                         | Group generations that share a brand kit, a preset and a design brief                   |
+| 16  | Storage and data control            | See disk use, clear version history, undo deletes, export everything                    |
+| 17  | Platform assistants                 | Get platform-specific help (hooks, titles) for YouTube                                  |
+| 18  | Release                             | Install the app on macOS and Windows with confidence                                    |
 
 Slice 16 can move earlier if disk use becomes a problem during testing. Slices 10 and 13 can swap. The rest depend on the ones above them.
 
@@ -85,7 +85,7 @@ Not code. Read Anthropic's current terms for products built on Claude Code and d
 
 ## Slice 5. Edits and versions
 
-**Outcome:** the user asks for changes in the chat. Each change builds a new version. A drawer lists versions, any version can be played, and roll back makes an older version current and deletes the newer ones.
+**Outcome:** the user asks for changes in the chat. Each change builds a new version. A drawer lists versions, any version can be played, and roll back makes an older version current and deletes the newer ones. Editing always continues from the current version.
 
 - UI: version selector, drawer with settings (locked fields shown), versions and files; roll-back confirmation.
 - Logic: edit flow that updates the feedback file and builds the next version; roll back with trash and the number rule from ADR 0010.
@@ -94,12 +94,12 @@ Not code. Read Anthropic's current terms for products built on Claude Code and d
 
 ## Slice 6. Gallery
 
-**Outcome:** one page with every generation's current version, including one-offs and collection items. The user can preview, filter by kind, rename, re-open the chat, see older versions, export and delete.
+**Outcome:** one page with every generation's current version, including one-offs and collection items. Opening an item shows a preview of the generation, its previous versions (preview-only, or roll back to one), and a **Continue in chat** button that opens the chat to modify it. The user can also filter by kind, rename, export and delete.
 
-- UI: grid with thumbnails and a version badge, filters, detail view with history.
-- Logic: thumbnail creation, delete with dependency check, re-open a generation.
+- UI: grid with thumbnails and a version badge, filters; a generation detail page with a player or viewer, the settings, the version list, "Continue in chat", and a banner when an older version is being previewed ("Back to current", "Roll back to this version").
+- Logic: thumbnail creation; preview of any version; delete with dependency check; open a generation's chat; roll back from the detail page reuses slice 5.
 - Data: gallery index over generations and versions.
-- Tasks: list and thumbnails; detail view with history; filters; rename and export; delete with confirmation; re-open.
+- Tasks: list and thumbnails; detail page with preview; previous versions list and preview; continue in chat (navigation); roll back from the detail page; filters; rename and export; delete with confirmation.
 
 ## Slice 7. Quality guardrails and styles
 
