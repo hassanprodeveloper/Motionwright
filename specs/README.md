@@ -23,7 +23,8 @@ Specs are the source of truth. Code follows the spec, never the reverse.
 | --- | ---------------- | ----------- |
 | 001 | Claude readiness | done        |
 | 002 | Tool setup       | done        |
-| 003 | Start and chat   | done |
+| 003 | Start and chat   | done        |
+| 004 | Build and watch  | draft       |
 
 ## Skills mapped to the workflow (Matt Pocock, in `.claude/skills/`)
 
