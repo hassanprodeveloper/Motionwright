@@ -11,6 +11,7 @@ import type { VersionStore } from '../../versions/store'
 import type { IpcHandlers } from '../register'
 import { appHandlers } from './app'
 import { brandHandlers } from './brand'
+import { brandSessionHandlers } from './brand-session'
 import { chatHandlers } from './chat'
 import { claudeHandlers } from './claude'
 import { galleryHandlers } from './gallery'
@@ -62,5 +63,6 @@ export const createHandlers = ({
   ...galleryHandlers(gallery),
   ...libraryHandlers(library),
   ...brandHandlers(brand),
+  ...brandSessionHandlers(),
   ...researchHandlers({ settings: store, generations, openSource }),
 })

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { agentTools } from '@shared/agent-tools'
+import { toolsForScope } from '@shared/agent-tools'
 import { MAX_VIDEO_SECONDS } from '@shared/canvas'
 import { SYSTEM_PROMPT } from './system-prompt'
 
@@ -32,7 +32,7 @@ describe('system prompt', () => {
     expect(SYSTEM_PROMPT).toMatch(/style guide/i)
     expect(SYSTEM_PROMPT).toMatch(/checked before/i)
     expect(SYSTEM_PROMPT).toMatch(/one fix/i)
-    expect(Object.keys(agentTools)).toEqual([
+    expect(toolsForScope('generation')).toEqual([
       'show_form',
       'show_choices',
       'show_plan',

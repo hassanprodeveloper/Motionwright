@@ -1,4 +1,4 @@
-import type { ToolName } from '@shared/agent-tools'
+import type { ToolName, ToolScope } from '@shared/agent-tools'
 
 export type ToolResult = { ok: true; message: string } | { ok: false; error: string }
 
@@ -20,6 +20,8 @@ export type AgentTurn = {
   workingDir: string
   signal: AbortSignal
   tools: ToolHost
+  /** Tool and prompt set; a generation by default (spec 012). */
+  scope?: ToolScope
 }
 
 export type AgentEvent =

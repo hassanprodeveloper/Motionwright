@@ -10,6 +10,7 @@ import { parseStreamLine } from './claude-stream'
 import type { McpBridge } from './mcp-server'
 import { MCP_SERVER_NAME } from './mcp-server'
 import type { Agent, AgentEvent, AgentTurn } from './port'
+import { BRAND_KIT_PROMPT } from './brand-kit-prompt'
 import { SYSTEM_PROMPT } from './system-prompt'
 
 type Deps = {
@@ -65,7 +66,7 @@ export function createClaudeCliAgent({ bridge, claudePath }: Deps): Agent {
       if (turn.signal.aborted)
         return yield { type: 'error', message: 'Cancelled', code: 'cancelled' }
 
-      const { url, token, unregister } = bridge.register(turn.tools)
+      const { url, token, unregister } = bridge.register(turn.tools, turn.scope)
       const tmp = await mkdtemp(join(tmpdir(), 'mw-turn-'))
       try {
         const mcpConfigPath = join(tmp, 'mcp.json')
@@ -82,7 +83,10 @@ export function createClaudeCliAgent({ bridge, claudePath }: Deps): Agent {
             },
           }),
         )
-        await writeFile(systemPromptPath, SYSTEM_PROMPT)
+        await writeFile(
+          systemPromptPath,
+          turn.scope === 'brand-kit' ? BRAND_KIT_PROMPT : SYSTEM_PROMPT,
+        )
         const newSessionId = randomUUID()
         const child = spawn(
           bin,

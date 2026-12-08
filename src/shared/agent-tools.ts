@@ -2,6 +2,7 @@ import { z } from 'zod'
 import { FormField } from './blocks'
 import { Mood } from './audio'
 import { EditableSettings } from './generation'
+import { brandSessionTools } from './brand-session'
 import { QUERY_MAX, QUERY_MIN } from './research'
 
 /**
@@ -37,8 +38,21 @@ export const agentTools = {
   make_music: z.object({ seconds: z.number().min(3).max(600), mood: Mood.default('calm') }),
   search_web: z.object({ query: z.string().trim().min(QUERY_MIN).max(QUERY_MAX) }),
   fetch_page: z.object({ url: z.string().trim().min(1) }),
+  ...brandSessionTools,
 } as const
 
 export type ToolName = keyof typeof agentTools
 export const TOOL_NAMES = Object.keys(agentTools) as ToolName[]
+
+export type ToolScope = 'generation' | 'brand-kit'
+const BRAND_ONLY: readonly ToolName[] = ['analyze_logo', 'read_site_brand', 'propose_kit']
+/** In a brand kit session the agent has only these (spec 012); a generation never sees the brand tools. */
+const BRAND_SCOPE: readonly ToolName[] = [
+  'show_form',
+  'show_choices',
+  'record_decision',
+  ...BRAND_ONLY,
+]
+export const toolsForScope = (scope: ToolScope): ToolName[] =>
+  scope === 'brand-kit' ? [...BRAND_SCOPE] : TOOL_NAMES.filter((n) => !BRAND_ONLY.includes(n))
 export type ToolInput<T extends ToolName> = z.infer<(typeof agentTools)[T]>
