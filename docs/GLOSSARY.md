@@ -2,6 +2,6 @@
 
 Domain terms used in specs and code. Add a term here before using it in a spec.
 
-| Term | Meaning |
-| ---- | ------- |
-| _none yet_ | |
+| Term       | Meaning |
+| ---------- | ------- |
+| _none yet_ |         |

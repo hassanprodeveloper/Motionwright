@@ -11,6 +11,8 @@ export function registerIpc(handlers: IpcHandlers): void {
   for (const channel of Object.keys(ipcContract) as IpcChannel[]) {
     const { input, output } = ipcContract[channel]
     const handler = handlers[channel] as (arg: unknown) => unknown
-    ipcMain.handle(channel, async (_event, raw: unknown) => output.parse(await handler(input.parse(raw))))
+    ipcMain.handle(channel, async (_event, raw: unknown) =>
+      output.parse(await handler(input.parse(raw))),
+    )
   }
 }
