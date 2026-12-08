@@ -1,6 +1,6 @@
 # 0002. Local-first data
 
-Status: Accepted · Date: 2026-12-08
+Status: Accepted · Date: 2026-12-08 · Amended by 0012 (web research)
 
 ## Context
 

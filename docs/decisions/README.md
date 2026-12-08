@@ -15,3 +15,8 @@ Format: Context, Decision, Consequences, with a status line.
 | 0007 | [Preset voices only; cloning deferred](0007-preset-voices-no-cloning-in-v1.md) | Accepted |
 | 0008 | [Render from HTML, not image models](0008-html-rendered-output.md) | Accepted |
 | 0009 | [User owns and manages their data](0009-user-owns-and-manages-data.md) | Accepted |
+| 0010 | [One generation, one output, many versions](0010-one-generation-one-output-many-versions.md) | Accepted |
+| 0011 | [Agent harness: scope, context, app tools](0011-agent-harness.md) | Accepted |
+| 0012 | [Web research on by default](0012-web-research-on-by-default.md) | Accepted, amends 0002 |
+| 0013 | [Voice and music libraries](0013-voice-and-music-libraries.md) | Accepted, amends 0007 |
+| 0014 | [Design brief](0014-design-brief.md) | Accepted |

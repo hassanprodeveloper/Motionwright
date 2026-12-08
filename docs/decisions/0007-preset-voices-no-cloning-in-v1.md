@@ -1,6 +1,6 @@
 # 0007. Preset voices only; voice cloning deferred
 
-Status: Accepted · Date: 2026-12-08
+Status: Accepted · Date: 2026-12-08 · Amended by 0013 (voice and music libraries)
 
 ## Context
 
