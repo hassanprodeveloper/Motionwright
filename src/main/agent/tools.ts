@@ -5,6 +5,7 @@ import type { ToolName } from '@shared/agent-tools'
 import type { MessageBlock } from '@shared/blocks'
 import type { GenerationStore } from '../generations/store'
 import { listStyles } from '../knowledge'
+import { BRAND_BASICS_ID, brandBasicsForm } from '../brand/basics'
 import type { BrandWiring } from '../brand/port'
 import { describeChoices, emptyChoices, isValidMusic, isValidVoice } from '../library/choices'
 import type { AudioChoices } from '../library/choices'
@@ -117,6 +118,9 @@ export function createToolHost({
           if (i.patch.brandKitId !== undefined) await brand?.attach(id, i.patch.brandKitId)
           return ok('Settings updated.')
         }
+        case 'ask_brand_basics':
+          await emit(brandBasicsForm(`${BRAND_BASICS_ID}-${newId()}`))
+          return ok('Form shown. Wait for the user to submit it.')
         case 'record_decision':
           await store.appendDecision(id, agentTools.record_decision.parse(raw).text)
           return ok('Decision recorded.')

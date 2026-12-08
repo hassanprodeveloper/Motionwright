@@ -41,6 +41,7 @@ describe('system prompt', () => {
       'record_decision',
       'record_feedback',
       'write_files',
+      'ask_brand_basics',
       'render',
       'make_voiceover',
       'make_music',

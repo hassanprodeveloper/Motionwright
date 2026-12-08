@@ -30,6 +30,7 @@ export const agentTools = {
   write_files: z.object({
     files: z.array(z.object({ path: z.string().min(1), content: z.string() })).min(1),
   }),
+  ask_brand_basics: z.object({}),
   render: z.object({}),
   make_voiceover: z.object({ script: z.string().trim().min(1) }),
   make_music: z.object({ seconds: z.number().min(3).max(600), mood: Mood.default('calm') }),

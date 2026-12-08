@@ -58,6 +58,8 @@ export const MessageBlock = z.discriminatedUnion('type', [
     submitLabel: z.string(),
     isSubmitted: z.boolean(),
     values: FormValues.optional(),
+    /** Why the app refused the submitted values; empty or absent when there is no problem. */
+    error: z.string().optional(),
   }),
   z.object({
     type: z.literal('choices'),

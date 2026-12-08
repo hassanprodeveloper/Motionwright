@@ -11,10 +11,12 @@ export const TOOL_DESCRIPTIONS: Record<ToolName, string> = {
   open_panel:
     'Show a button that opens the voices, music or brand kit panel, when the user needs to add or pick one there.',
   update_settings:
-    'Update this generation’s settings: description, style, voice, music, captions. The kind and the destination are locked and cannot be changed; do not try.',
+    'Update this generation’s settings: description, style, voice, music, captions, brandKitId (an existing brand kit id, or null for none). The kind and the destination are locked and cannot be changed; do not try.',
   record_decision: 'Record a decision the user and you agreed on, in one short sentence.',
   record_feedback:
     'Record a correction or preference the user gave you, in one short sentence, so you never repeat the mistake.',
+  ask_brand_basics:
+    'Show the user the short brand basics form (main and accent colour, heading and body font, tone, and a switch to save it as a brand kit). Call it once, when the generation state has no brand kit and the user has not given colours. Then wait; the app checks the answers and the state shows the brand kit afterwards.',
   write_files:
     'Write or replace files of the composition. Paths are relative to the composition folder (the entry file is index.html). Only after the plan is approved. Each call overwrites the files it names.',
   render:

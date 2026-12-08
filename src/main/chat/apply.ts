@@ -4,6 +4,8 @@ import type { BrandWiring } from '../brand/port'
 import type { GenerationStore } from '../generations/store'
 import type { AudioChoices } from '../library/choices'
 import type { ChatLog } from './log'
+import { BRAND_BASICS_ID } from '../brand/basics'
+import { applyBrandBasics } from './apply-brand'
 import { START_FORM_ID, settingsFromStartForm } from './start-form'
 
 /** Records what the user did in the chat: the block change plus the decision or feedback it implies. */
@@ -14,10 +16,13 @@ export function createApply(
   choices: () => Promise<AudioChoices>,
   brand?: BrandWiring,
 ) {
-  return async function applyUserMessage(id: string, msg: UserMessage): Promise<void> {
+  /** Resolves to false when the message was refused and the agent should not run (a bad brand basics form). */
+  return async function applyUserMessage(id: string, msg: UserMessage): Promise<boolean | void> {
     if (msg.kind === 'text')
       return add(id, { type: 'text', id: randomUUID(), role: 'user', text: msg.text })
     if (msg.kind === 'form') {
+      if (brand && msg.formId.startsWith(BRAND_BASICS_ID))
+        return applyBrandBasics(id, msg.formId, msg.values, { store, patch, brand })
       if (msg.formId === START_FORM_ID) {
         const kits = (await brand?.kits()) ?? []
         const next = settingsFromStartForm(

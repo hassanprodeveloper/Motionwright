@@ -142,7 +142,7 @@ export function createChatService({
     send: async (id, message) => {
       if (running.has(id)) throw new Error('A turn is already running for this generation')
       const blocks = await history(id)
-      await applyUserMessage(id, message)
+      if ((await applyUserMessage(id, message)) === false) return
       if (message.kind === 'result-decision' && message.decision === 'approved')
         return renderOnly(id, () => builder.final(id))
       const request = (await versions.current(id)) ? requestOf(message) : undefined

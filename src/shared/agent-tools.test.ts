@@ -14,6 +14,7 @@ describe('agentTools', () => {
         'render',
         'make_voiceover',
         'make_music',
+        'ask_brand_basics',
         'update_settings',
         'write_files',
       ].sort(),
