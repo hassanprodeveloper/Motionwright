@@ -1,0 +1,30 @@
+import { Card } from '@astryxdesign/core/Card'
+import { Heading } from '@astryxdesign/core/Heading'
+import { Stack } from '@astryxdesign/core/Stack'
+import { Switch } from '@astryxdesign/core/Switch'
+import { Text } from '@astryxdesign/core/Text'
+import { settingsPrivacyText } from '../lib/research-view'
+import { useSettings } from '../lib/use-research'
+
+export function SettingsPage() {
+  const { settings, setResearch } = useSettings()
+  const isOn = settings?.research.enabled ?? true
+  return (
+    <Stack gap={4}>
+      <Heading level={1}>Settings</Heading>
+      <Card>
+        <Stack gap={2}>
+          <Heading level={2}>Web research</Heading>
+          <Switch
+            label="Let the assistant search the web and read pages"
+            value={isOn}
+            isDisabled={!settings}
+            changeAction={setResearch}
+          />
+          <Text type="supporting">{settingsPrivacyText(isOn)}</Text>
+          <Text type="supporting">The change applies to the next search, also in open chats.</Text>
+        </Stack>
+      </Card>
+    </Stack>
+  )
+}

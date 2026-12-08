@@ -15,7 +15,10 @@ export const researchHandlers = ({
   openSource,
 }: Deps): Pick<
   IpcHandlers,
-  'settings:setResearch' | 'generations:setResearch' | 'research:openSource'
+  | 'settings:setResearch'
+  | 'generations:setResearch'
+  | 'generations:research'
+  | 'research:openSource'
 > => ({
   'settings:setResearch': ({ enabled }) =>
     settings.update((s) => ({ ...s, research: { enabled } })),
@@ -27,5 +30,8 @@ export const researchHandlers = ({
       research: enabled,
     })
   },
+  'generations:research': async ({ id }) => ({
+    enabled: (await generations.readSettings(id)).research,
+  }),
   'research:openSource': ({ id, url }) => openSource(id, url),
 })

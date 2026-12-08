@@ -105,6 +105,11 @@ export const ipcContract = {
     input: z.object({ id: z.uuid(), enabled: z.boolean() }),
     output: z.void(),
   },
+  /** This generation's own switch (the app switch is in `settings:get`). Added so the chat header can show it. */
+  'generations:research': {
+    input: z.object({ id: z.uuid() }),
+    output: z.object({ enabled: z.boolean() }),
+  },
   /** Opens a source in the default browser; main allows only addresses saved for that generation. */
   'research:openSource': { input: z.object({ id: z.uuid(), url: z.string() }), output: z.void() },
   'machine:info': { input: z.void(), output: MachineInfo },

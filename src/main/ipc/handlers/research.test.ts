@@ -32,6 +32,7 @@ describe('research handlers', () => {
     const s = await setup()
     await s.h['generations:setResearch']({ id: s.id, enabled: false })
     expect((await s.generations.readSettings(s.id)).research).toBe(false)
+    expect(await s.h['generations:research']({ id: s.id })).toEqual({ enabled: false })
     await s.h['generations:setResearch']({ id: s.id, enabled: true })
     expect((await s.generations.readSettings(s.id)).research).toBe(true)
   })

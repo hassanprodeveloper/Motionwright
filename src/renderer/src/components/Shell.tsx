@@ -10,6 +10,7 @@ import { ChatPage } from './ChatPage'
 import { GalleryPage } from './GalleryPage'
 import { HomePage } from './HomePage'
 import { LibraryPage } from './LibraryPage'
+import { SettingsPage } from './SettingsPage'
 import { SetupPage } from './SetupPage'
 import { BrandPage } from './BrandPage'
 import { BrandMark } from './BrandMark'
@@ -92,6 +93,8 @@ export function Shell({
           <BrandPage />
         ) : page === 'setup' ? (
           <SetupPage />
+        ) : page === 'settings' ? (
+          <SettingsPage />
         ) : (
           <Placeholder page={page} />
         )}
