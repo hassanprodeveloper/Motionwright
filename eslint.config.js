@@ -4,7 +4,16 @@ import globals from 'globals'
 import tseslint from 'typescript-eslint'
 
 export default tseslint.config(
-  { ignores: ['out', 'dist', 'release', 'coverage', 'node_modules', 'src/renderer/src/astryx-themes/**'] },
+  {
+    ignores: [
+      'out',
+      'dist',
+      'release',
+      'coverage',
+      'node_modules',
+      'src/renderer/src/astryx-themes.ts',
+    ],
+  },
   js.configs.recommended,
   ...tseslint.configs.recommended,
   {
@@ -24,7 +33,10 @@ export default tseslint.config(
     // Renderer must never touch Node/Electron directly: go through window.api.
     files: ['src/renderer/**/*.{ts,tsx}'],
     rules: {
-      'no-restricted-imports': ['error', { patterns: ['electron', 'node:*', 'fs', 'path', 'src/main/*'] }],
+      'no-restricted-imports': [
+        'error',
+        { patterns: ['electron', 'node:*', 'fs', 'path', 'src/main/*'] },
+      ],
     },
   },
 )
