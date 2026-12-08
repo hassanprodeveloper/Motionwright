@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { ipcContract } from './contract'
+import { ipcContract, ipcEvents } from './contract'
 
 describe('ipcContract', () => {
   it('rejects an empty ping message', () => {
@@ -12,5 +12,13 @@ describe('ipcContract', () => {
 
   it('names every channel as <domain>:<action>', () => {
     for (const channel of Object.keys(ipcContract)) expect(channel).toMatch(/^[a-z]+:[a-zA-Z]+$/)
+  })
+})
+
+describe('claude and settings channels', () => {
+  it('declares the readiness channels and the status event', () => {
+    for (const c of ['claude:status', 'claude:recheck', 'claude:login', 'settings:get'])
+      expect(Object.keys(ipcContract)).toContain(c)
+    expect(Object.keys(ipcEvents)).toContain('claude:statusChanged')
   })
 })

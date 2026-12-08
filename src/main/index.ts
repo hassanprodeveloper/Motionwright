@@ -1,11 +1,23 @@
+import { existsSync } from 'node:fs'
+import { join } from 'node:path'
 import { app, BrowserWindow } from 'electron'
-import { handlers } from './ipc/handlers'
+import { createRealClaudeService } from './claude/wire'
+import { createHandlers } from './ipc/handlers'
 import { registerIpc } from './ipc/register'
+import { createSettingsStore } from './settings/store'
 import { createMainWindow } from './window'
 
-void app.whenReady().then(() => {
-  registerIpc(handlers)
+app.setName('Motionwright')
+
+void app.whenReady().then(async () => {
+  const dockIcon = join(import.meta.dirname, '../../resources/icon.png')
+  if (process.platform === 'darwin' && existsSync(dockIcon)) app.dock?.setIcon(dockIcon)
+  const store = createSettingsStore(app.getPath('userData'))
+  await store.load()
+  const claude = createRealClaudeService(store)
+  registerIpc(createHandlers({ claude, store }))
   createMainWindow()
+  void claude.recheck() // health check at every launch (ADR 0004)
 
   app.on('activate', () => {
     if (BrowserWindow.getAllWindows().length === 0) createMainWindow()

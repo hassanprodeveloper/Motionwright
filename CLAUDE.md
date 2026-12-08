@@ -1,4 +1,4 @@
-# motion-graphic-videos-app
+# Motionwright
 
 Desktop app: Electron + React 19 + TypeScript (electron-vite), UI via Astryx design system, Zod everywhere. Spec-Driven Development.
 

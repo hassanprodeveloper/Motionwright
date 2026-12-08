@@ -9,7 +9,7 @@ Format: Context, Decision, Consequences, with a status line.
 | 0001 | [Code first, model second](0001-code-first-model-second.md)                                  | Accepted                    |
 | 0002 | [Local-first data](0002-local-first-data.md)                                                 | Accepted                    |
 | 0003 | [Modular capabilities and adapters](0003-modular-capabilities-and-adapters.md)               | Accepted                    |
-| 0004 | [Drive the user's own Claude CLI](0004-drive-the-users-own-claude-cli.md)                    | Accepted, needs legal check |
+| 0004 | [Drive the user's own Claude CLI](0004-drive-the-users-own-claude-cli.md)                    | Accepted (owner decision, see note) |
 | 0005 | [Licensing policy](0005-licensing-policy.md)                                                 | Accepted                    |
 | 0006 | [Platforms and hardware](0006-platforms-and-hardware.md)                                     | Accepted                    |
 | 0007 | [Preset voices only; cloning deferred](0007-preset-voices-no-cloning-in-v1.md)               | Accepted                    |

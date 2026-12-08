@@ -8,7 +8,7 @@ Status: draft for review · Applies to: v1
 
 **Motionwright**:
 The name of the app. One word, capital M, lower-case w. A "wright" is a maker, as in playwright, so the name reads as "maker of motion". Use it in the UI, docs and marketing. Never "Motion Wright" or "MotionWright".
-_Avoid_: motion-graphic-videos-app (the working name, kept only for the repository and package until they are renamed)
+_Avoid_: motion-graphic-videos-app (the old working name)
 
 ## Creating things
 
