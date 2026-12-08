@@ -7,6 +7,7 @@ import { Stack } from '@astryxdesign/core/Stack'
 import { Text } from '@astryxdesign/core/Text'
 import type { ClaudeStatus } from '@shared/claude'
 import { ChatPage } from './ChatPage'
+import { GalleryPage } from './GalleryPage'
 import { HomePage } from './HomePage'
 import { SetupPage } from './SetupPage'
 import { BrandMark } from './BrandMark'
@@ -79,6 +80,8 @@ export function Shell({
           />
         ) : page === 'home' ? (
           <HomePage onOpen={onOpen} />
+        ) : page === 'gallery' ? (
+          <GalleryPage onOpenChat={onOpen} />
         ) : page === 'setup' ? (
           <SetupPage />
         ) : (
