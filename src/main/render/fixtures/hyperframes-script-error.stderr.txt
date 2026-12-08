@@ -1,0 +1,11 @@
+  scriptThrew: true
+}
+[WARN] Render completed capture with correctness warnings {"renderJobId":"fc336c07-3656-41b1-925f-35afa63d1c97","strictness":"best-effort","warningCodes":["sub_timeline_script_failure"],"warningReasons":[],"warningStages":[],"warningOwners":[]}
+[INFO] [Render] Failure summary {"renderJobId":"fc336c07-3656-41b1-925f-35afa63d1c97","failedStage":"Starting frame capture","error":"Render blocked by 1 correctness warning:\n- sub_timeline_script_failure: A composition script threw before its timeline registered (still unregistered: main) (runtime-error:ReferenceError: nope is not defined [thrown at: hyperframes-composition://body:3:7]). Fix the
+
+✗  Render failed
+
+   Render blocked by 1 correctness warning:
+   - sub_timeline_script_failure: A composition script threw before its timeline registered (still unregistered: main) (runtime-error:ReferenceError: nope is not defined [thrown at: hyperframes-composition://body:3:7]). Fix the error; a composition animated by CSS or rAF r…
+   Try --docker for containerized rendering
+
