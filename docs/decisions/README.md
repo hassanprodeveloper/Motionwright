@@ -23,3 +23,4 @@ Format: Context, Decision, Consequences, with a status line.
 | 0015 | [ffmpeg runs as a separate, downloaded program](0015-ffmpeg-as-a-separate-downloaded-program.md)                | Accepted, amends 0005               |
 | 0016 | [A read-only `app-media://` protocol plays videos](0016-app-media-protocol-for-playback.md)                     | Accepted                            |
 | 0017 | [The speech runtime is a separate, downloaded program](0017-speech-runtime-as-a-separate-downloaded-program.md) | Accepted, amends 0005               |
+| 0018 | [Integrate open source before building](0018-integrate-open-source-before-building.md)                          | Accepted                            |
