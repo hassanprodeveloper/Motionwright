@@ -11,14 +11,16 @@ import { GalleryPage } from './GalleryPage'
 import { HomePage } from './HomePage'
 import { LibraryPage } from './LibraryPage'
 import { SetupPage } from './SetupPage'
+import { BrandPage } from './BrandPage'
 import { BrandMark } from './BrandMark'
 import { StatusIndicator } from './StatusIndicator'
 
-export type Page = 'home' | 'gallery' | 'library' | 'settings' | 'setup'
+export type Page = 'home' | 'gallery' | 'library' | 'brand' | 'settings' | 'setup'
 const pages: { id: Page; label: string }[] = [
   { id: 'home', label: 'Home' },
   { id: 'gallery', label: 'Gallery' },
   { id: 'library', label: 'Library' },
+  { id: 'brand', label: 'Brand kits' },
   { id: 'setup', label: 'Setup' },
   { id: 'settings', label: 'Settings' },
 ]
@@ -78,7 +80,7 @@ export function Shell({
           <ChatPage
             id={openId}
             onBack={() => onOpen(null)}
-            onNavigate={() => onNavigate('settings')}
+            onNavigate={() => onNavigate('brand')}
           />
         ) : page === 'home' ? (
           <HomePage onOpen={onOpen} />
@@ -86,6 +88,8 @@ export function Shell({
           <GalleryPage onOpenChat={onOpen} />
         ) : page === 'library' ? (
           <LibraryPage />
+        ) : page === 'brand' ? (
+          <BrandPage />
         ) : page === 'setup' ? (
           <SetupPage />
         ) : (
