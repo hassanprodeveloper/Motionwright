@@ -3,9 +3,7 @@ import { dirname } from 'node:path'
 import type { Renderer } from './port'
 
 export type FakeRenderStep =
-  | { progress: number; stage?: string }
-  | { fail: string }
-  | { hang: true }
+  { progress: number; stage?: string } | { fail: string } | { hang: true }
 
 /** Scripted renderer for tests and demos. On success it writes a small placeholder file to `outFile`. */
 export function createFakeRenderer(
