@@ -1,5 +1,5 @@
 {
-  "name": "motion-graphic-videos-app",
+  "name": "motionwright",
   "version": "0.1.0",
   "description": "Desktop app (Electron + React + TypeScript)",
   "private": true,

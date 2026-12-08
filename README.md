@@ -1,4 +1,4 @@
-# motion-graphic-videos-app
+# Motionwright
 
 Desktop app starter: Electron + React 19 + TypeScript (electron-vite), Astryx UI, Zod-typed IPC, Vitest. Built with Spec-Driven Development.
 
