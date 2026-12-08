@@ -64,3 +64,12 @@ Each entry: what was decided, why, and how to change it. Owner reviews and may o
 ## Slices 10-11 (specs written, open questions for owner)
 - 011: WebSearch availability on every plan and fit with Anthropic terms, privacy wording, and cost per search are open. Default: research on with notice and switch; degrade gracefully if WebSearch is unavailable.
 - 010: font-preview CSP/app-media, font licence wording, whether the agent sees the logo. Recommended defaults are in the spec.
+
+## Slice 8 outcome (needs owner confirmation)
+
+- Kokoro uses the int8 model (92 MB), not fp32. numpy is pinned to 2.2.6 (2.4 needs macOS 14). Modules are split: `speech-runtime`, `kokoro-voices`, `whisper-small-en` (optional, about 131 + 115 + 464 MB on darwin-x64). Runtime health timeout is 120 s (first import is slow).
+- Licence: GPL parts (phonemizer, espeakng-loader) live only in the separately downloaded runtime and run as a subprocess (ADR 0017). Legal review is still due in slice 18.
+- Mono to stereo upmix is -3 dB. Soundtrack length is max(music, narration + 1 s). Captions default on when a voice is set. Intermediate audio is removed only after the final render; `make_music` refuses to replace a soundtrack whose narration state is gone.
+- Picking a new library entry from the slide-over sends a chat message so the agent calls `update_settings`.
+- Gaps: preset voice preview samples not built; native import dialog unit-tested only; Windows and arm64 runtime runs not done (hashes and wheels verified by download only). Captions use transcript spelling when script word count differs.
+- Measured on Intel Mac: Kokoro about 1.5 s compute per audio second (cold), Whisper small.en about 4 s for 5 s of audio.

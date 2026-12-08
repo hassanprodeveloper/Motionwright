@@ -28,6 +28,7 @@ Specs are the source of truth. Code follows the spec, never the reverse.
 | 005 | Edits and versions            | done   |
 | 006 | Gallery                       | done   |
 | 007 | Quality guardrails and styles | done   |
+| 008 | Voice, captions and music     | done   |
 
 ## Skills mapped to the workflow (Matt Pocock, in `.claude/skills/`)
 

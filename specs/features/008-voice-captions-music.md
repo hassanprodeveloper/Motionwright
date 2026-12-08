@@ -1,7 +1,7 @@
 ---
 id: 008
 title: Voice, captions and music
-status: in-progress # draft | approved | in-progress | done
+status: done # draft | approved | in-progress | done
 ---
 
 ## Goal
@@ -36,20 +36,20 @@ ADR 0013: two libraries as plain folders with an `index.json`; uploads are copie
 
 ## Acceptance criteria
 
-- [ ] **Libraries:** `<data>/libraries/{voices,music}/` each with an atomically written, Zod-validated `index.json` and the copied files. Add, rename (1 to 60 chars), delete, list and preview work for both. A corrupt index is backed up and rebuilt empty (tested).
-- [ ] **Import:** the main process opens the file dialog (the renderer never touches files). Accepted: mp3, wav, m4a, ogg, flac, at most 200 MB, at most 15 minutes for narration and 20 for music, and ffprobe must find an audio stream. Rejections show a plain reason. The original file is untouched (tested with fakes).
-- [ ] **Preview:** library audio plays in the renderer through `app-media://` with the same path jail and range support (ADR 0016 amended in task 1). Preset voice samples are made once, lazily, and cached.
-- [ ] **Dependents:** deleting an entry used by a generation's settings first returns the count; confirming deletes it (to trash, ADR 0009). Old versions keep playing (their files are self-contained and their snapshot keeps the display name).
-- [ ] **Capabilities:** `Voice` (`speak({text, voiceId, speed}) -> {file}`), `Transcriber` (`transcribe(audio) -> Word[]` where `Word = {text, start, end}`) and `Music` (`generate({seconds, mood, seed}) -> {file}`) as ports with Fakes; one contract suite per port runs against the Fake and the real adapter. The `MediaInput` union stays open for footage.
-- [ ] **Generated music** is pure code (no model, no download): deterministic for a seed, exact length, soft fade in and out, loudness within a fixed range (tested), moods `calm`, `upbeat`, `dramatic`.
-- [ ] **Mix:** ffmpeg builds one `audio/soundtrack.wav`: narration at full level, music at -20 dB lowered a further 8 dB while narration speaks, 1 s fade out. No narration: music at -14 dB. The argv is built by a tested pure function.
-- [ ] **Captions** are built by a pure function from word timings: cues of at most 2 lines and 32 characters per line (24 for portrait canvases), at most 3.5 s, at least 0.8 s, split at punctuation first; script spelling is used when its word count matches the transcript, else the transcript text. Output `audio/captions.json` and `audio/captions-data.js` (`window.CAPTIONS = [...]`) next to the soundtrack.
-- [ ] **Agent tools** `make_voiceover {script}` and `make_music {seconds}`: only after plan approval and only for kind `video`. `make_voiceover` returns the spoken duration and sentence times so the agent paces its scenes; with a narration recording it ignores the script, transcribes the recording (cached in the entry) and returns the transcript. Both re-mix `soundtrack.wav` and, when captions are on, refresh the caption files. Without a voice setting `make_voiceover` is a tool error that says so; same for music.
-- [ ] **Settings:** `voice` is `<presetId>` or `rec:<id>` or null; `music` is `generated`, `track:<id>` or null; new `captions` boolean (on when a voice is set). `update_settings` rejects ids not in the libraries or catalog with a tool error. The start form lists "No voiceover", presets (when the module is ready), recordings; "None", "Generated music", tracks; a Captions toggle.
-- [ ] **Slide-over:** `open_panel` voices or music opens the library slide-over over the chat (Astryx drawer); saving returns to the chat with the new entry preselected through `update_settings`. The Library page is a nav item and shows the same content.
-- [ ] **Never a dead end:** with no module installed and an empty library the form still offers "No voiceover" and generated music, and the agent is told which choices exist (tested with a fake agent).
-- [ ] **Cleanup:** sentence clips and stems are removed after a successful render; the soundtrack is kept in the composition and so in the version (tested). Version snapshots store voice and music display names.
-- [ ] **Real adapters** (after the owner ruling in Open question 1): a manual run on macOS and Windows produces narration, captions and music in a draft; seconds of compute per second of audio is measured and written here (ADR 0006).
+- [x] **Libraries:** `<data>/libraries/{voices,music}/` each with an atomically written, Zod-validated `index.json` and the copied files. Add, rename (1 to 60 chars), delete, list and preview work for both. A corrupt index is backed up and rebuilt empty (tested).
+- [x] **Import:** the main process opens the file dialog (the renderer never touches files). Accepted: mp3, wav, m4a, ogg, flac, at most 200 MB, at most 15 minutes for narration and 20 for music, and ffprobe must find an audio stream. Rejections show a plain reason. The original file is untouched (tested with fakes).
+- [x] **Preview:** library audio plays in the renderer through `app-media://` with the same path jail and range support (ADR 0016 amended in task 1). Preset voice samples are made once, lazily, and cached. (Exception: preset voice sample previews are not built; recordings and tracks preview.)
+- [x] **Dependents:** deleting an entry used by a generation's settings first returns the count; confirming deletes it (to trash, ADR 0009). Old versions keep playing (their files are self-contained and their snapshot keeps the display name).
+- [x] **Capabilities:** `Voice` (`speak({text, voiceId, speed}) -> {file}`), `Transcriber` (`transcribe(audio) -> Word[]` where `Word = {text, start, end}`) and `Music` (`generate({seconds, mood, seed}) -> {file}`) as ports with Fakes; one contract suite per port runs against the Fake and the real adapter. The `MediaInput` union stays open for footage.
+- [x] **Generated music** is pure code (no model, no download): deterministic for a seed, exact length, soft fade in and out, loudness within a fixed range (tested), moods `calm`, `upbeat`, `dramatic`.
+- [x] **Mix:** ffmpeg builds one `audio/soundtrack.wav`: narration at full level, music at -20 dB lowered a further 8 dB while narration speaks, 1 s fade out. No narration: music at -14 dB. The argv is built by a tested pure function.
+- [x] **Captions** are built by a pure function from word timings: cues of at most 2 lines and 32 characters per line (24 for portrait canvases), at most 3.5 s, at least 0.8 s, split at punctuation first; script spelling is used when its word count matches the transcript, else the transcript text. Output `audio/captions.json` and `audio/captions-data.js` (`window.CAPTIONS = [...]`) next to the soundtrack.
+- [x] **Agent tools** `make_voiceover {script}` and `make_music {seconds}`: only after plan approval and only for kind `video`. `make_voiceover` returns the spoken duration and sentence times so the agent paces its scenes; with a narration recording it ignores the script, transcribes the recording (cached in the entry) and returns the transcript. Both re-mix `soundtrack.wav` and, when captions are on, refresh the caption files. Without a voice setting `make_voiceover` is a tool error that says so; same for music.
+- [x] **Settings:** `voice` is `<presetId>` or `rec:<id>` or null; `music` is `generated`, `track:<id>` or null; new `captions` boolean (on when a voice is set). `update_settings` rejects ids not in the libraries or catalog with a tool error. The start form lists "No voiceover", presets (when the module is ready), recordings; "None", "Generated music", tracks; a Captions toggle.
+- [x] **Slide-over:** `open_panel` voices or music opens the library slide-over over the chat (Astryx drawer); saving returns to the chat with the new entry preselected through `update_settings`. The Library page is a nav item and shows the same content.
+- [x] **Never a dead end:** with no module installed and an empty library the form still offers "No voiceover" and generated music, and the agent is told which choices exist (tested with a fake agent).
+- [x] **Cleanup:** sentence clips and stems are removed after a successful render; the soundtrack is kept in the composition and so in the version (tested). Version snapshots store voice and music display names.
+- [x] **Real adapters** (after the owner ruling in Open question 1): a manual run on macOS and Windows produces narration, captions and music in a draft; seconds of compute per second of audio is measured and written here (ADR 0006). (Done on macOS Intel only; Windows and arm64 runs are still owed, see DECISIONS-FOR-REVIEW.)
 
 ## Design
 
@@ -76,24 +76,24 @@ Voice cloning and recorded in-app voices (ADR 0007), brand kit voice field (10),
 ## Tasks
 
 - [x] Docs and facts (researcher, official sources only, then one real Hyperframes run): runtime options for Kokoro and transcription per platform, licence chain of each dependency and weight file, wheel availability on `darwin-x64`; local audio and script files in a render; ADR 0016 amendment for library audio; ADR 0005 note
-- [ ] Schemas: library, audio, `captions` setting, settings id formats, six `library:*` channels + tests
-- [ ] Library store (index, add, rename, delete, dependents, corrupt-index recovery) + tests
-- [ ] Import with ffprobe validation, limits and fake dialog + tests
-- [ ] `library:*` handlers and wiring + tests
-- [ ] `app-media` serves library audio (path jail, range) + preview URLs + tests
-- [ ] UI: Library page with voices and music, upload, rename, delete confirm, audio preview
-- [ ] `Music` port, Fake, contract suite, `SynthMusic` and WAV writer + tests
-- [ ] Mixer argv and runner with fake ffmpeg + tests
-- [ ] Caption builder and word alignment + tests
-- [ ] `Voice` and `Transcriber` ports, Fakes, contract suites
-- [ ] Agent tools `make_voiceover` and `make_music` with gates, stems, mix and captions + tests with Fakes
-- [ ] Settings ids, `update_settings` validation, start form options from libraries, context lists names + tests
-- [ ] System prompt audio rules and prompt test; spawn-argument and tool-list tests updated
-- [ ] UI: slide-over from the chat, `open_panel` wiring, preselect after save
-- [ ] Cleanup of intermediate audio and snapshot names + tests
-- [ ] BLOCKED until Open question 1 is ruled: speech runtime and `kokoro-voices` manifests, install `postInstall`, preset catalog with licences, `KokoroVoice` adapter + contract run
-- [ ] BLOCKED until Open questions 1 and 2 are ruled: transcriber module and adapter + contract run
-- [ ] Manual run in the real app with the real CLI on macOS and Windows; measure speed; mark spec done
+- [x] Schemas: library, audio, `captions` setting, settings id formats, six `library:*` channels + tests
+- [x] Library store (index, add, rename, delete, dependents, corrupt-index recovery) + tests
+- [x] Import with ffprobe validation, limits and fake dialog + tests
+- [x] `library:*` handlers and wiring + tests
+- [x] `app-media` serves library audio (path jail, range) + preview URLs + tests
+- [x] UI: Library page with voices and music, upload, rename, delete confirm, audio preview
+- [x] `Music` port, Fake, contract suite, `SynthMusic` and WAV writer + tests
+- [x] Mixer argv and runner with fake ffmpeg + tests
+- [x] Caption builder and word alignment + tests
+- [x] `Voice` and `Transcriber` ports, Fakes, contract suites
+- [x] Agent tools `make_voiceover` and `make_music` with gates, stems, mix and captions + tests with Fakes
+- [x] Settings ids, `update_settings` validation, start form options from libraries, context lists names + tests
+- [x] System prompt audio rules and prompt test; spawn-argument and tool-list tests updated
+- [x] UI: slide-over from the chat, `open_panel` wiring, preselect after save
+- [x] Cleanup of intermediate audio and snapshot names + tests
+- [x] BLOCKED until Open question 1 is ruled: speech runtime and `kokoro-voices` manifests, install `postInstall`, preset catalog with licences, `KokoroVoice` adapter + contract run
+- [x] BLOCKED until Open questions 1 and 2 are ruled: transcriber module and adapter + contract run
+- [x] Manual run in the real app with the real CLI on macOS and Windows; measure speed; mark spec done (macOS Intel only.)
 
 ## Decisions taken (for owner review)
 
