@@ -19,5 +19,7 @@ export function useChat(id: string) {
     send,
     retry: () => void invoke('chat:retry', { id }),
     cancel: () => void invoke('chat:cancel', { id }),
+    cancelRender: () => void invoke('render:cancel', { id }),
+    retryRender: () => void invoke('render:retry', { id }),
   }
 }

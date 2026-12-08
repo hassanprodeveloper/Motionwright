@@ -6,15 +6,28 @@ import type { MessageBlock, UserMessage } from '@shared/blocks'
 import { ChoicesBlock } from './ChoicesBlock'
 import { FormBlock } from './FormBlock'
 import { PlanBlock } from './PlanBlock'
+import { ProgressBlock } from './ProgressBlock'
+import { ResultBlock } from './ResultBlock'
 
 type Props = {
   block: MessageBlock
+  generationId: string
   send: (message: UserMessage) => void
   retry: () => void
+  cancelRender: () => void
+  retryRender: () => void
   onNavigate: (target: 'voices' | 'music' | 'brand-kit') => void
 }
 
-export function BlockView({ block, send, retry, onNavigate }: Props) {
+export function BlockView({
+  block,
+  generationId,
+  send,
+  retry,
+  cancelRender,
+  retryRender,
+  onNavigate,
+}: Props) {
   switch (block.type) {
     case 'text':
       return (
@@ -42,6 +55,18 @@ export function BlockView({ block, send, retry, onNavigate }: Props) {
           block={block}
           onDecide={(decision, note) =>
             send({ kind: 'plan-decision', planId: block.id, decision, note })
+          }
+        />
+      )
+    case 'progress':
+      return <ProgressBlock block={block} onCancel={cancelRender} onRetry={retryRender} />
+    case 'result':
+      return (
+        <ResultBlock
+          block={block}
+          generationId={generationId}
+          onDecide={(decision, note) =>
+            send({ kind: 'result-decision', resultId: block.id, decision, note })
           }
         />
       )

@@ -47,8 +47,11 @@ export function ChatPage({ id, onBack, onNavigate }: Props) {
           <BlockView
             key={b.id}
             block={b}
+            generationId={id}
             send={(m) => void chat.send(m)}
             retry={chat.retry}
+            cancelRender={chat.cancelRender}
+            retryRender={chat.retryRender}
             onNavigate={onNavigate}
           />
         ))}
