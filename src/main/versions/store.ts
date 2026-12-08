@@ -1,4 +1,4 @@
-import { cp, mkdir, readFile, rename, rm, writeFile } from 'node:fs/promises'
+import { cp, mkdir, readFile, readdir, rename, rm, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import type { GenerationSettings } from '@shared/generation'
 import { Version } from '@shared/version'
@@ -10,18 +10,26 @@ export type VersionStore = {
   cleanTemp: (generationId: string, jobId: string) => Promise<void>
   /** Removes every leftover temporary render, for example after the app closed mid-render. */
   cleanAllTemp: (generationId: string) => Promise<void>
+  /** Every version, newest first. */
+  list: (generationId: string) => Promise<Version[]>
+  /** The current version is always the highest number. */
   current: (generationId: string) => Promise<Version | undefined>
-  /** Creates v1 as a draft, or replaces the draft in place. A finished version is never overwritten. */
+  get: (generationId: string, versionId: string) => Promise<Version | undefined>
+  /**
+   * Creates v1 as a draft, creates v(N+1) when the current version is final, or replaces a draft in place.
+   * A finished version is never overwritten.
+   */
   saveDraft: (input: {
     generationId: string
     rendered: string
     settings: GenerationSettings
     brief: string
+    request?: string
   }) => Promise<Version>
   saveFinal: (input: { generationId: string; rendered: string }) => Promise<Version>
 }
 
-const FIRST = { id: 'v1', number: 1 } as const
+const oneLine = (text: string): string => text.replace(/\s+/g, ' ').trim().slice(0, 200)
 
 /** Version folders (ADR 0010): `<generation>/versions/vN/{draft.mp4, output.mp4, composition/, settings.json, brief.md, version.json}`. */
 export function createVersionStore(folder: (generationId: string) => string): VersionStore {
@@ -30,15 +38,21 @@ export function createVersionStore(folder: (generationId: string) => string): Ve
   const writeRecord = (g: string, v: Version): Promise<void> =>
     writeFile(join(dir(g, v.id), 'version.json'), JSON.stringify(Version.parse(v), null, 2))
 
-  const current = async (g: string): Promise<Version | undefined> => {
+  const get = async (g: string, v: string): Promise<Version | undefined> => {
     try {
-      return Version.parse(
-        JSON.parse(await readFile(join(dir(g, FIRST.id), 'version.json'), 'utf8')),
-      )
+      return Version.parse(JSON.parse(await readFile(join(dir(g, v), 'version.json'), 'utf8')))
     } catch {
       return undefined
     }
   }
+  const list = async (g: string): Promise<Version[]> => {
+    const names = await readdir(join(folder(g), 'versions')).catch(() => [] as string[])
+    const found = await Promise.all(
+      names.filter((n) => /^v[1-9]\d*$/.test(n)).map((n) => get(g, n)),
+    )
+    return found.filter((v): v is Version => v !== undefined).sort((a, b) => b.number - a.number)
+  }
+  const current = async (g: string): Promise<Version | undefined> => (await list(g))[0]
   const place = async (from: string, to: string): Promise<void> => {
     await rm(to, { force: true })
     await rename(from, to)
@@ -49,23 +63,29 @@ export function createVersionStore(folder: (generationId: string) => string): Ve
     tempDir: (g, job) => join(folder(g), '.render', job),
     cleanTemp: (g, job) => rm(join(folder(g), '.render', job), { recursive: true, force: true }),
     cleanAllTemp: (g) => rm(join(folder(g), '.render'), { recursive: true, force: true }),
+    list,
     current,
-    saveDraft: async ({ generationId: g, rendered, settings, brief }) => {
-      const existing = await current(g)
-      if (existing?.stage === 'final')
-        throw new Error('This version is already final; changing it creates a new version.')
-      const target = dir(g, FIRST.id)
+    get,
+    saveDraft: async ({ generationId: g, rendered, settings, brief, request }) => {
+      const latest = await current(g)
+      const existing = latest?.stage === 'draft' ? latest : undefined
+      const number = existing?.number ?? (latest ? latest.number + 1 : 1)
+      const id = `v${number}`
+      const target = dir(g, id)
       await mkdir(target, { recursive: true })
       await place(rendered, join(target, 'draft.mp4'))
       await rm(join(target, 'composition'), { recursive: true, force: true })
       await cp(join(folder(g), 'composition'), join(target, 'composition'), { recursive: true })
       await writeFile(join(target, 'settings.json'), JSON.stringify(settings, null, 2))
       await writeFile(join(target, 'brief.md'), brief)
+      const note = request ? oneLine(request) : existing?.request
       const version: Version = {
-        ...FIRST,
+        id,
+        number,
         stage: 'draft',
         createdAt: existing?.createdAt ?? new Date().toISOString(),
-        draftFile: rel(FIRST.id, 'draft.mp4'),
+        draftFile: rel(id, 'draft.mp4'),
+        ...(note ? { request: note } : {}),
       }
       await writeRecord(g, version)
       return version
