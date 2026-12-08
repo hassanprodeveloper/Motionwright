@@ -81,7 +81,10 @@ export const MessageBlock = z.discriminatedUnion('type', [
     width: z.number().int().positive(),
     height: z.number().int().positive(),
     decision: z.enum(['approved', 'changes-requested']).optional(),
+    /** True when a roll back removed this version (ADR 0010). */
+    removed: z.boolean().optional(),
   }),
+  z.object({ type: z.literal('version-note'), id, text: z.string() }),
   z.object({ type: z.literal('error'), id, message: z.string(), canRetry: z.boolean() }),
 ])
 export type MessageBlock = z.infer<typeof MessageBlock>
