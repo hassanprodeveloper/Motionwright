@@ -1,27 +1,30 @@
-import { useEffect, useState } from 'react'
-import { Button } from '@astryxdesign/core/Button'
-import { invoke } from './lib/ipc'
-
-type Info = Awaited<ReturnType<typeof getInfo>>
-const getInfo = () => invoke('app:getInfo')
+import { useState } from 'react'
+import { ReadinessScreen } from './components/ReadinessScreen'
+import { Shell } from './components/Shell'
+import type { Page } from './components/Shell'
+import { useClaudeStatus } from './lib/use-claude-status'
 
 export function App() {
-  const [info, setInfo] = useState<Info | null>(null)
-  const [reply, setReply] = useState<string>('')
+  const { status, isBusy, recheck, signIn } = useClaudeStatus()
+  const [page, setPage] = useState<Page>('home')
+  const [showShell, setShowShell] = useState(false)
 
-  useEffect(() => {
-    void getInfo().then(setInfo)
-  }, [])
-
-  return (
-    <main style={{ padding: 24 }}>
-      <h1>{info ? `${info.name} v${info.version}` : 'Loading…'}</h1>
-      <p>Platform: {info?.platform ?? '…'}</p>
-      <Button
-        label="Ping main process"
-        onClick={() => void invoke('app:ping', { message: 'hello' }).then((r) => setReply(r.reply))}
+  if (!showShell)
+    return (
+      <ReadinessScreen
+        status={status}
+        isBusy={isBusy}
+        onRecheck={() => void recheck()}
+        onSignIn={() => void signIn()}
+        onContinue={() => setShowShell(true)}
       />
-      {reply && <p>{reply}</p>}
-    </main>
+    )
+  return (
+    <Shell
+      page={page}
+      onNavigate={setPage}
+      status={status}
+      onOpenStatus={() => setShowShell(false)}
+    />
   )
 }
