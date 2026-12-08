@@ -1,5 +1,6 @@
 import { z } from 'zod'
 import { ClaudeStatus } from '../claude'
+import { MachineInfo, ModuleView } from '../modules'
 import { Settings } from '../settings'
 
 /**
@@ -20,11 +21,18 @@ export const ipcContract = {
   'claude:recheck': { input: z.void(), output: ClaudeStatus },
   'claude:login': { input: z.void(), output: ClaudeStatus },
   'settings:get': { input: z.void(), output: Settings },
+  'machine:info': { input: z.void(), output: MachineInfo },
+  'modules:list': { input: z.void(), output: z.array(ModuleView) },
+  'modules:install': { input: z.object({ id: z.string() }), output: ModuleView },
+  'modules:cancel': { input: z.object({ id: z.string() }), output: z.void() },
+  'modules:repair': { input: z.object({ id: z.string() }), output: ModuleView },
+  'modules:recheckAll': { input: z.void(), output: z.array(ModuleView) },
 } as const
 
 /** Events pushed from main to the renderer. Naming: `<domain>:<event>`. */
 export const ipcEvents = {
   'claude:statusChanged': ClaudeStatus,
+  'modules:changed': ModuleView,
 } as const
 
 export type IpcEvent = keyof typeof ipcEvents

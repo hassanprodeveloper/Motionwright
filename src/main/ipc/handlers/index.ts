@@ -1,13 +1,22 @@
+import type { MachineInfo } from '@shared/modules'
 import type { ClaudeService } from '../../claude/service'
+import type { ModuleService } from '../../modules/service'
 import type { SettingsStore } from '../../settings/store'
 import type { IpcHandlers } from '../register'
 import { appHandlers } from './app'
 import { claudeHandlers } from './claude'
+import { moduleHandlers } from './modules'
 
-type Services = { claude: ClaudeService; store: SettingsStore }
+type Services = {
+  claude: ClaudeService
+  store: SettingsStore
+  modules: ModuleService
+  machine: () => Promise<MachineInfo>
+}
 
 /** Compose per-domain handler groups here. TypeScript errors if a contract channel is missing. */
-export const createHandlers = ({ claude, store }: Services): IpcHandlers => ({
+export const createHandlers = ({ claude, store, modules, machine }: Services): IpcHandlers => ({
   ...appHandlers,
   ...claudeHandlers(claude, store),
+  ...moduleHandlers(modules, machine),
 })

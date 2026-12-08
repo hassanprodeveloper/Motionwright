@@ -22,3 +22,22 @@ describe('claude and settings channels', () => {
     expect(Object.keys(ipcEvents)).toContain('claude:statusChanged')
   })
 })
+
+describe('module channels', () => {
+  it('declares setup channels and the change event', () => {
+    for (const c of [
+      'machine:info',
+      'modules:list',
+      'modules:install',
+      'modules:cancel',
+      'modules:repair',
+      'modules:recheckAll',
+    ])
+      expect(Object.keys(ipcContract)).toContain(c)
+    expect(Object.keys(ipcEvents)).toContain('modules:changed')
+  })
+
+  it('requires an id to install', () => {
+    expect(ipcContract['modules:install'].input.safeParse({}).success).toBe(false)
+  })
+})

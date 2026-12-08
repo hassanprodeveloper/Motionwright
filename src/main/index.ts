@@ -2,6 +2,7 @@ import { app, BrowserWindow } from 'electron'
 import { createRealClaudeService } from './claude/wire'
 import { createHandlers } from './ipc/handlers'
 import { registerIpc } from './ipc/register'
+import { createRealModules } from './modules/wire'
 import { createSettingsStore } from './settings/store'
 import { createMainWindow } from './window'
 
@@ -9,8 +10,10 @@ void app.whenReady().then(async () => {
   const store = createSettingsStore(app.getPath('userData'))
   await store.load()
   const claude = createRealClaudeService(store)
-  registerIpc(createHandlers({ claude, store }))
+  const { modules, machine } = createRealModules()
+  registerIpc(createHandlers({ claude, store, modules, machine }))
   createMainWindow()
+  void modules.recheckAll()
   void claude.recheck() // health check at every launch (ADR 0004)
 
   app.on('activate', () => {
