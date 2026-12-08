@@ -22,13 +22,18 @@ export function ClearHistoryDialog({ ask, onClose }: Props) {
   const [isBusy, setBusy] = useState(false)
   const [error, setError] = useState('')
 
+  const close = () => {
+    setError('')
+    onClose()
+  }
+
   const confirm = async () => {
     if (!ask) return
     setBusy(true)
     setError('')
     try {
       await ask.run()
-      onClose()
+      close()
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Could not finish. Try again.')
     } finally {
@@ -37,14 +42,14 @@ export function ClearHistoryDialog({ ask, onClose }: Props) {
   }
 
   return (
-    <Dialog isOpen={ask !== null} onOpenChange={(open) => !open && onClose()}>
+    <Dialog isOpen={ask !== null} onOpenChange={(open) => !open && close()}>
       <Stack gap={4}>
         <Heading level={2}>{ask?.title}</Heading>
         <Text weight="semibold">{ask?.summary}</Text>
         <Text>{ask?.note}</Text>
         {error && <Text type="supporting">{error}</Text>}
         <Stack direction="horizontal" gap={2}>
-          <Button label="Cancel" variant="ghost" onClick={onClose} />
+          <Button label="Cancel" variant="ghost" onClick={close} />
           <Button
             label={ask?.confirmLabel ?? 'Confirm'}
             variant="destructive"

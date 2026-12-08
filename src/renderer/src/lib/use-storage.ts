@@ -29,9 +29,11 @@ export function useStorage() {
   }, [])
 
   const then = async <T>(work: Promise<T>): Promise<T> => {
-    const result = await work
-    await reload()
-    return result
+    try {
+      return await work
+    } finally {
+      await reload() // also after a failure: part of the work may have happened
+    }
   }
 
   return {

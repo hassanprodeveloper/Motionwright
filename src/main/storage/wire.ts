@@ -41,7 +41,9 @@ export function createRealStorage(deps: {
     versions: deps.versions,
     isBusy: deps.chat.isBusy,
     markRemoved: async (id, versionIds, removed) => {
-      for (const b of await deps.generations.readChat(id))
+      // Best effort: a generation that never had a chat has nothing to mark, and the files are already gone.
+      const blocks = await deps.generations.readChat(id).catch(() => [])
+      for (const b of blocks)
         if (b.type === 'result' && versionIds.includes(b.versionId))
           await deps.generations.appendChat(id, { op: 'patch', id: b.id, patch: { removed } })
     },
