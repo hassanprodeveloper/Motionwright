@@ -1,0 +1,84 @@
+import { randomUUID } from 'node:crypto'
+import { z } from 'zod'
+import { agentTools } from '@shared/agent-tools'
+import type { ToolHost, ToolResult } from '../agent/port'
+import { writeCompositionFiles } from '../agent/write-files'
+import { runRender } from './run'
+import type { BuildDeps } from './run'
+
+/** How many times a failed render is handed back to the agent in the same turn before the user sees an error. */
+export const MAX_FIXES = 2
+
+type Deps = BuildDeps & {
+  id: string
+  isPlanApproved: () => Promise<boolean>
+  /** Called when the fix attempts ran out and an error block was shown. */
+  onGaveUp: (stage: 'draft') => void
+}
+
+const ok = (message: string): ToolResult => ({ ok: true, message })
+const fail = (error: string): ToolResult => ({ ok: false, error })
+
+/**
+ * The agent's build tools for one turn: write_files and render (the draft). A failed render goes back to
+ * the agent as the tool result so it can fix the composition in the same turn, up to MAX_FIXES times.
+ */
+export function createBuildSession(deps: Deps): Pick<ToolHost, 'call'> {
+  const { id } = deps
+  let failures = 0
+
+  async function gate(): Promise<ToolResult | undefined> {
+    if ((await deps.generations.get(id))?.kind !== 'video')
+      return fail('Only videos can be built in this version.')
+    if (!(await deps.isPlanApproved()))
+      return fail(
+        'The plan is not approved yet. Show the plan and wait for the user to approve it.',
+      )
+    if ((await deps.versions.current(id))?.stage === 'final')
+      return fail('The final video is already made. Changing it is not available yet.')
+    return undefined
+  }
+
+  async function draft(): Promise<ToolResult> {
+    const out = await runRender(deps, id, 'draft')
+    if (out.state === 'done')
+      return ok(
+        'The draft is rendered and shown to the user. Stop now: tell the user in one short line to watch it and approve it or ask for changes. Do not render again.',
+      )
+    if (out.state === 'cancelled')
+      return fail('The user cancelled the render. Stop and wait for the user.')
+    failures += 1
+    if (failures <= MAX_FIXES) {
+      await deps.patch(id, out.blockId, {
+        state: 'retrying',
+        label: `Fixing and retrying (${failures} of ${MAX_FIXES})`,
+      })
+      return fail(
+        `The render failed:\n${out.error}\nFix the composition with write_files, then call render again.`,
+      )
+    }
+    await deps.patch(id, out.blockId, { state: 'failed', label: undefined })
+    await deps.add(id, {
+      type: 'error',
+      id: randomUUID(),
+      message: `The video could not be rendered: ${out.error}`,
+      canRetry: true,
+    })
+    deps.onGaveUp('draft')
+    return fail(
+      'The render failed again. The user has been shown the error. Stop now and do not call render again.',
+    )
+  }
+
+  return {
+    call: async (name, raw) => {
+      const blocked = await gate()
+      if (blocked) return blocked
+      if (name === 'render') return draft()
+      const parsed = agentTools.write_files.safeParse(raw)
+      if (!parsed.success) return fail(z.prettifyError(parsed.error))
+      const r = await writeCompositionFiles(deps.versions.compositionDir(id), parsed.data.files)
+      return r.ok ? ok(`Wrote ${r.written.join(', ')}.`) : fail(r.error)
+    },
+  }
+}

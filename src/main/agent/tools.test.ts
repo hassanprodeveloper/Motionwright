@@ -81,6 +81,21 @@ describe('tool host', () => {
     expect(await store.readFeedback(id)).toEqual(['Too fast'])
   })
 
+  it('routes write_files and render to the build session, and refuses without one', async () => {
+    expect(await host.call('render', {})).toMatchObject({ ok: false })
+    const calls: string[] = []
+    const built = createToolHost({
+      generationId: id,
+      store,
+      emit: async () => undefined,
+      build: { call: async (n) => (calls.push(n), { ok: true as const, message: 'built' }) },
+    })
+    expect(await built.call('render', {})).toEqual({ ok: true, message: 'built' })
+    await built.call('write_files', { files: [{ path: 'index.html', content: 'x' }] })
+    expect(calls).toEqual(['render', 'write_files'])
+    expect((await built.call('write_files', { files: [] })).ok).toBe(false)
+  })
+
   it('rejects invalid input and unknown tools, including shell-like names', async () => {
     expect((await host.call('show_choices', { prompt: 'x', options: [] })).ok).toBe(false)
     for (const name of ['bash', 'run_command', 'write_file', 'nope'])

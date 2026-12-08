@@ -10,6 +10,8 @@ type Deps = {
   generationId: string
   store: GenerationStore
   emit: (block: MessageBlock) => Promise<void>
+  /** Handles write_files and render (slice 4). Without it the build tools say they are unavailable. */
+  build?: Pick<ToolHost, 'call'>
 }
 
 const LOCKED = ['kind', 'destination']
@@ -18,7 +20,7 @@ const fail = (error: string): ToolResult => ({ ok: false, error })
 const isToolName = (n: string): n is ToolName => Object.hasOwn(agentTools, n)
 
 /** Executes the agent's tools. Locked fields are enforced here, in the tool layer (ADR 0010, 0011). */
-export function createToolHost({ generationId: id, store, emit }: Deps): ToolHost {
+export function createToolHost({ generationId: id, store, emit, build }: Deps): ToolHost {
   const newId = (): string => randomUUID()
   return {
     call: async (name, raw): Promise<ToolResult> => {
@@ -85,7 +87,7 @@ export function createToolHost({ generationId: id, store, emit }: Deps): ToolHos
           return ok('Feedback recorded.')
         case 'write_files':
         case 'render':
-          return fail('Building is not available yet.')
+          return build ? build.call(name, raw) : fail('Building is not available yet.')
       }
     },
   }
