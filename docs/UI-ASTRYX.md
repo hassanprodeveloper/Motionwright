@@ -9,6 +9,8 @@ CLI (use instead of guessing APIs): `pnpm exec astryx <cmd>`
 
 Setup already done: `globals.css` imports reset + astryx CSS; `<Theme>` wraps the app in `main.tsx`.
 
+Brand theme: `src/themes/motionwright/motionwrightTheme.ts` (extends neutral; Ember accent, Paper/Ink neutrals). After editing run `pnpm exec astryx theme build src/themes/motionwright/motionwrightTheme.ts`; the built `motionwright.*` files are committed. `astryx theme add` writes `src/astryx-themes.ts`; move it to `src/renderer/src/` and rewrite `./themes/` to `../../themes/`.
+
 Rules:
 
 - Import per component: `import { Button } from '@astryxdesign/core/Button'`.
