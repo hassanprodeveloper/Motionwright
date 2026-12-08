@@ -1,8 +1,25 @@
+import { MAX_PDF_PAGES, MAX_SLIDES } from '@shared/canvas'
 import type { Canvas } from '@shared/canvas'
 import type { Generation, GenerationSettings } from '@shared/generation'
 import type { Version } from '@shared/version'
 
 const CAP = 6000
+
+const UNIT = { slider: 'slide', pdf: 'page' } as const
+
+/** The canvas, per slide or per page for multi-file kinds (spec 009). */
+function canvasLine(kind: Generation['kind'], c: Canvas): string {
+  const per = kind === 'slider' || kind === 'pdf' ? ` per ${UNIT[kind]}` : ''
+  return `Canvas: ${c.width}x${c.height}${per}`
+}
+
+/** What the output is and the most files it may have, for kinds that are not video. */
+function limitLine(kind: Generation['kind']): string[] {
+  if (kind === 'image') return ['Output: one PNG at the canvas size']
+  if (kind === 'slider') return [`Limit: at most ${MAX_SLIDES} slides`]
+  if (kind === 'pdf') return [`Limit: at most ${MAX_PDF_PAGES} pages`]
+  return []
+}
 
 type Input = {
   generation: Pick<Generation, 'title' | 'kind' | 'destination'>
@@ -30,7 +47,8 @@ export function buildContext(input: Input): string {
     `Generation: ${generation.title}`,
     `Kind: ${settings.kind} (locked)`,
     `Destination: ${settings.destination} (locked)`,
-    ...(canvas ? [`Canvas: ${canvas.width}x${canvas.height}`] : []),
+    ...(canvas ? [canvasLine(generation.kind, canvas)] : []),
+    ...limitLine(generation.kind),
     ...(versions.length
       ? [
           'Versions (newest first; edits always continue from the current one):',

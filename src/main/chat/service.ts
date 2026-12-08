@@ -26,7 +26,8 @@ export function createChatService({
   const running = new Map<string, AbortController>()
   const opening = new Map<string, Promise<MessageBlock[]>>()
   const openOnce = async (id: string) => {
-    if ((await history(id)).length === 0) await add(id, startForm(await choices()))
+    if ((await history(id)).length === 0)
+      await add(id, startForm(await choices(), (await store.get(id))?.kind))
     await builder.interrupt(id, await history(id))
     return history(id)
   }

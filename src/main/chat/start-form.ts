@@ -1,5 +1,5 @@
-import type { MessageBlock } from '@shared/blocks'
-import type { GenerationSettings } from '@shared/generation'
+import type { FormField, MessageBlock } from '@shared/blocks'
+import type { GenerationSettings, Kind } from '@shared/generation'
 import { listStyles } from '../knowledge'
 import {
   emptyChoices,
@@ -13,7 +13,10 @@ import type { AudioChoices } from '../library/choices'
 export const START_FORM_ID = 'start-form'
 
 /** The first message of every chat: drawn by the app, so it costs no tokens (ADR 0011). */
-export const startForm = (choices: AudioChoices = emptyChoices): MessageBlock => ({
+export const startForm = (
+  choices: AudioChoices = emptyChoices,
+  kind: Kind = 'video',
+): MessageBlock => ({
   type: 'form',
   id: START_FORM_ID,
   title: 'What are we making?',
@@ -40,11 +43,16 @@ export const startForm = (choices: AudioChoices = emptyChoices): MessageBlock =>
         })),
       ],
     },
-    { kind: 'select', name: 'voice', label: 'Voice', options: voiceOptions(choices) },
-    { kind: 'select', name: 'music', label: 'Music', options: musicOptions(choices) },
-    { kind: 'toggle', name: 'captions', label: 'Captions', defaultOn: true },
+    ...(kind === 'video' ? soundFields(choices) : []),
   ],
 })
+
+/** Voice, music and captions are for videos only (spec 009). */
+const soundFields = (choices: AudioChoices): FormField[] => [
+  { kind: 'select', name: 'voice', label: 'Voice', options: voiceOptions(choices) },
+  { kind: 'select', name: 'music', label: 'Music', options: musicOptions(choices) },
+  { kind: 'toggle', name: 'captions', label: 'Captions', defaultOn: true },
+]
 
 type Values = Record<string, string | boolean>
 const text = (v: Values, k: string): string => (typeof v[k] === 'string' ? v[k] : '')
