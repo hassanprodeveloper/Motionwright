@@ -111,7 +111,7 @@ posix('ClaudeSearcher with a fake claude', () => {
     expect(await s.search('abc', new AbortController().signal)).toMatchObject({ ok: false })
   })
   it('times out and kills a search that never answers', async () => {
-    const bin = await fakeClaude('slow', 'cat >/dev/null\nsleep 30')
+    const bin = await fakeClaude('slow', 'cat >/dev/null\nexec sleep 30')
     const out = await searcherFor(bin, 200).search('abc', new AbortController().signal)
     expect(out).toMatchObject({ ok: false })
   })
@@ -133,7 +133,7 @@ if (process.platform !== 'win32') {
     }),
     hanging: () => ({
       search: async (q, s) => {
-        const bin = await fakeClaude('c-hang', 'cat >/dev/null\nsleep 30')
+        const bin = await fakeClaude('c-hang', 'cat >/dev/null\nexec sleep 30')
         return searcherFor(bin).search(q, s)
       },
     }),
