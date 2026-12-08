@@ -13,29 +13,59 @@ _Avoid_: motion-graphic-videos-app (the working name, kept only for the reposito
 ## Creating things
 
 **Generation**:
-One chat-driven build. The user and the AI agree on what to make, the app builds it, and the result is kept. A generation has a conversation and one or more output files.
+One chat that makes exactly one output. The user and the AI agree on what to make, the app builds it, and the user can ask for changes. The UI may call it a "session". A generation has a locked kind and destination, a conversation, and a list of versions. See ADR 0010.
 _Avoid_: job, run, project, task
 
+**Kind**:
+What a generation makes: Video, Image (including a single poster), Slider (carousel) or PDF post. Chosen in the start dialog and locked for the life of the generation.
+_Avoid_: type, format, mode
+
+**Version**:
+One saved state of a generation's output (v1, v2, ...), with its files, composition source and the settings used. Every build or edit that changes the output creates one. The newest is the **current version**.
+_Avoid_: revision, draft, snapshot
+
+**Roll back**:
+Make an older version current and delete all newer versions (they go to the trash for the normal undo period).
+_Avoid_: revert, undo, restore (restore is for the trash)
+
 **Output**:
-A file produced by a generation. Types in v1: Video, Image (including a single poster), Slider (carousel), PDF post.
+A file produced by a generation. Each version has its own output files.
 _Avoid_: asset (reserved for files the user supplies), artifact
 
 **Asset**:
-A file the user supplies, such as a logo, a font, an image or a music file. Assets belong to a brand kit or to a single generation.
+A file the user supplies, such as a logo, a font, an image or a music file. Assets belong to a brand kit, a library or a single generation.
 _Avoid_: output, resource, media
 
 **Style**:
 A named visual and motion approach that the AI follows, such as kinetic typography or paper collage. A style is a knowledge module (see Module), not a file the user edits.
 _Avoid_: theme, template, skin
 
+**Design Brief**:
+Portable text describing a generation's look (colors, fonts, style, layout, pacing, audio choices) that the user can copy and use to start another generation, or attach to a collection. It is not a template system. See ADR 0014.
+_Avoid_: template, preset, theme
+
+## Chat
+
+**Message Block**:
+One typed element of the chat: text, form, choices, navigation button, research result, plan, progress, result, error or version note. Forms and buttons are drawn by the app, not written by the AI.
+_Avoid_: widget, card, component
+
+**App Tool**:
+An action the app offers the agent: show a form, open a settings panel, update settings, write composition files, render, show a result, search the web. The agent can do nothing outside its app tools and its generation folder. See ADR 0011.
+_Avoid_: plugin, command, function
+
+**Research**:
+Web search the agent does to help refine an idea. On by default, always visible in the chat with its sources, and can be turned off. See ADR 0012.
+_Avoid_: browsing, scraping
+
 ## Gallery and organization
 
 **Gallery**:
-The single page that shows every output the user has generated, including outputs inside collections and one-off outputs with no brand kit or collection. It is also the generation history. Users can preview, filter, rename, re-open, export and delete from it.
-_Avoid_: history page, library, feed
+The single page that shows every generation's current version, including generations inside collections and one-offs. It is also the generation history: opening an item shows its older versions, which can be played or rolled back to. Users can preview, filter, rename, re-open, export and delete from it.
+_Avoid_: history page, library (reserved for voices and music), feed
 
 **Collection**:
-A group of generations that share a brand kit and a destination preset, such as a YouTube playlist, a Shorts series or a set of Reels. Its outputs also appear in the Gallery. The UI may label a collection by its kind (for example "Playlist" for YouTube), but the concept is one.
+A group of generations that share a brand kit and a destination preset, and can hold a design brief. Examples: a YouTube playlist, a Shorts series, a set of Reels. Its items also appear in the Gallery. The UI may label a collection by its kind (for example "Playlist" for YouTube), but the concept is one.
 _Avoid_: playlist, folder, series, project
 
 **One-off**:
@@ -45,25 +75,39 @@ _Avoid_: quick generation, standalone
 ## Brand
 
 **Brand Kit**:
-A reusable identity: colors, fonts, logo, style choice and a preset voice. A user can have many. It can be created by hand or with AI help. A collection or a generation can use one.
+A reusable identity: colors, fonts, logo, style choice and a voice. A user can have many. It can be created by hand or with AI help. A collection or a generation can use one. If a generation has none, the agent asks for the basics in a short form.
 _Avoid_: theme, brand profile, brand guide
 
+## Audio
+
+**Voice Library**:
+The user's list of voices: preset voices that come with the voice module, and narration recordings the user uploads. Entries can be added, renamed and deleted. See ADR 0013.
+_Avoid_: voice bank, sound library
+
 **Voice**:
-A preset narration voice chosen from the built-in catalog. A brand kit stores one voice and its speed, and every video made with that kit uses it. Voice cloning is not part of v1.
+A preset narration voice from the voice library. A brand kit or a generation stores a voice and its speed. Voice cloning is not part of v1.
 _Avoid_: voiceover (the audio the voice produces), speaker, avatar
 
+**Narration Recording**:
+A finished narration file the user uploads. It is used as-is as the voiceover for a generation and is never used to speak new text.
+_Avoid_: uploaded voice, custom voice, voice sample
+
 **Voiceover**:
-The narration audio produced from a script and a voice.
+The narration audio in a video, produced from a script and a voice, or taken from a narration recording.
 _Avoid_: voice (the choice, not the audio), narration track
 
+**Music Library**:
+The user's list of music tracks: uploaded tracks and an optional downloaded pack of public-domain tracks. Locally generated music is always available. Entries can be added, renamed and deleted.
+_Avoid_: soundtrack folder, audio library
+
 **Music Track**:
-A background audio file in a video: either uploaded by the user or generated locally by the app.
+A background audio file in a video: uploaded by the user, from the pack, or generated locally by the app.
 _Avoid_: soundtrack, score, background voice
 
 ## Destinations
 
 **Destination Preset**:
-A set of constraints for where an output will be published: size, aspect ratio, length limits and safe areas. Examples: YouTube video, Short, Reel, Instagram post, LinkedIn post, Ad.
+A set of constraints for where an output will be published: size, aspect ratio, length limits and safe areas. Chosen at the start of a generation and locked. Examples: YouTube video, Short, Reel, Instagram post, Instagram carousel, LinkedIn post, LinkedIn document (PDF), Ad.
 _Avoid_: platform, format, size, aspect ratio
 
 ## Architecture
@@ -93,13 +137,14 @@ The first-run flow that detects the machine, checks for Claude, downloads requir
 _Avoid_: setup wizard, installer
 
 **Storage**:
-The area of the app that shows what space each kind of data uses (outputs, caches, models, assets) and lets the user clean it up. Everything the user can create can also be edited and deleted.
+The area of the app that shows what space each kind of data uses (outputs, version history, assets, caches, models) and lets the user clean it up, including clearing old versions for selected generations or for all. Everything the user can create can also be edited and deleted.
 _Avoid_: disk manager, cache
 
 ## Deferred terms
 
 These are named so they are not reused for something else. They are not in v1.
 
-- **Template**: a saved, reusable recipe for a type of video. Deferred.
+- **Template**: a saved, reusable recipe with named slots, and any shared template library. Deferred. A design brief is not a template.
 - **Voice Cloning**: producing a voice from the user's own recording. Deferred.
 - **Recording**: a video or audio file the user uploads to be edited by the AI. Planned for the next phase.
+- **Several outputs per generation**: not in v1. See ADR 0010.
