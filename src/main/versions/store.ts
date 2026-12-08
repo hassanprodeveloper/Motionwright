@@ -5,6 +5,8 @@ import { GenerationSettings } from '@shared/generation'
 import { Version } from '@shared/version'
 import type { AudioNames, VersionDetail } from '@shared/version'
 import { readDetail } from './detail'
+import { saveStillVersion } from './save-still'
+import type { SaveStillInput } from './save-still'
 import { moveVersionsToTrash } from './trash'
 
 export type VersionStore = {
@@ -36,6 +38,8 @@ export type VersionStore = {
     audioNames?: AudioNames
   }) => Promise<Version>
   saveFinal: (input: { generationId: string; rendered: string }) => Promise<Version>
+  /** Saves an image, slider or PDF straight as the next final version (spec 009: stills have no draft). */
+  saveStill: (input: SaveStillInput) => Promise<Version>
   /**
    * Makes version `to` current: newer versions go to the trash, and the composition, brief and editable
    * settings come back from `to`. Kind and destination never change. Returns the removed ids, newest first.
@@ -133,6 +137,16 @@ export function createVersionStore(folder: (generationId: string) => string): Ve
       await writeRecord(g, version)
       return version
     },
+    saveStill: async (input) =>
+      saveStillVersion(
+        {
+          folder: folder(input.generationId),
+          latest: await current(input.generationId),
+          write: (v) => writeRecord(input.generationId, v),
+          oneLine,
+        },
+        input,
+      ),
     rollback: async ({ generationId: g, to }) => {
       const all = await list(g)
       const target = all.find((v) => v.id === to)
