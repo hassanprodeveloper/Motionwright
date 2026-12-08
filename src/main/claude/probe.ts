@@ -15,13 +15,13 @@ export function childEnv(base: NodeJS.ProcessEnv = process.env): NodeJS.ProcessE
 }
 
 /** Runs a program without a shell, with a timeout. Never throws. */
-export function createRun(timeoutMs = 10_000): Run {
+export function createRun(timeoutMs = 10_000, extraEnv: NodeJS.ProcessEnv = {}): Run {
   return (file, args) =>
     new Promise((resolve) => {
       execFile(
         file,
         args,
-        { timeout: timeoutMs, env: childEnv(), windowsHide: true },
+        { timeout: timeoutMs, env: { ...childEnv(), ...extraEnv }, windowsHide: true },
         (error, stdout) => {
           if (!error) return resolve({ ok: true, stdout })
           if ('killed' in error && error.killed)
