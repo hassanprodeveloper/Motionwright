@@ -71,6 +71,15 @@ export function createTrash(deps: TrashDeps, actions?: TrashActions) {
       }
     },
 
+    /** Deletes every item whose 14 days are over (at app start and when the Storage page opens). */
+    sweep: async (): Promise<{ count: number; bytes: number }> => {
+      const due = (await scanTrash(deps)).filter(
+        (e) => Date.parse(e.item.expiresAt) <= deps.now().getTime(),
+      )
+      for (const entry of due) await dropped(entry)
+      return { count: due.length, bytes: due.reduce((n, e) => n + e.item.bytes, 0) }
+    },
+
     /** Deletes one item, or all of them. With `dryRun` it only returns the size that would be freed. */
     empty: async ({
       trashId,
