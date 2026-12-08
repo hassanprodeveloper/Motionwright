@@ -1,7 +1,7 @@
 ---
 id: 001
 title: Claude readiness
-status: draft # draft | approved | in-progress | done
+status: in-progress # draft | approved | in-progress | done
 ---
 
 ## Goal
