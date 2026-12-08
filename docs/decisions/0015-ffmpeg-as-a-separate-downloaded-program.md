@@ -22,3 +22,7 @@ A narrow exception for ffmpeg only:
 - We depend on a third party's build host. The pinned hash protects against a changed file but not against the file being removed.
 - If the project later wants an installer that includes ffmpeg, this ADR does not cover it. That needs its own decision, because bundling would be redistribution.
 - Other GPL programs are not covered by this exception.
+
+## Note (2026-12-09): ffprobe
+
+Hyperframes 0.10.25 needs `ffprobe` to check the rendered file and fails without it (verified by running it). `ffprobe` is part of the same FFmpeg distribution and is published in the same pinned `b6.1.1` release with the same licence and the same hash-pinned, user-initiated download, run as a separate process. It is added as its own module `ffprobe` under this ADR. No new source, licence or bundling is introduced.

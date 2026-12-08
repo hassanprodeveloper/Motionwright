@@ -21,3 +21,4 @@ Format: Context, Decision, Consequences, with a status line.
 | 0013 | [Voice and music libraries](0013-voice-and-music-libraries.md)                                   | Accepted, amends 0007               |
 | 0014 | [Design brief](0014-design-brief.md)                                                             | Accepted                            |
 | 0015 | [ffmpeg runs as a separate, downloaded program](0015-ffmpeg-as-a-separate-downloaded-program.md) | Accepted, amends 0005               |
+| 0016 | [A read-only `app-media://` protocol plays videos](0016-app-media-protocol-for-playback.md)      | Accepted                            |

@@ -1,0 +1,20 @@
+# 0016. A read-only `app-media://` protocol plays videos in the chat
+
+Status: Accepted · Date: 2026-12-09
+
+## Context
+
+The chat must play rendered videos that live in the generation folder. The window runs with `contextIsolation`, `sandbox` and no Node (`src/main/window.ts`), and the page is served by the dev server or a `file://` bundle under a strict CSP. The renderer cannot read arbitrary files, and loosening `webSecurity` or allowing `file://` media would let the page read any file.
+
+## Decision
+
+- Main registers a custom scheme `app-media://` (`protocol.registerSchemesAsPrivileged` before ready, with `stream` and `supportFetchAPI`, no other privilege; `protocol.handle` after ready). No window flag changes.
+- URL shape: `app-media://<generationId>/<relative path>`. The handler accepts only a UUID generation id, only files under `<generations>/<id>/versions/`, only the `.mp4` extension, only GET and HEAD. It rejects `..`, encoded separators, absolute paths and any path whose real path (symlinks resolved) leaves the versions folder. Anything else is a 404 with no detail.
+- The renderer CSP gains `media-src app-media:` and nothing else.
+- Range requests are honoured so the player can seek.
+
+## Consequences
+
+- The renderer gets read access to rendered videos only, never to other files. A page cannot guess other users' folders: the folder is the user's own.
+- Later slices (gallery thumbnails, older versions) extend the allowed extensions and prefix in one function, with a new test, not a new mechanism.
+- If a future change needs the renderer to read other files, it needs its own ADR.
