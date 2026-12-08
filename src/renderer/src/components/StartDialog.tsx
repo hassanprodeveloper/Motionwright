@@ -7,7 +7,9 @@ import { Stack } from '@astryxdesign/core/Stack'
 import { Text } from '@astryxdesign/core/Text'
 import { DestinationId, kindOf } from '@shared/generation'
 import type { Generation } from '@shared/generation'
+import { presetOf } from '@shared/presets'
 import { destinationSections } from '../lib/start-view'
+import { PresetSummary } from './PresetSummary'
 
 type Props = {
   isOpen: boolean
@@ -52,6 +54,7 @@ export function StartDialog({ isOpen, onClose, onCreate, onCreated }: Props) {
           }}
         />
         {destination && <Text type="supporting">Kind: {kindOf(destination)}</Text>}
+        {destination && <PresetSummary preset={presetOf(destination)} />}
         <Stack direction="horizontal" gap={2}>
           <Button label="Cancel" variant="ghost" onClick={onClose} />
           <Button
