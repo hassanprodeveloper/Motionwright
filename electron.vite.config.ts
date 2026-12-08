@@ -11,6 +11,8 @@ export default defineConfig({
   },
   preload: {
     plugins: [externalizeDepsPlugin({ exclude: ['zod'] })],
+    // Sandboxed preload scripts must be CommonJS; an ESM (.mjs) preload silently never runs.
+    build: { rollupOptions: { output: { format: 'cjs', entryFileNames: '[name].cjs' } } },
     resolve: { alias: shared },
   },
   renderer: {
