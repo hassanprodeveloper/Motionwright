@@ -1,0 +1,123 @@
+import { existsSync } from 'node:fs'
+import { join } from 'node:path'
+import { agentTools } from '@shared/agent-tools'
+import type { Mood } from '@shared/audio'
+import { musicIdOf } from '@shared/library'
+import type { GenerationStore } from '../generations/store'
+import type { LibraryStore } from '../library/store'
+import type { ToolHost, ToolResult } from '../agent/port'
+import type { Run } from './mix'
+import type { Music } from './music-port'
+import { prepareNarration } from './narration'
+import type { Transcriber } from './transcriber-port'
+import type { Voice } from './voice-port'
+import { remix, sec } from './soundtrack'
+import { createAudioWork } from './work'
+
+export type AudioDeps = {
+  id: string
+  store: Pick<GenerationStore, 'readSettings' | 'folder'>
+  compositionDir: () => string
+  library: LibraryStore
+  voice: () => Promise<Voice | undefined>
+  transcriber: () => Promise<Transcriber | undefined>
+  music: Music
+  ffmpeg: () => Promise<string | undefined>
+  run: Run
+  portrait: () => Promise<boolean>
+}
+
+export type AudioTools = Pick<ToolHost, 'call'> & { cleanup: () => Promise<void> }
+
+const ok = (message: string): ToolResult => ({ ok: true, message })
+const fail = (error: string): ToolResult => ({ ok: false, error })
+const seedOf = (id: string): number => Number.parseInt(id.slice(0, 8), 16)
+
+/** The agent's two audio tools (spec 008). Callers have already checked the plan is approved and the kind is video. */
+export function createAudioTools(deps: AudioDeps): AudioTools {
+  const work = createAudioWork(join(deps.store.folder(deps.id), 'audio-work'))
+
+  async function voiceover(script: string): Promise<ToolResult> {
+    const setting = (await deps.store.readSettings(deps.id)).voice
+    if (!setting)
+      return fail(
+        'No voice is set. Ask the user to choose a voice (or open the voices panel), set it with update_settings, then call this again.',
+      )
+    await work.ensure()
+    const made = await prepareNarration(setting, script, {
+      library: deps.library,
+      voice: deps.voice,
+      transcriber: deps.transcriber,
+      narrationFile: work.path('narration.wav'),
+    })
+    if (!made.ok) return fail(made.error)
+    await work.save({ narration: made.narration })
+    const mixed = await remix(deps, work)
+    if (typeof mixed !== 'string') return mixed
+    const times = made.narration.sentences.map((s) => `${sec(s.start)}-${sec(s.end)} s: ${s.text}`)
+    const captions = (await deps.store.readSettings(deps.id)).captions
+      ? ' Captions are ready in audio/captions-data.js (window.CAPTIONS = [{start, end, lines}]); you only style and show them.'
+      : ''
+    return ok(
+      [
+        `Spoken length: ${sec(made.narration.seconds)} s. Pace your scenes to these sentence times:`,
+        ...times,
+        ...(made.transcript ? [`Transcript of the recording: ${made.transcript}`] : []),
+        mixed + captions,
+      ].join('\n'),
+    )
+  }
+
+  async function music(seconds: number, mood: Mood): Promise<ToolResult> {
+    const setting = (await deps.store.readSettings(deps.id)).music
+    if (!setting)
+      return fail(
+        'No music is chosen. Ask the user whether they want music, set it with update_settings (generated, or a track), then call this again.',
+      )
+    const voiced = (await deps.store.readSettings(deps.id)).voice
+    const hadSoundtrack = existsSync(join(deps.compositionDir(), 'audio', 'soundtrack.wav'))
+    if (voiced && hadSoundtrack && !(await work.load()).narration)
+      return fail(
+        'The narration of the existing soundtrack is gone, so mixing music alone would remove it. Call make_voiceover first, then make_music.',
+      )
+    await work.ensure()
+    const choice = musicIdOf(setting)
+    if (choice.kind === 'generated') {
+      const { file } = await deps.music.generate({
+        seconds,
+        mood,
+        seed: seedOf(deps.id),
+        outFile: work.path('music.wav'),
+      })
+      await work.save({ music: { file, seconds } })
+    } else {
+      const entry = await deps.library.get('music', choice.id)
+      if (!entry)
+        return fail('That track is no longer in the library. Ask the user to pick another.')
+      await work.save({
+        music: { file: deps.library.filePath('music', entry), seconds: entry.seconds },
+      })
+    }
+    const mixed = await remix(deps, work)
+    return typeof mixed === 'string' ? ok(mixed) : mixed
+  }
+
+  return {
+    call: async (name, raw) => {
+      if (name === 'make_voiceover') {
+        const parsed = agentTools.make_voiceover.safeParse(raw)
+        return parsed.success
+          ? voiceover(parsed.data.script)
+          : fail('make_voiceover needs a script.')
+      }
+      if (name === 'make_music') {
+        const parsed = agentTools.make_music.safeParse(raw)
+        return parsed.success
+          ? music(parsed.data.seconds, parsed.data.mood)
+          : fail('make_music needs seconds between 3 and 600.')
+      }
+      return fail(`Unknown audio tool: ${name}`)
+    },
+    cleanup: () => work.clean(),
+  }
+}

@@ -12,6 +12,8 @@ describe('agentTools', () => {
         'show_form',
         'show_plan',
         'render',
+        'make_voiceover',
+        'make_music',
         'update_settings',
         'write_files',
       ].sort(),
@@ -34,6 +36,13 @@ describe('agentTools', () => {
   })
   it('render takes no input', () => {
     expect(agentTools.render.safeParse({}).success).toBe(true)
+  })
+  it('make_voiceover needs a script and make_music a sensible length', () => {
+    expect(agentTools.make_voiceover.safeParse({ script: '  ' }).success).toBe(false)
+    expect(agentTools.make_voiceover.safeParse({ script: 'Hi.' }).success).toBe(true)
+    expect(agentTools.make_music.safeParse({ seconds: 1 }).success).toBe(false)
+    expect(agentTools.make_music.parse({ seconds: 30 }).mood).toBe('calm')
+    expect(agentTools.make_music.safeParse({ seconds: 30, mood: 'loud' }).success).toBe(false)
   })
   it('requires at least two options for choices and a step for plans', () => {
     expect(

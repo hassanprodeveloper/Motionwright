@@ -1,10 +1,11 @@
 import { z } from 'zod'
 import { FormField } from './blocks'
+import { Mood } from './audio'
 import { EditableSettings } from './generation'
 
 /**
  * The agent's whole vocabulary (ADR 0011). It can do nothing outside these tools and its generation folder.
- * Build tools: write_files and render (the draft). The final render is done by the app after the user approves the draft.
+ * Build tools: write_files, render (the draft), make_voiceover and make_music (spec 008). The final render is done by the app after the user approves the draft.
  */
 export const agentTools = {
   show_form: z.object({
@@ -30,6 +31,8 @@ export const agentTools = {
     files: z.array(z.object({ path: z.string().min(1), content: z.string() })).min(1),
   }),
   render: z.object({}),
+  make_voiceover: z.object({ script: z.string().trim().min(1) }),
+  make_music: z.object({ seconds: z.number().min(3).max(600), mood: Mood.default('calm') }),
 } as const
 
 export type ToolName = keyof typeof agentTools

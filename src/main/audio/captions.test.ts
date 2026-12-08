@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { Word } from '@shared/audio'
 import { Cue } from '@shared/audio'
-import { alignScript } from './align'
+import { alignScript, wordsFromSentences } from './align'
 import { buildCues, captionFiles } from './captions'
 
 /** Words spaced `step` seconds apart, each `len` long. */
@@ -94,5 +94,19 @@ describe('captionFiles', () => {
     expect(JSON.parse(files.json)).toEqual(cues)
     expect(files.js.startsWith('window.CAPTIONS = ')).toBe(true)
     expect(files.js.trim().endsWith(';')).toBe(true)
+  })
+})
+
+describe('wordsFromSentences', () => {
+  it('shares each sentence time evenly between its words', () => {
+    const out = wordsFromSentences([
+      { text: 'One two.', start: 0, end: 1 },
+      { text: 'Three.', start: 1.5, end: 2 },
+    ])
+    expect(out).toEqual([
+      { text: 'One', start: 0, end: 0.5 },
+      { text: 'two.', start: 0.5, end: 1 },
+      { text: 'Three.', start: 1.5, end: 2 },
+    ])
   })
 })

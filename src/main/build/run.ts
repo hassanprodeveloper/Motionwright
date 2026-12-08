@@ -5,6 +5,7 @@ import type { MessageBlock } from '@shared/blocks'
 import { canvasOf } from '@shared/canvas'
 import type { RenderStage } from '@shared/render'
 import type { Checks } from '@shared/checks'
+import type { AudioTools } from '../audio/tools'
 import type { GenerationStore } from '../generations/store'
 import type { DesignGuard } from '../guard/port'
 import type { RenderQueue } from '../render/queue'
@@ -20,6 +21,8 @@ export type BuildDeps = {
   add: (id: string, block: MessageBlock) => Promise<void>
   /** Changes a block and saves the change. */
   patch: (id: string, blockId: string, patch: Record<string, unknown>) => Promise<void>
+  /** The audio tools of a generation (spec 008). Without them the audio tools are unavailable. */
+  audio?: (id: string) => AudioTools
   /** Changes a block on screen only. Used for live progress, which is not worth saving. */
   live: (id: string, blockId: string, patch: Record<string, unknown>) => void
 }
@@ -82,6 +85,8 @@ export async function runRender(
           })
         : await versions.saveFinal({ generationId: id, rendered: outcome.outFile })
     await versions.cleanTemp(id, jobId)
+    // Stems and narration clips are only needed until the video is final; the soundtrack stays in the composition.
+    if (stage === 'final') await deps.audio?.(id).cleanup()
     await deps.patch(id, blockId, { state: 'done', fraction: 1, label: '' })
     const canvas = canvasOf((await generations.readSettings(id)).destination) ?? {
       width: 1920,

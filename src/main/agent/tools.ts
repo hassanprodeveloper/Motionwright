@@ -11,7 +11,7 @@ type Deps = {
   generationId: string
   store: GenerationStore
   emit: (block: MessageBlock) => Promise<void>
-  /** Handles write_files and render (slice 4). Without it the build tools say they are unavailable. */
+  /** Handles write_files, render and the audio tools. Without it the build tools say they are unavailable. */
   build?: Pick<ToolHost, 'call'>
 }
 
@@ -94,6 +94,8 @@ export function createToolHost({ generationId: id, store, emit, build }: Deps): 
           return ok('Feedback recorded.')
         case 'write_files':
         case 'render':
+        case 'make_voiceover':
+        case 'make_music':
           return build ? build.call(name, raw) : fail('Building is not available yet.')
       }
     },

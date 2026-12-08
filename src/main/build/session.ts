@@ -26,7 +26,7 @@ const ok = (message: string): ToolResult => ({ ok: true, message })
 const fail = (error: string): ToolResult => ({ ok: false, error })
 
 /**
- * The agent's build tools for one turn: write_files and render (the draft). A failed render goes back to
+ * The agent's build tools for one turn: write_files, render (the draft) and the audio tools. A failed render goes back to
  * the agent as the tool result so it can fix the composition in the same turn, up to MAX_FIXES times.
  */
 export function createBuildSession(deps: Deps): Pick<ToolHost, 'call'> {
@@ -92,6 +92,10 @@ export function createBuildSession(deps: Deps): Pick<ToolHost, 'call'> {
       const blocked = await gate()
       if (blocked) return blocked
       if (name === 'render') return draft()
+      if (name === 'make_voiceover' || name === 'make_music') {
+        const audio = deps.audio?.(id)
+        return audio ? audio.call(name, raw) : fail('Audio is not available yet.')
+      }
       const parsed = agentTools.write_files.safeParse(raw)
       if (!parsed.success) return fail(z.prettifyError(parsed.error))
       const r = await writeCompositionFiles(deps.versions.compositionDir(id), parsed.data.files)
