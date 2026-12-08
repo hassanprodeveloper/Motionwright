@@ -15,6 +15,8 @@ export type ChatEntry = z.infer<typeof ChatEntry>
 export type NewGeneration = { kind: Kind; destination: DestinationId; title: string }
 
 export type GenerationStore = {
+  /** Folder holding a generation's state files. */
+  folder: (id: string) => string
   create: (input: NewGeneration) => Promise<Generation>
   list: () => Promise<Generation[]>
   get: (id: string) => Promise<Generation | undefined>
@@ -54,6 +56,7 @@ export function createGenerationStore(root: string): GenerationStore {
     writeFile(file(g.id, 'generation.json'), JSON.stringify(g, null, 2))
 
   return {
+    folder: dir,
     get,
     create: async (input) => {
       const generation = Generation.parse({

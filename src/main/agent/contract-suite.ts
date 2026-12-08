@@ -1,3 +1,4 @@
+import { tmpdir } from 'node:os'
 import { describe, expect, it } from 'vitest'
 import type { Agent, AgentEvent, AgentTurn, ToolHost } from './port'
 
@@ -13,6 +14,7 @@ const host: ToolHost = { call: async () => ({ ok: true, message: 'ok' }) }
 export const turn = (signal: AbortSignal = new AbortController().signal): AgentTurn => ({
   prompt: 'hello',
   context: 'Kind: video (locked)',
+  workingDir: tmpdir(),
   signal,
   tools: host,
 })

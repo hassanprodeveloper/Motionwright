@@ -73,6 +73,7 @@ export function createChatService({ store, agent, isReady, emit }: Deps): ChatSe
         context,
         transcript,
         sessionId,
+        workingDir: store.folder(id),
         signal: ctrl.signal,
         tools,
       })) {

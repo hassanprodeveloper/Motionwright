@@ -16,6 +16,8 @@ export type AgentTurn = {
   transcript?: string
   /** CLI session to continue. Absent for the first turn or after a lost session. */
   sessionId?: string
+  /** The generation's folder. The CLI session is keyed to it, so it must stay the same for resume. */
+  workingDir: string
   signal: AbortSignal
   tools: ToolHost
 }
