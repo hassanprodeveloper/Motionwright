@@ -1,5 +1,7 @@
 # Motionwright
 
+![Motionwright](docs/brand/kit/social/readme-banner-1600x400.png)
+
 Desktop app starter: Electron + React 19 + TypeScript (electron-vite), Astryx UI, Zod-typed IPC, Vitest. Built with Spec-Driven Development.
 
 ```bash

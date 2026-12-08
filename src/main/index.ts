@@ -1,3 +1,5 @@
+import { existsSync } from 'node:fs'
+import { join } from 'node:path'
 import { app, BrowserWindow } from 'electron'
 import { createRealClaudeService } from './claude/wire'
 import { createHandlers } from './ipc/handlers'
@@ -5,7 +7,11 @@ import { registerIpc } from './ipc/register'
 import { createSettingsStore } from './settings/store'
 import { createMainWindow } from './window'
 
+app.setName('Motionwright')
+
 void app.whenReady().then(async () => {
+  const dockIcon = join(import.meta.dirname, '../../resources/icon.png')
+  if (process.platform === 'darwin' && existsSync(dockIcon)) app.dock?.setIcon(dockIcon)
   const store = createSettingsStore(app.getPath('userData'))
   await store.load()
   const claude = createRealClaudeService(store)

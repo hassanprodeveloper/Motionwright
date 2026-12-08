@@ -1,7 +1,8 @@
 {
   "name": "motionwright",
   "version": "0.1.0",
-  "description": "Desktop app (Electron + React + TypeScript)",
+  "productName": "Motionwright",
+  "description": "Free, open-source motion graphics for creators. Renders and files stay on your computer.",
   "private": true,
   "type": "module",
   "main": "./out/main/index.js",

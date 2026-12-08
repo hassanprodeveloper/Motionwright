@@ -2,10 +2,11 @@ import type { ReactNode } from 'react'
 import { AppShell } from '@astryxdesign/core/AppShell'
 import { Button } from '@astryxdesign/core/Button'
 import { Heading } from '@astryxdesign/core/Heading'
-import { SideNav, SideNavHeading, SideNavItem } from '@astryxdesign/core/SideNav'
+import { SideNav, SideNavItem } from '@astryxdesign/core/SideNav'
 import { Stack } from '@astryxdesign/core/Stack'
 import { Text } from '@astryxdesign/core/Text'
 import type { ClaudeStatus } from '@shared/claude'
+import { BrandMark } from './BrandMark'
 import { StatusIndicator } from './StatusIndicator'
 
 export type Page = 'home' | 'gallery' | 'settings'
@@ -41,7 +42,7 @@ export function Shell({ page, onNavigate, status, onOpenStatus }: Props): ReactN
     <AppShell
       contentPadding={6}
       sideNav={
-        <SideNav header={<SideNavHeading heading="Motionwright" />}>
+        <SideNav header={<BrandMark />}>
           {pages.map((p) => (
             <SideNavItem
               key={p.id}
