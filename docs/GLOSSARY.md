@@ -61,8 +61,12 @@ _Avoid_: browsing, scraping
 ## Gallery and organization
 
 **Gallery**:
-The single page that shows every generation's current version, including generations inside collections and one-offs. It is also the generation history: opening an item shows its older versions, which can be played or rolled back to. Users can preview, filter, rename, re-open, export and delete from it.
+The single page that shows every generation's current version, including generations inside collections and one-offs. It is also the generation history: opening an item opens its Generation Detail. Users can preview, filter, rename, re-open, export and delete from it.
 _Avoid_: history page, library (reserved for voices and music), feed
+
+**Generation Detail**:
+The page opened from a Gallery item. It shows a preview of the current version, the generation's settings, and a list of its previous versions, which can be previewed (not edited) or rolled back to. A **Continue in chat** button opens the generation's chat to modify it. Edits always apply to the current version, so to change an older version the user rolls back to it first.
+_Avoid_: item page, history page, details drawer (the drawer inside the chat is a different, smaller view)
 
 **Collection**:
 A group of generations that share a brand kit and a destination preset, and can hold a design brief. Examples: a YouTube playlist, a Shorts series, a set of Reels. Its items also appear in the Gallery. The UI may label a collection by its kind (for example "Playlist" for YouTube), but the concept is one.
