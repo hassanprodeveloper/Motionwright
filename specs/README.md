@@ -19,11 +19,11 @@ Specs are the source of truth. Code follows the spec, never the reverse.
 
 ## Index
 
-| ID  | Feature          | Status |
-| --- | ---------------- | ------ |
-| 001 | Claude readiness | done   |
-| 002 | Tool setup       | done   |
-| 003 | Start and chat   | draft  |
+| ID  | Feature          | Status      |
+| --- | ---------------- | ----------- |
+| 001 | Claude readiness | done        |
+| 002 | Tool setup       | done        |
+| 003 | Start and chat   | in-progress |
 
 ## Skills mapped to the workflow (Matt Pocock, in `.claude/skills/`)
 

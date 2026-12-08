@@ -1,7 +1,7 @@
 ---
 id: 003
 title: Start and chat
-status: draft # draft | approved | in-progress | done
+status: in-progress # draft | approved | in-progress | done
 ---
 
 ## Goal
@@ -46,6 +46,9 @@ The user starts a generation (kind and destination, locked), answers the app's s
 
 ## Tasks
 
+- [ ] Readiness: `outdated` state (minimum 2.1.330) and shared install/update command module + tests
+- [ ] Readiness: `claude:install`, `claude:update`, `claude:openTerminal` channels, service and tests with a fake runner
+- [ ] Readiness: not-installed, outdated and not-signed-in screens with Install, Update, Open Terminal and Copy command
 - [ ] Block, tool, generation and destination schemas + tests
 - [ ] State files and context summary builder + tests
 - [ ] `Agent` port, `FakeAgent`, contract test suite
@@ -58,7 +61,8 @@ The user starts a generation (kind and destination, locked), answers the app's s
 - [ ] `ClaudeCliAgent`: spawn arguments, stream parsing, in-app MCP tool server, session rebuild + tests (fake `claude` script)
 - [ ] Error states and Retry; manual run with the real CLI; mark spec done
 
-## Open questions (need a decision before approval)
+## Decisions (owner, 2026-12-09)
 
-1. **How the agent calls app tools.** ADR 0011 says tools are "exposed to the Claude CLI". Recommendation: a small MCP server inside the app (localhost HTTP, random port, per-session token), passed with `--mcp-config` and `--strict-mcp-config`. It gives real tool calls and agent loops (needed for build and fix in slice 4) while every built-in tool stays off. Alternative: no tools at all; the agent returns blocks and tool requests as structured output and the app runs them, feeding results into the next turn. That is simpler and fully deterministic, but costs more turns and cannot loop natively. Kine deferred this choice for its V1.
-2. **Minimum CLI version.** Kine verified its flag set on 2.1.330 and treats older as unverified. Recommendation: the same minimum, with a new `outdated` readiness state and an "update Claude Code" step, added in this slice's error-states task.
+1. **App tools via an in-app MCP server** (localhost, random port, per-session token) with `--mcp-config` and `--strict-mcp-config`; every built-in tool stays off.
+2. **Minimum Claude CLI version 2.1.330**, with an `outdated` readiness state.
+3. **Use the user's installed CLI; install it from the app when missing** (amends slice 1, built first, tasks marked "readiness" above): Anthropic's official installer is run from a button after the user confirms, user-level, no admin (`curl -fsSL https://claude.ai/install.sh | bash` on macOS; `irm https://claude.ai/install.ps1 | iex` in PowerShell on Windows; docs: code.claude.com/docs/en/setup). The installer shows no progress, so the UI shows a busy state. If it fails, the screen guides the user: Open Terminal and Copy command buttons, paste, then Re-check. Sign-in and `claude update` follow the same pattern (button first, Terminal steps as fallback). The command strings live in one shared module used by the UI (display, copy) and main (run).
