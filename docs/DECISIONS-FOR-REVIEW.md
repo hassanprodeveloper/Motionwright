@@ -28,3 +28,11 @@ Each entry: what was decided, why, and how to change it. Owner reviews and may o
 - 006: no persisted index; lazy thumbnails; global trash with undo toast; filter by kind only.
 - 007: two original style packs (upstream licences unverified); Impeccable/craft-guide adapters deferred; render proceeds after one lint auto-fix pass; swatch previews; guides capped at 3000 chars.
 - Build order: 005 first, then 006 and 007 in parallel worktrees.
+
+## Slice 5 outcome (needs owner confirmation)
+
+- Added a `versions:detail` channel (settings snapshot and file list) beyond the two in the spec; the drawer needs it.
+- A new or rebuilt agent session receives the current composition files in its context (capped), and roll back clears the stored session id. Reason: the agent cannot read files, so after a roll back it would rebuild from memory of the removed version. Costs extra tokens only on those turns.
+- Request text is recorded on a version only for edits (when a version already exists); v1 has no request.
+- Rolling back to a draft version is allowed; the next render then replaces that draft in place (slice 4 rule).
+- The trash holds whole version folders and is never cleaned yet (slice 16).

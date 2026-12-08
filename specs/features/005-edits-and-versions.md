@@ -1,7 +1,7 @@
 ---
 id: 005
 title: Edits and versions
-status: draft # draft | approved | in-progress | done
+status: done # draft | approved | in-progress | done
 ---
 
 ## Goal
@@ -21,17 +21,17 @@ ADR 0010: the newest version is current; edits always continue from the current 
 
 ## Acceptance criteria
 
-- [ ] After v1 is final, a new user message or "Request changes" starts an edit turn. The agent edits the current composition with `write_files` and calls `render`. The first successful draft after a final version creates `v(N+1)` with stage `draft`; its composition, settings and brief are snapshotted. v1 is never changed (tested).
-- [ ] Re-rendering a draft that is not final replaces that draft in place (slice 4 rule kept). Approving it renders its final; the version becomes `final`.
-- [ ] `Version` records the user's request that produced it (`request`, optional, one line). The current version is always the highest number.
-- [ ] Edits need no new plan approval. A failed edit render never creates a version and never changes the current one (tested).
-- [ ] The context sent on every turn lists all versions (id, stage, request) and marks the current one. Request-changes notes are appended to `feedback.md` by code, not by the model (tested); free-text corrections still use `record_feedback`.
-- [ ] A version drawer lists versions newest first with stage, time and request; selecting one plays it (draft or final file) with a "Preview only" label; the current one is marked. The drawer also shows the settings snapshot (kind and destination shown as locked) and the version's files.
-- [ ] Roll back to vK asks for confirmation naming the versions that will be removed. On confirm: versions above K move to `<generation>/.trash/<timestamp>/vN` (not under `versions/`, so `app-media://` cannot reach them: tested); `composition/`, `settings.json` (editable fields only) and `brief.md` are restored from vK; chat gets a `version-note` block; result blocks of removed versions are marked `removed` and show "Removed by roll back".
-- [ ] Numbering after roll back: current v3, roll back to v1, next edit is v2 (tested). A trashed v2 never collides with the new v2.
-- [ ] Roll back is refused while a turn or render runs for that generation (tested). Roll back to the current version is a no-op error.
-- [ ] Final render for v(N+1) works exactly like slice 4 (Approve renders the final; Retry; cancel; interrupted).
-- [ ] Covered by tests with `FakeAgent` and `FakeRenderer`; manual run in the real app: finish v1, request a change, v2 draft and final, play v1, roll back, edit again.
+- [x] After v1 is final, a new user message or "Request changes" starts an edit turn. The agent edits the current composition with `write_files` and calls `render`. The first successful draft after a final version creates `v(N+1)` with stage `draft`; its composition, settings and brief are snapshotted. v1 is never changed (tested).
+- [x] Re-rendering a draft that is not final replaces that draft in place (slice 4 rule kept). Approving it renders its final; the version becomes `final`.
+- [x] `Version` records the user's request that produced it (`request`, optional, one line). The current version is always the highest number.
+- [x] Edits need no new plan approval. A failed edit render never creates a version and never changes the current one (tested).
+- [x] The context sent on every turn lists all versions (id, stage, request) and marks the current one. Request-changes notes are appended to `feedback.md` by code, not by the model (tested); free-text corrections still use `record_feedback`.
+- [x] A version drawer lists versions newest first with stage, time and request; selecting one plays it (draft or final file) with a "Preview only" label; the current one is marked. The drawer also shows the settings snapshot (kind and destination shown as locked) and the version's files.
+- [x] Roll back to vK asks for confirmation naming the versions that will be removed. On confirm: versions above K move to `<generation>/.trash/<timestamp>/vN` (not under `versions/`, so `app-media://` cannot reach them: tested); `composition/`, `settings.json` (editable fields only) and `brief.md` are restored from vK; chat gets a `version-note` block; result blocks of removed versions are marked `removed` and show "Removed by roll back".
+- [x] Numbering after roll back: current v3, roll back to v1, next edit is v2 (tested). A trashed v2 never collides with the new v2.
+- [x] Roll back is refused while a turn or render runs for that generation (tested). Roll back to the current version is a no-op error.
+- [x] Final render for v(N+1) works exactly like slice 4 (Approve renders the final; Retry; cancel; interrupted).
+- [x] Covered by tests with `FakeAgent` and `FakeRenderer`; manual run in the real app: finish v1, request a change, v2 draft and final, play v1, roll back, edit again.
 
 ## Design
 
@@ -55,16 +55,16 @@ Gallery and its detail page (6), clear history and trash expiry or undo UI (16),
 
 ## Tasks
 
-- [ ] Schemas: `Version.request`, `version-note` block, `result.removed`, `versions:list` and `versions:rollback` in the contract + tests
-- [ ] Version store: list, current = highest, next-number rule, `saveDraft` creates v(N+1) after a final + tests
-- [ ] Trash and `rollback` in the store (restores composition, editable settings, brief; numbering after roll back) + tests
-- [ ] Edit turn: request recorded on the version, request-changes note appended to feedback by code + tests (`FakeAgent`, `FakeRenderer`)
-- [ ] Context lists versions; system prompt edit rules; spawn-argument test unchanged + prompt test
-- [ ] `chat/rollback.ts` (busy refusal, patch removed result blocks, version note) + handlers `versions:*` and wiring + tests; `app-media` cannot reach trash (test)
-- [ ] `use-versions` and `versions-view` (pure) + tests
-- [ ] `VersionDrawer` with playback of any version and settings snapshot
-- [ ] Roll back confirmation dialog, version selector in the chat header, `ResultBlock` removed state
-- [ ] Manual run in the real app with the real CLI; mark spec done
+- [x] Schemas: `Version.request`, `version-note` block, `result.removed`, `versions:list` and `versions:rollback` in the contract + tests
+- [x] Version store: list, current = highest, next-number rule, `saveDraft` creates v(N+1) after a final + tests
+- [x] Trash and `rollback` in the store (restores composition, editable settings, brief; numbering after roll back) + tests
+- [x] Edit turn: request recorded on the version, request-changes note appended to feedback by code + tests (`FakeAgent`, `FakeRenderer`)
+- [x] Context lists versions; system prompt edit rules; spawn-argument test unchanged + prompt test
+- [x] `chat/rollback.ts` (busy refusal, patch removed result blocks, version note) + handlers `versions:*` and wiring + tests; `app-media` cannot reach trash (test)
+- [x] `use-versions` and `versions-view` (pure) + tests
+- [x] `VersionDrawer` with playback of any version and settings snapshot
+- [x] Roll back confirmation dialog, version selector in the chat header, `ResultBlock` removed state
+- [x] Manual run in the real app with the real CLI; mark spec done
 
 ## Decisions taken (for owner review)
 
@@ -76,6 +76,17 @@ Gallery and its detail page (6), clear history and trash expiry or undo UI (16),
 6. **Request-changes text goes to `feedback.md` automatically** by code, so it survives even if the model forgets to call `record_feedback`.
 7. **Version carries the user's request** as a one-line label for the drawer; no AI-written changelog (saves tokens, no invention).
 8. **Roll back is blocked while busy** rather than cancelling the running work.
+
+## Built differently from the plan
+
+- `versions:detail` `{id, versionId}` -> `{settings, files}` added as a third channel; the drawer needs the settings snapshot and file list, which `Version[]` does not carry.
+- The three `versions:*` channels landed with their handlers in one commit (a contract channel without a handler fails typecheck).
+- A session that is new or rebuilt (first turn after a roll back, a lost session) gets the current composition files in its context (capped at 12000 characters), because the agent has no file-reading tool and would otherwise write from memory of a removed version. Roll back also clears the stored CLI session id and records a decision line.
+- Draft result blocks and final results only offer Approve or Request changes while they belong to the current version.
+
+## Verified in the real app
+
+Real Claude CLI and Hyperframes: v1 draft and final, a change request built v2 (request recorded), v1 played from the drawer (6 s, 1080x1920), roll back moved v2 to `.trash/<timestamp>/v2`, result blocks showed "Removed by roll back", the next edit became v2 again and continued from the restored v1 composition.
 
 ## Open questions
 
