@@ -42,10 +42,7 @@ export function createExporter({ root, fs, dialog, appVersion, now, emit, forceZ
       if (!skipped(segments))
         items.push({ real: join(data, ...segments), zip: ['data', ...segments].join('/') })
     })
-    const exists = await fs
-      .list(join(root, 'settings.json').replace(/[^/\\]+$/, ''))
-      .catch(() => [])
-    const settings = exists.some((e) => e.name === 'settings.json')
+    const settings = (await fs.list(root).catch(() => [])).some((e) => e.name === 'settings.json')
     const generations = (await fs.list(join(data, 'generations')).catch(() => [])).filter(
       (e) => e.kind === 'dir',
     ).length

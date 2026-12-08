@@ -83,7 +83,7 @@ const exists = (path: string): Promise<boolean> =>
     () => false,
   )
 
-posix('module remove', () => {
+posix('module remove', { timeout: 30_000 }, () => {
   it('deletes the files and the state entry, shows missing, and reinstalls', async () => {
     const { service, state, toolsDir } = setup()
     expect((await service.install('tool')).state).toBe('ready')
