@@ -92,3 +92,9 @@ Each entry: what was decided, why, and how to change it. Owner reviews and may o
 - defuddle 0.19.13 (MIT), linkedom 0.18.15 (ISC), robots-parser 3.1.2 (MIT, third new dep — approved under ADR 0018), node-vibrant 4.0.4 (MIT) + css-tree 3.2.1 (MIT). The builder must verify each inside the real Electron app and fall back to the spec's alternatives if one fails.
 - node-vibrant fails on svg/webp, so the renderer rasterises logos to PNG first.
 - WCAG contrast formula was written from memory: the builder must check it against the W3C WCAG 2.x spec text before relying on it.
+
+## Slices 13-15 (specs written; data from official pages, unverified items flagged)
+- 013: no open-source dataset covers limits/safe areas with first-party sources, so data comes from official platform pages (cited in the spec). Only the data shape is borrowed (specification.social, MIT). No dependency.
+- 013 UNVERIFIED: Instagram in-app Reel length/min fps/resolution (help page would not load; default 90 s), safe areas for all destinations (app-chosen, labelled as such), organic LinkedIn image sizes (only the ads page is official). Re-verify before release.
+- 014: DESIGN.md format; `@google/design.md` (Apache-2.0, pre-1.0) as dev-dependency lint only; `yaml` (ISC) new dependency (approved under ADR 0018).
+- 015: no fitting project; Immich (AGPL) / Jellyfin (GPL) ideas only; dnd-kit (MIT) noted for later, not used.
