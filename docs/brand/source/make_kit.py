@@ -7,10 +7,6 @@ def put(path,s): open(f"{OUT}/{path}","w").write(s)
 
 # palettes: name -> (ink, accent)
 PAL={"color":(INK,EMBER),"reversed":(PAPER,EMBER),"black":("#000000","#000000"),"white":("#FFFFFF","#FFFFFF"),"ember":(EMBER,EMBER)}
-def geom(name,small=False):
-    if small: return dict(w=40,r_in=16,ball=34)
-    return dict(w=26,r_in=25,ball=26) if name in("reversed","white") else dict(w=28,r_in=24,ball=26)  # reversed marks are thinned slightly
-
 # ---- symbols ----
 for n,(ink,acc) in PAL.items():
     put(f"symbol/motionwright-symbol-{n}.svg", symbol_svg(ink,acc,title=f"Motionwright symbol ({n})",**geom(n)))
@@ -55,15 +51,7 @@ for n in PAL:
     put(f"lockup/motionwright-stacked-{n}.svg", lockup_s(n))
 
 # ---- app icon / favicon / avatar (ink tile, paper m, ember ball) ----
-def tile(size, rx_frac, scale, small=False, name=""):
-    gm=geom("reversed",small) if not small else geom("x",True)
-    d,(R,base,b),(x0,y0,x1,y1)=symbol_parts(**gm)
-    cx=(x0+x1)/2; cy=(y0+y1)/2-(y1-y0)*0.01
-    k=size*scale/ (max(x1-x0,y1-y0)); tx=size/2-cx*k; ty=size/2-cy*k
-    rx=size*rx_frac
-    return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {size} {size}" width="{size}" height="{size}" role="img"><title>Motionwright {name}</title>'
-            f'<rect width="{size}" height="{size}" rx="{f2(rx)}" fill="{INK}"/>'
-            f'<g transform="translate({f2(tx)} {f2(ty)}) scale({f2(k)})"><path fill="{PAPER}" d="{d}"/><circle cx="{f2(R)}" cy="{f2(base)}" r="{b}" fill="{EMBER}"/></g></svg>')
+tile=tile_svg
 put("icons/app-icon.svg", tile(1024,0.224,0.58,False,"app icon"))
 put("icons/app-icon-small.svg", tile(256,0.224,0.66,True,"app icon, small cut"))
 put("icons/favicon.svg", tile(64,0.22,0.68,True,"favicon"))
