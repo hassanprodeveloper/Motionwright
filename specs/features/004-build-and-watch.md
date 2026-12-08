@@ -1,7 +1,7 @@
 ---
 id: 004
 title: Build and watch
-status: in-progress # draft | approved | in-progress | done
+status: done # draft | approved | in-progress | done
 ---
 
 ## Goal
@@ -31,17 +31,17 @@ The user approves the plan, the agent writes the composition, the app renders a 
 
 ## Acceptance criteria
 
-- [ ] Approving a plan records the decision and starts a build turn: the agent is told to write the composition and render a draft.
-- [ ] Agent app tools with Zod inputs: `write_files` (paths relative to `composition/`; absolute paths, `..` and symlink escapes rejected; size and extension caps; tested) and `render` (renders the DRAFT and waits for it). The agent still has no shell, file or web tools (spawn-arguments test and tool list asserted).
-- [ ] `write_files` and `render` work only after a plan is approved and only for kind `video`; otherwise a tool error (tested).
-- [ ] Rendering goes through the `Renderer` capability (ADR 0003): `render({compositionDir, outFile, quality, fps, footage, signal}) -> AsyncIterable<RenderEvent>`; one contract suite runs against `FakeRenderer` and `HyperframesRenderer`.
-- [ ] A `progress` block updates live (fraction, stage text) with Cancel. Cancel kills the process group and ends the block as cancelled (tested).
-- [ ] A successful draft shows a `result` block with a player and Approve / Request changes. Request changes sends the note to the agent as a new turn. Approve renders the final (progress block, then a final `result` block). Playback needs no new Electron privilege (ADR 0016).
-- [ ] Version `v1` is saved under `versions/v1/` with `draft.mp4`, `output.mp4` (after the final), `composition/`, `settings.json`, `brief.md` and a Zod-validated `version.json`. A failed render never creates a version (tested).
-- [ ] A failed draft render is returned to the agent in the same turn; after 2 fix attempts an error block with Retry shows. A failed final shows an error block with Retry that re-runs the final without an agent turn (tested).
-- [ ] One render at a time; the next waits and shows "Queued" (tested).
-- [ ] Closing the app mid-render kills the process group; reopening shows the progress block as interrupted with Retry (tested). Intermediate files are removed after success and kept on failure.
-- [ ] Covered by tests with `FakeAgent` and `FakeRenderer`; the real adapter has an argument test, a parser test on recorded output, and a manual run in the real app.
+- [x] Approving a plan records the decision and starts a build turn: the agent is told to write the composition and render a draft.
+- [x] Agent app tools with Zod inputs: `write_files` (paths relative to `composition/`; absolute paths, `..` and symlink escapes rejected; size and extension caps; tested) and `render` (renders the DRAFT and waits for it). The agent still has no shell, file or web tools (spawn-arguments test and tool list asserted).
+- [x] `write_files` and `render` work only after a plan is approved and only for kind `video`; otherwise a tool error (tested).
+- [x] Rendering goes through the `Renderer` capability (ADR 0003): `render({compositionDir, outFile, stage, footage, signal}) -> AsyncIterable<RenderEvent>` (the adapter maps stage to quality and fps); one contract suite runs against `FakeRenderer` and `HyperframesRenderer`.
+- [x] A `progress` block updates live (fraction, stage text) with Cancel. Cancel kills the process group and ends the block as cancelled (tested).
+- [x] A successful draft shows a `result` block with a player and Approve / Request changes. Request changes sends the note to the agent as a new turn. Approve renders the final (progress block, then a final `result` block). Playback needs no new Electron privilege (ADR 0016).
+- [x] Version `v1` is saved under `versions/v1/` with `draft.mp4`, `output.mp4` (after the final), `composition/`, `settings.json`, `brief.md` and a Zod-validated `version.json`. A failed render never creates a version (tested).
+- [x] A failed draft render is returned to the agent in the same turn; after 2 fix attempts an error block with Retry shows. A failed final shows an error block with Retry that re-runs the final without an agent turn (tested). Retry always re-renders the current composition; changing it is a message to the agent.
+- [x] One render at a time; the next waits and shows "Queued" (tested).
+- [x] Closing the app mid-render kills the process group; reopening shows the progress block as interrupted with Retry (tested). Intermediate files are removed after success and kept on failure.
+- [x] Covered by tests with `FakeAgent` and `FakeRenderer`; the real adapter has an argument test, a parser test on recorded output, and a manual run in the real app (done 2026-12-09: plan, draft with live progress, playback and seek over `app-media://`, traversal probes refused, approve, final, reopen; cancel and process cleanup checked with `hyperframes.real.test.ts`).
 
 ## Design
 
@@ -60,21 +60,21 @@ Editing, v2 and rollback (5), gallery (6), style packs and lint pass (7), voice,
 
 ## Tasks
 
-- [ ] Docs: spec decisions, ADR 0016 (media protocol), ADR 0015 ffprobe note
-- [ ] `ffprobe` module manifest (Hyperframes needs it)
-- [ ] Schemas: `RenderEvent`, `Version`, `progress` and `result` blocks, `result-decision`, tool inputs, canvas table + tests
-- [ ] `Renderer` port, `FakeRenderer`, contract suite
-- [ ] Render queue + tests
-- [ ] Version store + tests
-- [ ] `write_files` tool with folder jail + tests
-- [ ] `render` tool: gates, fix-retry cap + tests
-- [ ] Build orchestration in chat service: draft, decision, final, interrupted + tests
-- [ ] `HyperframesRenderer`: argv, progress parser on recorded output, kill tree + tests
-- [ ] `app-media://` protocol (path jail + tests), IPC `render:cancel` and `render:retry`, wiring
-- [ ] `ProgressBlock` and `ResultBlock`
-- [ ] System prompt build rules, context lists versions, spawn-argument test
-- [ ] Manual run in the real app with the real CLI; mark spec done
+- [x] Docs: spec decisions, ADR 0016 (media protocol), ADR 0015 ffprobe note
+- [x] `ffprobe` module manifest (Hyperframes needs it)
+- [x] Schemas: `RenderEvent`, `Version`, `progress` and `result` blocks, `result-decision`, tool inputs, canvas table + tests
+- [x] `Renderer` port, `FakeRenderer`, contract suite
+- [x] Render queue + tests
+- [x] Version store + tests
+- [x] `write_files` tool with folder jail + tests
+- [x] `render` tool: gates, fix-retry cap + tests
+- [x] Build orchestration in chat service: draft, decision, final, interrupted + tests
+- [x] `HyperframesRenderer`: argv, progress parser on recorded output, kill tree + tests
+- [x] `app-media://` protocol (path jail + tests), IPC `render:cancel` and `render:retry`, wiring
+- [x] `ProgressBlock` and `ResultBlock`
+- [x] System prompt build rules, context lists versions, spawn-argument test
+- [x] Manual run in the real app with the real CLI; mark spec done
 
 ## Open questions
 
-None. (Resolved above.)
+None. Notes from the real run: the draft is not smaller than the final (Hyperframes cannot render below the canvas), and compositions load GSAP from a CDN, so rendering needs internet until a local copy is shipped.
