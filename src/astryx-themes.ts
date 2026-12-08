@@ -5,6 +5,7 @@
 
 import {motionwrightTheme as _astryxTheme0} from "./themes/motionwright/motionwright.js";
 import "./themes/motionwright/motionwright.css";
+import "./themes/motionwright/motionwright.fonts.css";
 
 export const themes = {
   "motionwright": _astryxTheme0,

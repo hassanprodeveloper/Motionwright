@@ -17,4 +17,5 @@ Rules:
 - Text goes in `label` for Button/Badge/Tab; booleans are `isX`/`hasX`; inputs take `value` + `onChange`.
 - Prefer components over raw `<div>`; style via props, then tokens `var(--color-*|--spacing-*|--radius-*)`. No raw hex/px.
 - Colors/density changes go through the theme, not per-page overrides.
-- Don't run `astryx init` (it injects large blocks into CLAUDE.md/AGENTS.md); if it does, run `astryx init --remove-agents`.
+- The Astryx agent block lives in `AGENTS.md` (added with `astryx init --features agents --agent-docs-path AGENTS.md`), not CLAUDE.md. Keep `pnpm exec astryx doctor` at zero warnings.
+- Theme fonts: `src/themes/motionwright/motionwright.fonts.css` (picked up by `theme add`).
