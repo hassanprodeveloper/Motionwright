@@ -7,3 +7,5 @@ One row per open-source project Motionwright uses or adapts: name, URL, licence 
 | defuddle (https://github.com/kepano/defuddle) | MIT | 0.19.13 | bundled npm dependency: page text to Markdown for `fetch_page` (spec 011) |
 | linkedom (https://github.com/WebReflection/linkedom) | ISC | 0.18.15 | bundled npm dependency: DOM for Defuddle, runs no scripts and loads nothing (spec 011) |
 | robots-parser (https://github.com/samclarke/robots-parser) | MIT | 3.1.2 | bundled npm dependency: robots.txt rules before a page fetch (spec 011) |
+| node-vibrant (Vibrant-Colors/node-vibrant on GitHub) | MIT (packages/node-vibrant/LICENSE.md in the repo) | 4.0.4 | bundled npm dependency: palette from logo PNG bytes in main (spec 012); pure JavaScript, run inside Electron 45.6.1 |
+| css-tree (csstree/csstree on GitHub) | MIT | 3.2.1 | bundled npm dependency: reads font-family and colour declarations from fetched site CSS (spec 012); @types/css-tree 3.2.0 is dev only |
