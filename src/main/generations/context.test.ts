@@ -10,6 +10,7 @@ const base = {
     style: null,
     voice: 'af_heart',
     music: null,
+    captions: false,
     brandKitId: null,
   },
   brief: '',

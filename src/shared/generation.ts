@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { MusicSetting, VoiceSetting } from './library'
 
 export const Kind = z.enum(['video', 'image', 'slider', 'pdf'])
 export type Kind = z.infer<typeof Kind>
@@ -47,8 +48,9 @@ export type Generation = z.infer<typeof Generation>
 export const EditableSettings = z.strictObject({
   description: z.string(),
   style: z.string().nullable(),
-  voice: z.string().nullable(),
-  music: z.string().nullable(),
+  voice: VoiceSetting,
+  music: MusicSetting,
+  captions: z.boolean(),
 })
 
 export const GenerationSettings = z.object({
@@ -56,8 +58,9 @@ export const GenerationSettings = z.object({
   destination: DestinationId,
   description: z.string().default(''),
   style: z.string().nullable().default(null),
-  voice: z.string().nullable().default(null),
-  music: z.string().nullable().default(null),
+  voice: VoiceSetting.default(null),
+  music: MusicSetting.default(null),
+  captions: z.boolean().default(false),
   brandKitId: z.string().nullable().default(null),
 })
 export type GenerationSettings = z.infer<typeof GenerationSettings>

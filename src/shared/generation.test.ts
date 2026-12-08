@@ -34,3 +34,16 @@ describe('GenerationSettings', () => {
     expect(s.brandKitId).toBeNull()
   })
 })
+
+describe('GenerationSettings audio', () => {
+  it('defaults captions to false and accepts the id formats', () => {
+    const s = GenerationSettings.parse({ kind: 'video', destination: 'youtube-video' })
+    expect(s.captions).toBe(false)
+    const id = '3f2b8c1e-5d6a-4b7c-9e8f-0a1b2c3d4e5f'
+    expect(
+      GenerationSettings.safeParse({ ...s, voice: `rec:${id}`, music: 'generated' }).success,
+    ).toBe(true)
+    expect(GenerationSettings.safeParse({ ...s, voice: 'rec:bad' }).success).toBe(false)
+    expect(GenerationSettings.safeParse({ ...s, music: 'rock' }).success).toBe(false)
+  })
+})
