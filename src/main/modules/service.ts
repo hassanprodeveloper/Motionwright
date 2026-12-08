@@ -1,4 +1,6 @@
 import { existsSync } from 'node:fs'
+import { readdir, rm } from 'node:fs/promises'
+import { join } from 'node:path'
 import type { ModuleManifest, ModuleState, ModuleView } from '@shared/modules'
 import type { Run } from '../claude/probe'
 import { downloadFile } from './download'
@@ -13,6 +15,8 @@ export type ModuleService = {
   install: (id: string) => Promise<ModuleView>
   cancel: (id: string) => void
   repair: (id: string) => Promise<ModuleView>
+  /** Deletes a downloaded module's files and state entry (spec 016). Refused for bundled modules and while a job runs. */
+  remove: (id: string) => Promise<ModuleView>
   recheckAll: () => Promise<ModuleView[]>
 }
 
@@ -29,6 +33,8 @@ type Deps = {
   /** Absolute script path of a bundled package, run with the app's own Node. */
   bundledTarget: (packageName: string, bin: string) => Target
   onChange: (view: ModuleView) => void
+  /** True while a running job may be using a module (a turn or render is busy). */
+  inUse?: () => Promise<boolean>
   download?: typeof downloadFile
 }
 
@@ -134,6 +140,20 @@ export function createModuleService(deps: Deps): ModuleService {
     repair: async (id) => {
       await deps.state.remove(id)
       return install(id)
+    },
+    remove: async (id) => {
+      const m = manifest(id)
+      if (resolveArtifact(m, deps.platform, deps.arch).kind === 'bundled')
+        throw new Error(`${m.name} is built in and cannot be removed.`)
+      if (aborts.has(id)) throw new Error(`${m.name} is being installed. Cancel it first.`)
+      if (await deps.inUse?.())
+        throw new Error('Wait for the running job to finish before removing a tool.')
+      await rm(join(deps.toolsDir, id), { recursive: true, force: true })
+      const leftovers = await readdir(join(deps.toolsDir, '_downloads')).catch(() => [] as string[])
+      for (const name of leftovers.filter((n) => n.startsWith(`${id}-`)))
+        await rm(join(deps.toolsDir, '_downloads', name), { recursive: true, force: true })
+      await deps.state.remove(id)
+      return refresh(m)
     },
     recheckAll: () => Promise.all(deps.manifests.map(refresh)),
   }
