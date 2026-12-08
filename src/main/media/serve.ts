@@ -2,6 +2,7 @@ import { createReadStream } from 'node:fs'
 import { realpath, stat } from 'node:fs/promises'
 import { extname, join, relative, sep } from 'node:path'
 import { Readable } from 'node:stream'
+import { brandTypeOf, resolveBrandFile } from './serve-brand'
 import { audioTypeOf, resolveLibraryFile } from './serve-library'
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
@@ -49,22 +50,32 @@ export async function serveMedia(
   root: string,
   request: Request,
   libraryRoot?: string,
+  brandRoot?: string,
 ): Promise<Response> {
   if (request.method !== 'GET' && request.method !== 'HEAD')
     return new Response(null, { status: 405 })
   let file: string | undefined
+  let isBrand: boolean
   try {
     const url = new URL(request.url)
+    isBrand = url.hostname === 'brand'
     file =
       url.hostname === 'library'
         ? libraryRoot && (await resolveLibraryFile(libraryRoot, url))
-        : await resolveFile(root, url)
+        : isBrand
+          ? brandRoot && (await resolveBrandFile(brandRoot, url))
+          : await resolveFile(root, url)
   } catch {
     return notFound()
   }
   if (!file) return notFound()
   const { size } = await stat(file)
-  const headers = { 'content-type': typeOf(file) ?? 'video/mp4', 'accept-ranges': 'bytes' }
+  const headers = {
+    'content-type': typeOf(file) ?? brandTypeOf(file) ?? 'video/mp4',
+    'accept-ranges': 'bytes',
+    // Fonts are fetched cross-origin from the app window; only brand files are open this way.
+    ...(isBrand ? { 'access-control-allow-origin': '*' } : {}),
+  }
   const wanted = request.headers.get('range')
   const range = wanted ? parseRange(wanted, size) : { start: 0, end: size - 1 }
   if (!range)

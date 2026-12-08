@@ -5,6 +5,8 @@ import type { ToolName } from '@shared/agent-tools'
 import type { MessageBlock } from '@shared/blocks'
 import type { GenerationStore } from '../generations/store'
 import { listStyles } from '../knowledge'
+import { BRAND_BASICS_ID, brandBasicsForm } from '../brand/basics'
+import type { BrandWiring } from '../brand/port'
 import { describeChoices, emptyChoices, isValidMusic, isValidVoice } from '../library/choices'
 import type { AudioChoices } from '../library/choices'
 import type { ToolHost, ToolResult } from './port'
@@ -17,6 +19,8 @@ type Deps = {
   build?: Pick<ToolHost, 'call'>
   /** The voices and music that exist right now; update_settings rejects anything else. */
   audioChoices?: () => Promise<AudioChoices>
+  /** The user's brand kits; update_settings accepts only their ids (spec 010). */
+  brand?: BrandWiring
 }
 
 const LOCKED = ['kind', 'destination']
@@ -31,6 +35,7 @@ export function createToolHost({
   emit,
   build,
   audioChoices,
+  brand,
 }: Deps): ToolHost {
   const newId = (): string => randomUUID()
   return {
@@ -56,6 +61,14 @@ export function createToolHost({
             return fail(`Unknown voice "${voice}". ${describeChoices(c)}`)
           if (music !== undefined && !isValidMusic(c, music))
             return fail(`Unknown music "${music}". ${describeChoices(c)}`)
+        }
+        const kitId = agentTools.update_settings.parse(raw).patch.brandKitId
+        if (kitId) {
+          const kits = (await brand?.kits()) ?? []
+          if (!kits.some((k) => k.id === kitId))
+            return fail(
+              `Unknown brand kit "${kitId}". Known kits: ${kits.map((k) => `${k.name} (${k.id})`).join(', ') || 'none'}.`,
+            )
         }
       }
 
@@ -102,8 +115,12 @@ export function createToolHost({
         case 'update_settings': {
           const i = agentTools.update_settings.parse(raw)
           await store.writeSettings(id, { ...(await store.readSettings(id)), ...i.patch })
+          if (i.patch.brandKitId !== undefined) await brand?.attach(id, i.patch.brandKitId)
           return ok('Settings updated.')
         }
+        case 'ask_brand_basics':
+          await emit(brandBasicsForm(`${BRAND_BASICS_ID}-${newId()}`))
+          return ok('Form shown. Wait for the user to submit it.')
         case 'record_decision':
           await store.appendDecision(id, agentTools.record_decision.parse(raw).text)
           return ok('Decision recorded.')

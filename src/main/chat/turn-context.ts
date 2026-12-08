@@ -2,6 +2,8 @@ import type { Generation } from '@shared/generation'
 import { canvasOf } from '@shared/canvas'
 import { describeChoices, displayName, emptyChoices } from '../library/choices'
 import type { AudioChoices } from '../library/choices'
+import { brandBlock } from '../brand/context'
+import { readSnapshot } from '../brand/snapshot'
 import { buildContext } from '../generations/context'
 import { styleGuide } from '../knowledge'
 import type { GenerationStore } from '../generations/store'
@@ -22,10 +24,12 @@ export async function turnContext(
   const id = generation.id
   const all = await versions.list(id)
   const settings = await store.readSettings(id)
+  const brand = await readSnapshot(store.folder(id))
   return buildContext({
     generation,
     settings,
     styleGuide: settings.style ? styleGuide(settings.style) : undefined,
+    brand: brand ? brandBlock(brand) : undefined,
     brief: await store.readBrief(id),
     decisions: await store.readDecisions(id),
     feedback: await store.readFeedback(id),

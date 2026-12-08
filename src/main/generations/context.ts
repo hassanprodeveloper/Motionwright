@@ -19,6 +19,8 @@ type Input = {
   styleGuide?: string
   /** Display names of the chosen voice and music (spec 008). */
   audioNames?: { voice?: string; music?: string }
+  /** The generation's own brand kit as text (spec 010). Absent when it has none. */
+  brand?: string
   /** The voices and music the user can pick right now, as text; video generations only. */
   audioChoices?: string
 }
@@ -41,6 +43,7 @@ export function buildContext(input: Input): string {
         ]
       : []),
     ...(settings.description ? [`Description: ${settings.description}`] : []),
+    ...(input.brand ? [input.brand] : []),
     ...(settings.style ? [`Style: ${settings.style}`] : []),
     ...(settings.style && input.styleGuide ? ['Style guide:', input.styleGuide] : []),
     ...(settings.voice

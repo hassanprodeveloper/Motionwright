@@ -36,3 +36,7 @@ The app is open source and will be downloaded and used by many people. Several c
 ## Note (2026-12-09, slice 8): speech runtime
 
 Kokoro and Whisper run in a separately downloaded Python runtime that contains GPL packages (`phonemizer`, eSpeak NG). Same pattern as ffmpeg (0015), recorded in 0017. Nothing GPL is bundled or linked.
+
+## Note (2026-12-09, slice 10): brand kit files
+
+No font or logo is bundled or hosted. Users supply their own files for brand kits; they are copied into the kit on the user's machine and nothing leaves it. The upload text says to use fonts the user has the right to use.

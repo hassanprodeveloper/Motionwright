@@ -27,6 +27,7 @@ const shapeOf = (name: ToolName): z.ZodRawShape =>
           voice: z.string().nullable().optional(),
           music: z.string().nullable().optional(),
           captions: z.boolean().optional(),
+          brandKitId: z.string().nullable().optional(),
         }),
       }
     : (agentTools[name] as unknown as z.ZodObject).shape

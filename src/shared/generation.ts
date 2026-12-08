@@ -51,6 +51,7 @@ export const EditableSettings = z.strictObject({
   voice: VoiceSetting,
   music: MusicSetting,
   captions: z.boolean(),
+  brandKitId: z.string().nullable(),
 })
 
 export const GenerationSettings = z.object({

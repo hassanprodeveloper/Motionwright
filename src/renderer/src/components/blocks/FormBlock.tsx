@@ -92,6 +92,7 @@ export function FormBlock({ block, onSubmit }: Props) {
             onChange={(v) => setValues((s) => ({ ...s, [f.name]: v }))}
           />
         ))}
+        {block.error && !block.isSubmitted && <Text type="supporting">{block.error}</Text>}
         {block.isSubmitted ? (
           <Text type="supporting">Sent</Text>
         ) : (

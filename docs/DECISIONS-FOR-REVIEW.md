@@ -38,14 +38,17 @@ Each entry: what was decided, why, and how to change it. Owner reviews and may o
 - The trash holds whole version folders and is never cleaned yet (slice 16).
 
 ## Slices 8-9 (specs written; OWNER DECISION NEEDED for 008)
+
 - **BLOCKED: Kokoro narration** — its phonemizer bundles espeak-ng (GPL-3.0). 008 tasks 16-17 will not be built until you rule on licence/approach (ADR 0005/0015 style separate-download program may apply). Other 008 tasks proceed.
 - Transcriber runtime recommended: faster-whisper in the same Python runtime; Intel Mac wheel availability unverified.
 - 12 decisions each in specs 008 and 009 (e.g. single mixed soundtrack, new `poster` destination, no draft stage for stills).
 
 ## Slice 8 licence decision (taken by orchestrator at owner's instruction: "choose the most suitable option")
+
 - Kokoro narration runs as a **separately downloaded program/runtime** (Python sidecar started as a subprocess), and espeak-ng is a **separate downloaded GPL program** it calls, exactly the ADR 0015 pattern for ffmpeg. The app never links or bundles GPL code, so the app licence is unaffected. Download-only, with version and sha256 pinned in the manifest, plus a short ADR (0017) written by the slice 8 builder.
 - Transcription: faster-whisper in the same Python runtime. If an Intel Mac wheel is unavailable, fall back to captions from the narration script's own timing (no transcription needed for generated narration) and say so in the spec.
 - Tasks 16-17 are therefore unblocked, under these conditions.
+
 ## Slice 6 outcome (needs owner confirmation)
 
 - `GalleryItem` also carries `dependents` (names, empty today) so the delete dialog needs no sixth channel.
@@ -62,6 +65,7 @@ Each entry: what was decided, why, and how to change it. Owner reviews and may o
 - Licences: iart-ai/motion-skills reports MIT but unaudited; stickman-video-director has no single official repo (ADR 0005 note).
 
 ## Slices 10-11 (specs written, open questions for owner)
+
 - 011: WebSearch availability on every plan and fit with Anthropic terms, privacy wording, and cost per search are open. Default: research on with notice and switch; degrade gracefully if WebSearch is unavailable.
 - 010: font-preview CSP/app-media, font licence wording, whether the agent sees the logo. Recommended defaults are in the spec.
 
@@ -105,3 +109,11 @@ Each entry: what was decided, why, and how to change it. Owner reviews and may o
 - 018 (release PREPARATION only): electron-builder 26.18.0 (MIT) config only, ajv dev dep to validate config, `pnpm licenses` for notices, CI files manual-dispatch only with `if: false` on packaging and no publishing. **App licence recommendation: Apache-2.0** (patent grant, NOTICE mechanism, fits Hyperframes Apache-2.0); ADR 0017's "our own MIT code" wording for speech.py to be amended.
 - UNVERIFIED: Electron docs recommend Forge, we chose electron-builder (owner may overrule); electron-builder v26 docs site didn't render (keys checked against scheme.json only); asar unpacking for the Hyperframes child process; `pnpm licenses` on all three platforms; Chromium module licence.
 - LEGAL REVIEW ITEM: `sharp-libvips` (LGPL-3.0-or-later) appears in production dependencies.
+
+## Slice 10 outcome (needs owner confirmation)
+
+- CSP gained `font-src app-media:` and `app-media://brand/<kitId>/<file>` serves kit logos and fonts (ADR 0016 amendment); brand responses add `access-control-allow-origin: *` so fonts load cross-origin.
+- An eleventh channel `brand:styles` lists style packs for the editor; the form block gained an optional `error` so a bad brand-basics answer shows in the form and no agent turn runs.
+- Brand-basics fills the other three colours with defaults (second = accent, background white, text near black); fonts default to `sans-serif`. A kit voice stores its speed but the start form's "From brand kit" uses the voice id only.
+- The agent's context shows the generation's own copy (`brand.json`), so the block also appears for an unsaved brand-basics answer. `composition/brand/` is left out of the composition text sent to a rebuilt session.
+- Real run (real Claude CLI, Hyperframes): kit created in the UI, picked in the start form, agent used its colours, local .ttf font and .png logo rendered in the draft, kit delete kept the old draft files, "no kit" showed the basics form (invalid colour refused, valid answers with save made a kit). Not driven: the native file dialogs (assets were placed in the kit folder by script); svg and woff2 are covered by unit tests only. `astryx doctor` reports stale local theme builds (already so before this slice).

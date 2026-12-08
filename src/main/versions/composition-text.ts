@@ -11,7 +11,9 @@ async function walk(dir: string, prefix = ''): Promise<string[]> {
       .sort((a, b) => a.name.localeCompare(b.name))
       .map((e) =>
         e.isDirectory()
-          ? walk(dir, `${prefix}${e.name}/`)
+          ? prefix === '' && e.name === 'brand' // the app's own copy of the brand kit
+            ? []
+            : walk(dir, `${prefix}${e.name}/`)
           : TEXT.test(e.name)
             ? [prefix + e.name]
             : [],

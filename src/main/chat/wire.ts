@@ -3,6 +3,7 @@ import { app } from 'electron'
 import { createClaudeCliAgent } from '../agent/claude-cli'
 import { createMcpBridge } from '../agent/mcp-server'
 import { sendEvent } from '../claude/wire'
+import type { BrandWiring } from '../brand/port'
 import type { AudioWiring } from './types'
 import type { ClaudeService } from '../claude/service'
 import type { GenerationStore } from '../generations/store'
@@ -19,6 +20,7 @@ export async function createRealChat(
   claude: ClaudeService,
   renderer: Renderer,
   makeAudio: (deps: { generations: GenerationStore; versions: VersionStore }) => AudioWiring,
+  makeBrand?: (generations: GenerationStore) => BrandWiring,
 ) {
   const generations = createGenerationStore(join(app.getPath('userData'), 'data', 'generations'))
   const bridge = await createMcpBridge()
@@ -38,6 +40,7 @@ export async function createRealChat(
     queue,
     guards: createRealGuards(),
     audio: makeAudio({ generations, versions }),
+    brand: makeBrand?.(generations),
     store: generations,
     agent,
     isReady: async () => (await claude.getStatus()).state === 'ready',

@@ -35,6 +35,7 @@ describe('MCP bridge', () => {
     const { client } = await connect()
     const names = (await client.listTools()).tools.map((t) => t.name).sort()
     expect(names).toEqual([
+      'ask_brand_basics',
       'make_music',
       'make_voiceover',
       'open_panel',
@@ -68,6 +69,21 @@ describe('MCP bridge', () => {
     expect(r.isError).toBe(true)
     expect(JSON.stringify(r.content)).toMatch(/locked/i)
     expect((await store.readSettings(id)).kind).toBe('video')
+  })
+
+  it('advertises brandKitId in update_settings and reports an unknown kit as an error', async () => {
+    const { client } = await connect()
+    const ok = await client.callTool({
+      name: 'update_settings',
+      arguments: { patch: { brandKitId: null } },
+    })
+    expect(ok.isError).toBeFalsy()
+    const bad = await client.callTool({
+      name: 'update_settings',
+      arguments: { patch: { brandKitId: 'nope' } },
+    })
+    expect(bad.isError).toBe(true)
+    expect(JSON.stringify(bad.content)).toMatch(/unknown brand kit/i)
   })
 
   it('rejects a missing token and unknown turns', async () => {

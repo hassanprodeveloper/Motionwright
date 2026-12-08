@@ -20,19 +20,21 @@ export function createChatService({
   queue,
   guards,
   audio,
+  brand,
 }: Deps): ChatService {
   const choices = audio?.choices ?? (async () => emptyChoices)
   const running = new Map<string, AbortController>()
   const opening = new Map<string, Promise<MessageBlock[]>>()
   const openOnce = async (id: string) => {
-    if ((await history(id)).length === 0) await add(id, startForm(await choices()))
+    if ((await history(id)).length === 0)
+      await add(id, startForm(await choices(), (await brand?.kits()) ?? []))
     await builder.interrupt(id, await history(id))
     return history(id)
   }
   const lastPrompt = new Map<string, { prompt: string; request?: string }>()
 
   const { add, patch, live, status } = createChatLog(store, emit)
-  const applyUserMessage = createApply(store, add, patch, choices)
+  const applyUserMessage = createApply(store, add, patch, choices, brand)
   const builder = createBuilder({
     generations: store,
     versions,
@@ -82,6 +84,7 @@ export function createChatService({
         emit: (b) => add(id, b),
         build: builder.session(id, () => isPlanApproved(id), request),
         audioChoices: choices,
+        brand,
       })
       const transcript = sessionId ? undefined : transcriptOf(await store.readChat(id))
       for await (const e of agent.runTurn({
@@ -139,7 +142,7 @@ export function createChatService({
     send: async (id, message) => {
       if (running.has(id)) throw new Error('A turn is already running for this generation')
       const blocks = await history(id)
-      await applyUserMessage(id, message)
+      if ((await applyUserMessage(id, message)) === false) return
       if (message.kind === 'result-decision' && message.decision === 'approved')
         return renderOnly(id, () => builder.final(id))
       const request = (await versions.current(id)) ? requestOf(message) : undefined

@@ -1,4 +1,5 @@
 import type { MachineInfo } from '@shared/modules'
+import type { BrandService } from '../../brand/service'
 import type { ChatService } from '../../chat/types'
 import type { GalleryService } from '../../gallery/service'
 import type { GenerationStore } from '../../generations/store'
@@ -9,6 +10,7 @@ import type { SettingsStore } from '../../settings/store'
 import type { VersionStore } from '../../versions/store'
 import type { IpcHandlers } from '../register'
 import { appHandlers } from './app'
+import { brandHandlers } from './brand'
 import { chatHandlers } from './chat'
 import { claudeHandlers } from './claude'
 import { galleryHandlers } from './gallery'
@@ -29,6 +31,7 @@ type Services = {
   versions: VersionStore
   gallery: GalleryService
   library: LibraryService
+  brand: BrandService
 }
 
 /** Compose per-domain handler groups here. TypeScript errors if a contract channel is missing. */
@@ -43,6 +46,7 @@ export const createHandlers = ({
   versions,
   gallery,
   library,
+  brand,
 }: Services): IpcHandlers => ({
   ...appHandlers,
   ...claudeHandlers(claude, store, openTerminal),
@@ -53,4 +57,5 @@ export const createHandlers = ({
   ...versionHandlers(versions, chat),
   ...galleryHandlers(gallery),
   ...libraryHandlers(library),
+  ...brandHandlers(brand),
 })
