@@ -60,3 +60,7 @@ Each entry: what was decided, why, and how to change it. Owner reviews and may o
 - Severities: text under 1.5% of canvas height and contrast under 3 are errors; small text under 2.5%, extra fonts, emoji icons and purple-to-blue gradients are warnings. Only errors trigger the one fix pass, tracked per agent turn.
 - The start form drops an unknown style id instead of failing. The final result block reuses the draft checks. Real check: structural lint fix pass not seen alone; craft errors were seen to pass through (errors kept, render went ahead, checks saved on version.json).
 - Licences: iart-ai/motion-skills reports MIT but unaudited; stickman-video-director has no single official repo (ADR 0005 note).
+
+## Slices 10-11 (specs written, open questions for owner)
+- 011: WebSearch availability on every plan and fit with Anthropic terms, privacy wording, and cost per search are open. Default: research on with notice and switch; degrade gracefully if WebSearch is unavailable.
+- 010: font-preview CSP/app-media, font licence wording, whether the agent sees the logo. Recommended defaults are in the spec.
