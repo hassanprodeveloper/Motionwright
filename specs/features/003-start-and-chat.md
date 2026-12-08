@@ -46,9 +46,9 @@ The user starts a generation (kind and destination, locked), answers the app's s
 
 ## Tasks
 
-- [ ] Readiness: `outdated` state (minimum 2.1.330) and shared install/update command module + tests
-- [ ] Readiness: `claude:install`, `claude:update`, `claude:openTerminal` channels, service and tests with a fake runner
-- [ ] Readiness: not-installed, outdated and not-signed-in screens with Install, Update, Open Terminal and Copy command
+- [x] Readiness: `outdated` state (minimum 2.1.330) and shared install/update command module + tests
+- [x] Readiness: `claude:install`, `claude:update`, `claude:openTerminal` channels, service and tests with a fake runner
+- [x] Readiness: not-installed, outdated and not-signed-in screens with Install, Update, Open Terminal and Copy command
 - [ ] Block, tool, generation and destination schemas + tests
 - [ ] State files and context summary builder + tests
 - [ ] `Agent` port, `FakeAgent`, contract test suite

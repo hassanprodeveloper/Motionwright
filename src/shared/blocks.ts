@@ -1,0 +1,80 @@
+import { z } from 'zod'
+
+const id = z.string().min(1)
+
+export const FormField = z.discriminatedUnion('kind', [
+  z.object({
+    kind: z.literal('text'),
+    name: id,
+    label: z.string(),
+    placeholder: z.string().optional(),
+  }),
+  z.object({
+    kind: z.literal('textarea'),
+    name: id,
+    label: z.string(),
+    placeholder: z.string().optional(),
+  }),
+  z.object({
+    kind: z.literal('select'),
+    name: id,
+    label: z.string(),
+    options: z.array(z.object({ value: z.string(), label: z.string() })).min(1),
+  }),
+  z.object({ kind: z.literal('toggle'), name: id, label: z.string() }),
+])
+export type FormField = z.infer<typeof FormField>
+
+export const FormValues = z.record(z.string(), z.union([z.string(), z.boolean()]))
+
+/** One typed element of the chat (ADR 0011). Forms and buttons are drawn by the app and cost no tokens. */
+export const MessageBlock = z.discriminatedUnion('type', [
+  z.object({ type: z.literal('text'), id, role: z.enum(['user', 'agent']), text: z.string() }),
+  z.object({
+    type: z.literal('form'),
+    id,
+    title: z.string(),
+    fields: z.array(FormField).min(1),
+    submitLabel: z.string(),
+    isSubmitted: z.boolean(),
+    values: FormValues.optional(),
+  }),
+  z.object({
+    type: z.literal('choices'),
+    id,
+    prompt: z.string(),
+    options: z.array(z.object({ id, label: z.string() })).min(1),
+    allowMultiple: z.boolean(),
+    selected: z.array(z.string()).optional(),
+  }),
+  z.object({
+    type: z.literal('navigation'),
+    id,
+    label: z.string(),
+    target: z.enum(['voices', 'music', 'brand-kit']),
+  }),
+  z.object({
+    type: z.literal('plan'),
+    id,
+    title: z.string(),
+    summary: z.string(),
+    steps: z.array(z.object({ title: z.string(), detail: z.string().optional() })).min(1),
+    decision: z.enum(['approved', 'changes-requested']).optional(),
+  }),
+  z.object({ type: z.literal('error'), id, message: z.string(), canRetry: z.boolean() }),
+])
+export type MessageBlock = z.infer<typeof MessageBlock>
+
+/** What the user can send: free text, or an answer to a block the app drew. */
+export const UserMessage = z.discriminatedUnion('kind', [
+  z.object({ kind: z.literal('text'), text: z.string().trim().min(1) }),
+  z.object({ kind: z.literal('form'), formId: id, values: FormValues }),
+  z.object({ kind: z.literal('choice'), choicesId: id, selected: z.array(z.string()) }),
+  z.object({
+    kind: z.literal('plan-decision'),
+    planId: id,
+    decision: z.enum(['approved', 'changes-requested']),
+    note: z.string().optional(),
+  }),
+])
+export type UserMessage = z.infer<typeof UserMessage>

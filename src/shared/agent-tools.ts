@@ -1,0 +1,33 @@
+import { z } from 'zod'
+import { FormField } from './blocks'
+import { EditableSettings } from './generation'
+
+/**
+ * The agent's whole vocabulary (ADR 0011). It can do nothing outside these tools and its generation folder.
+ * Build tools (write_files, render, show_result) are added in slice 4.
+ */
+export const agentTools = {
+  show_form: z.object({
+    title: z.string(),
+    fields: z.array(FormField).min(1),
+    submitLabel: z.string().default('Send'),
+  }),
+  show_choices: z.object({
+    prompt: z.string(),
+    options: z.array(z.object({ id: z.string().min(1), label: z.string() })).min(2),
+    allowMultiple: z.boolean().default(false),
+  }),
+  show_plan: z.object({
+    title: z.string(),
+    summary: z.string(),
+    steps: z.array(z.object({ title: z.string(), detail: z.string().optional() })).min(1),
+  }),
+  open_panel: z.object({ panel: z.enum(['voices', 'music', 'brand-kit']) }),
+  update_settings: z.object({ patch: EditableSettings.partial() }),
+  record_decision: z.object({ text: z.string().min(1) }),
+  record_feedback: z.object({ text: z.string().min(1) }),
+} as const
+
+export type ToolName = keyof typeof agentTools
+export const TOOL_NAMES = Object.keys(agentTools) as ToolName[]
+export type ToolInput<T extends ToolName> = z.infer<(typeof agentTools)[T]>
