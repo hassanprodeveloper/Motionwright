@@ -10,6 +10,7 @@ export function ColorStrip({ colors }: { colors: BrandColors }) {
       aria-hidden="true"
       style={{
         display: 'inline-flex',
+        alignSelf: 'flex-start',
         overflow: 'hidden',
         borderRadius: 'var(--radius-element)',
         border: 'var(--border-width) solid var(--color-border)',

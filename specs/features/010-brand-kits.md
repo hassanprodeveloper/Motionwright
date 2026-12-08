@@ -1,7 +1,7 @@
 ---
 id: 010
 title: Brand kits
-status: draft # draft | approved | in-progress | done
+status: done # draft | approved | in-progress | done
 ---
 
 ## Goal
@@ -27,17 +27,17 @@ ADR 0002 and 0009: kits and their assets are plain files on the user's machine, 
 
 ## Acceptance criteria
 
-- [ ] **Schema:** `BrandKit {id (uuid), name (1 to 60), colors {primary, secondary, accent, background, text} (each `#rrggbb`), fonts {heading, body} (each `{family (1 to 60), asset?}`), logo ({file, width, height} or null), style (style pack id or null), voice ({id, speed 0.5 to 2} or null), tone (0 to 200 chars), createdAt, updatedAt}`. Stored as `<data>/brand-kits/<id>/kit.json` plus `assets/`. Zod everywhere; at most 50 kits.
-- [ ] **Store:** list (newest first), get, create, update, duplicate ("Copy of X", assets copied), delete. Writes are atomic. A folder with an invalid `kit.json` is skipped from the list with a logged reason and never crashes (tested).
-- [ ] **Assets:** the main process opens the file dialog (renderer never touches files). Logo: png, jpg, webp or svg, at most 5 MB. Font: ttf, otf or woff2, at most 5 MB, one per role. The type is checked by file content, not by name; an svg containing `<script` or `on...=` attributes is rejected with a plain reason. Files are copied into the kit's `assets/`; the original is untouched; replacing or clearing an asset removes the old file (tested with fakes).
-- [ ] **IPC:** `brand:list`, `brand:get`, `brand:create`, `brand:update`, `brand:duplicate`, `brand:importAsset {id, role}` (opens the dialog; returns the updated kit or null), `brand:clearAsset {id, role}`, `brand:usage {id}` (generation titles using it), `brand:delete {id}`, `brand:assetUrl {id, role}` (a preview URL or null).
-- [ ] **UI list and editor:** a "Brand kits" nav item and page show kits as cards (name, colour strip, logo thumbnail, style). The editor has colour inputs, font fields (system font name, or an uploaded font), logo upload, style select (from `listStyles()`), voice select, tone, and a live preview card (name, heading and body sample in the chosen fonts and colours, logo). Invalid hex or an empty name disables Save and says why.
-- [ ] **Delete:** the dialog states how many generations use the kit and that they keep their own copy and look the same; confirming deletes the folder to the global trash. Slice 15 adds collections to the same `brand:usage` result (the function takes a list of dependents providers).
-- [ ] **Start form:** a "Brand kit" select (first field) lists "No brand kit" and every kit (name, colour strip). The Style and Voice selects get a "From brand kit" option when at least one kit exists. On submit the chosen id goes to `brandKitId`; "From brand kit" resolves to the kit's style or voice, or to the old default when the kit has none (tested).
-- [ ] **Snapshot:** when a generation gets a kit (start form or later), code copies `kit.json` to `<generation>/brand.json` and the assets to `<generation>/composition/brand/` (`logo.<ext>`, `fonts/heading.<ext>`, `fonts/body.<ext>`). Changing or deleting the kit later does not touch it. Switching kit replaces the snapshot (the only way it changes).
-- [ ] **Agent:** the context adds a "Brand kit" block (name, five colours, font families, logo path and size, tone, voice, style) only when a kit is set, inside the 6000-character cap, newest feedback still wins space (tested). `update_settings` accepts `brandKitId` (an existing kit id or null) and a bad id is a tool error that names the known kits. The system prompt tells the agent to use the kit's colours and fonts exactly, reference the logo only through an `<img>` tag with the relative path, load fonts with `@font-face` from `brand/fonts/`, and never inline an svg; a prompt test asserts it.
-- [ ] **No kit:** the tool `ask_brand_basics` (no input) shows the app-drawn form `brand-basics` (primary and accent colour, heading and body font, tone, "Save as a brand kit" toggle with a name field). The agent is told to call it once when the generation has no kit and the user has not given colours. On submit, `apply.ts` validates the values, writes a snapshot, and when the toggle is on also creates a kit and sets `brandKitId` (tested with `FakeAgent`). Invalid values come back as a form error, not a crash.
-- [ ] Covered by tests with `FakeAgent` and a fake file dialog; manual run in the real app: create a kit with a real font and logo, start a video with it, see the logo and font in the draft, delete the kit and keep playing the old draft.
+- [x] **Schema:** `BrandKit {id (uuid), name (1 to 60), colors {primary, secondary, accent, background, text} (each `#rrggbb`), fonts {heading, body} (each `{family (1 to 60), asset?}`), logo ({file, width, height} or null), style (style pack id or null), voice ({id, speed 0.5 to 2} or null), tone (0 to 200 chars), createdAt, updatedAt}`. Stored as `<data>/brand-kits/<id>/kit.json` plus `assets/`. Zod everywhere; at most 50 kits.
+- [x] **Store:** list (newest first), get, create, update, duplicate ("Copy of X", assets copied), delete. Writes are atomic. A folder with an invalid `kit.json` is skipped from the list with a logged reason and never crashes (tested).
+- [x] **Assets:** the main process opens the file dialog (renderer never touches files). Logo: png, jpg, webp or svg, at most 5 MB. Font: ttf, otf or woff2, at most 5 MB, one per role. The type is checked by file content, not by name; an svg containing `<script` or `on...=` attributes is rejected with a plain reason. Files are copied into the kit's `assets/`; the original is untouched; replacing or clearing an asset removes the old file (tested with fakes).
+- [x] **IPC:** `brand:list`, `brand:get`, `brand:create`, `brand:update`, `brand:duplicate`, `brand:importAsset {id, role}` (opens the dialog; returns the updated kit or null), `brand:clearAsset {id, role}`, `brand:usage {id}` (generation titles using it), `brand:delete {id}`, `brand:assetUrl {id, role}` (a preview URL or null).
+- [x] **UI list and editor:** a "Brand kits" nav item and page show kits as cards (name, colour strip, logo thumbnail, style). The editor has colour inputs, font fields (system font name, or an uploaded font), logo upload, style select (from `listStyles()`), voice select, tone, and a live preview card (name, heading and body sample in the chosen fonts and colours, logo). Invalid hex or an empty name disables Save and says why.
+- [x] **Delete:** the dialog states how many generations use the kit and that they keep their own copy and look the same; confirming deletes the folder to the global trash. Slice 15 adds collections to the same `brand:usage` result (the function takes a list of dependents providers).
+- [x] **Start form:** a "Brand kit" select (first field) lists "No brand kit" and every kit (name, colour strip). The Style and Voice selects get a "From brand kit" option when at least one kit exists. On submit the chosen id goes to `brandKitId`; "From brand kit" resolves to the kit's style or voice, or to the old default when the kit has none (tested).
+- [x] **Snapshot:** when a generation gets a kit (start form or later), code copies `kit.json` to `<generation>/brand.json` and the assets to `<generation>/composition/brand/` (`logo.<ext>`, `fonts/heading.<ext>`, `fonts/body.<ext>`). Changing or deleting the kit later does not touch it. Switching kit replaces the snapshot (the only way it changes).
+- [x] **Agent:** the context adds a "Brand kit" block (name, five colours, font families, logo path and size, tone, voice, style) only when a kit is set, inside the 6000-character cap, newest feedback still wins space (tested). `update_settings` accepts `brandKitId` (an existing kit id or null) and a bad id is a tool error that names the known kits. The system prompt tells the agent to use the kit's colours and fonts exactly, reference the logo only through an `<img>` tag with the relative path, load fonts with `@font-face` from `brand/fonts/`, and never inline an svg; a prompt test asserts it.
+- [x] **No kit:** the tool `ask_brand_basics` (no input) shows the app-drawn form `brand-basics` (primary and accent colour, heading and body font, tone, "Save as a brand kit" toggle with a name field). The agent is told to call it once when the generation has no kit and the user has not given colours. On submit, `apply.ts` validates the values, writes a snapshot, and when the toggle is on also creates a kit and sets `brandKitId` (tested with `FakeAgent`). Invalid values come back as a form error, not a crash.
+- [x] Covered by tests with `FakeAgent` and a fake file dialog; manual run in the real app: create a kit with a real font and logo, start a video with it, see the logo and font in the draft, delete the kit and keep playing the old draft.
 
 ## Design
 
@@ -62,22 +62,22 @@ AI-assisted kits (logo palette, website capture, description to kit: slice 12), 
 
 ## Tasks
 
-- [ ] Facts (one real Hyperframes run): local font, png and svg in a composition; `composition/` copied into versions; ADR 0016 note if the preview needs `app-media://`; ADR 0005 note that fonts and logos are user-supplied
-- [ ] Schemas: `BrandKit`, input, asset roles, `EditableSettings.brandKitId`, ten `brand:*` channels + tests
-- [ ] Kit store (CRUD, duplicate, atomic write, invalid kit skipped, 50-kit cap) + tests
-- [ ] Asset import and clear (sniffing, size limits, svg check, fake dialog) + tests
-- [ ] Usage (dependents provider list) and delete to trash + tests
-- [ ] `brand:*` handlers and wiring + tests
-- [ ] Snapshot into the generation (`brand.json`, `composition/brand/`) and replace on switch + tests
-- [ ] Context block, `update_settings` id validation, mcp field list + tests
-- [ ] Start form kit select, "From brand kit" resolution, apply on submit + tests
-- [ ] `ask_brand_basics` tool, `brand-basics` form and its save-as-kit handling + tests with `FakeAgent`
-- [ ] System prompt brand rules and tool description; prompt, tool-list and spawn-argument tests updated
-- [ ] UI: `lib/brand-view.ts` and `use-brand.ts` + tests
-- [ ] UI: Brand page, nav item and kit cards
-- [ ] UI: editor with live preview and asset upload
-- [ ] UI: delete dialog with usage
-- [ ] Manual run in the real app with the real CLI; mark spec done
+- [x] Facts (one real Hyperframes run): local font, png and svg in a composition; `composition/` copied into versions; ADR 0016 note if the preview needs `app-media://`; ADR 0005 note that fonts and logos are user-supplied
+- [x] Schemas: `BrandKit`, input, asset roles, `EditableSettings.brandKitId`, ten `brand:*` channels + tests
+- [x] Kit store (CRUD, duplicate, atomic write, invalid kit skipped, 50-kit cap) + tests
+- [x] Asset import and clear (sniffing, size limits, svg check, fake dialog) + tests
+- [x] Usage (dependents provider list) and delete to trash + tests
+- [x] `brand:*` handlers and wiring + tests
+- [x] Snapshot into the generation (`brand.json`, `composition/brand/`) and replace on switch + tests
+- [x] Context block, `update_settings` id validation, mcp field list + tests
+- [x] Start form kit select, "From brand kit" resolution, apply on submit + tests
+- [x] `ask_brand_basics` tool, `brand-basics` form and its save-as-kit handling + tests with `FakeAgent`
+- [x] System prompt brand rules and tool description; prompt, tool-list and spawn-argument tests updated
+- [x] UI: `lib/brand-view.ts` and `use-brand.ts` + tests
+- [x] UI: Brand page, nav item and kit cards
+- [x] UI: editor with live preview and asset upload
+- [x] UI: delete dialog with usage
+- [x] Manual run in the real app with the real CLI; mark spec done
 
 ## Decisions taken (for owner review)
 
