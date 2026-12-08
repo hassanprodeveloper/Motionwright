@@ -16,15 +16,15 @@ Onboarding detects the machine, then installs the tools the app needs (ffmpeg, a
 
 ## Acceptance criteria
 
-- [ ] Setup page lists every module with name, purpose, size, required or optional, and a state: `missing`, `downloading`, `installing`, `ready`, `broken`.
-- [ ] Machine info (OS, CPU arch, RAM, free disk, GPU name) is shown. Not enough free disk for a required module shows the reason and blocks only that module.
+- [x] Setup page lists every module with name, purpose, size, required or optional, and a state: `missing`, `downloading`, `installing`, `ready`, `broken`.
+- [x] Machine info (OS, CPU arch, RAM, free disk, GPU name) is shown. Not enough free disk for a required module shows the reason and blocks only that module.
 - [ ] Required modules install in order; optional ones can be skipped and installed later.
-- [ ] Downloads show bytes done / total, resume from a partial file after an interruption (HTTP Range), and verify a pinned SHA-256 before install. A bad hash deletes the file and reports an error.
-- [ ] Every launch runs each module's health check (runs the tool, checks its version output); a failure marks it `broken` and offers Repair (reinstall).
-- [ ] Per-OS artifacts: macOS arm64, macOS x64, Windows x64. A module with no artifact for this machine shows "not available on this machine".
-- [ ] Tools live in `<userData>/tools/<id>/<version>/`; state in `<userData>/tools/state.json` (Zod). No Homebrew or system tools are used.
-- [ ] Module progress is pushed as an event; "Re-check all" re-runs every health check.
-- [ ] Tests use a local HTTP server and fake archives; no real downloads in tests.
+- [x] Downloads show bytes done / total, resume from a partial file after an interruption (HTTP Range), and verify a pinned SHA-256 before install. A bad hash deletes the file and reports an error.
+- [x] Every launch runs each module's health check (runs the tool, checks its version output); a failure marks it `broken` and offers Repair (reinstall).
+- [x] Per-OS artifacts: macOS arm64, macOS x64, Windows x64. A module with no artifact for this machine shows "not available on this machine".
+- [x] Tools live in `<userData>/tools/<id>/<version>/`; state in `<userData>/tools/state.json` (Zod). No Homebrew or system tools are used.
+- [x] Module progress is pushed as an event; "Re-check all" re-runs every health check.
+- [x] Tests use a local HTTP server and fake archives; no real downloads in tests.
 
 ## Design
 
@@ -46,15 +46,15 @@ Onboarding detects the machine, then installs the tools the app needs (ffmpeg, a
 
 ## Tasks
 
-- [ ] `ModuleManifest`, `ModuleView`, `MachineInfo` schemas + tests
-- [ ] Machine detection + tests with injected OS values
-- [ ] Registry: load manifests, pick per-OS artifact, "not available" case
-- [ ] Resumable downloader with SHA-256 verify + tests against a local HTTP server
-- [ ] Installer (extract, place, state file) + tests with fake archives
-- [ ] Health checks and repair + tests with fake tools
-- [ ] Module service (queue, events, cancel) and IPC channels
-- [ ] ffmpeg, browser, Hyperframes manifests with real pinned hashes
-- [ ] Setup page UI with progress, skip, repair, Re-check all
+- [x] `ModuleManifest`, `ModuleView`, `MachineInfo` schemas + tests
+- [x] Machine detection + tests with injected OS values
+- [x] Registry: load manifests, pick per-OS artifact, "not available" case
+- [x] Resumable downloader with SHA-256 verify + tests against a local HTTP server
+- [x] Installer (extract, place, state file) + tests with fake archives
+- [x] Health checks and repair + tests with fake tools
+- [x] Module service (queue, events, cancel) and IPC channels
+- [ ] ffmpeg manifest (blocked on the licence decision). Browser (3 platforms) and Hyperframes (bundled) manifests are done
+- [x] Setup page UI with progress, skip, repair, Re-check all
 - [ ] Verify in `pnpm dev` on this Mac; mark spec done
 
 ## Decisions (owner, 2026-12-09)
