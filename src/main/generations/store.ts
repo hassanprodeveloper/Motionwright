@@ -15,7 +15,13 @@ export const ChatEntry = z.discriminatedUnion('op', [
 ])
 export type ChatEntry = z.infer<typeof ChatEntry>
 
-export type NewGeneration = { kind: Kind; destination: DestinationId; title: string }
+export type NewGeneration = {
+  kind: Kind
+  destination: DestinationId
+  title: string
+  /** Start inside this collection (spec 015). */
+  collectionId?: string
+}
 
 export type GenerationStore = {
   /** Folder holding a generation's state files. */
@@ -25,6 +31,8 @@ export type GenerationStore = {
   get: (id: string) => Promise<Generation | undefined>
   /** Changes the title (trimmed, 1 to 80 characters). */
   rename: (id: string, title: string) => Promise<Generation>
+  /** Sets or clears the collection of a generation; nothing else about it changes. */
+  setCollection: (id: string, collectionId: string | undefined) => Promise<Generation>
   /** Moves the whole folder to the trash and returns the trash id. */
   moveToTrash: (id: string) => Promise<string>
   /** Brings a trashed generation back. */
@@ -95,6 +103,7 @@ export function createGenerationStore(
         kind: input.kind,
         destination: input.destination,
         createdAt: new Date().toISOString(),
+        ...(input.collectionId ? { collectionId: input.collectionId } : {}),
       })
       await mkdir(dir(generation.id), { recursive: true })
       await write(generation)
@@ -121,6 +130,14 @@ export function createGenerationStore(
       const renamed = { ...g, title: RenameInput.shape.title.parse(title) }
       await write(renamed)
       return renamed
+    },
+    setCollection: async (id, collectionId) => {
+      const g = await get(id)
+      if (!g) throw new Error('This generation does not exist.')
+      const next: Generation = { ...g, collectionId }
+      if (!collectionId) delete next.collectionId
+      await write(next)
+      return next
     },
     moveToTrash: trash.move,
     restoreFromTrash: async (trashId) => {
