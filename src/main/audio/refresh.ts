@@ -1,8 +1,9 @@
 import { cp, mkdir, readFile, rm } from 'node:fs/promises'
 import { join } from 'node:path'
-import { musicIdOf, voiceIdOf } from '@shared/library'
+import { musicIdOf } from '@shared/library'
 import { prepareNarration, type NarrationInput } from './narration'
 import { fitSpeed } from './refresh-fit'
+import { refreshSkipReason } from './voice-kind'
 import { readMeta, textFromCaptions, writeMeta } from './refresh-source'
 import { remix } from './soundtrack'
 import type { AudioDeps } from './tools'
@@ -25,8 +26,8 @@ const seedOf = (id: string): number => Number.parseInt(id.slice(0, 8), 16)
 export async function refreshAudio(deps: AudioDeps, work: AudioWork): Promise<RefreshAudio> {
   const settings = await deps.store.readSettings(deps.id)
   if (!settings.voice) return skip('No voiceover.')
-  if (voiceIdOf(settings.voice).kind !== 'preset')
-    return skip('It uses a narration recording, which is played as it is.')
+  const reason = refreshSkipReason(settings.voice)
+  if (reason) return skip(reason)
   const audioDir = join(deps.compositionDir(), 'audio')
   const soundtrack = join(audioDir, 'soundtrack.wav')
   const before = await readFile(soundtrack)

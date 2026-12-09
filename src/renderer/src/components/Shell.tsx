@@ -16,6 +16,7 @@ import { AppSideNav } from './AppSideNav'
 import { allNavItems } from '../lib/nav-view'
 import type { Page } from '../lib/nav-view'
 import { useModules } from '../lib/use-modules'
+import { OpenSetupProvider } from '../lib/open-setup'
 import { CollectionsPage } from './CollectionsPage'
 import { StatusBar } from './StatusBar'
 import { PageHeader } from './PageHeader'
@@ -61,80 +62,87 @@ export function Shell({
   const isSettings = page === 'settings'
   const shown: Page = isSettings ? behind : page
   return (
-    <div className="mw-frame">
-      <AppShell
-        contentPadding={openId ? 0 : 6}
-        sideNav={
-          <AppSideNav
-            page={page}
-            modules={modules}
-            onGo={(next) => {
-              if (next !== 'settings') onOpen(null) // Settings opens over the open chat
-              onNavigate(next)
-            }}
-          />
-        }
-      >
-        {openId ? (
-          <ChatPage
-            id={openId}
-            onBack={() => onOpen(null)}
-            onNavigate={() => onNavigate('brand')}
-          />
-        ) : (
-          <Stack gap={4}>
-            {shown === 'home' ? (
-              <HomePage
-                onOpen={onOpen}
-                onNavigate={onNavigate}
-                status={status}
-                onOpenStatus={onOpenStatus}
-              />
-            ) : shown === 'gallery' ? (
-              <GalleryPage onOpenChat={onOpen} />
-            ) : shown === 'collections' ? (
-              <CollectionsPage onOpenChat={onOpen} />
-            ) : shown === 'library' ? (
-              <LibraryPage />
-            ) : shown === 'brand' ? (
-              <BrandPage />
-            ) : shown === 'activity' ? (
-              <ActivityPage onOpenChat={onOpen} />
-            ) : shown === 'storage' ? (
-              <StoragePage />
-            ) : shown === 'setup' ? (
-              <SetupPage />
-            ) : (
-              <Placeholder page={shown} />
-            )}
-          </Stack>
-        )}
-      </AppShell>
-      <SettingsDialog
-        isOpen={isSettings}
-        onClose={() => onNavigate(behind)}
-        onGo={(next) => {
-          onOpen(null)
-          onNavigate(next)
-        }}
-        claude={{
-          status,
-          usage,
-          isBusy: isCheckingClaude,
-          onRefresh: onRefreshClaude,
-          onOpenSetup: () => {
-            onNavigate(behind)
-            onOpenStatus()
-          },
-        }}
-      />
-      <StatusBar
-        status={status}
-        usage={usage}
-        isBusy={isCheckingClaude}
-        onRefresh={onRefreshClaude}
-        onOpenStatus={onOpenStatus}
-      />
-    </div>
+    <OpenSetupProvider
+      value={() => {
+        onOpen(null)
+        onNavigate('setup')
+      }}
+    >
+      <div className="mw-frame">
+        <AppShell
+          contentPadding={openId ? 0 : 6}
+          sideNav={
+            <AppSideNav
+              page={page}
+              modules={modules}
+              onGo={(next) => {
+                if (next !== 'settings') onOpen(null) // Settings opens over the open chat
+                onNavigate(next)
+              }}
+            />
+          }
+        >
+          {openId ? (
+            <ChatPage
+              id={openId}
+              onBack={() => onOpen(null)}
+              onNavigate={() => onNavigate('brand')}
+            />
+          ) : (
+            <Stack gap={4}>
+              {shown === 'home' ? (
+                <HomePage
+                  onOpen={onOpen}
+                  onNavigate={onNavigate}
+                  status={status}
+                  onOpenStatus={onOpenStatus}
+                />
+              ) : shown === 'gallery' ? (
+                <GalleryPage onOpenChat={onOpen} />
+              ) : shown === 'collections' ? (
+                <CollectionsPage onOpenChat={onOpen} />
+              ) : shown === 'library' ? (
+                <LibraryPage onInstallPack={() => onNavigate('setup')} />
+              ) : shown === 'brand' ? (
+                <BrandPage />
+              ) : shown === 'activity' ? (
+                <ActivityPage onOpenChat={onOpen} />
+              ) : shown === 'storage' ? (
+                <StoragePage />
+              ) : shown === 'setup' ? (
+                <SetupPage />
+              ) : (
+                <Placeholder page={shown} />
+              )}
+            </Stack>
+          )}
+        </AppShell>
+        <SettingsDialog
+          isOpen={isSettings}
+          onClose={() => onNavigate(behind)}
+          onGo={(next) => {
+            onOpen(null)
+            onNavigate(next)
+          }}
+          claude={{
+            status,
+            usage,
+            isBusy: isCheckingClaude,
+            onRefresh: onRefreshClaude,
+            onOpenSetup: () => {
+              onNavigate(behind)
+              onOpenStatus()
+            },
+          }}
+        />
+        <StatusBar
+          status={status}
+          usage={usage}
+          isBusy={isCheckingClaude}
+          onRefresh={onRefreshClaude}
+          onOpenStatus={onOpenStatus}
+        />
+      </div>
+    </OpenSetupProvider>
   )
 }

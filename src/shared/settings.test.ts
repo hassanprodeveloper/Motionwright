@@ -25,4 +25,10 @@ describe('Settings', () => {
     const off = { ...defaultSettings, platforms: { youtube: { enabled: false } } }
     expect(Settings.parse(off).platforms.youtube.enabled).toBe(false)
   })
+
+  it('loads an old settings file with the voice pack not skipped', () => {
+    const old = { schemaVersion: 1, claude: {}, research: { enabled: true } }
+    expect(Settings.parse(old).voicePack.skipped).toBe(false)
+    expect(defaultSettings.voicePack.skipped).toBe(false)
+  })
 })

@@ -5,8 +5,11 @@ import { Stack } from '@astryxdesign/core/Stack'
 import { Text } from '@astryxdesign/core/Text'
 import { formatBytes } from '../lib/modules-view'
 import { useModules } from '../lib/use-modules'
+import { useVoicePack } from '../lib/use-voice-pack'
+import { voicePackView } from '../lib/voice-pack-view'
 import { ModuleRow } from './ModuleRow'
 import { PageHeader } from './PageHeader'
+import { VoicePackCard } from './VoicePackCard'
 import { ErrorState } from './states/ErrorState'
 import { LoadingState } from './states/LoadingState'
 
@@ -14,6 +17,13 @@ export function SetupPage() {
   const { modules, machine, error, retry, install, repair, cancel, recheckAll, installRequired } =
     useModules()
   const needsInstall = modules.some((m) => m.required && m.state === 'missing')
+  const pack = modules.find((m) => m.id === 'voice-pack')
+  const voice = useVoicePack({
+    install: () => install('voice-pack'),
+    cancel: () => cancel('voice-pack'),
+  })
+  const packView = pack && voicePackView(pack, voice)
+  const packCard = packView && <VoicePackCard view={packView} onAction={voice.act} />
   return (
     <Stack gap={4}>
       <PageHeader
@@ -32,6 +42,7 @@ export function SetupPage() {
           </>
         }
       />
+      {packView?.isProminent && packCard}
       <Card>
         <Stack gap={1}>
           <Heading level={2}>Your machine</Heading>
@@ -50,17 +61,20 @@ export function SetupPage() {
           <Stack direction="horizontal" gap={2}>
             <Heading level={2}>Tools</Heading>
           </Stack>
-          {modules.map((m) => (
-            <ModuleRow
-              key={m.id}
-              module={m}
-              onInstall={install}
-              onRepair={repair}
-              onCancel={cancel}
-            />
-          ))}
+          {modules
+            .filter((m) => m.id !== 'voice-pack')
+            .map((m) => (
+              <ModuleRow
+                key={m.id}
+                module={m}
+                onInstall={install}
+                onRepair={repair}
+                onCancel={cancel}
+              />
+            ))}
         </Stack>
       </Card>
+      {!packView?.isProminent && packCard}
     </Stack>
   )
 }

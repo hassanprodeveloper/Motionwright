@@ -1,14 +1,18 @@
 import { PRESET_VOICES } from '@shared/library'
 import type { LibraryEntry, VoicePreset } from '@shared/library'
+import { findVoiceSample, voiceSampleLabel } from '@shared/voice-samples'
+import type { VoiceSample } from '@shared/voice-samples'
 
 /** What a generation can pick for sound right now: the installed presets and the user's own entries. */
 export type AudioChoices = {
   presets: VoicePreset[]
+  /** Sample voices; empty until the voice pack is installed (spec 038). */
+  samples: VoiceSample[]
   recordings: LibraryEntry[]
   tracks: LibraryEntry[]
 }
 
-export const emptyChoices: AudioChoices = { presets: [], recordings: [], tracks: [] }
+export const emptyChoices: AudioChoices = { presets: [], samples: [], recordings: [], tracks: [] }
 
 export type Option = { value: string; label: string }
 
@@ -16,6 +20,7 @@ export type Option = { value: string; label: string }
 export const voiceOptions = (c: AudioChoices): Option[] => [
   { value: '', label: 'No voiceover' },
   ...c.presets.map((p) => ({ value: p.id, label: `${p.label} (${p.language})` })),
+  ...c.samples.map((v) => ({ value: `sample:${v.id}`, label: voiceSampleLabel(v) })),
   ...c.recordings.map((r) => ({ value: `rec:${r.id}`, label: `${r.name} (narration recording)` })),
 ]
 
@@ -29,6 +34,7 @@ export const musicOptions = (c: AudioChoices): Option[] => [
 export const isValidVoice = (c: AudioChoices, setting: string | null): boolean =>
   setting === null ||
   PRESET_VOICES.some((p) => p.id === setting) ||
+  (setting.startsWith('sample:') && findVoiceSample(setting.slice(7)) !== undefined) ||
   c.recordings.some((r) => `rec:${r.id}` === setting)
 
 export const isValidMusic = (c: AudioChoices, setting: string | null): boolean =>
@@ -43,7 +49,11 @@ export function describeChoices(c: AudioChoices): string {
     o.value ? `${o.value} = ${o.label}` : `null = ${o.label}`,
   )
   const note = c.presets.length === 0 ? ' Preset voices need the voice module (Setup page).' : ''
-  return `Voice choices: ${voices.join('; ')}.${note}\nMusic choices: ${music.join('; ')}.`
+  const samples =
+    c.samples.length > 0
+      ? ' Sample voices can be chosen but cannot be spoken yet (the voice engine is not installed): for make_voiceover prefer a preset or a recording.'
+      : ''
+  return `Voice choices: ${voices.join('; ')}.${note}${samples}\nMusic choices: ${music.join('; ')}.`
 }
 
 /** The name a version snapshot keeps, so an old version still reads right after the entry is deleted. */
@@ -55,6 +65,7 @@ export function displayName(
   if (!setting) return undefined
   if (which === 'voice') {
     if (setting.startsWith('rec:')) return c.recordings.find((r) => `rec:${r.id}` === setting)?.name
+    if (setting.startsWith('sample:')) return findVoiceSample(setting.slice(7))?.name
     return PRESET_VOICES.find((p) => p.id === setting)?.label
   }
   if (setting === 'generated') return 'Generated music'

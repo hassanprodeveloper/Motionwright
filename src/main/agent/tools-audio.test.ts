@@ -19,6 +19,7 @@ const entry = (id: string, name: string) => ({
 })
 const choices: AudioChoices = {
   presets: [...PRESET_VOICES],
+  samples: [],
   recordings: [entry(A, 'Mine')],
   tracks: [],
 }

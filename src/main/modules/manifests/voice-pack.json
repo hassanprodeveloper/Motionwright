@@ -1,0 +1,43 @@
+{
+  "id": "voice-pack",
+  "name": "Voice pack",
+  "capability": "voice",
+  "purpose": "70 playable sample voices used as the reference for the voiceover.",
+  "version": "1.0.0",
+  "license": "Unconfirmed: sample provenance pending owner",
+  "source": "https://github.com/hassanprodeveloper/Motionwright/releases/tag/voice-pack-1.0.0",
+  "required": false,
+  "sizeBytes": 17980049,
+  "delivery": {
+    "kind": "download",
+    "artifacts": {
+      "darwin-arm64": {
+        "url": "https://github.com/hassanprodeveloper/Motionwright/releases/download/voice-pack-1.0.0/voice-pack-1.0.0.zip",
+        "sha256": "7c8278ef1b4bbf3f163e1cf9c38d3cd55a7645eba2a4fb3df3a0d2489ef75ee4",
+        "sizeBytes": 17980049,
+        "archive": "zip",
+        "binPath": "details.md"
+      },
+      "darwin-x64": {
+        "url": "https://github.com/hassanprodeveloper/Motionwright/releases/download/voice-pack-1.0.0/voice-pack-1.0.0.zip",
+        "sha256": "7c8278ef1b4bbf3f163e1cf9c38d3cd55a7645eba2a4fb3df3a0d2489ef75ee4",
+        "sizeBytes": 17980049,
+        "archive": "zip",
+        "binPath": "details.md"
+      },
+      "win32-x64": {
+        "url": "https://github.com/hassanprodeveloper/Motionwright/releases/download/voice-pack-1.0.0/voice-pack-1.0.0.zip",
+        "sha256": "7c8278ef1b4bbf3f163e1cf9c38d3cd55a7645eba2a4fb3df3a0d2489ef75ee4",
+        "sizeBytes": 17980049,
+        "archive": "zip",
+        "binPath": "details.md"
+      }
+    }
+  },
+  "health": {
+    "args": [],
+    "expect": "",
+    "fileOnly": true
+  },
+  "fallback": "No sample voices: use your own voices or no voiceover"
+}

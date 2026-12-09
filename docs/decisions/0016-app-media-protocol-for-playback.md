@@ -41,3 +41,8 @@ The chat must play rendered videos that live in the generation folder. The windo
 - `app-media://<generationId>/attachments/<file>` serves a generation's attached images and thumbnails: one level under `<generation>/attachments/`, extensions `.png .jpg .webp .gif`, same UUID, real-path and symlink checks, GET and HEAD, range support. The `.json` metadata files are never served.
 - `app-media://library/media/<entryId>/<file>` serves the Reference media library (images only; the audio libraries still serve audio only). Same checks as the other library shapes.
 - The renderer CSP already allows `img-src app-media:`; nothing else changes and no window flag is touched.
+
+## Amendment (2026-12-09, spec 038): voice samples
+
+- `app-media://voice-sample/<id>` serves one installed voice-pack sample. `<id>` must be a catalogue id (`src/shared/voice-samples.ts`); the file path comes from the catalogue, never from the URL.
+- Allowed only under `<tools>/voice-pack/<version>/`, with real-path and symlink checks, audio served as `audio/wav`, GET and HEAD, range support. Anything else, or a missing pack, is a bare 404. No CSP change (`media-src app-media:` already exists).

@@ -10,6 +10,8 @@ export const Settings = z.object({
       youtube: z.object({ enabled: z.boolean().default(true) }).default({ enabled: true }),
     })
     .default({ youtube: { enabled: true } }),
+  /** The voice pack prompt (spec 038): `skipped` hides the Setup nudge; the pack stays installable. */
+  voicePack: z.object({ skipped: z.boolean().default(false) }).default({ skipped: false }),
 })
 
 export type Settings = z.infer<typeof Settings>
@@ -19,4 +21,5 @@ export const defaultSettings: Settings = {
   claude: {},
   research: { enabled: true },
   platforms: { youtube: { enabled: true } },
+  voicePack: { skipped: false },
 }

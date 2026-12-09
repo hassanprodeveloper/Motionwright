@@ -109,6 +109,14 @@ describe('refresh skips with a reason', () => {
     await setup({ voice: 'rec:5b0f4f02-7f1c-4d0a-9d0e-0a6a1f3d2c11' })
     expect(await tools.refresh()).toMatchObject({ ok: false, skipped: true })
   })
+  it('sample voice', async () => {
+    await setup({ voice: 'sample:arlo' })
+    expect(await tools.refresh()).toMatchObject({
+      ok: false,
+      skipped: true,
+      error: expect.stringContaining('voice engine'),
+    })
+  })
   it('no soundtrack', async () => {
     await setup()
     await writeFile(join(composition, 'audio', 'soundtrack.wav'), '')

@@ -1,5 +1,6 @@
 import { z } from 'zod'
 import { Word } from './audio'
+import { findVoiceSample } from './voice-samples'
 
 export const LibraryName = z.enum(['voices', 'music'])
 export type LibraryName = z.infer<typeof LibraryName>
@@ -60,10 +61,13 @@ export const LibraryRef = z.object({ library: LibraryName, id: z.uuid() })
 
 const UUID = '[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}'
 
-/** `<presetId>`, `rec:<id>` or null. */
+/** `<presetId>`, `rec:<id>`, `sample:<catalogue id>` or null. */
 export const VoiceSetting = z
   .string()
-  .regex(new RegExp(`^([a-z]{2}_[a-z]+|rec:${UUID})$`, 'i'))
+  .regex(new RegExp(`^([a-z]{2}_[a-z]+|rec:${UUID}|sample:[a-z0-9-]+)$`, 'i'))
+  .refine((v) => !v.startsWith('sample:') || findVoiceSample(v.slice(7)) !== undefined, {
+    message: 'Unknown voice sample',
+  })
   .nullable()
 /** `generated`, `track:<id>` or null. */
 export const MusicSetting = z
@@ -71,13 +75,16 @@ export const MusicSetting = z
   .regex(new RegExp(`^(generated|track:${UUID})$`, 'i'))
   .nullable()
 
-export type VoiceChoice = { kind: 'preset'; id: string } | { kind: 'recording'; id: string }
+export type VoiceChoice =
+  | { kind: 'preset'; id: string }
+  | { kind: 'recording'; id: string }
+  | { kind: 'sample'; id: string }
 export type MusicChoice = { kind: 'generated' } | { kind: 'track'; id: string }
 
 export function voiceIdOf(setting: string): VoiceChoice {
-  return setting.startsWith('rec:')
-    ? { kind: 'recording', id: setting.slice(4) }
-    : { kind: 'preset', id: setting }
+  if (setting.startsWith('rec:')) return { kind: 'recording', id: setting.slice(4) }
+  if (setting.startsWith('sample:')) return { kind: 'sample', id: setting.slice(7) }
+  return { kind: 'preset', id: setting }
 }
 
 export function musicIdOf(setting: string): MusicChoice {

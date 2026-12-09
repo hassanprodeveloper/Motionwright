@@ -3,6 +3,7 @@ import { voiceIdOf } from '@shared/library'
 import type { LibraryStore } from '../library/store'
 import { alignScript, anchorToSentences, sentencesFromWords, wordsFromSentences } from './align'
 import type { Transcriber } from './transcriber-port'
+import { SAMPLE_NEEDS_ENGINE } from './voice-kind'
 import type { Voice } from './voice-port'
 
 export type Narration = { file: string; seconds: number; sentences: Sentence[]; words: Word[] }
@@ -31,6 +32,7 @@ export async function prepareNarration(
   deps: Deps,
 ): Promise<NarrationResult> {
   const choice = voiceIdOf(setting)
+  if (choice.kind === 'sample') return { ok: false, error: SAMPLE_NEEDS_ENGINE }
   const transcriber = await deps.transcriber()
   if (choice.kind === 'preset') {
     const voice = await deps.voice()
