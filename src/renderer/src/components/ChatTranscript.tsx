@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import type { ReactNode } from 'react'
-import { ChatLayout, ChatMessageList } from '@astryxdesign/core/Chat'
+import { ChatLayout, ChatMessageList, ChatSystemMessage } from '@astryxdesign/core/Chat'
 import { attachmentViews } from '../lib/attach-view'
 import { settleBlocks, userMessageNote } from '../lib/chat-view'
 import type { useChat } from '../lib/use-chat'
@@ -21,6 +21,7 @@ type Props = {
   composer: ReactNode
   currentVersionId?: string
   onTurnOffResearch: () => void
+  onOpenArtifact?: (versionId: string) => void
   onNavigate: (target: 'voices' | 'music' | 'brand-kit') => void
 }
 
@@ -51,6 +52,7 @@ export function ChatTranscript({
   composer,
   currentVersionId,
   onTurnOffResearch,
+  onOpenArtifact,
   onNavigate,
 }: Props) {
   const [opened, setOpened] = useState<AttachmentView | undefined>()
@@ -66,6 +68,7 @@ export function ChatTranscript({
     cancelRender: chat.cancelRender,
     retryRender: chat.retryRender,
     onTurnOffResearch,
+    onOpenArtifact,
     onNavigate,
   }
   return (
@@ -84,7 +87,7 @@ export function ChatTranscript({
                   key={row.block.id}
                   text={row.block.type === 'text' ? row.block.text : ''}
                   at={row.block.at}
-                  isSent={userMessageNote(blocks, row.index, chat.status) !== undefined}
+                  status={userMessageNote(blocks, row.index, chat.status)}
                   attachments={
                     row.block.type === 'text'
                       ? attachmentViews(id, row.block.attachments)
@@ -92,6 +95,10 @@ export function ChatTranscript({
                   }
                   onOpenAttachment={setOpened}
                 />
+              ) : row.kind === 'notice' ? (
+                <ChatSystemMessage key={row.block.id}>
+                  {row.block.type === 'version-note' ? row.block.text : ''}
+                </ChatSystemMessage>
               ) : (
                 <TurnView
                   key={`turn-${row.turn.startIndex}`}
