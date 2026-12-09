@@ -1,6 +1,7 @@
 import { Button } from '@astryxdesign/core/Button'
 import { Text } from '@astryxdesign/core/Text'
-import type { MessageBlock, UserMessage } from '@shared/blocks'
+import type { UserMessage } from '@shared/blocks'
+import type { ChatBlock } from '@shared/blocks-stream'
 import { CardShell } from './CardShell'
 import { ChoicesBlock } from './ChoicesBlock'
 import { FormBlock } from './FormBlock'
@@ -8,9 +9,11 @@ import { PlanBlock } from './PlanBlock'
 import { ProgressBlock } from './ProgressBlock'
 import { ResearchBlock } from './ResearchBlock'
 import { ResultBlock } from './ResultBlock'
+import { ThinkingBlock } from './ThinkingBlock'
+import { ToolBlock } from './ToolBlock'
 
 type Props = {
-  block: MessageBlock
+  block: ChatBlock
   generationId: string
   currentVersionId?: string
   send: (message: UserMessage) => void
@@ -76,6 +79,10 @@ export function BlockView({
       return (
         <ResearchBlock block={block} generationId={generationId} onTurnOff={onTurnOffResearch} />
       )
+    case 'thinking':
+      return <ThinkingBlock block={block} />
+    case 'tool':
+      return <ToolBlock block={block} />
     case 'version-note':
       return (
         <CardShell eyebrow="Version" tone="muted">

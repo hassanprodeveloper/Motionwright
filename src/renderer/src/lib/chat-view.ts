@@ -1,4 +1,5 @@
 import type { FormField, MessageBlock } from '@shared/blocks'
+import type { ChatBlock } from '@shared/blocks-stream'
 import type { ChatStatus } from '@shared/chat'
 
 type Form = Extract<MessageBlock, { type: 'form' }>
@@ -74,7 +75,7 @@ export function formStatus(block: Form & FormExtras): FormStatus {
 
 /** A user message the agent has not answered yet is shown as sent while Claude works. */
 export function userMessageNote(
-  blocks: readonly MessageBlock[],
+  blocks: readonly ChatBlock[],
   index: number,
   status: ChatStatus,
 ): string | undefined {
@@ -83,4 +84,13 @@ export function userMessageNote(
   return blocks.slice(index + 1).some((x) => !(x.type === 'text' && x.role === 'user'))
     ? undefined
     : 'Sent'
+}
+
+/** True when the newest block is already showing live progress (streamed text, reasoning or a running tool). */
+export function isLiveTail(blocks: readonly ChatBlock[]): boolean {
+  const last = blocks[blocks.length - 1]
+  if (!last) return false
+  if (last.type === 'text') return last.role === 'agent'
+  if (last.type === 'thinking') return !last.isDone
+  return last.type === 'tool' && last.state === 'running'
 }

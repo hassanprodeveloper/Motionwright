@@ -1,4 +1,4 @@
-import type { MessageBlock } from '@shared/blocks'
+import type { ChatBlock } from '@shared/blocks-stream'
 import { DESTINATIONS } from '@shared/generation'
 import type { GenerationSettings } from '@shared/generation'
 import type { AudioNames, Version } from '@shared/version'
@@ -70,7 +70,7 @@ export function settingsRows(s: GenerationSettings, names?: AudioNames): Setting
 }
 
 /** Changes whenever the version list may have changed, so the drawer knows when to reload. */
-export const versionsKey = (blocks: readonly MessageBlock[]): string =>
+export const versionsKey = (blocks: readonly ChatBlock[]): string =>
   blocks
     .flatMap((b) =>
       b.type === 'result'

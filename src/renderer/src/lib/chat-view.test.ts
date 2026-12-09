@@ -7,6 +7,7 @@ import {
   formStatus,
   formSummary,
   groupFields,
+  isLiveTail,
   userMessageNote,
 } from './chat-view'
 
@@ -134,5 +135,17 @@ describe('userMessageNote', () => {
     expect(userMessageNote([agent, user('u')], 1, 'thinking')).toBe('Sent')
     expect(userMessageNote([user('u'), agent], 0, 'thinking')).toBeUndefined()
     expect(userMessageNote([user('u')], 0, 'idle')).toBeUndefined()
+  })
+})
+
+describe('isLiveTail', () => {
+  const agent: MessageBlock = { type: 'text', id: 'a', role: 'agent', text: 'a' }
+  it('is true while the newest block is streaming content', () => {
+    expect(isLiveTail([agent])).toBe(true)
+    expect(isLiveTail([{ type: 'thinking', id: 't', text: '' }])).toBe(true)
+    expect(isLiveTail([{ type: 'thinking', id: 't', text: '', isDone: true }])).toBe(false)
+    expect(isLiveTail([{ type: 'tool', id: 'x', name: 'n', state: 'running' }])).toBe(true)
+    expect(isLiveTail([{ type: 'tool', id: 'x', name: 'n', state: 'done' }])).toBe(false)
+    expect(isLiveTail([])).toBe(false)
   })
 })

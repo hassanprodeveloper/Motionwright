@@ -6,7 +6,7 @@ import {
   ChatMessageBubble,
   ChatMessageList,
 } from '@astryxdesign/core/Chat'
-import { userMessageNote } from '../lib/chat-view'
+import { isLiveTail, userMessageNote } from '../lib/chat-view'
 import type { useChat } from '../lib/use-chat'
 import { BlockView } from './blocks/BlockView'
 import { ChatRow } from './ChatRow'
@@ -69,6 +69,7 @@ export function ChatTranscript({
                 block={b}
                 isRunStart={!prev || isUser(prev)}
                 note={userMessageNote(chat.blocks, i, chat.status)}
+                isStreaming={isThinking && i === chat.blocks.length - 1}
               >
                 <BlockView
                   block={b}
@@ -84,7 +85,7 @@ export function ChatTranscript({
               </ChatRow>
             )
           })}
-          {isThinking && (
+          {isThinking && !isLiveTail(chat.blocks) && (
             <ChatMessage
               sender="assistant"
               avatar={<Avatar name="Claude" size="sm" tooltip={false} />}
