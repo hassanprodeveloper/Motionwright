@@ -191,3 +191,11 @@ Each entry: what was decided, why, and how to change it. Owner reviews and may o
 - Clipboard: `navigator.clipboard.writeText` works in the real renderer without a new permission (refused only while the window is unfocused).
 - Real app (real Claude CLI, CDP 9342, separate user-data dir): Reel made (agent called `note_design`), "Copy design" dialog, copy, start a YouTube video from the pasted brief in the start dialog (live validation line), agent built 1920x1080 with the Reel's cream/orange palette and fast pace; chat paste chip applied a brief and recorded one decision. Not driven: Save as .md native dialog; injection with a live model (unit-tested only: no turn or tool runs from a brief, text reaches the agent only as bracket-free marked data).
 - Known: `modules/service.test.ts` and `claude/status.test.ts` time out under machine load (pass alone); unrelated.
+
+## Slice 15 outcome (collections; needs owner confirmation)
+
+- Spec 015 decisions 1-10 stand. Cover thumbnails in `CollectionSummary` are `{generationId, path}` objects (a thumbnail path is relative to its generation), not bare paths.
+- `CollectionTrash` carries `keptItemIds` so one undo also puts kept items back. A collection in the trash is the folder `trash/collection-<id>-<ms>/collection.json`; slice 16's Storage trash list does not recognise that name yet, so it neither lists nor expires it (owner: decide).
+- Chat inheritance: `generations:create` writes the kit and brief onto the item; the start form gets an optional select `defaultValue`; an unusable kit or brief writes `collection-notice.txt`, shown once when the chat opens. Chat deps gained optional `collectionName` for the one context line.
+- `brand:usage` gained `collections` (names); deleting a kit clears it from collections.
+- Real app (real Claude CLI, CDP 9344, separate user-data dir): collection with kit + brief + YouTube Short created in the UI; item started inside it showed kit preselected and brief applied, and the agent named both; second item, move in/out, other-destination move refused, delete keep and delete trash each with undo, Gallery badge and grouping seen. Not driven by click: the Gallery collection filter, Move dialog and delete dialog (unit-tested helpers, IPC driven).
