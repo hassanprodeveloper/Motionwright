@@ -17,13 +17,14 @@ describe('nav config', () => {
         'library',
         'brand',
         'storage',
+        'activity',
         'setup',
         'settings',
       ]),
     )
   })
-  it('puts Setup and Settings in the footer group', () => {
-    expect(NAV_FOOTER.map((i) => i.id)).toEqual(['setup', 'settings'])
+  it('puts Activity, Setup and Settings in the footer group', () => {
+    expect(NAV_FOOTER.map((i) => i.id)).toEqual(['activity', 'setup', 'settings'])
     expect(NAV_GROUPS.map((g) => g.title)).toEqual(['Create', 'Assets'])
   })
 })

@@ -7,6 +7,7 @@ import { ChatPage } from './ChatPage'
 import { GalleryPage } from './GalleryPage'
 import { HomePage } from './HomePage'
 import { LibraryPage } from './LibraryPage'
+import { ActivityPage } from './activity/ActivityPage'
 import { SettingsDialog } from './settings/SettingsDialog'
 import { SetupPage } from './SetupPage'
 import { StoragePage } from './StoragePage'
@@ -97,6 +98,8 @@ export function Shell({
               <LibraryPage />
             ) : shown === 'brand' ? (
               <BrandPage />
+            ) : shown === 'activity' ? (
+              <ActivityPage onOpenChat={onOpen} />
             ) : shown === 'storage' ? (
               <StoragePage />
             ) : shown === 'setup' ? (

@@ -148,3 +148,7 @@ body,
 .mw-settings-tabs > * {
   flex-shrink: 0;
 }
+
+.mw-activity-group {
+  background-color: var(--color-background-muted);
+}
