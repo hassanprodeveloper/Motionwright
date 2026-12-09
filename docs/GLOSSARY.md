@@ -136,6 +136,10 @@ _Avoid_: config, package file
 An automatic test that a module, or the Claude CLI, is installed and working. Runs at every launch. A failure starts the repair flow.
 _Avoid_: diagnostics, validation
 
+**Diagnostics Report**:
+The text behind Settings > "Copy diagnostics", made for bug reports: app and runtime versions, system facts, Health Check results, counts and the last error lines. Redacted by code; it never holds files, titles, prompts or chat text. Not the same thing as a Health Check.
+_Avoid_: log, crash report
+
 **Onboarding**:
 The first-run flow that detects the machine, checks for Claude, downloads required and optional modules, and reports progress. It can resume after an interruption.
 _Avoid_: setup wizard, installer

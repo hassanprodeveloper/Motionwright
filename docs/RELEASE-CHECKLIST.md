@@ -1,0 +1,75 @@
+# Release checklist (owner)
+
+Status: **nothing here has been run.** Spec 018 prepared a release and created no installer, bundle, archive, signature, notarisation, tag, GitHub release or publication. The repository is private and unconfigured. Every step below is for the owner, later, and is marked "owner, not done" unless it says it was checked.
+
+## 1. What is ready in the repository
+
+| Item                        | Where                                                           | State                                                                                                                              |
+| --------------------------- | --------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| App licence Apache-2.0      | `LICENSE`, `package.json`, ADR 0019                             | Written by delegated decision. **Owner to confirm** (MIT is the accepted alternative).                                            |
+| Notices                     | `NOTICE`, `docs/THIRD-PARTY.md`, `scripts/notices.mjs`          | Generated from the lockfile for darwin-arm64, darwin-x64, win32-x64 (286 production packages). A test keeps them in step.          |
+| Packaging config            | `electron-builder.yml`                                          | Checked against electron-builder 26.18.0's `scheme.json` with ajv. **Never run through electron-builder.**                         |
+| asar plan                   | `asarUnpack` in the config, `scripts/asar-unpack.test.mjs`      | Checked against the installed darwin-x64 tree and the Hyperframes dependency closure. Real packaging behaviour **unverified**.     |
+| Bundled-path helper         | `src/main/modules/bundled-path.ts`                              | Points child processes at `app.asar.unpacked` when packaged. Unit-tested; not run in a package.                                   |
+| Manual CI                   | `.github/workflows/check.yml`, `package.yml`                    | Manual dispatch only, read-only token, no secrets, pinned action versions (tags exist), packaging job `if: false`. Never run.      |
+| Guard test                  | `scripts/no-artifacts.test.mjs`                                 | Fails if scripts or CI run packaging, signing or publishing commands.                                                              |
+| Copy diagnostics            | Settings, `diagnostics:copy`                                    | Redaction unit-tested. **Not driven in the running app** (only `pnpm build` was run).                                              |
+| README, CONTRIBUTING, issue | `README.md`, `CONTRIBUTING.md`, `.github/ISSUE_TEMPLATE/bug.yml` | Written without installer or download claims.                                                                                      |
+
+## 2. Legal review (a lawyer or the owner decides; this is a list, not advice)
+
+1. **ffmpeg and ffprobe (GPL-3.0-or-later builds)**, ADR 0015. Downloaded by the user at Setup from a third-party build host (`eugeneware/ffmpeg-static` b6.1.1) and run as a subprocess. Questions: does offering the download count as distributing GPL code, what source offer must Setup show, is that host acceptable. ADR 0015 says the macOS x64 build inside that release comes from evermeet.cx's "tessus" build, so there is a second origin to review.
+2. **Speech runtime**, ADR 0017: python-build-standalone, `phonemizer` (GPL-3.0), `espeakng-loader` (GPL-3.0-or-later), wheels, Kokoro and Whisper weights, all downloaded. Same questions, plus whether our `speech.py`, which imports the GPL packages only inside the separate process, is mere aggregation. Per-wheel licences are not in the manifest (**unverified**).
+3. **`sharp-libvips` (LGPL-3.0-or-later) ships inside the app** through Hyperframes. Verified from the packages themselves: on macOS libvips is `lib/libvips-cpp.8.18.8.dylib` in `@img/sharp-libvips-darwin-*`; on Windows `@img/sharp-win32-x64` carries `libvips-42.dll` and `libvips-cpp-8.18.8.dll` next to the sharp addon, and its licence field is "Apache-2.0 AND LGPL-3.0-or-later". All are unmodified separate dynamic libraries, which `asarUnpack` leaves replaceable (intent, **unverified in a real package**). Questions: source offer location, replacement and relinking notice, whether an unpacked folder is enough.
+4. **Electron and Chromium.** The Electron runtime a packager ships carries Chromium's licence file; this checkout has no downloaded Electron binary, so its contents are **unverified**. Confirm the packaged app includes `LICENSE` and `LICENSES.chromium.html`.
+5. **Browser module (Chrome for Testing headless shell 158.0.8127.107).** Recorded as BSD-3-Clause in the manifest; a Chromium build carries many more licences. **Not checked.**
+6. **Voices and weights.** Kokoro weights Apache-2.0, per-voice licences in the catalog, Whisper small.en MIT; the "commercial use" flag shown to users needs a wording check.
+7. **YouTube pack (spec 017).** Text adapted from `Jakeschincariol/youtube-agent-skill` (MIT, copyright line kept in `NOTICE` and `resources/platforms/youtube/LICENSE-youtube-agent-skill`). Style packs are original text; their upstream licences were never verified.
+8. **Terms of use for driving the user's own Claude CLI** and for web search through it (ADR 0004, spec 011). The ADR's own finding is "not clearly allowed, not clearly forbidden" and "needs legal check". **Open.**
+9. **Brand.** The name "Motionwright" (no trademark search done), the logo, and the fonts in `docs/brand/` and the theme (font licences unchecked). The licence of `docs/brand/` is the owner's choice.
+10. **The licence choice and the copyright holder line.** `LICENSE` and `NOTICE` say "Motionwright contributors"; replace with a name or organisation if wanted.
+11. **Privacy wording** in README and Settings: what leaves the computer (chat to Claude, search text, downloads from GitHub, Hugging Face and Google's Chrome for Testing host).
+12. **Twelve installed packages publish no licence file** (only a `package.json` field); NOTICE says so for each. Decide if that is acceptable.
+13. **Compositions load GSAP from a CDN** (see `docs/DECISIONS-FOR-REVIEW.md`): its licence terms and the offline limitation are not reviewed.
+
+## 3. Unverified technical facts
+
+- Whether Hyperframes runs as an `ELECTRON_RUN_AS_NODE` child from `app.asar.unpacked` in a real package, and whether electron-builder 26 with pnpm collects the dependency tree as the config expects. Nobody has packaged the app.
+- Whether `files`, `asarUnpack` globs and `npmRebuild: false` behave as the schema suggests; the config was only validated for shape.
+- electron-builder 26 documentation was not read (the site did not render); keys were checked only against `scheme.json`. v27 renames the macOS signing keys.
+- **Platform limits from slice 13** (title and duration limits for Reel, Ad and others) marked "app default, not confirmed by the platform" in the presets.
+- **Windows is untested.** Nothing was run on Windows x64. **Windows on ARM is not supported or tested.** Apple Silicon was not run either (development was on an Intel Mac); wheels and binaries exist for it per the manifests.
+- The per-user data folder path on Windows (`%APPDATA%\Motionwright` expected) was not checked.
+- The Copy diagnostics card and the Settings page were not exercised in the running app in this slice.
+- `pnpm` 11.11.0 stalls silently when a freshly published transitive release (form-data 4.0.7, published inside the one-day `minimumReleaseAge`) enters the lockfile. The new lockfile entries were produced with pnpm 10 using `minimumReleaseAge=1440`, which picked form-data 4.0.6; installs with pnpm 11 then pass. Watch for this when updating dependencies.
+
+## 4. Repository settings to configure before going public (owner, not done)
+
+- Decide when to make the repository public; it is private now.
+- Default branch protection on `main`: require a pull request and the `check` workflow, no force pushes.
+- Actions: keep the default workflow token read-only, keep `package.yml` disabled until section 5.
+- Turn on secret scanning, push protection, Dependabot alerts and private vulnerability reporting; add a `SECURITY.md` with a contact.
+- Add repository description, topics and the licence (GitHub detects `LICENSE`); enable the bug template and decide on Discussions.
+- Confirm the `repository` and `homepage` fields in `package.json` (they point at `hassanprodeveloper/Motionwright`). Keep `"private": true` so `npm publish` cannot succeed.
+- Decide on a code of conduct and a `CODEOWNERS` file.
+
+## 5. Packaging, signing and publishing (owner, not done, nothing run)
+
+1. Confirm the reverse-DNS `appId` in `electron-builder.yml` (currently `com.motionwright.app`, a placeholder) and the copyright line.
+2. Settle section 2 items that block shipping: 1, 2, 3, 4, 8.
+3. Create an Apple Developer ID certificate and a Windows code-signing certificate; store them as repository secrets; switch `mac.identity` and `hardenedRuntime` on and write entitlements; add notarisation. Everything signing-related is unwritten on purpose.
+4. Run a package on a Mac and on a Windows x64 machine yourself, with publishing off, and inspect the result: unpacked Hyperframes and libvips, `LICENSE` and `NOTICE` present, Chromium licence file present, icons and installer images.
+5. Test on a clean machine for each platform: first launch, Claude detection, tool downloads, a build and a render.
+6. Remove `if: false` from the packaging job only when you want CI to package, keeping `--publish never`.
+7. Publish, tag and write release notes. No changelog automation exists.
+8. Auto-update (an update feed and `electron-updater`) is deliberately not set up.
+9. Bump the version (`0.1.0` today).
+
+## 6. Dependency notices when anything changes
+
+```bash
+node scripts/notices.mjs                      # rewrite THIRD-PARTY tables and NOTICE
+node scripts/notices.mjs --refresh-platforms  # re-read the npm registry for other-machine packages
+```
+
+The test `scripts/notices-tree.test.mjs` fails until these are re-run after a lockfile change.
