@@ -1,7 +1,7 @@
 ---
 id: 027
 title: Agent questions card (recommended options, stepper, auto-submit)
-status: approved # draft | approved | in-progress | done
+status: done # draft | approved | in-progress | done
 ---
 
 ## Goal
@@ -23,14 +23,14 @@ Whenever the agent asks the user something, the question comes as one card with 
 
 ## Acceptance criteria
 
-- [ ] `questions` block (Zod): `{id, title?, questions[1-4], answers?, error?, superseded?}`; question `{id, header<=12, question, multiSelect?, options[2-4], allowOther=true, placeholder?}`; option `{id, label, description?, recommended?, reason?}`.
-- [ ] Tool `ask_questions` refuses: duplicate question or option ids, more than one recommended per question, a recommended option that is not first, a recommended option without a `reason`, and opening while another `questions` card is still open. Locked fields and ADR 0011 are unchanged (the tool only draws a card).
-- [ ] User message `{kind:'questions', questionsId, answers:[{questionId, optionIds, other?}]}`; main validates it against the block (every question answered, known option ids, one pick for single-select) and on a bad one patches `error` and does not run the agent.
-- [ ] The agent receives a readable list plus the same answers as JSON; the card collapses to a Q -> A summary ("Answered"), or "Answered in chat" when the user typed (supersede, spec 024).
-- [ ] UI: recommended option first with a "Recommended" badge and its reason; "Something else" row with a text field; step indicator ("Question 2 of 4", dots), Back, answered steps editable; single-select click and free-text Enter answer and advance; the last answer submits; multi-select has Next / Done; keys 1-5 pick, Enter, Left/Right.
-- [ ] Pending, answering (sending), submitted, superseded and error states; works as a streamed block and with the queue.
-- [ ] `show_choices` is no longer offered in a generation (kept for old chats and brand kit sessions); prompts tell the agent to batch up to 4 independent questions, always recommend, infer first.
-- [ ] Verified in the running app (replay fixture and one real Claude turn).
+- [x] `questions` block (Zod): `{id, title?, questions[1-4], answers?, error?, superseded?}`; question `{id, header<=12, question, multiSelect?, options[2-4], allowOther=true, placeholder?}`; option `{id, label, description?, recommended?, reason?}`.
+- [x] Tool `ask_questions` refuses: duplicate question or option ids, more than one recommended per question, a recommended option that is not first, a recommended option without a `reason`, and opening while another `questions` card is still open. Locked fields and ADR 0011 are unchanged (the tool only draws a card).
+- [x] User message `{kind:'questions', questionsId, answers:[{questionId, optionIds, other?}]}`; main validates it against the block (every question answered, known option ids, one pick for single-select) and on a bad one patches `error` and does not run the agent.
+- [x] The agent receives a readable list plus the same answers as JSON; the card collapses to a Q -> A summary ("Answered"), or "Answered in chat" when the user typed (supersede, spec 024).
+- [x] UI: recommended option first with a "Recommended" badge and its reason; "Something else" row with a text field; step indicator ("Question 2 of 4", dots), Back, answered steps editable; single-select click and free-text Enter answer and advance; the last answer submits; multi-select has Next / Done; keys 1-5 pick, Enter, Left/Right.
+- [x] Pending, answering (sending), submitted, superseded and error states; works as a streamed block and with the queue.
+- [x] `show_choices` is no longer offered in a generation (kept for old chats and brand kit sessions); prompts tell the agent to batch up to 4 independent questions, always recommend, infer first.
+- [x] Verified in the running app (replay fixture and one real Claude turn).
 
 ## Design
 
@@ -46,12 +46,16 @@ Whenever the agent asks the user something, the question comes as one card with 
 
 ## Tasks
 
-- [ ] Shared schemas and validation (tests first)
-- [ ] Block, user message, supersede, apply, prompt
-- [ ] `ask_questions` tool, scope and prompt guidance
-- [ ] Renderer view logic, card and stepper
-- [ ] Verify in the app; docs
+- [x] Shared schemas and validation (tests first)
+- [x] Block, user message, supersede, apply, prompt
+- [x] `ask_questions` tool, scope and prompt guidance
+- [x] Renderer view logic, card and stepper
+- [x] Verify in the app; docs
 
 ## Open questions
 
 - None.
+
+## Verification
+
+Verified in the running app over CDP (dark theme, fresh data dir): replay fixture card (recommended badge and reason, "Something else" text with Enter, multi-select cards with Done, dots, Back); a real Claude turn from a vague prompt produced a 4-question card (plus an optional brand form in the same turn); key 1 picked and advanced, a radio click advanced, Back kept the earlier answer and showed Next, the last pick auto-submitted, the card collapsed to Goal / Opening hook / Music / Captions rows and the agent continued with a plan. A second real turn: a typed message turned the open card into "Answered in chat" and the agent used the text. Not verified: light theme, narrow window, multi-select Done against a real turn (replay only), Windows. Known limit: in-progress choices live in the card, so leaving the chat and coming back restarts it at question 1 (nothing was sent).
