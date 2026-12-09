@@ -1,7 +1,7 @@
 ---
 id: 015
 title: Collections
-status: draft # draft | approved | in-progress | done
+status: in-progress # draft | approved | in-progress | done
 ---
 
 ## Goal
@@ -89,7 +89,7 @@ Drag to reorder and manual order, nested collections, a generation in several co
 
 ## Tasks
 
-- [ ] Docs and facts: read the wireframe `#collections`; confirm the 010 usage-provider hook and the 014 parser signatures; add the one-line architecture note (membership on the generation)
+- [x] Docs and facts: read the wireframe `#collections`; confirm the 010 usage-provider hook and the 014 parser signatures; add the one-line architecture note (membership on the generation)
 - [ ] Schemas: `Collection`, input, summary, `Generation.collectionId` optional, seven `collections:*` channels and the create field + tests (old generations parse)
 - [ ] Collection store (CRUD, atomic, invalid skipped, 50 cap, name rules) + tests
 - [ ] Members: `itemsOf`, `move` (same destination only, busy refused), `clearAll` + tests
