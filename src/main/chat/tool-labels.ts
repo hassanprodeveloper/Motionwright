@@ -6,6 +6,7 @@ const LABELS: Record<string, string> = {
   ask_brand_basics: 'Preparing the brand form',
   show_form: 'Preparing a form',
   show_choices: 'Preparing choices',
+  ask_questions: 'Preparing questions',
   show_plan: 'Writing the plan',
   update_settings: 'Updating settings',
   write_files: 'Writing the composition',

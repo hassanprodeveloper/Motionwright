@@ -37,6 +37,7 @@ describe('MCP bridge', () => {
     expect(names).toEqual([
       'apply_brand',
       'ask_brand_basics',
+      'ask_questions',
       'check_platform_metadata',
       'fetch_page',
       'make_music',
@@ -48,7 +49,6 @@ describe('MCP bridge', () => {
       'record_feedback',
       'render',
       'search_web',
-      'show_choices',
       'show_form',
       'show_plan',
       'update_settings',

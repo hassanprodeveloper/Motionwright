@@ -9,6 +9,7 @@ describe('agentTools', () => {
         'record_decision',
         'record_feedback',
         'show_choices',
+        'ask_questions',
         'show_form',
         'show_plan',
         'render',

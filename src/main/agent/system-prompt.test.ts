@@ -41,7 +41,7 @@ describe('system prompt', () => {
     expect(SYSTEM_PROMPT).toMatch(/one fix/i)
     expect(toolsForScope('generation')).toEqual([
       'show_form',
-      'show_choices',
+      'ask_questions',
       'show_plan',
       'open_panel',
       'update_settings',
