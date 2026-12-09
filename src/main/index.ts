@@ -44,7 +44,7 @@ void app.whenReady().then(async () => {
   const claude = createRealClaudeService(store)
   // Removing a tool waits while any generation is busy; set once the chat exists.
   let anyBusy: () => Promise<boolean> = async () => false
-  const { modules, machine } = createRealModules(() => anyBusy())
+  const { modules, machine, voices } = createRealModules(() => anyBusy())
   const libraryStore = createRealLibraryStore()
   const mediaStore = createRealMediaStore()
   const brandStore = createRealBrandStore()
@@ -140,6 +140,7 @@ void app.whenReady().then(async () => {
       storage,
       collections: collections.service,
       collectionStart: collections.start,
+      voices,
       voiceover: createVoiceoverService({
         generations,
         versions,

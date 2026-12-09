@@ -24,12 +24,14 @@ import { collectionsContract } from './contract-collections'
 import { mediaContract } from './contract-media'
 import { storageContract } from './contract-storage'
 import { voiceoverContract } from './contract-voiceover'
+import { voicesContract } from './contract-voices'
 import { Version, VersionDetail, VersionId } from '../version'
 
 /** Source of truth for every IPC channel, named `<domain>:<action>`; add one here first. */
 export const ipcContract = {
   ...coreContract,
   ...appDataContract,
+  ...voicesContract,
   ...activityContract,
   'generations:create': {
     input: z.object({

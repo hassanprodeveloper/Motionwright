@@ -9,6 +9,7 @@ import { detectMachine } from '../machine/detect'
 import { resolveBundledPath } from './bundled-path'
 import { loadManifests } from './registry'
 import { createModuleService } from './service'
+import { createVoicesService } from '../voices/service'
 import { createStateStore } from './state'
 
 const Gpu = z.object({ gpuDevice: z.array(z.object({ deviceString: z.string().optional() })) })
@@ -30,12 +31,13 @@ export function createRealModules(inUse?: () => Promise<boolean>) {
         return info.success ? info.data.gpuDevice[0]?.deviceString : undefined
       },
     })
+  const state = createStateStore(toolsDir)
   const modules = createModuleService({
     manifests: loadManifests(),
     toolsDir,
     platform: process.platform,
     arch: process.arch,
-    state: createStateStore(toolsDir),
+    state,
     // Bundled tools run on the app's own Node, so users need no Node install.
     run: createRun(15_000, { ELECTRON_RUN_AS_NODE: '1' }),
     runLong: createRun(600_000), // pip installing the speech packages
@@ -47,5 +49,6 @@ export function createRealModules(inUse?: () => Promise<boolean>) {
     onChange: (view) => sendEvent('modules:changed', view),
     inUse,
   })
-  return { modules, machine }
+  const voices = createVoicesService({ toolsDir, state, modules })
+  return { modules, machine, voices }
 }
