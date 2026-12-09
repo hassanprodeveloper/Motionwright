@@ -17,6 +17,7 @@ describe('agentTools', () => {
         'search_web',
         'fetch_page',
         'ask_brand_basics',
+        'note_design',
         'update_settings',
         'write_files',
       ].sort(),

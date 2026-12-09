@@ -39,6 +39,7 @@ describe('MCP bridge', () => {
       'fetch_page',
       'make_music',
       'make_voiceover',
+      'note_design',
       'open_panel',
       'record_decision',
       'record_feedback',

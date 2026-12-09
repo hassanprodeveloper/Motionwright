@@ -54,6 +54,7 @@ describe('system prompt', () => {
       'make_music',
       'search_web',
       'fetch_page',
+      'note_design',
     ])
   })
   it('explains the edit rules: continue from the current version, complete files, no rebuild, one line', () => {
@@ -109,5 +110,9 @@ describe('system prompt: brand kit', () => {
   })
   it('lets the agent switch kits through update_settings brandKitId', () => {
     expect(SYSTEM_PROMPT).toContain('brandKitId')
+  })
+  it('tells the agent to note design decisions with note_design, never content', () => {
+    expect(SYSTEM_PROMPT).toMatch(/note_design/)
+    expect(SYSTEM_PROMPT).toMatch(/not for content|never content|not the content/i)
   })
 })

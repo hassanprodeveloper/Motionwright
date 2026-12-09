@@ -2,6 +2,7 @@ import { z } from 'zod'
 import { FormField } from './blocks'
 import { Mood } from './audio'
 import { EditableSettings } from './generation'
+import { NOTE_LINE_MAX } from './design-brief'
 import { QUERY_MAX, QUERY_MIN } from './research'
 
 /**
@@ -37,6 +38,7 @@ export const agentTools = {
   make_music: z.object({ seconds: z.number().min(3).max(600), mood: Mood.default('calm') }),
   search_web: z.object({ query: z.string().trim().min(QUERY_MIN).max(QUERY_MAX) }),
   fetch_page: z.object({ url: z.string().trim().min(1) }),
+  note_design: z.object({ text: z.string().trim().min(1).max(NOTE_LINE_MAX) }),
 } as const
 
 export type ToolName = keyof typeof agentTools
