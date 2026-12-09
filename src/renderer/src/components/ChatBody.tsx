@@ -13,6 +13,7 @@ type Props = {
   contextParts: string[]
   currentVersionId?: string
   onTurnOffResearch: () => void
+  onOpenArtifact?: (versionId: string) => void
   onNavigate: (target: 'voices' | 'music' | 'brand-kit') => void
   onOpenLibrary: () => void
 }
@@ -34,6 +35,7 @@ export function ChatBody({ id, chat, attach, draft, onDraftChange, ...rest }: Pr
         chat={chat}
         currentVersionId={rest.currentVersionId}
         onTurnOffResearch={rest.onTurnOffResearch}
+        onOpenArtifact={rest.onOpenArtifact}
         onNavigate={rest.onNavigate}
         composer={
           <ChatComposerBar

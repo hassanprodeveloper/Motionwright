@@ -103,30 +103,30 @@ export function ChatComposerBar({
             </ChatComposerDrawer>
           ) : undefined
         }
-        footerActions={
-          <AttachMenu
-            isDisabled={view.isDisabled}
-            onUpload={() => void attach.pick()}
-            onFromLibrary={onOpenLibrary}
-          />
-        }
         sendActions={
           view.isStopShown ? (
             <Button label="Stop" size="sm" icon={<Icon icon="stop" />} onClick={chat.cancel} />
           ) : undefined
         }
         headerActions={
-          looksLikeBrief(draft) ? (
-            <ApplyBriefChip
-              generationId={generationId}
-              draft={draft}
-              isBusy={chat.status === 'thinking'}
-              onApplied={(message) => {
-                onDraftChange('')
-                void chat.submit(message)
-              }}
+          <>
+            <AttachMenu
+              isDisabled={view.isDisabled}
+              onUpload={() => void attach.pick()}
+              onFromLibrary={onOpenLibrary}
             />
-          ) : undefined
+            {looksLikeBrief(draft) && (
+              <ApplyBriefChip
+                generationId={generationId}
+                draft={draft}
+                isBusy={chat.status === 'thinking'}
+                onApplied={(message) => {
+                  onDraftChange('')
+                  void chat.submit(message)
+                }}
+              />
+            )}
+          </>
         }
       />
       {contextParts.length > 0 && (

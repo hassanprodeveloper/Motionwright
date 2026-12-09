@@ -7,6 +7,7 @@ import type { LibraryName } from '@shared/library'
 import type { Generation } from '@shared/generation'
 import { invoke } from '../lib/ipc'
 import { pickedMessage } from '../lib/library-view'
+import { kindLabel } from '../lib/start-view'
 import { useAttachments } from '../lib/use-attachments'
 import { useChat } from '../lib/use-chat'
 import { useContextParts } from '../lib/use-context-parts'
@@ -36,6 +37,7 @@ export function ChatPage({ id, onBack, onNavigate }: Props) {
   const [generation, setGeneration] = useState<Generation | null>(null)
   const [draft, setDraft] = useState('')
   const [isDrawerOpen, setDrawerOpen] = useState(false)
+  const [pickedId, setPickedId] = useState<string | undefined>()
   const [wantsPanel, setWantsPanel] = useState<boolean | undefined>()
   const [sheet, setSheet] = useState<LibraryName | undefined>()
   const [isPickerOpen, setPickerOpen] = useState(false)
@@ -61,10 +63,18 @@ export function ChatPage({ id, onBack, onNavigate }: Props) {
     generationId: id,
     versions: versions.versions,
     aspectRatio: `${canvas.width} / ${canvas.height}`,
+    pickedId,
+    onPick: setPickedId,
     onRollback: versions.rollback,
     loadDetail: versions.detail,
     onRefreshVoice:
       generation?.kind === 'video' ? () => invoke('voiceover:refresh', { id }) : undefined,
+  }
+  // The artifact card in the chat opens the preview on its version.
+  const openArtifact = (versionId: string) => {
+    setPickedId(versionId === currentId ? undefined : versionId)
+    if (isWide) setWantsPanel(true)
+    else setDrawerOpen(true)
   }
   const toggleVersions = () => (isWide ? setWantsPanel(!isPanelOpen) : setDrawerOpen(true))
 
@@ -96,6 +106,7 @@ export function ChatPage({ id, onBack, onNavigate }: Props) {
                   contextParts={contextParts}
                   currentVersionId={currentId}
                   onTurnOffResearch={() => void research.set(false)}
+                  onOpenArtifact={openArtifact}
                   onNavigate={(t) => (t === 'brand-kit' ? onNavigate(t) : setSheet(t))}
                   onOpenLibrary={() => setPickerOpen(true)}
                 />
@@ -103,7 +114,8 @@ export function ChatPage({ id, onBack, onNavigate }: Props) {
               {isPanelOpen && (
                 <ArtifactPanel
                   {...artifact}
-                  currentVersionId={currentId}
+                  title={generation?.title ?? 'Preview'}
+                  kind={generation ? kindLabel(generation.kind) : 'Video'}
                   onClose={() => setWantsPanel(false)}
                 />
               )}

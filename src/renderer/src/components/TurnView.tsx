@@ -73,7 +73,14 @@ export function TurnView({ turn, clock, activity, handlers }: Props) {
               width="100%"
               metadata={metadata}
             >
-              <CreatedRow block={r} />
+              <CreatedRow
+                block={r}
+                onOpen={
+                  handlers.onOpenArtifact
+                    ? () => handlers.onOpenArtifact?.(r.versionId)
+                    : undefined
+                }
+              />
             </ChatMessageBubble>
           ),
         }))),
@@ -87,7 +94,7 @@ export function TurnView({ turn, clock, activity, handlers }: Props) {
       />
     ) : undefined
   return (
-    <ChatMessage sender="assistant" avatar={<Avatar name="Claude" size="md" />} name="Claude">
+    <ChatMessage sender="assistant" avatar={<Avatar name="Claude" size="md" />}>
       {hasActivity && (
         <ChatMessageBubble variant="ghost" width="100%">
           <TurnActivity

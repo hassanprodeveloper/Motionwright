@@ -134,10 +134,14 @@ describe('formStatus', () => {
 describe('userMessageNote', () => {
   const user = (id: string): MessageBlock => ({ type: 'text', id, role: 'user', text: id })
   const agent: MessageBlock = { type: 'text', id: 'a', role: 'agent', text: 'a' }
-  it('marks a user message still waiting for an answer while Claude works', () => {
-    expect(userMessageNote([agent, user('u')], 1, 'thinking')).toBe('Sent')
-    expect(userMessageNote([user('u'), agent], 0, 'thinking')).toBeUndefined()
-    expect(userMessageNote([user('u')], 0, 'idle')).toBeUndefined()
+  it('marks the newest user message sent while it waits for an answer, delivered after', () => {
+    expect(userMessageNote([agent, user('u')], 1, 'thinking')).toBe('sent')
+    expect(userMessageNote([user('u'), agent], 0, 'thinking')).toBe('delivered')
+    expect(userMessageNote([user('u')], 0, 'idle')).toBe('delivered')
+  })
+  it('shows nothing under older user messages', () => {
+    expect(userMessageNote([user('u'), agent, user('v')], 0, 'idle')).toBeUndefined()
+    expect(userMessageNote([agent], 0, 'idle')).toBeUndefined()
   })
 })
 
