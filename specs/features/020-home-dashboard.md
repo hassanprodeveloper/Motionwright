@@ -1,7 +1,7 @@
 ---
 id: 020
 title: Home dashboard (matches wireframe #dashboard)
-status: in-progress # draft | approved | in-progress | done
+status: done # draft | approved | in-progress | done
 ---
 
 ## Goal
@@ -14,14 +14,14 @@ Same as spec 019 (Astryx components only; the wireframe is the design source). N
 
 ## Acceptance criteria
 
-- [ ] Header "Welcome back" with the subtitle, "+ New generation" on the right.
-- [ ] "Start something new" card with tiles Video, Image or poster, Carousel, PDF post; each opens `StartDialog` with that group's destinations only.
-- [ ] Four KPI cards from real data: Generations, Collections, Brand kits, Storage used (with usage bar).
-- [ ] "Continue" row: latest generations as cards with kind and version badge, opens the chat; "Open gallery" button.
-- [ ] Collections list (name, destination, item count, kit) with an "All" button; "Needs attention" lists only problems or optional downloads (module not installed with Install button, Claude not ready) and is hidden when all is healthy.
-- [ ] Each section has its own loading, empty and error state.
-- [ ] Every card and button links into an existing page (Open gallery, Collections All, recent item opens its chat, Brand kits and Storage KPIs, Install for modules).
-- [ ] Navigation, sidebar grouping and page names stay exactly as they are (owner directive); the wireframe's search field and grouped sidebar are not built.
+- [x] Header "Welcome back" with the subtitle, "+ New generation" on the right.
+- [x] "Start something new" card with tiles Video, Image or poster, Carousel, PDF post; each opens `StartDialog` with that group's destinations only.
+- [x] Four KPI cards from real data: Generations, Collections, Brand kits, Storage used (with usage bar).
+- [x] "Continue" row: latest generations as cards with kind and version badge, opens the chat; "Open gallery" button.
+- [x] Collections list (name, destination, item count, kit) with an "All" button; "Needs attention" lists only problems or optional downloads (module not installed with Install button, Claude not ready) and is hidden when all is healthy.
+- [x] Each section has its own loading, empty and error state.
+- [x] Every card and button links into an existing page (Open gallery, Collections All, recent item opens its chat, Brand kits and Storage KPIs, Install for modules).
+- [x] Navigation, sidebar grouping and page names stay exactly as they are (owner directive); the wireframe's search field and grouped sidebar are not built.
 
 ## Design
 
@@ -35,10 +35,14 @@ Same as spec 019 (Astryx components only; the wireframe is the design source). N
 
 ## Tasks
 
-- [ ] home-view helpers (tests first)
-- [ ] Home sections
-- [ ] Wireframe comparison
+- [x] home-view helpers (tests first)
+- [x] Home sections
+- [x] Wireframe comparison
 
 ## Open questions
 
 - None.
+
+## Verification (2026-12-09)
+
+- Compared the running Home with `docs/wireframes/index.html#dashboard` (screenshots `home.png`, `wireframe-dashboard.png`): same sections and order. Differences by design: no search field, sidebar and page names unchanged (owner directive); Needs attention is hidden because every module and Claude are healthy on this machine, so it was not seen live (unit-tested).

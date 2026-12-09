@@ -38,7 +38,7 @@ export function StatusBar({ status, usage, isBusy, onRefresh, onOpenStatus }: Pr
             </Text>
           )}
           <Button
-            label="Refresh"
+            label="Refresh status"
             variant="ghost"
             size="sm"
             isLoading={isBusy}

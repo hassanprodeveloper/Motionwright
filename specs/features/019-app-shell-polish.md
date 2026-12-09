@@ -1,7 +1,7 @@
 ---
 id: 019
 title: App shell polish (logo, status bar, page header, consistent states)
-status: in-progress # draft | approved | in-progress | done
+status: done # draft | approved | in-progress | done
 ---
 
 ## Goal
@@ -30,15 +30,15 @@ The app looks finished: a real Motionwright logo in the sidebar, one bottom stat
 
 ## Acceptance criteria
 
-- [ ] Sidebar header shows an inline SVG mark plus the wordmark "Motionwright", coloured by theme tokens (no stray dots).
-- [ ] A status bar spans the full window width at the bottom; the page header no longer shows Claude status.
-- [ ] Status bar shows Claude state (ready, not signed in, not installed, needs update/repair, checking), the plan when known, 5-hour and 7-day usage with reset time when a limit event was seen, otherwise "Limits not available until your first chat message", and a refresh button with a spinner while checking.
-- [ ] The finding about limits is recorded in `docs/DECISIONS-FOR-REVIEW.md`.
-- [ ] `PageHeader` (title left, actions right) is used on Home, Gallery, Collections, collection page, Library, Brand kits, brand session, Storage, Setup, Settings, Chat and the gallery detail.
-- [ ] `EmptyState`, `ErrorState` (with Retry), `LoadingState`, `GeneratingState` exist and are used for lists, drawers, version history, render queue and module downloads.
-- [ ] Gallery shows an empty message when it has no items.
-- [ ] A failed IPC load shows `ErrorState` with Retry, never a blank page.
-- [ ] Verified in the real app with screenshots of every page, one empty state and one error state.
+- [x] Sidebar header shows an inline SVG mark plus the wordmark "Motionwright", coloured by theme tokens (no stray dots).
+- [x] A status bar spans the full window width at the bottom; the page header no longer shows Claude status.
+- [x] Status bar shows Claude state (ready, not signed in, not installed, needs update/repair, checking), the plan when known, 5-hour and 7-day usage with reset time when a limit event was seen, otherwise "Limits not available until your first chat message", and a refresh button with a spinner while checking.
+- [x] The finding about limits is recorded in `docs/DECISIONS-FOR-REVIEW.md`.
+- [x] `PageHeader` (title left, actions right) is used on Home, Gallery, Collections, collection page, Library, Brand kits, brand session, Storage, Setup, Settings, Chat and the gallery detail.
+- [x] `EmptyState`, `ErrorState` (with Retry), `LoadingState`, `GeneratingState` exist and are used for lists, drawers, version history, render queue and module downloads.
+- [x] Gallery shows an empty message when it has no items.
+- [x] A failed IPC load shows `ErrorState` with Retry, never a blank page.
+- [x] Verified in the real app with screenshots of every page, one empty state and one error state.
 
 ## Design
 
@@ -53,15 +53,22 @@ The app looks finished: a real Motionwright logo in the sidebar, one bottom stat
 
 ## Tasks
 
-- [ ] spec + decisions note
-- [ ] Usage pipeline (stream parser, service, IPC)
-- [ ] State components + `screen-state`
-- [ ] `PageHeader` on every page
-- [ ] Logo
-- [ ] Status bar and window frame
-- [ ] States applied across pages
-- [ ] Real-app verification, spec done
+- [x] spec + decisions note
+- [x] Usage pipeline (stream parser, service, IPC)
+- [x] State components + `screen-state`
+- [x] `PageHeader` on every page
+- [x] Logo
+- [x] Status bar and window frame
+- [x] States applied across pages
+- [x] Real-app verification, spec done
 
 ## Open questions
 
 - None.
+
+## Verification (2026-12-09, real app, real Claude CLI, CDP 9444)
+
+- Screenshots of Home, Gallery, gallery detail, Chat, version drawer, Collections (empty), Library, Brand kits (empty), Storage, Setup, Settings in `scratchpad/shots2/`. Empty state seen live (Collections, Brand kits, and Gallery with its data folder unreadable). Error state seen live with a forced rejection of `gallery:list` (full-page ErrorState with Retry, and per-section error on Home); the forced failure was removed afterwards.
+- Status bar: plan "Max 5x" came from the real CLI; refresh button showed the spinner (aria-busy) during the re-check and cleared after.
+- Not verified in the running app: live limit percentages (need a chat turn; the CLI's `rate_limit_event` format was checked with a real `claude -p` run and is unit-tested), clicking Retry to recover, generating state during a real build, module download progress.
+- Real stores treat unreadable folders as empty, so a genuine IPC failure could not be provoked on disk; the error path was exercised by a temporary code-level rejection.

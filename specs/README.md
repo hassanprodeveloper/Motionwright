@@ -19,28 +19,28 @@ Specs are the source of truth. Code follows the spec, never the reverse.
 
 ## Index
 
-| ID  | Feature                       | Status   |
-| --- | ----------------------------- | -------- |
-| 001 | Claude readiness              | done     |
-| 002 | Tool setup                    | done     |
-| 003 | Start and chat                | done     |
-| 004 | Build and watch               | done     |
-| 005 | Edits and versions            | done     |
-| 006 | Gallery                       | done     |
-| 007 | Quality guardrails and styles | done     |
-| 008 | Voice, captions and music     | done     |
-| 009 | Images, sliders and PDF posts | done |
-| 010 | Brand kits                    | done     |
-| 011 | Web research                  | done     |
-| 012 | AI-assisted brand kit         | done     |
-| 013 | Destination presets           | done     |
-| 014 | Design brief                  | done     |
-| 015 | Collections                   | done     |
-| 016 | Storage and data control      | done     |
-| 017 | Platform assistants           | done     |
-| 018 | Release preparation           | done     |
-| 019 | App shell polish              | in-progress |
-| 020 | Home dashboard                | in-progress |
+| ID  | Feature                       | Status |
+| --- | ----------------------------- | ------ |
+| 001 | Claude readiness              | done   |
+| 002 | Tool setup                    | done   |
+| 003 | Start and chat                | done   |
+| 004 | Build and watch               | done   |
+| 005 | Edits and versions            | done   |
+| 006 | Gallery                       | done   |
+| 007 | Quality guardrails and styles | done   |
+| 008 | Voice, captions and music     | done   |
+| 009 | Images, sliders and PDF posts | done   |
+| 010 | Brand kits                    | done   |
+| 011 | Web research                  | done   |
+| 012 | AI-assisted brand kit         | done   |
+| 013 | Destination presets           | done   |
+| 014 | Design brief                  | done   |
+| 015 | Collections                   | done   |
+| 016 | Storage and data control      | done   |
+| 017 | Platform assistants           | done   |
+| 018 | Release preparation           | done   |
+| 019 | App shell polish              | done   |
+| 020 | Home dashboard                | done   |
 
 ## Skills mapped to the workflow (Matt Pocock, in `.claude/skills/`)
 
