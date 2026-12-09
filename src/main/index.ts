@@ -3,6 +3,7 @@ import { join } from 'node:path'
 import { app, BrowserWindow } from 'electron'
 import { createBrandWiring } from './brand/attach'
 import { createRealBrand, createRealBrandStore } from './brand/wire'
+import { createRealBrandSession } from './brand-session/wire'
 import { createRealChat } from './chat/wire'
 import { createRealGallery } from './gallery/wire'
 import { createRealClaudeService, openTerminal } from './claude/wire'
@@ -33,7 +34,13 @@ void app.whenReady().then(async () => {
   const libraryStore = createRealLibraryStore()
   const brandStore = createRealBrandStore()
   const speech = createRealSpeech()
-  const { generations, chat, versions, research } = await createRealChat(
+  const {
+    generations,
+    chat: generationChat,
+    versions,
+    research,
+    agent,
+  } = await createRealChat(
     claude,
     createRealRenderer(),
     ({ generations, versions }) =>
@@ -42,13 +49,21 @@ void app.whenReady().then(async () => {
     (generations) => createBrandWiring({ store: brandStore, generations }),
     (generations) => createRealResearch({ generations, settings: store, claude }),
   )
-  const gallery = createRealGallery({ generations, versions, chat })
+  const gallery = createRealGallery({ generations, versions, chat: generationChat })
   const library = createRealLibrary({
     store: libraryStore,
     generations,
     presetsReady: async () => (await speech.voice()) !== undefined,
   })
   const brand = createRealBrand({ store: brandStore, generations })
+  const { service: brandSession, chat } = createRealBrandSession({
+    agent,
+    claude,
+    settings: store,
+    brand,
+    brandStore,
+    generationChat,
+  })
   registerIpc(
     createHandlers({
       claude,
@@ -62,6 +77,7 @@ void app.whenReady().then(async () => {
       gallery,
       library,
       brand,
+      brandSession,
       openSource: async (id, url) => {
         if (!research) throw new Error('Research is not available.')
         await research.openSource(id, url)

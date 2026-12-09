@@ -1,5 +1,6 @@
 import type { MachineInfo } from '@shared/modules'
 import type { BrandService } from '../../brand/service'
+import type { BrandSessionService } from '../../brand-session/service'
 import type { ChatService } from '../../chat/types'
 import type { GalleryService } from '../../gallery/service'
 import type { GenerationStore } from '../../generations/store'
@@ -34,6 +35,7 @@ type Services = {
   gallery: GalleryService
   library: LibraryService
   brand: BrandService
+  brandSession: BrandSessionService
   /** Opens a saved research source in the browser (spec 011). */
   openSource: (id: string, url: string) => Promise<void>
 }
@@ -51,6 +53,7 @@ export const createHandlers = ({
   gallery,
   library,
   brand,
+  brandSession,
   openSource,
 }: Services): IpcHandlers => ({
   ...appHandlers,
@@ -63,6 +66,6 @@ export const createHandlers = ({
   ...galleryHandlers(gallery),
   ...libraryHandlers(library),
   ...brandHandlers(brand),
-  ...brandSessionHandlers(),
+  ...brandSessionHandlers(brandSession),
   ...researchHandlers({ settings: store, generations, openSource }),
 })

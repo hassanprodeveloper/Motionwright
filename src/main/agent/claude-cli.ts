@@ -26,7 +26,8 @@ const redact = (text: string): string =>
     .replace(/[\w.+-]+@[\w-]+\.[\w.]+/g, '<email>')
 
 const userMessage = (turn: AgentTurn): string => {
-  const parts = [`<generation_state>\n${turn.context}\n</generation_state>`]
+  const tag = turn.scope === 'brand-kit' ? 'draft_state' : 'generation_state'
+  const parts = [`<${tag}>\n${turn.context}\n</${tag}>`]
   if (turn.transcript)
     parts.push(`<earlier_conversation>\n${turn.transcript}\n</earlier_conversation>`)
   parts.push(turn.prompt)

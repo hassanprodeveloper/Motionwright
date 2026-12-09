@@ -3,6 +3,7 @@ import { realpath, stat } from 'node:fs/promises'
 import { extname, join, relative, sep } from 'node:path'
 import { Readable } from 'node:stream'
 import { brandTypeOf, resolveBrandFile } from './serve-brand'
+import { resolveSessionFile, sessionTypeOf } from './serve-brand-session'
 import { audioTypeOf, resolveLibraryFile } from './serve-library'
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
@@ -55,6 +56,7 @@ export async function serveMedia(
   request: Request,
   libraryRoot?: string,
   brandRoot?: string,
+  sessionRoot?: string,
 ): Promise<Response> {
   if (request.method !== 'GET' && request.method !== 'HEAD')
     return new Response(null, { status: 405 })
@@ -64,18 +66,20 @@ export async function serveMedia(
     const url = new URL(request.url)
     isBrand = url.hostname === 'brand'
     file =
-      url.hostname === 'library'
-        ? libraryRoot && (await resolveLibraryFile(libraryRoot, url))
-        : isBrand
-          ? brandRoot && (await resolveBrandFile(brandRoot, url))
-          : await resolveFile(root, url)
+      url.hostname === 'brand-session'
+        ? sessionRoot && (await resolveSessionFile(sessionRoot, url))
+        : url.hostname === 'library'
+          ? libraryRoot && (await resolveLibraryFile(libraryRoot, url))
+          : isBrand
+            ? brandRoot && (await resolveBrandFile(brandRoot, url))
+            : await resolveFile(root, url)
   } catch {
     return notFound()
   }
   if (!file) return notFound()
   const { size } = await stat(file)
   const headers = {
-    'content-type': typeOf(file) ?? brandTypeOf(file) ?? 'video/mp4',
+    'content-type': typeOf(file) ?? brandTypeOf(file) ?? sessionTypeOf(file) ?? 'video/mp4',
     'accept-ranges': 'bytes',
     // Fonts are fetched cross-origin from the app window; only brand files are open this way.
     ...(isBrand ? { 'access-control-allow-origin': '*' } : {}),

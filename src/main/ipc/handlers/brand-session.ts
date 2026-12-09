@@ -1,19 +1,18 @@
+import type { BrandSessionService } from '../../brand-session/service'
 import type { IpcHandlers } from '../register'
 
 type SessionChannel = Extract<keyof IpcHandlers, `brandsession:${string}`>
 
-const later = (): Promise<never> =>
-  Promise.reject(new Error('Brand kit sessions are not wired yet.'))
-
-/** Placeholder until the session service exists (next commits of spec 012). */
-export const brandSessionHandlers = (): Pick<IpcHandlers, SessionChannel> => ({
-  'brandsession:create': later,
-  'brandsession:list': later,
-  'brandsession:draft': later,
-  'brandsession:uploadLogo': later,
-  'brandsession:submitRaster': later,
-  'brandsession:pickCandidate': later,
-  'brandsession:edit': later,
-  'brandsession:save': later,
-  'brandsession:discard': later,
+export const brandSessionHandlers = (
+  s: BrandSessionService,
+): Pick<IpcHandlers, SessionChannel> => ({
+  'brandsession:create': ({ kitId }) => s.create(kitId ?? null),
+  'brandsession:list': () => s.list(),
+  'brandsession:draft': ({ id }) => s.draft(id),
+  'brandsession:uploadLogo': ({ id }) => s.uploadLogo(id),
+  'brandsession:submitRaster': ({ id, candidateId, png }) => s.submitRaster(id, candidateId, png),
+  'brandsession:pickCandidate': ({ id, candidateId }) => s.pickCandidate(id, candidateId),
+  'brandsession:edit': ({ id, patch }) => s.edit(id, patch),
+  'brandsession:save': ({ id }) => s.save(id),
+  'brandsession:discard': ({ id }) => s.discard(id),
 })

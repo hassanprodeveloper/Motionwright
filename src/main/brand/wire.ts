@@ -11,7 +11,7 @@ import type { BrandStore } from './store'
 import { generationDependents } from './usage'
 
 /** The native open dialog is shown here, in main, over the focused window (the renderer never touches files). */
-const pickFile = async (role: BrandAssetRole): Promise<string | undefined> => {
+export const pickFile = async (role: BrandAssetRole): Promise<string | undefined> => {
   const options = {
     properties: ['openFile' as const],
     title: role === 'logo' ? 'Choose a logo' : 'Choose a font you have the right to use',

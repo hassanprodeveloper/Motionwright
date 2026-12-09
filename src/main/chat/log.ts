@@ -11,7 +11,10 @@ export const errorBlock = (message: string, canRetry: boolean): MessageBlock => 
 })
 
 /** Saves chat changes to `chat.ndjson` and pushes them to the screen. */
-export function createChatLog(store: GenerationStore, emit: (event: ChatEvent) => void) {
+export function createChatLog(
+  store: Pick<GenerationStore, 'appendChat'>,
+  emit: (event: ChatEvent) => void,
+) {
   return {
     add: async (id: string, block: MessageBlock): Promise<void> => {
       await store.appendChat(id, { op: 'add', block })
