@@ -54,3 +54,9 @@ Recording in-app, emotion override per line, languages other than English, water
 
 - Is a transcript required per sample? If yes, who writes the 70?
 - Pocket TTS weights repo is gated on Hugging Face: can the module download it without a user login?
+
+## Spike log (2026-12-09)
+
+- Pocket TTS v4.0.1 official binary (x86_64-apple-darwin, checksum verified) runs on this Intel i9; `generate --voice <wav>` is the cloning interface.
+- **Blocked:** the voice-cloning weights (`hf://kyutai/pocket-tts`) are gated. The binary fails with "accept the terms ... make sure you're logged in (`uvx hf auth login`)". Only the catalogue voices (alba, marius, ...) work without login, and those are not our samples. The separate `pocket-tts-without-voice-cloning` repo has no cloning.
+- Consequence for the product: the module download (ADR 0017) cannot fetch these weights anonymously, and every end user would need a Hugging Face account. Unless Kyutai's terms allow us to re-host the weights (CC-BY-4.0 on the card says yes, the gate and prohibited-use policy need a read), Pocket TTS does not fit. No listening or speed results yet.
