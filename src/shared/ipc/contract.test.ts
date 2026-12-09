@@ -122,3 +122,23 @@ describe('library channels', () => {
     expect(ipcContract['library:list'].input.safeParse({ library: 'nope' }).success).toBe(false)
   })
 })
+
+describe('attachment channels (spec 026)', () => {
+  const id = '3f2b8a1e-9c4d-4e7a-8b1f-0a2c4d6e8f10'
+  it('takes bytes as a Uint8Array and a known source only', () => {
+    const { input } = ipcContract['attachments:add']
+    expect(
+      input.safeParse({ id, name: 'a.png', data: new Uint8Array(3), source: 'paste' }).success,
+    ).toBe(true)
+    expect(input.safeParse({ id, name: 'a.png', data: 'abc', source: 'paste' }).success).toBe(false)
+    expect(
+      input.safeParse({ id, name: 'a.png', data: new Uint8Array(3), source: 'x' }).success,
+    ).toBe(false)
+  })
+  it('limits the library pick and checks ids', () => {
+    const { input } = ipcContract['attachments:fromLibrary']
+    expect(input.safeParse({ id, mediaIds: [] }).success).toBe(false)
+    expect(input.safeParse({ id, mediaIds: ['../x'] }).success).toBe(false)
+    expect(input.safeParse({ id, mediaIds: [id] }).success).toBe(true)
+  })
+})

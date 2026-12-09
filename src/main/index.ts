@@ -52,6 +52,7 @@ void app.whenReady().then(async () => {
     versions,
     research,
     agent,
+    attachments,
   } = await createRealChat(
     claude,
     createRealRenderer(),
@@ -104,6 +105,7 @@ void app.whenReady().then(async () => {
       openTerminal,
       generations,
       chat,
+      attachments,
       versions,
       gallery,
       library,

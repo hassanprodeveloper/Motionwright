@@ -17,6 +17,7 @@ import { ModuleView } from '../modules'
 import { modulesContract } from './contract-modules'
 import { Settings } from '../settings'
 import { ExportProgress } from '../storage'
+import { attachmentsContract } from './contract-attachments'
 import { collectionsContract } from './contract-collections'
 import { storageContract } from './contract-storage'
 import { voiceoverContract } from './contract-voiceover'
@@ -133,6 +134,7 @@ export const ipcContract = {
   ...voiceoverContract,
   ...briefContract,
   ...collectionsContract,
+  ...attachmentsContract,
   ...diagnosticsContract,
 } as const
 
