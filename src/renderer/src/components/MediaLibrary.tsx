@@ -80,14 +80,16 @@ export function MediaLibrary({ data, pick }: Props) {
           actions={
             <Button
               label="Add images"
-              variant="primary"
+              variant={pick ? undefined : 'primary'}
               onClick={() => void data.importFiles().then(select)}
             />
           }
         />
-        <Text type="supporting" size="sm">
-          Choose files, paste or drop png, jpeg, webp or gif images (10 MB each).
-        </Text>
+        {!pick && (
+          <Text type="supporting" size="sm">
+            Choose files, paste or drop png, jpeg, webp or gif images (10 MB each).
+          </Text>
+        )}
         <MediaProblems problems={data.problems} onDismiss={data.dismissProblems} />
         <MediaSelectionBar
           count={selected.size}
