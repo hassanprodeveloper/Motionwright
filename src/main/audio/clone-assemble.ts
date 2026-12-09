@@ -1,6 +1,7 @@
 import { readFile, writeFile } from 'node:fs/promises'
 import type { PauseCue, ScriptLine } from '@shared/audio'
 import { POST_RATE } from './post'
+import { stitch } from './stitch'
 import { encodeWav, readWav } from './wav'
 
 /** Deliberate silence after a line (handoff lesson E: never a metronome). */
@@ -19,32 +20,26 @@ export function gapAfterLine(line: ScriptLine): number {
 export type Piece = { file: string; line: number; gapAfter: number }
 export type Span = { line: number; start: number; end: number }
 
-/** Joins cleaned lines with their gaps into one mono WAV; reports where each piece sits, gaps excluded. */
+/**
+ * Joins cleaned lines with their gaps into one mono WAV (spec 047 stitching: 10 ms fades so a join cannot click,
+ * levels moved toward the median by at most 3 dB, exactly the planned gaps); reports where each piece sits.
+ */
 export async function assemble(
   pieces: Piece[],
   outFile: string,
 ): Promise<{ seconds: number; spans: Span[] }> {
-  const parts: Float32Array[] = []
-  const spans: Span[] = []
-  let at = 0
-  for (const piece of pieces) {
-    const wav = readWav(await readFile(piece.file))
-    if (wav.rate !== POST_RATE || wav.channels !== 1)
-      throw new Error('A cleaned line has an unexpected sample rate.')
-    parts.push(wav.samples, new Float32Array(Math.round(piece.gapAfter * POST_RATE)))
-    spans.push({
-      line: piece.line,
-      start: at / POST_RATE,
-      end: (at + wav.samples.length) / POST_RATE,
-    })
-    at += wav.samples.length + Math.round(piece.gapAfter * POST_RATE)
+  const units = await Promise.all(
+    pieces.map(async (piece) => {
+      const wav = readWav(await readFile(piece.file))
+      if (wav.rate !== POST_RATE || wav.channels !== 1)
+        throw new Error('A cleaned line has an unexpected sample rate.')
+      return { samples: wav.samples, rate: wav.rate, pauseAfter: piece.gapAfter, line: piece.line }
+    }),
+  )
+  const joined = stitch(units)
+  await writeFile(outFile, encodeWav(joined.samples, joined.rate))
+  return {
+    seconds: joined.seconds,
+    spans: joined.spans.map((span, i) => ({ line: pieces[i]?.line ?? 0, ...span })),
   }
-  const all = new Float32Array(at)
-  let offset = 0
-  for (const part of parts) {
-    all.set(part, offset)
-    offset += part.length
-  }
-  await writeFile(outFile, encodeWav(all, POST_RATE))
-  return { seconds: at / POST_RATE, spans }
 }

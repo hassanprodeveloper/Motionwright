@@ -30,7 +30,7 @@ export const ActivityRun = z.object({
   id: z.string(),
   generationId: z.uuid(),
   generationTitle: z.string(),
-  kind: z.enum(['render', 'agent']),
+  kind: z.enum(['render', 'agent', 'voiceover']),
   /** Renders only. */
   stage: RenderStage.optional(),
   media: Media.optional(),

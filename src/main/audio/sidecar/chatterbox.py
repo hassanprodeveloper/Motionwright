@@ -4,9 +4,10 @@
 
 Reads ONE JSON request on stdin:
   {"reference": wav path, "weightsDir": dir, "outDir": dir, "seed": int, "takes": int,
-   "lines": [{"id", "text", "exaggeration"?, "cfgWeight"?}], "device"?: "cuda"|"mps"|"cpu", "allowMps"?: bool (mps only after cuda, Apple silicon)}
+   "lines": [{"id", "text", "exaggeration"?, "cfgWeight"?}], "device"?: "cuda"|"mps"|"cpu", "allowMps"?: bool (mps only after cuda, Apple silicon),
+   "threads"?: int (CPU threads the engine may use, spec 047), "resume"?: bool (reuse takes already on disk)}
 Prints one JSON object per line on stdout; everything else goes to stderr:
-  {"event":"loaded","device"} {"event":"take","lineId","take","file","seconds"} {"event":"done"}
+  {"event":"loaded","device"} {"event":"take","lineId","take","file","seconds","reused"?} {"event":"done"}
   {"event":"error","code":"reference_missing"|"weights_missing"|"failed","message"}
 Take n (from 1) of every line uses torch.manual_seed(seed + n) and is written to <outDir>/<lineId>_t<n>.wav.
 """
@@ -56,6 +57,11 @@ def write_wav(path, samples, rate):
         w.writeframes(pcm.tobytes())
 
 
+def wav_seconds(path):
+    with wave.open(path, "rb") as w:
+        return w.getnframes() / float(w.getframerate())
+
+
 def check(req):
     if not os.path.isfile(req["reference"]):
         raise Failure("reference_missing", "The reference voice file is missing: " + req["reference"])
@@ -69,11 +75,22 @@ def run(req):
     import torch
     from chatterbox.tts import ChatterboxTTS
 
+    if hasattr(os, "nice"):
+        try:
+            os.nice(10)  # low priority so the app stays smooth (spec 047)
+        except OSError:
+            pass
+    if req.get("threads"):
+        torch.set_num_threads(max(1, int(req["threads"])))
     device = pick_device(torch, req.get("device"), bool(req.get("allowMps")))
     model = ChatterboxTTS.from_local(req["weightsDir"], device)
     emit(event="loaded", device=device)
     for line in req["lines"]:
         for take in range(1, int(req["takes"]) + 1):
+            done = os.path.join(req["outDir"], "%s_t%d.wav" % (line["id"], take))
+            if req.get("resume") and os.path.isfile(done):
+                emit(event="take", lineId=line["id"], take=take, file=done, seconds=round(wav_seconds(done), 3), reused=True)
+                continue
             torch.manual_seed(int(req["seed"]) + take)
             kwargs = {"audio_prompt_path": req["reference"]}
             if line.get("exaggeration") is not None:

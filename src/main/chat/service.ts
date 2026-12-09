@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto'
 import type { AttachmentRef } from '@shared/attachments'
 import type { MessageBlock } from '@shared/blocks'
 import { createBuilder } from '../build/builder'
@@ -40,7 +41,15 @@ export function createChatService({
   const renderOnlyIds = new Set<string>()
 
   const { add, patch, live, status, queueChange } = createChatLog(store, emit)
-  const open = createOpener({ store, brand, choices, add, history, builder: () => builder })
+  const open = createOpener({
+    store,
+    brand,
+    choices,
+    add,
+    history,
+    builder: () => builder,
+    settleVoice: audio?.jobs?.settle,
+  })
   const applyUserMessage = createApply(store, add, patch, choices, brand)
   const builder = createBuilder({
     generations: store,
@@ -130,6 +139,21 @@ export function createChatService({
     whileBusy: (id, work) => renderOnly(id, work),
     failBlock: (id, blockId) => patch(id, blockId, { state: 'failed', label: '' }),
   })
+  audio?.jobs?.attach({
+    add,
+    patch,
+    notify: (id, text) => {
+      inbox.push(id, {
+        id: randomUUID(),
+        at: Date.now(),
+        text,
+        mode: 'queue',
+        silent: true,
+        prepare: async () => ({ prompt: text }),
+      })
+      if (!isBusy(id) && !inbox.isPumping(id)) void inbox.pump(id)
+    },
+  })
   const retryRender = async (id: string): Promise<void> => {
     if (running.has(id)) throw new Error('A turn is already running for this generation')
     await renderOnly(id, async () => builder.retry(id, await history(id)))
@@ -148,6 +172,7 @@ export function createChatService({
     },
     retryRender,
     refreshVoiceover,
+    cancelVoiceover: (id) => audio?.jobs?.cancel(id) ?? false,
     rollback,
     isBusy,
     cancel: (id) => {

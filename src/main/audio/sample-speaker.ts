@@ -9,6 +9,8 @@ import type { CloneNarration, NarrationProgress } from './clone-narration'
 import type { Run } from './mix'
 import { PostError } from './post'
 import { VOICE_ENGINE_SIZE_BYTES } from './voice-engine-paths'
+import type { SpeakProgress } from './voice-eta'
+import { speakProgress } from './voice-progress'
 
 export type SampleRequest = {
   sampleId: string
@@ -19,6 +21,8 @@ export type SampleRequest = {
   signal?: AbortSignal | undefined
   /** Plain live labels for the chat, for example "Speaking line 2 of 6 in the Zephyr voice, take 1 of 2". */
   onProgress?: ((label: string) => void) | undefined
+  /** A background voiceover (spec 047): keeps finished takes for a retry or a repeated call, and reports numbers. */
+  job?: { onSpeak: (p: SpeakProgress) => void } | undefined
 }
 /** Speaks in the user's own voice, from its stored clip. */
 export type OwnRequest = Omit<SampleRequest, 'sampleId'> & { reference: string; name: string }
@@ -33,7 +37,8 @@ export type SampleSpeaker = {
   speakOwn: (request: OwnRequest) => Promise<SampleOutcome>
 }
 /** What the refresh needs to know before it speaks again. */
-export type SpeakBlockers = Pick<SampleSpeaker, 'blocker'> & Partial<Pick<SampleSpeaker, 'ownBlocker'>>
+export type SpeakBlockers = Pick<SampleSpeaker, 'blocker'> &
+  Partial<Pick<SampleSpeaker, 'ownBlocker'>>
 
 type Deps = {
   toolsDir: string
@@ -76,6 +81,7 @@ export function createSampleSpeaker(deps: Deps): SampleSpeaker {
     reference: string,
     name: string,
   ): Promise<SampleOutcome> => {
+    const report = r.job ? speakProgress(r.lines, r.job.onSpeak) : undefined
     r.onProgress?.(`Getting ready to speak in the ${name} voice. ${WARNING}`)
     try {
       const spoken = await speakCloned(
@@ -86,7 +92,11 @@ export function createSampleSpeaker(deps: Deps): SampleSpeaker {
           seed: r.seed,
           ...(r.pace ? { pace: r.pace } : {}),
           ...(r.signal ? { signal: r.signal } : {}),
-          onProgress: (e) => r.onProgress?.(progressLabel(name, e)),
+          ...(r.job ? { resumable: true } : {}),
+          onProgress: (e) => {
+            r.onProgress?.(progressLabel(name, e))
+            report?.(e)
+          },
         },
         { port: deps.port, ffmpeg: deps.ffmpeg, run: deps.run },
       )

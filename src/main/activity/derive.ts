@@ -92,8 +92,33 @@ function agentRuns(g: Generation, blocks: MessageBlock[]): ActivityRun[] {
   })
 }
 
+/** Background voiceovers (spec 047): one run per `voiceover` block. */
+function voiceoverRuns(g: Generation, blocks: MessageBlock[]): ActivityRun[] {
+  return blocks.flatMap((b): ActivityRun[] =>
+    b.type !== 'voiceover'
+      ? []
+      : [
+          {
+            id: `${g.id}:${b.id}`,
+            generationId: g.id,
+            generationTitle: g.title,
+            kind: 'voiceover',
+            status: b.state,
+            ...(b.total > 0 ? { fraction: Math.min(1, b.done / b.total) } : {}),
+            label: `Voiceover ${b.done} of ${b.total} lines`,
+            ...((b.startedAt ?? b.at) !== undefined ? { startedAt: b.startedAt ?? b.at } : {}),
+            ...(b.endedAt !== undefined ? { endedAt: b.endedAt } : {}),
+            ...(b.state === 'failed' && b.note ? { error: b.note } : {}),
+            isLatestRender: false,
+            steps: [],
+          } satisfies ActivityRun,
+        ],
+  )
+}
+
 export const deriveRuns = (g: Generation, blocks: MessageBlock[]): ActivityRun[] => [
   ...renderRuns(g, blocks),
+  ...voiceoverRuns(g, blocks),
   ...agentRuns(g, blocks),
 ]
 

@@ -26,7 +26,10 @@ export type NarrationDeps = {
   sample?: ((sampleId: string, input: NarrationInput) => Promise<SampleOutcome>) | undefined
   /** Speaks lines in the user's own voice from its stored clip; undefined when the voice engine is not wired. */
   own?:
-    | ((voice: { reference: string; name: string }, input: NarrationInput) => Promise<SampleOutcome>)
+    | ((
+        voice: { reference: string; name: string },
+        input: NarrationInput,
+      ) => Promise<SampleOutcome>)
     | undefined
 }
 

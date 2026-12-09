@@ -10,6 +10,7 @@ import type { VersionStore } from '../versions/store'
 import { installedFfmpeg, runTool } from './sample-wire'
 import type { SampleSpeaker } from './sample-speaker'
 import { createSynthMusic } from './synth-music'
+import { createVoiceJobs } from './voice-jobs'
 import { createAudioTools } from './tools'
 import type { Transcriber } from './transcriber-port'
 
@@ -28,7 +29,9 @@ export function createRealAudio(deps: {
 }): AudioWiring {
   const toolsDir = join(app.getPath('userData'), 'tools')
   const ffmpeg = (): Promise<string | undefined> => installedFfmpeg(toolsDir)
+  const jobs = createVoiceJobs()
   return {
+    jobs,
     choices: async () => ({
       samples: await installedSamples(toolsDir),
       ...(await voiceEntries(deps.library)),
@@ -47,6 +50,7 @@ export function createRealAudio(deps: {
         sample: deps.sample,
         signal: live?.signal,
         onProgress: live?.onProgress,
+        jobs,
         portrait: async () => {
           const canvas = (await presetFor(deps.generations, id))?.canvas
           return canvas !== undefined && canvas.height > canvas.width

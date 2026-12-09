@@ -10,7 +10,16 @@ export type CloneLine = {
   cfgWeight?: number
 }
 
-export type CloneProgress = { lineId: string; take: number; done: number; total: number }
+export type CloneProgress = {
+  lineId: string
+  take: number
+  done: number
+  total: number
+  /** Length of the take just finished. */
+  seconds?: number
+  /** True when the take was already on disk from an earlier run and was not spoken again (spec 047). */
+  reused?: boolean
+}
 
 export type CloneRequest = {
   /** Absolute path of the reference WAV the voice and delivery are copied from. */
@@ -21,6 +30,8 @@ export type CloneRequest = {
   seed: number
   /** Where `<lineId>_t<take>.wav` files are written. Must exist. */
   outDir: string
+  /** Keep finished takes when the run fails or is cancelled, and reuse takes already on disk (spec 047). */
+  keep?: boolean
   signal?: AbortSignal
   onProgress?: (event: CloneProgress) => void
 }

@@ -170,4 +170,83 @@ describe('speakCloned', () => {
     expect(out.sentences).toHaveLength(1)
     expect(out.sentences[0]?.end).toBeCloseTo(out.seconds, 2)
   })
+
+  describe('resumable (background voiceover, spec 047)', () => {
+    /** Fails the first run after `after` takes, like an engine that crashed; later runs only speak what is missing. */
+    function flaky(after: number, spoken: string[]): CloneVoicePort {
+      const inner = port()
+      let run = 0
+      return {
+        ...inner,
+        speak: async (r) => {
+          run += 1
+          const todo = r.lines.flatMap((l) =>
+            Array.from({ length: r.takes }, (_, t) => takeFile(r.outDir, l.id, t + 1)),
+          )
+          const missing = (
+            await Promise.all(
+              todo.map((f) =>
+                readFile(f).then(
+                  () => 0,
+                  () => 1,
+                ),
+              ),
+            )
+          ).reduce<number>((a, b) => a + b, 0)
+          spoken.push(String(missing))
+          if (run === 1) {
+            // writes `after` takes, then dies
+            await inner.speak({ ...r, lines: r.lines.slice(0, 1), takes: after })
+            throw new CloneError('EngineFailed', 'The engine crashed.')
+          }
+          return inner.speak({
+            ...r,
+            lines: r.lines,
+            onProgress: r.onProgress,
+          })
+        },
+      }
+    }
+
+    it('retries after a crash and reuses the takes already made', async () => {
+      const spoken: string[] = []
+      const out = await speakCloned(
+        { ...base(), takes: 2, resumable: true },
+        { port: flaky(2, spoken), ffmpeg, run },
+      )
+      expect(out.sentences).toHaveLength(3)
+      expect(spoken).toHaveLength(2)
+      expect(Number(spoken[1])).toBeLessThan(Number(spoken[0]))
+    })
+
+    it('keeps finished takes after a cancel so a later call continues', async () => {
+      const controller = new AbortController()
+      const error = await speakCloned(
+        {
+          ...base(),
+          resumable: true,
+          signal: controller.signal,
+          onProgress: (e) => e.phase === 'speaking' && e.done === 2 && controller.abort(),
+        },
+        { port: port(), ffmpeg, run },
+      ).catch((e: unknown) => e)
+      expect(error).toMatchObject({ code: 'Cancelled' })
+      expect((await readdir(join(dir, 'takes'))).length).toBeGreaterThanOrEqual(2)
+    })
+
+    it('gives up after three runs without a new take', async () => {
+      const dead: CloneVoicePort = {
+        name: 'dead',
+        status: async () => ({ installed: true, healthy: true }),
+        speak: async () => {
+          throw new CloneError('EngineFailed', 'It never starts.')
+        },
+      }
+      const error = await speakCloned(
+        { ...base(), resumable: true },
+        { port: dead, ffmpeg, run },
+      ).catch((e: unknown) => e)
+      expect(error).toMatchObject({ code: 'EngineFailed' })
+    })
+  })
 })

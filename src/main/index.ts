@@ -155,6 +155,7 @@ void app.whenReady().then(async () => {
         versions,
         refresh: (id) => chat.refreshVoiceover(id),
         sample,
+        cancel: (id) => chat.cancelVoiceover(id),
       }),
       diagnostics: createRealDiagnostics({
         claude,

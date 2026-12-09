@@ -144,6 +144,27 @@ export const MessageBlock = z.discriminatedUnion('type', [
     media: Media.optional(),
   }),
   z.object({
+    type: z.literal('voiceover'),
+    at: Stamp,
+    id,
+    state: z.enum(['queued', 'running', 'done', 'failed', 'cancelled', 'interrupted']),
+    /** Lines spoken so far and in all (spec 047). */
+    done: z.number().int().min(0),
+    total: z.number().int().min(0),
+    /** 'speaking' while lines are made, 'finishing' while captions and the soundtrack are made. */
+    phase: z.enum(['speaking', 'finishing']).optional(),
+    startedAt: Stamp.optional(),
+    endedAt: Stamp.optional(),
+    /** Rough seconds left, from the measured speed; absent until two lines were measured. */
+    etaSeconds: z.number().min(0).optional(),
+    /** True when this computer makes speech slower than it plays. */
+    slow: z.boolean().optional(),
+    /** Plain text for the user: the slow-computer note, a failure, or what was made. */
+    note: z.string().optional(),
+    /** Length of the finished narration. */
+    seconds: z.number().optional(),
+  }),
+  z.object({
     type: z.literal('result'),
     at: Stamp,
     id,
