@@ -64,6 +64,7 @@ Specs are the source of truth. Code follows the spec, never the reverse.
 | 041 | Library on the library template, Reference media grid | done |
 | 042 | Voices and Music list views and slide-over picker | done |
 | 047 | Progressive background voiceover | done |
+| 048 | Brand kit session on the main harness | draft |
 
 ## Skills mapped to the workflow (Matt Pocock, in `.claude/skills/`)
 
