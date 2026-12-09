@@ -192,6 +192,10 @@ Not code. Read Anthropic's current terms for products built on Claude Code and d
 
 Editing the user's own recordings (video, podcast, Reels, Shorts), clip finding, voice cloning, templates, several outputs per generation, Linux and user-installed modules. Each starts with its own decision record. The v1 interfaces already accept footage so this does not require a rewrite.
 
+## Yearly chore
+
+- Recheck destination presets (`src/shared/presets/`) against the official pages: platforms change limits without notice (spec 013). Instagram in-app Reel limits and all safe areas stay unverified until read.
+
 ## Risks that can change the order
 
 - **Slice 0 fails.** The model for the whole app changes.

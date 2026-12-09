@@ -13,7 +13,7 @@ export function PresetSummary({ preset }: { preset: DestinationPreset }) {
       ))}
       <Text type="supporting">{safeAreaCaption(preset.safeArea)}</Text>
       {limitRows(preset).map((row) => (
-        <Stack key={row.field} direction="horizontal" gap={2} align="center">
+        <Stack key={row.field} gap={1} align="start">
           <Badge label={row.badge} variant={row.status === 'documented' ? 'success' : 'neutral'} />
           <Text type="supporting">
             {row.field}: {row.value}

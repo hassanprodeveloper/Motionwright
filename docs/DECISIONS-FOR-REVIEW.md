@@ -79,31 +79,37 @@ Each entry: what was decided, why, and how to change it. Owner reviews and may o
 - Measured on Intel Mac: Kokoro about 1.5 s compute per audio second (cold), Whisper small.en about 4 s for 5 s of audio.
 
 ## Slice 11 prior art (see docs/research/011-web-research-prior-art.md)
+
 - Keep one-shot WebSearch through the user's own Claude CLI (every alternative needs an API key, a server or Python, or is AGPL: SearXNG, Firecrawl).
 - ADD page fetching using Defuddle (MIT, TypeScript, Markdown output) with linkedom; borrow robots.txt check, private-IP block and size caps from the MCP fetch server (ideas only). New npm deps: defuddle, linkedom (reason: reuse-before-build rule).
 - Unverified: Brave key requirement, Tavily pricing, DuckDuckGo scraping terms — not used.
 
 ## Slice 12 approach (owner delegated: "decide what the better approach will be")
+
 - **Decision:** reuse the existing chat engine and UI (chat service, Agent port, block renderers, ChatPage) with a new **session scope** `brand-kit`, instead of a second chat stack or bolting brand-kit creation onto generations. A brand-kit session has its own folder and chat log, **never appears in the generations list or gallery**, and is opened only from the Brands page ("Create with AI" / "Improve with AI"). It has its own tool set (brand-kit tools, no render/build tools) and system prompt, and locks no kind/destination.
 - Why: the engine is already generic (typed blocks, forms, choices, plan, retry, cancel, resume); a scope keeps one chat code path, avoids polluting the generations list, and keeps tool permissions separate.
 
 ## Owner directive (final, owner unavailable afterwards)
+
 - Complete all remaining slices (11-18) using real data only: every claim in specs/ADRs/code must come from verified sources (official docs/repos, running the thing); mark anything unverified as unverified; never invent hashes, URLs, versions or licences.
 - Open ONE pull request to `main` with all work. Do NOT merge it. Do NOT create a release, bundle, installer or publish anything (the GitHub repo is private and unconfigured). Running the normal build (`pnpm build`) to check it compiles is fine; no packaging/signing/publishing.
-- Slice 18 therefore covers release *preparation* only (config, docs, checks), not creating artifacts.
+- Slice 18 therefore covers release _preparation_ only (config, docs, checks), not creating artifacts.
 
 ## Slices 11-12 libraries (verified by scout in plain Node 24.18; NOT yet run inside Electron 45.6.1 / Node 24.23)
+
 - defuddle 0.19.13 (MIT), linkedom 0.18.15 (ISC), robots-parser 3.1.2 (MIT, third new dep — approved under ADR 0018), node-vibrant 4.0.4 (MIT) + css-tree 3.2.1 (MIT). The builder must verify each inside the real Electron app and fall back to the spec's alternatives if one fails.
 - node-vibrant fails on svg/webp, so the renderer rasterises logos to PNG first.
 - WCAG contrast formula was written from memory: the builder must check it against the W3C WCAG 2.x spec text before relying on it.
 
 ## Slices 13-15 (specs written; data from official pages, unverified items flagged)
+
 - 013: no open-source dataset covers limits/safe areas with first-party sources, so data comes from official platform pages (cited in the spec). Only the data shape is borrowed (specification.social, MIT). No dependency.
 - 013 UNVERIFIED: Instagram in-app Reel length/min fps/resolution (help page would not load; default 90 s), safe areas for all destinations (app-chosen, labelled as such), organic LinkedIn image sizes (only the ads page is official). Re-verify before release.
 - 014: DESIGN.md format; `@google/design.md` (Apache-2.0, pre-1.0) as dev-dependency lint only; `yaml` (ISC) new dependency (approved under ADR 0018).
 - 015: no fitting project; Immich (AGPL) / Jellyfin (GPL) ideas only; dnd-kit (MIT) noted for later, not used.
 
 ## Slices 16-18 (specs written; verified-vs-unverified flagged)
+
 - 016: yazl 3.3.1 (MIT) for the data export zip; own size walker (candidate libs had unclear licences).
 - 017: no library; text adapted from Jakeschincariol/youtube-agent-skill (MIT, pinned by commit, no tags). Only fetched YouTube help-page facts are stated as rules (URL + date); title-length/thumbnail-word claims are marked opinion.
 - 018 (release PREPARATION only): electron-builder 26.18.0 (MIT) config only, ajv dev dep to validate config, `pnpm licenses` for notices, CI files manual-dispatch only with `if: false` on packaging and no publishing. **App licence recommendation: Apache-2.0** (patent grant, NOTICE mechanism, fits Hyperframes Apache-2.0); ADR 0017's "our own MIT code" wording for speech.py to be amended.
@@ -125,3 +131,12 @@ Each entry: what was decided, why, and how to change it. Owner reviews and may o
 - Real exporter tests are opt-in (`MW_REAL_STILL=1`) because Chrome runs made unrelated 5 s tests time out under load.
 - Real app with the real Claude CLI: poster (with an edit and a roll back), 4-slide carousel and 6-page PDF all exported; slide strip and Gallery thumbnails seen. Native save and folder dialogs were unit-tested only.
 - Poster destination, canvas sizes and limits (10 slides, 20 pages) are temporary until slice 13.
+
+## Slice 13 outcome (needs owner confirmation)
+
+- Presets are data in `src/shared/presets/` (one file per destination, Zod-validated at import). Snapshot is `<generation>/preset.json` (generation root, beside `brand.json`; the spec's `state/` folder does not exist). Old generations are backfilled on first read.
+- Limit levels: over `appMax` is always an error before render (the app will not build it); a documented platform maximum above it is named in the message; unverified defaults (Reel 90 s, Ad 60 s) say "app default, not confirmed by the platform". Reel `max` is the 90 s default (unverified), the API's 15 min stays as an info row.
+- Build gate (video): a composition whose root `data-width/height` differ from the snapshot, or whose `data-duration` exceeds `appMax`, is refused and counts as a fix attempt. Stills: slide/page cap comes from the snapshot (`StillRequest.maxCount`). Final render fps comes from the preset (draft stays 15).
+- `presets:get` takes an optional `generationId` to return the snapshot (the overlay uses it). Number questions render as short text fields (no number field in the form block). `MAX_VIDEO_SECONDS`, `MAX_SLIDES`, `MAX_PDF_PAGES` removed; prompts point at the "Destination preset" block.
+- Instagram help page still renders no text (re-fetched 2026-12-09): Reel in-app limits and all safe areas remain UNVERIFIED. Owner: read help.instagram.com/1038071743007909 in a browser.
+- Real app (real Claude CLI, CDP 9339, separate user-data dir): Instagram Reel exported 1080x1920 h264 30 fps 10 s (ffprobe); Instagram carousel exported three 1080x1350 PNG slides; hook answer reached the agent via brief; overlay aligned after a fix. Not driven in the real app: other seven destinations, a deliberately too-long composition (unit-tested with fakes).

@@ -5,45 +5,59 @@ import { Text } from '@astryxdesign/core/Text'
 import type { SafeArea } from '@shared/presets/schema'
 import { overlayInsets, safeAreaCaption } from '../lib/preset-view'
 
-type Props = {
-  safeArea: SafeArea
-  isOn: boolean
-  onToggle: (isOn: boolean) => void
+/** "1080 / 1920" to 0.5625. */
+const ratioOf = (aspectRatio: string): number => {
+  const [w, h] = aspectRatio.split('/').map((n) => Number(n.trim()))
+  return w && h ? w / h : 1
+}
+
+type FrameProps = {
+  /** CSS aspect ratio of the picture, for example "1080 / 1920". */
+  aspectRatio: string
+  /** Undefined or off: the picture is shown as is. */
+  safeArea?: SafeArea
   children: ReactNode
 }
 
 /**
- * A "Safe area" toggle and, when on, the inset rectangle drawn over the preview (spec 013). It is drawn by the UI only:
- * nothing here reaches the render or the export, so the exported file is never changed.
+ * Sizes a box exactly to the picture (so the overlay lines up even when the picture is limited by height) and,
+ * when a safe area is given, draws its inset rectangle over it. Drawn by the UI only: nothing here reaches the
+ * render or the export, so the exported file is never changed (spec 013).
  */
-export function SafeAreaOverlay({ safeArea, isOn, onToggle, children }: Props) {
+export function SafeAreaFrame({ aspectRatio, safeArea, children }: FrameProps) {
+  const ratio = ratioOf(aspectRatio)
   return (
-    <Stack gap={2}>
-      <div style={{ position: 'relative' }}>
-        {children}
-        {isOn && (
-          <div
-            aria-hidden
-            style={{
-              position: 'absolute',
-              inset: 0,
-              pointerEvents: 'none',
-            }}
-          >
-            <div
-              style={{
-                position: 'absolute',
-                ...overlayInsets(safeArea),
-                border: 'var(--border-width) dashed var(--color-accent)',
-              }}
-            />
-          </div>
-        )}
-      </div>
-      <Stack direction="horizontal" gap={2} align="center">
-        <Switch label="Safe area" size="sm" value={isOn} onChange={onToggle} />
-        {isOn && <Text type="supporting">{safeAreaCaption(safeArea)}</Text>}
-      </Stack>
+    <div
+      style={{
+        position: 'relative',
+        aspectRatio: String(ratio),
+        width: `min(100%, calc(70vh * ${ratio}))`,
+        marginInline: 'auto',
+      }}
+    >
+      {children}
+      {safeArea && (
+        <div
+          aria-hidden
+          style={{
+            position: 'absolute',
+            ...overlayInsets(safeArea),
+            border: 'var(--border-width) dashed var(--color-accent)',
+            pointerEvents: 'none',
+          }}
+        />
+      )}
+    </div>
+  )
+}
+
+type ToggleProps = { safeArea: SafeArea; isOn: boolean; onToggle: (isOn: boolean) => void }
+
+export function SafeAreaToggle({ safeArea, isOn, onToggle }: ToggleProps) {
+  return (
+    <Stack direction="horizontal" gap={2} align="center">
+      <Switch label="Safe area" size="sm" value={isOn} onChange={onToggle} />
+      {isOn && <Text type="supporting">{safeAreaCaption(safeArea)}</Text>}
     </Stack>
   )
 }
