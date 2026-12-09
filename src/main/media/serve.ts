@@ -82,7 +82,9 @@ export async function serveMedia(
             ? libraryRoot && (await resolveLibraryFile(libraryRoot, url))
             : isBrand
               ? brandRoot && (await resolveBrandFile(brandRoot, url))
-              : await resolveFile(root, url)
+              : ((await resolveFile(root, url)) ??
+                // Images sent in a brand kit chat live in that session's folder (spec 048).
+                (sessionRoot && (await resolveFile(sessionRoot, url))))
   } catch {
     return notFound()
   }

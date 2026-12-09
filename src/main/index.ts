@@ -100,6 +100,7 @@ void app.whenReady().then(async () => {
     brand,
     brandStore,
     generationChat,
+    attachments,
   })
   anyBusy = async () => (await generations.list()).some((g) => chat.isBusy(g.id))
   const storage = createRealStorage({

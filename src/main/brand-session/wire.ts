@@ -1,5 +1,6 @@
 import { join } from 'node:path'
-import { app, dialog, BrowserWindow } from 'electron'
+import { readFile } from 'node:fs/promises'
+import { app, dialog, BrowserWindow, nativeImage } from 'electron'
 import { LOGO_EXTENSIONS } from '@shared/brand'
 import type { Agent } from '../agent/port'
 import { createBrandAssets } from '../brand/assets'
@@ -7,12 +8,15 @@ import type { BrandService } from '../brand/service'
 import type { BrandStore } from '../brand/store'
 import { sendEvent } from '../claude/wire'
 import type { ClaudeService } from '../claude/service'
+import type { AttachmentService } from '../attachments/service'
 import type { ChatService } from '../chat/types'
 import { scopedChat } from '../chat/scoped'
 import { listStyles } from '../knowledge'
 import { createGuardedGet } from '../research/guarded-get'
 import type { SettingsStore } from '../settings/store'
+import { createLogoFromAttachments } from './attach-logo'
 import { createBrandChat } from './chat'
+import { brandSessionsRoot } from './paths'
 import { brandSessionContext } from './context'
 import { createBrandSessionService } from './service'
 import { createSiteReader } from './site-read'
@@ -37,13 +41,14 @@ type Deps = {
   brand: BrandService
   brandStore: BrandStore
   generationChat: ChatService
+  attachments: AttachmentService
 }
 
 /** Real-process wiring of brand kit sessions: store, chat (same Agent port), tools, service (spec 012). */
 export function createRealBrandSession(d: Deps) {
   const data = join(app.getPath('userData'), 'data')
   const store = createBrandSessionStore({
-    root: join(data, 'brand-sessions'),
+    root: brandSessionsRoot(),
     trashRoot: join(data, 'trash'),
   })
   const get = createGuardedGet({ userAgent: `Motionwright/${app.getVersion()}` })
@@ -79,6 +84,12 @@ export function createRealBrandSession(d: Deps) {
     isReady: async () => (await d.claude.getStatus()).state === 'ready',
     emit: (event) => sendEvent('chat:event', event),
     context,
+    attachments: d.attachments,
+    onImages: createLogoFromAttachments({
+      store,
+      read: (id, ref) => readFile(d.attachments.pathOf(id, ref)),
+      toPng: (data) => nativeImage.createFromBuffer(data).toPNG(),
+    }),
     tools: (id, io) =>
       createBrandTools({
         id,

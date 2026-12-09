@@ -1,8 +1,10 @@
 import { Button } from '@astryxdesign/core/Button'
 import { Card } from '@astryxdesign/core/Card'
+import { Divider } from '@astryxdesign/core/Divider'
 import { Heading } from '@astryxdesign/core/Heading'
 import { Stack } from '@astryxdesign/core/Stack'
 import { Text } from '@astryxdesign/core/Text'
+import { Fragment } from 'react'
 import { formatBytes } from '../lib/modules-view'
 import { useModules } from '../lib/use-modules'
 import { useVoicePack } from '../lib/use-voice-pack'
@@ -63,14 +65,11 @@ export function SetupPage() {
           </Stack>
           {modules
             .filter((m) => m.id !== 'voice-pack')
-            .map((m) => (
-              <ModuleRow
-                key={m.id}
-                module={m}
-                onInstall={install}
-                onRepair={repair}
-                onCancel={cancel}
-              />
+            .map((m, i) => (
+              <Fragment key={m.id}>
+                {i > 0 && <Divider />}
+                <ModuleRow module={m} onInstall={install} onRepair={repair} onCancel={cancel} />
+              </Fragment>
             ))}
         </Stack>
       </Card>
