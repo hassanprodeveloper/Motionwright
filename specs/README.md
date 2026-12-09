@@ -51,6 +51,7 @@ Specs are the source of truth. Code follows the spec, never the reverse.
 | 031 | Home landing                    | done        |
 | 032 | Setup polish                    | done        |
 | 036 | Settings dialog                 | done        |
+| 037 | Activity console                | done        |
 
 ## Skills mapped to the workflow (Matt Pocock, in `.claude/skills/`)
 

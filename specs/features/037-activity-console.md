@@ -1,7 +1,7 @@
 ---
 id: 037
 title: Activity console (incident-console template)
-status: in-progress # draft | approved | in-progress | done
+status: done # draft | approved | in-progress | done
 ---
 
 ## Goal
@@ -22,12 +22,12 @@ There is no render queue or job table. Everything is derived read-only from each
 
 ## Acceptance criteria
 
-- [ ] `activity:list` has Zod input and output and tests for the derivation (render states, durations, agent turns, missing timestamps, newest first, cap).
-- [ ] Rail has an Activity item (one row in `nav-view`) and the page lists runs from all generations with generation title, kind, stage, status dot, progress, started, duration.
-- [ ] Status filter (All, Active, Done, Failed) and kind filter (All, Renders, Agent work); counts in the header; `EmptyState` when nothing matches; loading and error via shared states.
-- [ ] Detail pane (inspector; bottom sheet on narrow windows) with facts, error text and the step timeline.
-- [ ] Actions: Cancel (`render:cancel`) on active renders, Retry (`render:retry`) on the newest stopped render of a generation, Fix with agent (`chat:send` with the error, then opens the chat) on failed renders, Open generation.
-- [ ] Verified in the real app with existing generations, short window and narrow window.
+- [x] `activity:list` has Zod input and output and tests for the derivation (render states, durations, agent turns, missing timestamps, newest first, cap).
+- [x] Rail has an Activity item (one row in `nav-view`) and the page lists runs from all generations with generation title, kind, stage, status dot, progress, started, duration.
+- [x] Status filter (All, Active, Done, Failed) and kind filter (All, Renders, Agent work); counts in the header; `EmptyState` when nothing matches; loading and error via shared states.
+- [x] Detail pane (inspector; bottom sheet on narrow windows) with facts, error text and the step timeline.
+- [x] Actions: Cancel (`render:cancel`) on active renders, Retry (`render:retry`) on the newest stopped render of a generation, Fix with agent (`chat:send` with the error, then opens the chat) on failed renders, Open generation.
+- [x] Verified in the real app with existing generations, short window and narrow window.
 
 ## Design
 
