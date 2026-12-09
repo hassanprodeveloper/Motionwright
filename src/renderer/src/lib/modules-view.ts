@@ -33,3 +33,25 @@ export function progressPercent(progress: ModuleView['progress']): number {
   if (!progress || progress.totalBytes <= 0) return 0
   return Math.round((progress.doneBytes / progress.totalBytes) * 100)
 }
+
+export function moduleDot(state: ModuleState): {
+  variant: 'success' | 'warning' | 'error' | 'accent' | 'neutral'
+  isPulsing: boolean
+} {
+  if (state === 'ready') return { variant: 'success', isPulsing: false }
+  if (state === 'missing') return { variant: 'warning', isPulsing: false }
+  if (state === 'broken') return { variant: 'error', isPulsing: false }
+  if (state === 'downloading' || state === 'installing')
+    return { variant: 'accent', isPulsing: true }
+  return { variant: 'neutral', isPulsing: false }
+}
+
+/** Facts shown in a tool's detail list (incident-console MetadataList). */
+export function moduleMeta(m: ModuleView): { label: string; value: string }[] {
+  return [
+    { label: 'Purpose', value: m.purpose },
+    { label: 'Size', value: m.sizeBytes > 0 ? formatBytes(m.sizeBytes) : 'Included with the app' },
+    { label: 'Version', value: m.version },
+    { label: 'Licence', value: m.license },
+  ]
+}

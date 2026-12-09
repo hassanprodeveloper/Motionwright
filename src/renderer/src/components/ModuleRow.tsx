@@ -1,9 +1,17 @@
 import { Badge } from '@astryxdesign/core/Badge'
 import { Button } from '@astryxdesign/core/Button'
+import { MetadataList, MetadataListItem } from '@astryxdesign/core/MetadataList'
 import { Stack } from '@astryxdesign/core/Stack'
+import { StatusDot } from '@astryxdesign/core/StatusDot'
 import { Text } from '@astryxdesign/core/Text'
 import type { ModuleView } from '@shared/modules'
-import { formatBytes, moduleAction, moduleBadge, progressPercent } from '../lib/modules-view'
+import {
+  moduleAction,
+  moduleBadge,
+  moduleDot,
+  moduleMeta,
+  progressPercent,
+} from '../lib/modules-view'
 import { GeneratingState } from './states/GeneratingState'
 
 type Props = {
@@ -13,23 +21,31 @@ type Props = {
   onCancel: (id: string) => void
 }
 
+/** One tool: StatusDot + state, then a MetadataList of real facts (incident-console style). */
 export function ModuleRow({ module: m, onInstall, onRepair, onCancel }: Props) {
-  const badge = moduleBadge(m.state)
+  const state = moduleBadge(m.state)
+  const dot = moduleDot(m.state)
   const action = moduleAction(m.state)
   const run = { install: onInstall, repair: onRepair, cancel: onCancel }
-  const size = m.sizeBytes > 0 ? ` · ${formatBytes(m.sizeBytes)}` : ' · included with the app'
   return (
-    <Stack gap={1}>
-      <Stack direction="horizontal" gap={2}>
+    <Stack gap={2}>
+      <Stack direction="horizontal" gap={2} vAlign="center">
+        <StatusDot variant={dot.variant} isPulsing={dot.isPulsing} label={state.label} />
         <Text weight="semibold">{m.name}</Text>
-        <Badge label={badge.label} variant={badge.variant} />
+        <Text type="supporting">{state.label}</Text>
         {!m.required && <Badge label="Optional" variant="neutral" />}
         {action && <Button label={action.label} size="sm" onClick={() => run[action.kind](m.id)} />}
       </Stack>
-      <Text type="supporting">
-        {m.purpose}
-        {size} · v{m.version} · {m.license}
-      </Text>
+      <Text type="supporting">{m.purpose}</Text>
+      <MetadataList orientation="horizontal">
+        {moduleMeta(m)
+          .slice(1)
+          .map((row) => (
+            <MetadataListItem key={row.label} label={row.label}>
+              <Text>{row.value}</Text>
+            </MetadataListItem>
+          ))}
+      </MetadataList>
       {(m.state === 'downloading' || m.state === 'installing') && (
         <GeneratingState
           label={m.state === 'installing' ? `Installing ${m.name}…` : `Downloading ${m.name}…`}

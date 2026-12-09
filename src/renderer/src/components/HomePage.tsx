@@ -1,10 +1,9 @@
 import { useState } from 'react'
-import { Button } from '@astryxdesign/core/Button'
 import { Grid } from '@astryxdesign/core/Grid'
 import { Stack } from '@astryxdesign/core/Stack'
 import type { ClaudeStatus } from '@shared/claude'
-import { DESTINATIONS } from '@shared/generation'
-import type { Kind } from '@shared/generation'
+import { DESTINATIONS, kindOf } from '@shared/generation'
+import type { DestinationId, Kind } from '@shared/generation'
 import { attentionItems } from '../lib/home-view'
 import type { AttentionItem } from '../lib/home-view'
 import { invoke } from '../lib/ipc'
@@ -19,9 +18,8 @@ import { AttentionCard } from './home/AttentionCard'
 import { CollectionsList } from './home/CollectionsList'
 import { ContinueRow } from './home/ContinueRow'
 import { KpiRow } from './home/KpiRow'
-import { StartCard } from './home/StartCard'
+import { HomeLanding } from './home/HomeLanding'
 import { LowDiskBanner } from './LowDiskBanner'
-import { PageHeader } from './PageHeader'
 import { StartDialog } from './StartDialog'
 
 type Props = {
@@ -44,6 +42,24 @@ export function HomePage({ onOpen, onNavigate, status, onOpenStatus }: Props) {
   const freeBytes = useFreeDisk()
   const [starting, setStarting] = useState<{ kind?: Kind } | null>(null)
 
+  const [isBusy, setBusy] = useState(false)
+  const startNow = async (destination: DestinationId, message: string | undefined) => {
+    setBusy(true)
+    try {
+      const g = await create(kindOf(destination), destination)
+      if (message)
+        // chat:send resolves when the whole turn ends: do not wait, open the chat now.
+        void invoke('chat:send', {
+          id: g.id,
+          message: { kind: 'text', text: message },
+          mode: 'queue',
+        }).catch(() => undefined)
+      onOpen(g.id)
+    } finally {
+      setBusy(false)
+    }
+  }
+
   const act = (item: AttentionItem) => {
     const a = item.action
     if (a?.kind === 'claude') onOpenStatus()
@@ -53,16 +69,13 @@ export function HomePage({ onOpen, onNavigate, status, onOpenStatus }: Props) {
   const retry = (fn: () => Promise<void>) => () => void fn()
 
   return (
-    <Stack gap={5}>
-      <PageHeader
-        title="Welcome back"
-        subtitle="Start something new, or pick up where you left off."
-        actions={
-          <Button label="New generation" variant="primary" onClick={() => setStarting({})} />
-        }
-      />
+    <Stack gap={6}>
       <LowDiskBanner freeBytes={freeBytes} onOpenStorage={() => onNavigate('storage')} />
-      <StartCard onStart={(kind) => setStarting({ kind })} />
+      <HomeLanding
+        isBusy={isBusy}
+        onStart={(destination, message) => void startNow(destination, message)}
+        onMoreOptions={(kind) => setStarting({ kind })}
+      />
       <KpiRow
         generations={{ ...gallery, data: gallery.items.length, retry: retry(gallery.retry) }}
         collections={{
