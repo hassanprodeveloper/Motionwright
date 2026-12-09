@@ -4,6 +4,7 @@ import type { BrandSessionService } from '../../brand-session/service'
 import type { BriefService } from '../../brief/service'
 import type { CollectionService } from '../../collections/service'
 import type { ChatService } from '../../chat/types'
+import type { DiagnosticsService } from '../../diagnostics/service'
 import type { GalleryService } from '../../gallery/service'
 import type { GenerationStore } from '../../generations/store'
 import type { ClaudeService } from '../../claude/service'
@@ -20,6 +21,7 @@ import { briefHandlers } from './brief'
 import { chatHandlers } from './chat'
 import { collectionHandlers } from './collections'
 import { claudeHandlers } from './claude'
+import { diagnosticsHandlers } from './diagnostics'
 import { galleryHandlers } from './gallery'
 import { generationHandlers } from './generations'
 import { libraryHandlers } from './library'
@@ -50,6 +52,7 @@ type Services = {
   storage: StorageService
   collections: CollectionService
   collectionStart: Parameters<typeof generationHandlers>[2]
+  diagnostics: DiagnosticsService
 }
 
 /** Compose per-domain handler groups here. TypeScript errors if a contract channel is missing. */
@@ -71,6 +74,7 @@ export const createHandlers = ({
   storage,
   collections,
   collectionStart,
+  diagnostics,
 }: Services): IpcHandlers => ({
   ...appHandlers,
   ...claudeHandlers(claude, store, openTerminal),
@@ -90,4 +94,5 @@ export const createHandlers = ({
 
   ...storageHandlers(storage),
   ...collectionHandlers(collections),
+  ...diagnosticsHandlers(diagnostics),
 })

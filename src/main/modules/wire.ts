@@ -6,6 +6,7 @@ import { z } from 'zod'
 import { createRun } from '../claude/probe'
 import { sendEvent } from '../claude/wire'
 import { detectMachine } from '../machine/detect'
+import { resolveBundledPath } from './bundled-path'
 import { loadManifests } from './registry'
 import { createModuleService } from './service'
 import { createStateStore } from './state'
@@ -41,7 +42,7 @@ export function createRealModules(inUse?: () => Promise<boolean>) {
     freeDiskBytes: async () => (await machine()).freeDiskBytes,
     bundledTarget: (packageName, bin) => ({
       file: process.execPath,
-      args: [join(app.getAppPath(), 'node_modules', packageName, bin)],
+      args: [resolveBundledPath(app.getAppPath(), 'node_modules', packageName, bin)],
     }),
     onChange: (view) => sendEvent('modules:changed', view),
     inUse,

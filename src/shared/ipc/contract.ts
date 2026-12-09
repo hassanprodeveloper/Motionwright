@@ -7,6 +7,7 @@ import { MessageBlock, UserMessage } from '../blocks'
 import { ChatEvent } from '../chat'
 import { BRIEF_MAX } from '../design-brief'
 import { briefContract } from './contract-brief'
+import { diagnosticsContract } from './contract-diagnostics'
 import { DestinationId, Generation, Kind } from '../generation'
 import { GalleryItem, RenameInput, TrashId } from '../gallery'
 import { EntryName, LibraryEntry, LibraryName, LibraryRef, LibraryView } from '../library'
@@ -136,6 +137,7 @@ export const ipcContract = {
   ...storageContract,
   ...briefContract,
   ...collectionsContract,
+  ...diagnosticsContract,
 } as const
 
 /** Events pushed from main to the renderer. Naming: `<domain>:<event>`. */

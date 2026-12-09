@@ -3,5 +3,6 @@ allowBuilds:
   esbuild: true
   '@astryxdesign/core': true
   '@astryxdesign/cli': true
+  electron-winstaller: false
 minimumReleaseAgeExclude:
   - hyperframes@0.10.25

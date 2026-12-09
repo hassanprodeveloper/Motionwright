@@ -3,6 +3,7 @@ import { Heading } from '@astryxdesign/core/Heading'
 import { Stack } from '@astryxdesign/core/Stack'
 import { Switch } from '@astryxdesign/core/Switch'
 import { Text } from '@astryxdesign/core/Text'
+import { DiagnosticsCard } from './DiagnosticsCard'
 import { settingsPrivacyText } from '../lib/research-view'
 import { youtubeHelpText } from '../lib/platform-view'
 import { useYoutubeHelp } from '../lib/use-platform'
@@ -40,6 +41,7 @@ export function SettingsPage() {
           <Text type="supporting">{youtubeHelpText(youtube.isOn)}</Text>
         </Stack>
       </Card>
+      <DiagnosticsCard />
     </Stack>
   )
 }
