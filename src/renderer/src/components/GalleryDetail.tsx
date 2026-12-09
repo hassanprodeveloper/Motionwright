@@ -2,7 +2,6 @@ import { useState } from 'react'
 import { Badge } from '@astryxdesign/core/Badge'
 import { Button } from '@astryxdesign/core/Button'
 import { Divider } from '@astryxdesign/core/Divider'
-import { Heading } from '@astryxdesign/core/Heading'
 import { List } from '@astryxdesign/core/List'
 import { Stack } from '@astryxdesign/core/Stack'
 import { Text } from '@astryxdesign/core/Text'
@@ -21,6 +20,7 @@ import { PreviewBanner } from './PreviewBanner'
 import { RollbackDialog } from './RollbackDialog'
 import { VersionDetail } from './VersionDetail'
 import { VersionRow } from './VersionRow'
+import { PageHeader } from './PageHeader'
 
 type Props = {
   item: GalleryItem
@@ -58,16 +58,24 @@ export function GalleryDetail({
 
   return (
     <Stack gap={4}>
-      <Stack direction="horizontal" gap={2}>
-        <Button label="Back" variant="ghost" size="sm" onClick={onBack} />
-        <Heading level={2}>{item.title}</Heading>
-        <Badge label={kindLabel(item.kind)} />
-        {destination && <Badge label={destination} />}
-        {item.collectionName && <Badge label={`In ${item.collectionName}`} />}
-        {onMove && <Button label="Move to collection" onClick={onMove} />}
-        <CopyDesignButton generationId={item.id} />
-        <Button label="Continue in chat" variant="primary" onClick={onContinue} />
-      </Stack>
+      <PageHeader
+        title={item.title}
+        meta={
+          <>
+            <Badge label={kindLabel(item.kind)} />
+            {destination && <Badge label={destination} />}
+            {item.collectionName && <Badge label={`In ${item.collectionName}`} />}
+          </>
+        }
+        actions={
+          <>
+            <Button label="Back" variant="ghost" onClick={onBack} />
+            {onMove && <Button label="Move to collection" onClick={onMove} />}
+            <CopyDesignButton generationId={item.id} />
+            <Button label="Continue in chat" variant="primary" onClick={onContinue} />
+          </>
+        }
+      />
       <GalleryActions
         item={item}
         versionId={selected?.id}

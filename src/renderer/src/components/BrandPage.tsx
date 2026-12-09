@@ -1,7 +1,6 @@
 import { useState } from 'react'
 import { Button } from '@astryxdesign/core/Button'
 import { Grid } from '@astryxdesign/core/Grid'
-import { Heading } from '@astryxdesign/core/Heading'
 import { Stack } from '@astryxdesign/core/Stack'
 import { Text } from '@astryxdesign/core/Text'
 import type { BrandKit } from '@shared/brand'
@@ -12,6 +11,7 @@ import { BrandDeleteDialog } from './BrandDeleteDialog'
 import { BrandDraftsList } from './BrandDraftsList'
 import { BrandEditor } from './BrandEditor'
 import { BrandSessionPage } from './BrandSessionPage'
+import { PageHeader } from './PageHeader'
 
 /** Brand kits: cards to edit, duplicate or delete, and the editor with its live preview. */
 export function BrandPage() {
@@ -35,11 +35,15 @@ export function BrandPage() {
     )
   return (
     <Stack gap={4}>
-      <Stack direction="horizontal" gap={3}>
-        <Heading level={1}>Brand kits</Heading>
-        <Button label="New kit" variant="primary" onClick={() => setEditing('new')} />
-        <Button label="Create with AI" onClick={() => void ai.start(null)} />
-      </Stack>
+      <PageHeader
+        title="Brand kits"
+        actions={
+          <>
+            <Button label="Create with AI" onClick={() => void ai.start(null)} />
+            <Button label="New kit" variant="primary" onClick={() => setEditing('new')} />
+          </>
+        }
+      />
       {ai.error && <Text type="supporting">{ai.error}</Text>}
       <BrandDraftsList
         drafts={ai.drafts}

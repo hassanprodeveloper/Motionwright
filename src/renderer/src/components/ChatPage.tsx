@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Badge } from '@astryxdesign/core/Badge'
 import { Button } from '@astryxdesign/core/Button'
-import { Heading } from '@astryxdesign/core/Heading'
 import { Stack } from '@astryxdesign/core/Stack'
 import { Text } from '@astryxdesign/core/Text'
 import { TextArea } from '@astryxdesign/core/TextArea'
@@ -25,6 +24,7 @@ import { helpNote } from '../lib/platform-view'
 import { useYoutubeHelp } from '../lib/use-platform'
 import { ResearchSwitch } from './ResearchSwitch'
 import { VersionDrawer } from './VersionDrawer'
+import { PageHeader } from './PageHeader'
 
 type Props = {
   id: string
@@ -57,24 +57,32 @@ export function ChatPage({ id, onBack, onNavigate }: Props) {
 
   return (
     <Stack gap={4}>
-      <Stack direction="horizontal" gap={2}>
-        <Button label="Back" variant="ghost" size="sm" onClick={onBack} />
-        <Heading level={2}>{generation?.title ?? ''}</Heading>
-        {generation && <Badge label={kindLabel(generation.kind)} />}
-        {destination && <Badge label={destination.label} />}
-        {helpNote(generation?.destination, youtubeHelp.isOn) && (
-          <Badge label={helpNote(generation?.destination, youtubeHelp.isOn) ?? ''} />
-        )}
-        <ResearchSwitch
-          app={research.app}
-          generation={research.generation}
-          onChange={research.set}
-        />
-        <CopyDesignButton generationId={id} />
-        {currentId && (
-          <Button label={`${currentId} · Versions`} size="sm" onClick={() => setDrawerOpen(true)} />
-        )}
-      </Stack>
+      <PageHeader
+        title={generation?.title ?? ''}
+        meta={
+          <>
+            {generation && <Badge label={kindLabel(generation.kind)} />}
+            {destination && <Badge label={destination.label} />}
+            {helpNote(generation?.destination, youtubeHelp.isOn) && (
+              <Badge label={helpNote(generation?.destination, youtubeHelp.isOn) ?? ''} />
+            )}
+          </>
+        }
+        actions={
+          <>
+            <ResearchSwitch
+              app={research.app}
+              generation={research.generation}
+              onChange={research.set}
+            />
+            <CopyDesignButton generationId={id} />
+            {currentId && (
+              <Button label={`${currentId} · Versions`} onClick={() => setDrawerOpen(true)} />
+            )}
+            <Button label="Back" variant="ghost" onClick={onBack} />
+          </>
+        }
+      />
       <Stack gap={3}>
         {chat.blocks.map((b) => (
           <BlockView

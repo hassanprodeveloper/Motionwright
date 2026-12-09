@@ -1,7 +1,6 @@
 import { useState } from 'react'
 import { Button } from '@astryxdesign/core/Button'
 import { Grid } from '@astryxdesign/core/Grid'
-import { Heading } from '@astryxdesign/core/Heading'
 import { Stack } from '@astryxdesign/core/Stack'
 import { Text } from '@astryxdesign/core/Text'
 import { useBrand } from '../lib/use-brand'
@@ -9,6 +8,7 @@ import { useCollections } from '../lib/use-collections'
 import { CollectionCard } from './CollectionCard'
 import { CollectionDialog } from './CollectionDialog'
 import { CollectionPage } from './CollectionPage'
+import { PageHeader } from './PageHeader'
 
 /** Collections: playlists, Shorts series and sets of Reels, each with its own brand kit and look. */
 export function CollectionsPage({ onOpenChat }: { onOpenChat: (id: string) => void }) {
@@ -28,14 +28,13 @@ export function CollectionsPage({ onOpenChat }: { onOpenChat: (id: string) => vo
     )
   return (
     <Stack gap={4}>
-      <Stack direction="horizontal" gap={3}>
-        <Heading level={1}>Collections</Heading>
-        <Button label="New collection" variant="primary" onClick={() => setCreating(true)} />
-      </Stack>
-      <Text type="supporting">
-        A collection shares a brand kit, a destination and a design brief. Items also appear in the
-        Gallery.
-      </Text>
+      <PageHeader
+        title="Collections"
+        subtitle="A collection shares a brand kit, a destination and a design brief. Items also appear in the Gallery."
+        actions={
+          <Button label="New collection" variant="primary" onClick={() => setCreating(true)} />
+        }
+      />
       {api.isLoaded && api.collections.length === 0 && (
         <Text type="supporting">
           No collections yet. Create one to start a series that keeps the same look.

@@ -1,7 +1,6 @@
 import { useState } from 'react'
 import { Button } from '@astryxdesign/core/Button'
 import { Grid } from '@astryxdesign/core/Grid'
-import { Heading } from '@astryxdesign/core/Heading'
 import { Selector } from '@astryxdesign/core/Selector'
 import { Stack } from '@astryxdesign/core/Stack'
 import { Text } from '@astryxdesign/core/Text'
@@ -18,6 +17,7 @@ import { GalleryCard } from './GalleryCard'
 import { GalleryDetailHost } from './GalleryDetailHost'
 import { MoveToCollectionDialog } from './MoveToCollectionDialog'
 import { StartDialog } from './StartDialog'
+import { PageHeader } from './PageHeader'
 
 /** Everything the user made: one card per generation, with its current version. */
 export function GalleryPage({ onOpenChat }: { onOpenChat: (id: string) => void }) {
@@ -60,12 +60,12 @@ export function GalleryPage({ onOpenChat }: { onOpenChat: (id: string) => void }
 
   return (
     <Stack gap={4}>
-      <Stack direction="horizontal" gap={3}>
-        <Heading level={1}>Gallery</Heading>
-        {gallery.items.length > 0 && (
+      <PageHeader
+        title="Gallery"
+        actions={
           <Button label="New generation" variant="primary" onClick={() => setStarting(true)} />
-        )}
-      </Stack>
+        }
+      />
       {gallery.isLoaded && gallery.items.length === 0 && (
         <Stack gap={2} align="start">
           <Text type="supporting">Nothing here yet. Everything you make will show up here.</Text>

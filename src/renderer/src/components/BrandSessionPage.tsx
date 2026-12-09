@@ -1,7 +1,6 @@
 import { useState } from 'react'
 import { Button } from '@astryxdesign/core/Button'
 import { Grid } from '@astryxdesign/core/Grid'
-import { Heading } from '@astryxdesign/core/Heading'
 import { Stack } from '@astryxdesign/core/Stack'
 import { Text } from '@astryxdesign/core/Text'
 import { TextArea } from '@astryxdesign/core/TextArea'
@@ -10,6 +9,7 @@ import { useBrandSession } from '../lib/use-brand-session'
 import { useChat } from '../lib/use-chat'
 import { BlockView } from './blocks/BlockView'
 import { KitDraftPanel } from './KitDraftPanel'
+import { PageHeader } from './PageHeader'
 
 type Props = { id: string; onClose: () => void }
 
@@ -31,10 +31,10 @@ export function BrandSessionPage({ id, onClose }: Props) {
   }
   return (
     <Stack gap={4}>
-      <Stack direction="horizontal" gap={2}>
-        <Button label="Back to brand kits" variant="ghost" size="sm" onClick={onClose} />
-        <Heading level={2}>Make a brand kit with AI</Heading>
-      </Stack>
+      <PageHeader
+        title="Make a brand kit with AI"
+        actions={<Button label="Back to brand kits" variant="ghost" onClick={onClose} />}
+      />
       <Grid columns={{ minWidth: 360 }} gap={4} align="start">
         <Stack gap={3}>
           {chat.blocks.map((b) => (

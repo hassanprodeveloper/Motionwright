@@ -2,7 +2,6 @@ import { useState } from 'react'
 import { Badge } from '@astryxdesign/core/Badge'
 import { Button } from '@astryxdesign/core/Button'
 import { Grid } from '@astryxdesign/core/Grid'
-import { Heading } from '@astryxdesign/core/Heading'
 import { Stack } from '@astryxdesign/core/Stack'
 import { Text } from '@astryxdesign/core/Text'
 import type { BrandKit } from '@shared/brand'
@@ -18,6 +17,7 @@ import { GalleryCard } from './GalleryCard'
 import { GalleryDetailHost } from './GalleryDetailHost'
 import { MoveToCollectionDialog } from './MoveToCollectionDialog'
 import { StartDialog } from './StartDialog'
+import { PageHeader } from './PageHeader'
 
 type Props = {
   id: string
@@ -56,26 +56,30 @@ export function CollectionPage({ id, api, kits, onBack, onOpenChat }: Props) {
 
   return (
     <Stack gap={4}>
-      <Stack direction="horizontal" gap={2}>
-        <Button label="Back" variant="ghost" size="sm" onClick={onBack} />
-        <Heading level={1}>{collection.name}</Heading>
-      </Stack>
-      <Stack direction="horizontal" gap={2}>
-        <Badge label={collection.destinationLabel} />
-        {kit && <Badge label={`Kit: ${kit.name}`} />}
-        {kit && <ColorStrip colors={kit.colors} />}
-        {collection.designBrief && <Badge label="Design brief set" />}
-        <Text type="supporting">{itemCountLabel(items.length)}</Text>
-      </Stack>
-      <Stack direction="horizontal" gap={2}>
-        <Button
-          label="New in this collection"
-          variant="primary"
-          onClick={() => setDialog('start')}
-        />
-        <Button label="Edit" onClick={() => setDialog('edit')} />
-        <Button label="Delete" variant="destructive" onClick={() => setDialog('delete')} />
-      </Stack>
+      <PageHeader
+        title={collection.name}
+        meta={
+          <>
+            <Badge label={collection.destinationLabel} />
+            {kit && <Badge label={`Kit: ${kit.name}`} />}
+            {kit && <ColorStrip colors={kit.colors} />}
+            {collection.designBrief && <Badge label="Design brief set" />}
+            <Text type="supporting">{itemCountLabel(items.length)}</Text>
+          </>
+        }
+        actions={
+          <>
+            <Button label="Back" variant="ghost" onClick={onBack} />
+            <Button label="Delete" variant="destructive" onClick={() => setDialog('delete')} />
+            <Button label="Edit" onClick={() => setDialog('edit')} />
+            <Button
+              label="New in this collection"
+              variant="primary"
+              onClick={() => setDialog('start')}
+            />
+          </>
+        }
+      />
       {gallery.isLoaded && items.length === 0 && (
         <Text type="supporting">Nothing here yet. Start the first item of this collection.</Text>
       )}

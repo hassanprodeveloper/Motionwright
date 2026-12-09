@@ -1,11 +1,11 @@
 import { useState } from 'react'
-import { Heading } from '@astryxdesign/core/Heading'
 import { SegmentedControl, SegmentedControlItem } from '@astryxdesign/core/SegmentedControl'
 import { Stack } from '@astryxdesign/core/Stack'
 import type { LibraryName } from '@shared/library'
 import { libraryTitle } from '../lib/library-view'
 import { useLibrary } from '../lib/use-library'
 import { LibraryList } from './LibraryList'
+import { PageHeader } from './PageHeader'
 
 const LIBRARIES: readonly LibraryName[] = ['voices', 'music']
 
@@ -15,7 +15,7 @@ export function LibraryPage({ initial = 'voices' }: { initial?: LibraryName }) {
   const data = useLibrary(library)
   return (
     <Stack gap={4}>
-      <Heading level={1}>Library</Heading>
+      <PageHeader title="Library" />
       <SegmentedControl
         label="Library"
         value={library}

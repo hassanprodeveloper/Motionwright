@@ -6,16 +6,29 @@ import { Text } from '@astryxdesign/core/Text'
 import { formatBytes } from '../lib/modules-view'
 import { useModules } from '../lib/use-modules'
 import { ModuleRow } from './ModuleRow'
+import { PageHeader } from './PageHeader'
 
 export function SetupPage() {
   const { modules, machine, install, repair, cancel, recheckAll, installRequired } = useModules()
   const needsInstall = modules.some((m) => m.required && m.state === 'missing')
   return (
     <Stack gap={4}>
-      <Heading level={1}>Setup</Heading>
-      <Text type="supporting">
-        First run, and any time something needs repair. Everything is re-checked at launch.
-      </Text>
+      <PageHeader
+        title="Setup"
+        subtitle="First run, and any time something needs repair. Everything is re-checked at launch."
+        actions={
+          <>
+            <Button label="Re-check all" onClick={recheckAll} />
+            {needsInstall && (
+              <Button
+                label="Install required tools"
+                variant="primary"
+                onClick={() => void installRequired()}
+              />
+            )}
+          </>
+        }
+      />
       <Card>
         <Stack gap={1}>
           <Heading level={2}>Your machine</Heading>
@@ -33,14 +46,6 @@ export function SetupPage() {
         <Stack gap={3}>
           <Stack direction="horizontal" gap={2}>
             <Heading level={2}>Tools</Heading>
-            {needsInstall && (
-              <Button
-                label="Install required tools"
-                variant="primary"
-                onClick={() => void installRequired()}
-              />
-            )}
-            <Button label="Re-check all" onClick={recheckAll} />
           </Stack>
           {modules.map((m) => (
             <ModuleRow

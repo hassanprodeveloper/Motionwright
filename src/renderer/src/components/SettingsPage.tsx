@@ -8,6 +8,7 @@ import { settingsPrivacyText } from '../lib/research-view'
 import { youtubeHelpText } from '../lib/platform-view'
 import { useYoutubeHelp } from '../lib/use-platform'
 import { useSettings } from '../lib/use-research'
+import { PageHeader } from './PageHeader'
 
 export function SettingsPage() {
   const { settings, setResearch } = useSettings()
@@ -15,7 +16,7 @@ export function SettingsPage() {
   const youtube = useYoutubeHelp()
   return (
     <Stack gap={4}>
-      <Heading level={1}>Settings</Heading>
+      <PageHeader title="Settings" />
       <Card>
         <Stack gap={2}>
           <Heading level={2}>Web research</Heading>

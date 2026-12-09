@@ -16,6 +16,7 @@ import { StorageGenerations } from './StorageGenerations'
 import { StorageModules } from './StorageModules'
 import { StorageTrash } from './StorageTrash'
 import { StorageUsageCard } from './StorageUsageCard'
+import { PageHeader } from './PageHeader'
 
 /** Storage (ADR 0009): what uses the disk, and how to free it. */
 export function StoragePage() {
@@ -69,10 +70,10 @@ export function StoragePage() {
 
   return (
     <Stack gap={4}>
-      <Stack direction="horizontal" gap={3}>
-        <Heading level={1}>Storage</Heading>
-        <Button label="Refresh" variant="ghost" onClick={() => void storage.reload()} />
-      </Stack>
+      <PageHeader
+        title="Storage"
+        actions={<Button label="Refresh" onClick={() => void storage.reload()} />}
+      />
       {!usage && <Text type="supporting">Measuring…</Text>}
       {usage && (
         <>

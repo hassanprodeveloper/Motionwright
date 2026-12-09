@@ -1,7 +1,6 @@
 import { useState } from 'react'
 import { Button } from '@astryxdesign/core/Button'
 import { Grid } from '@astryxdesign/core/Grid'
-import { Heading } from '@astryxdesign/core/Heading'
 import { Stack } from '@astryxdesign/core/Stack'
 import { Text } from '@astryxdesign/core/Text'
 import type { BrandKit } from '@shared/brand'
@@ -12,6 +11,7 @@ import type { BrandApi } from '../lib/use-brand'
 import { BrandAssets } from './BrandAssets'
 import { BrandFields } from './BrandFields'
 import { BrandPreview } from './BrandPreview'
+import { PageHeader } from './PageHeader'
 
 type Props = { initial?: BrandKit; api: BrandApi; onClose: () => void }
 
@@ -34,10 +34,10 @@ export function BrandEditor({ initial, api, onClose }: Props) {
 
   return (
     <Stack gap={4}>
-      <Stack direction="horizontal" gap={3}>
-        <Button label="Back" variant="ghost" onClick={onClose} />
-        <Heading level={1}>{kit ? 'Edit brand kit' : 'New brand kit'}</Heading>
-      </Stack>
+      <PageHeader
+        title={kit ? 'Edit brand kit' : 'New brand kit'}
+        actions={<Button label="Back" variant="ghost" onClick={onClose} />}
+      />
       <Grid columns={{ minWidth: 320 }} gap={6}>
         <Stack gap={4}>
           <BrandFields
