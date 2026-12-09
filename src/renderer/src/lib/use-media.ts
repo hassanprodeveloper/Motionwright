@@ -69,7 +69,18 @@ export function useMedia() {
     },
     [reload],
   )
+  const removeMany = useCallback(
+    async (ids: readonly string[]) => {
+      try {
+        for (const id of ids) await invoke('library:mediaDelete', { id })
+      } finally {
+        await reload()
+      }
+    },
+    [reload],
+  )
   return {
+    removeMany,
     entries,
     isLoaded,
     error,
