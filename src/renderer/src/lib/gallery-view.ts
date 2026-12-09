@@ -16,6 +16,12 @@ export const filterByKind = (items: readonly GalleryItem[], kind: Kind | 'all'):
 
 export const versionBadge = (item: GalleryItem): string => item.currentVersionId ?? 'No video yet'
 
+/** The destination line under a card title; nothing when the title already is the destination name. */
+export const cardSubtitle = (item: GalleryItem): string | undefined => {
+  const label = DESTINATIONS.find((d) => d.id === item.destination)?.label ?? item.destination
+  return label === item.title ? undefined : label
+}
+
 /** "Draft" while the current version is not final; nothing otherwise. */
 export const statusTag = (item: GalleryItem): string | undefined =>
   item.stage === 'draft' ? 'Draft' : undefined

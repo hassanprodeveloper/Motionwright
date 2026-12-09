@@ -8,6 +8,7 @@ import {
   searchItems,
   sortItems,
   previewBanner,
+  cardSubtitle,
   statusTag,
   thumbnailUrl,
   titleProblem,
@@ -54,6 +55,10 @@ describe('card text', () => {
     expect(versionBadge(item({ currentVersionId: null, stage: null, versionCount: 0 }))).toBe(
       'No video yet',
     )
+  })
+  it('hides the destination line when it only repeats the title', () => {
+    expect(cardSubtitle(item({ title: 'YouTube Short' }))).toBeUndefined()
+    expect(cardSubtitle(item({ title: 'Teaser' }))).toBe('YouTube Short')
   })
   it('tags drafts only', () => {
     expect(statusTag(item({ stage: 'draft' }))).toBe('Draft')

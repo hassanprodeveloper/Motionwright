@@ -5,8 +5,7 @@ import { Heading } from '@astryxdesign/core/Heading'
 import { Stack } from '@astryxdesign/core/Stack'
 import { Text } from '@astryxdesign/core/Text'
 import type { GalleryItem } from '@shared/gallery'
-import { DESTINATIONS } from '@shared/generation'
-import { statusTag, thumbnailUrl, versionBadge } from '../lib/gallery-view'
+import { cardSubtitle, statusTag, thumbnailUrl, versionBadge } from '../lib/gallery-view'
 
 const frame = {
   width: '100%',
@@ -22,7 +21,7 @@ const frame = {
 export function GalleryCard({ item, onOpen }: { item: GalleryItem; onOpen: () => void }) {
   const url = thumbnailUrl(item)
   const tag = statusTag(item)
-  const destination = DESTINATIONS.find((d) => d.id === item.destination)?.label ?? item.destination
+  const subtitle = cardSubtitle(item)
   return (
     <Card padding={0}>
       <Stack gap={0}>
@@ -45,8 +44,8 @@ export function GalleryCard({ item, onOpen }: { item: GalleryItem; onOpen: () =>
         </div>
         <Stack gap={2} padding={4}>
           <Heading level={3}>{item.title}</Heading>
-          <Text type="supporting">{destination}</Text>
-          <Stack direction="horizontal" gap={2}>
+          {subtitle && <Text type="supporting">{subtitle}</Text>}
+          <Stack direction="horizontal" gap={2} style={{ minHeight: '1.5rem' }}>
             {item.currentVersionId && <Badge label={versionBadge(item)} />}
             {tag && <Badge label={tag} variant="warning" />}
             {item.collectionName && <Badge label={item.collectionName} />}
