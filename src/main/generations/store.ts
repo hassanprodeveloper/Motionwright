@@ -8,7 +8,7 @@ import { Generation, GenerationSettings } from '@shared/generation'
 import type { DestinationId, Kind } from '@shared/generation'
 import { createGenerationTrash } from './trash'
 
-const ChatEntry = z.discriminatedUnion('op', [
+export const ChatEntry = z.discriminatedUnion('op', [
   z.object({ op: z.literal('add'), block: MessageBlock }),
   z.object({ op: z.literal('patch'), id: z.string(), patch: z.record(z.string(), z.unknown()) }),
 ])
@@ -38,6 +38,21 @@ export type GenerationStore = {
   readFeedback: (id: string) => Promise<string[]>
   appendChat: (id: string, entry: ChatEntry) => Promise<void>
   readChat: (id: string) => Promise<MessageBlock[]>
+}
+
+/** Rebuilds the chat from `chat.ndjson` text: an `add` appends a block, a `patch` changes one. */
+export function foldChat(text: string): MessageBlock[] {
+  const blocks: MessageBlock[] = []
+  for (const line of text.split('\n').filter(Boolean)) {
+    const entry = ChatEntry.parse(JSON.parse(line))
+    if (entry.op === 'add') blocks.push(entry.block)
+    else {
+      const i = blocks.findIndex((b) => b.id === entry.id)
+      const current = blocks[i]
+      if (current) blocks[i] = MessageBlock.parse({ ...current, ...entry.patch })
+    }
+  }
+  return blocks
 }
 
 const lines = (text: string): string[] =>
@@ -128,19 +143,7 @@ export function createGenerationStore(
     appendFeedback: (id, text) => appendFile(file(id, 'feedback.md'), `- ${oneLine(text)}\n`),
     readFeedback: async (id) => lines(await readText(id, 'feedback.md')),
     appendChat: (id, entry) => appendFile(file(id, 'chat.ndjson'), `${JSON.stringify(entry)}\n`),
-    readChat: async (id) => {
-      const blocks: MessageBlock[] = []
-      for (const line of (await readText(id, 'chat.ndjson')).split('\n').filter(Boolean)) {
-        const entry = ChatEntry.parse(JSON.parse(line))
-        if (entry.op === 'add') blocks.push(entry.block)
-        else {
-          const i = blocks.findIndex((b) => b.id === entry.id)
-          const current = blocks[i]
-          if (current) blocks[i] = MessageBlock.parse({ ...current, ...entry.patch })
-        }
-      }
-      return blocks
-    },
+    readChat: async (id) => foldChat(await readText(id, 'chat.ndjson')),
   }
 }
 
