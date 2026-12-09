@@ -24,6 +24,7 @@ const audio = (): AudioTools => ({
     return { ok: true, message: 'done' }
   },
   cleanup: async () => void (cleaned += 1),
+  refresh: async () => ({ ok: false, skipped: true, error: 'unused' }),
 })
 
 const deps = (over: { approved?: boolean; withAudio?: boolean } = {}) => ({

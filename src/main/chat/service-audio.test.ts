@@ -35,6 +35,7 @@ const make = (seen: AgentTurn[]) => {
       tools: () => ({
         call: async () => ({ ok: true, message: '' }),
         cleanup: async () => undefined,
+        refresh: async () => ({ ok: false as const, skipped: true, error: 'unused' }),
       }),
     },
   })

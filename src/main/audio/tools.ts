@@ -9,6 +9,8 @@ import type { ToolHost, ToolResult } from '../agent/port'
 import type { Run } from './mix'
 import type { Music } from './music-port'
 import { prepareNarration, type NarrationInput } from './narration'
+import { refreshAudio, type RefreshAudio } from './refresh'
+import { writeMeta } from './refresh-source'
 import type { Transcriber } from './transcriber-port'
 import type { Voice } from './voice-port'
 import { remix, sec } from './soundtrack'
@@ -27,7 +29,11 @@ export type AudioDeps = {
   portrait: () => Promise<boolean>
 }
 
-export type AudioTools = Pick<ToolHost, 'call'> & { cleanup: () => Promise<void> }
+export type AudioTools = Pick<ToolHost, 'call'> & {
+  cleanup: () => Promise<void>
+  /** Speaks the existing narration again with the delivery planner and rebuilds the soundtrack (spec 021). */
+  refresh: () => Promise<RefreshAudio>
+}
 
 const ok = (message: string): ToolResult => ({ ok: true, message })
 const fail = (error: string): ToolResult => ({ ok: false, error })
@@ -54,6 +60,10 @@ export function createAudioTools(deps: AudioDeps): AudioTools {
     await work.save({ narration: made.narration })
     const mixed = await remix(deps, work)
     if (typeof mixed !== 'string') return mixed
+    await writeMeta(deps.compositionDir(), {
+      lines: input.lines ?? made.narration.sentences.map((s) => ({ text: s.text })),
+      narrationSeconds: made.narration.seconds,
+    })
     const times = made.narration.sentences.map((s) => `${sec(s.start)}-${sec(s.end)} s: ${s.text}`)
     const captions = (await deps.store.readSettings(deps.id)).captions
       ? ' Captions are ready in audio/captions-data.js (window.CAPTIONS = [{start, end, lines}]); you only style and show them.'
@@ -99,6 +109,7 @@ export function createAudioTools(deps: AudioDeps): AudioTools {
       })
     }
     const mixed = await remix(deps, work)
+    if (typeof mixed === 'string') await writeMeta(deps.compositionDir(), { mood })
     return typeof mixed === 'string' ? ok(mixed) : mixed
   }
 
@@ -119,5 +130,6 @@ export function createAudioTools(deps: AudioDeps): AudioTools {
       return fail(`Unknown audio tool: ${name}`)
     },
     cleanup: () => work.clean(),
+    refresh: () => refreshAudio(deps, work),
   }
 }

@@ -7,7 +7,12 @@ import type { Voice } from './voice-port'
 
 export type Narration = { file: string; seconds: number; sentences: Sentence[]; words: Word[] }
 /** What the agent wrote: lines for the ear (preferred) or a plain script. */
-export type NarrationInput = { script?: string | undefined; lines?: ScriptLine[] | undefined }
+export type NarrationInput = {
+  script?: string | undefined
+  lines?: ScriptLine[] | undefined
+  /** Pace multiplier (default 1); refresh uses it to keep the old length. */
+  speed?: number | undefined
+}
 export type NarrationResult =
   { ok: true; narration: Narration; transcript?: string } | { ok: false; error: string }
 
@@ -39,7 +44,7 @@ export async function prepareNarration(
       text: input.lines?.map((l) => l.text).join(' ') ?? input.script ?? '',
       ...(input.lines ? { lines: input.lines } : {}),
       voiceId: choice.id,
-      speed: 1,
+      speed: input.speed ?? 1,
       outFile: deps.narrationFile,
     })
     let words = wordsFromSentences(spoken.sentences) // the narration's own timing
