@@ -9,6 +9,7 @@ import { invoke } from '../lib/ipc'
 import { pickedMessage } from '../lib/library-view'
 import { kindLabel } from '../lib/start-view'
 import { useChat } from '../lib/use-chat'
+import { useContextParts } from '../lib/use-context-parts'
 import { useGenerationResearch } from '../lib/use-research'
 import { useVersions } from '../lib/use-versions'
 import { versionRows, versionsKey } from '../lib/versions-view'
@@ -38,6 +39,12 @@ export function ChatPage({ id, onBack, onNavigate }: Props) {
   const youtubeHelp = useYoutubeHelp()
   const versions = useVersions(id, versionsKey(chat.blocks))
   const currentId = versionRows(versions.versions)[0]?.id
+  const contextParts = useContextParts(
+    id,
+    generation,
+    research.app && research.generation,
+    currentId,
+  )
   useEffect(() => {
     void invoke('generations:get', { id }).then(setGeneration)
   }, [id])
@@ -81,7 +88,13 @@ export function ChatPage({ id, onBack, onNavigate }: Props) {
           onTurnOffResearch={() => void research.set(false)}
           onNavigate={(target) => (target === 'brand-kit' ? onNavigate(target) : setSheet(target))}
           composer={
-            <ChatComposerBar generationId={id} chat={chat} draft={draft} onDraftChange={setDraft} />
+            <ChatComposerBar
+              generationId={id}
+              chat={chat}
+              draft={draft}
+              onDraftChange={setDraft}
+              contextParts={contextParts}
+            />
           }
         />
       </div>
