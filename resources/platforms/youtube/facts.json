@@ -1,0 +1,44 @@
+[
+  {
+    "id": "title-description-limits",
+    "text": "Video titles are limited to 100 characters and descriptions to 5,000 characters. The page states no length for tags.",
+    "url": "https://support.google.com/youtube/answer/57407",
+    "page": "Upload YouTube videos - Computer",
+    "fetched": "2026-12-09"
+  },
+  {
+    "id": "description-keywords",
+    "text": "Pick one or two main keywords and use them prominently in the title and the description. Consider using the first few lines of the description to describe the video, because that is what viewers see first.",
+    "url": "https://support.google.com/youtube/answer/12948449",
+    "page": "Tips for video descriptions",
+    "fetched": "2026-12-09"
+  },
+  {
+    "id": "manual-chapters",
+    "text": "Manual chapters are a list of timestamps and titles in the description. The first timestamp must be 00:00, there must be at least three timestamps in ascending order, and each chapter must be at least 10 seconds long.",
+    "url": "https://support.google.com/youtube/answer/9884579",
+    "page": "Video Chapters",
+    "fetched": "2026-12-09"
+  },
+  {
+    "id": "custom-thumbnail",
+    "text": "A custom thumbnail can be up to 3840x2160 for a video or 2160x3840 for a Short, at least 640 pixels wide for a video, 16:9 for a video and 9:16 for a Short, JPG or PNG, up to 50 MB on desktop.",
+    "url": "https://support.google.com/youtube/answer/72431",
+    "page": "Add custom thumbnails",
+    "fetched": "2026-12-09"
+  },
+  {
+    "id": "shorts-length",
+    "text": "Shorts can be up to three minutes long. A square or vertical video of up to three minutes counts as a Short.",
+    "url": "https://support.google.com/youtube/answer/15424877",
+    "page": "Understand three-minute YouTube Shorts",
+    "fetched": "2026-12-09"
+  },
+  {
+    "id": "misleading-metadata",
+    "text": "The spam policy prohibits maliciously misleading titles, thumbnails, descriptions or imagery that trick viewers into clicking a video that does not deliver what was promised.",
+    "url": "https://support.google.com/youtube/answer/2801973",
+    "page": "Spam Policy",
+    "fetched": "2026-12-09"
+  }
+]
