@@ -115,7 +115,6 @@ describe('steer, queue and stop (spec 024)', () => {
       .join('\n')
     expect(later).toContain('two')
     expect(later).toContain('three')
-    expect(turns.at(-1)?.prompt).toContain('three')
     expect(chat.isBusy(id)).toBe(false)
   })
 

@@ -196,11 +196,13 @@ describe('chat service', () => {
     expect(events.at(-1)).toMatchObject({ type: 'status', status: 'idle' })
   })
 
-  it('refuses a second message while a turn is running', async () => {
+  it('refuses an answer to a block while a turn is running (typed text steers instead, spec 024)', async () => {
     const chat = make(scripted([{ hang: true }]))
     const first = chat.send(id, { kind: 'text', text: 'one' })
     await new Promise((r) => setTimeout(r, 30))
-    await expect(chat.send(id, { kind: 'text', text: 'two' })).rejects.toThrow(/running/i)
+    await expect(
+      chat.send(id, { kind: 'choice', choicesId: 'c', selected: ['a'] }),
+    ).rejects.toThrow(/running/i)
     chat.cancel(id)
     await first
   })
