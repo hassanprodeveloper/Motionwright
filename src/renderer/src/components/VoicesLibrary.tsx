@@ -12,7 +12,7 @@ import { VoiceGrid } from './VoiceGrid'
 import { VoicesToolbar } from './VoicesToolbar'
 
 const NO_FILTER: VoicesFilter = { query: '', gender: undefined, useCase: undefined }
-// Setup's pack download and import arrive in task A4b, which passes the real handler.
+// Without a handler (tests, slide-overs) the banner button does nothing.
 const noop = () => undefined
 
 /** The sample voices as playable cards with search and filters (spec 038). */

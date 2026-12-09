@@ -95,7 +95,7 @@ export function Shell({
             ) : shown === 'collections' ? (
               <CollectionsPage onOpenChat={onOpen} />
             ) : shown === 'library' ? (
-              <LibraryPage />
+              <LibraryPage onInstallPack={() => onNavigate('setup')} />
             ) : shown === 'brand' ? (
               <BrandPage />
             ) : shown === 'activity' ? (
