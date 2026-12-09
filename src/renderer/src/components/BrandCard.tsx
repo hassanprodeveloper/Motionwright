@@ -13,10 +13,12 @@ type Props = {
   onEdit: () => void
   onDuplicate: () => void
   onDelete: () => void
+  /** Starts the AI assistant on this kit (spec 012). */
+  onImprove: () => void
 }
 
 /** One kit in the list: name, colour strip, logo thumbnail and style. */
-export function BrandCard({ kit, styles, onEdit, onDuplicate, onDelete }: Props) {
+export function BrandCard({ kit, styles, onEdit, onDuplicate, onDelete, onImprove }: Props) {
   return (
     <Card>
       <Stack gap={3}>
@@ -28,6 +30,7 @@ export function BrandCard({ kit, styles, onEdit, onDuplicate, onDelete }: Props)
         <Text type="supporting">{styleLabel(kit.style, styles)}</Text>
         <Stack direction="horizontal" gap={2}>
           <Button label="Edit" variant="primary" size="sm" onClick={onEdit} />
+          <Button label="Improve with AI" variant="ghost" size="sm" onClick={onImprove} />
           <Button label="Duplicate" variant="ghost" size="sm" onClick={onDuplicate} />
           <Button label="Delete" variant="ghost" size="sm" onClick={onDelete} />
         </Stack>

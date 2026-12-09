@@ -6,16 +6,22 @@ import { Stack } from '@astryxdesign/core/Stack'
 import { Text } from '@astryxdesign/core/Text'
 import type { BrandKit } from '@shared/brand'
 import { useBrand } from '../lib/use-brand'
+import { useBrandDrafts } from '../lib/use-brand-drafts'
 import { BrandCard } from './BrandCard'
 import { BrandDeleteDialog } from './BrandDeleteDialog'
+import { BrandDraftsList } from './BrandDraftsList'
 import { BrandEditor } from './BrandEditor'
+import { BrandSessionPage } from './BrandSessionPage'
 
 /** Brand kits: cards to edit, duplicate or delete, and the editor with its live preview. */
 export function BrandPage() {
   const api = useBrand()
+  const ai = useBrandDrafts(api.reload)
   const [editing, setEditing] = useState<BrandKit | 'new' | null>(null)
   const [deleting, setDeleting] = useState<{ kit: BrandKit; count: number } | undefined>()
 
+  if (ai.openId)
+    return <BrandSessionPage key={ai.openId} id={ai.openId} onClose={() => void ai.close()} />
   if (editing)
     return (
       <BrandEditor
@@ -30,7 +36,14 @@ export function BrandPage() {
       <Stack direction="horizontal" gap={3}>
         <Heading level={1}>Brand kits</Heading>
         <Button label="New kit" variant="primary" onClick={() => setEditing('new')} />
+        <Button label="Create with AI" onClick={() => void ai.start(null)} />
       </Stack>
+      {ai.error && <Text type="supporting">{ai.error}</Text>}
+      <BrandDraftsList
+        drafts={ai.drafts}
+        onContinue={ai.open}
+        onDiscard={(id) => void ai.discard(id)}
+      />
       {api.isLoaded && api.kits.length === 0 && (
         <Text type="supporting">
           No brand kit yet. Save your colours, fonts and logo once, then pick the kit when you start
@@ -44,6 +57,7 @@ export function BrandPage() {
             kit={kit}
             styles={api.styles}
             onEdit={() => setEditing(kit)}
+            onImprove={() => void ai.start(kit.id)}
             onDuplicate={() => void api.duplicate(kit.id)}
             onDelete={() =>
               void api.usage(kit.id).then((t) => setDeleting({ kit, count: t.length }))
