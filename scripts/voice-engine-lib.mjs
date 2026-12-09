@@ -31,7 +31,11 @@ export function parsePylock(text) {
 
 export const dropDevOnly = (packages) => packages.filter((p) => !DEV_ONLY.has(p.name))
 
-const tags = (filename) => filename.replace(/\.whl$/, '').split('-').slice(-3)
+const tags = (filename) =>
+  filename
+    .replace(/\.whl$/, '')
+    .split('-')
+    .slice(-3)
 
 /** One wheel per package: the platform build beats the pure-Python one, cp311 beats abi3, and an
  * architecture build beats universal2. Never guesses between equals. */
@@ -43,7 +47,8 @@ export function pickWheel(name, wheels) {
   }
   const best = Math.max(...wheels.map(rank))
   const top = wheels.filter((w) => rank(w) === best)
-  if (top.length !== 1) throw new Error(`Ambiguous wheels for ${name}: ${top.map((w) => w.filename).join(', ')}`)
+  if (top.length !== 1)
+    throw new Error(`Ambiguous wheels for ${name}: ${top.map((w) => w.filename).join(', ')}`)
   return top[0]
 }
 
@@ -57,7 +62,8 @@ export const toExtra = (w) => ({
 
 /** Model files from a Hugging Face model response, pinned to one commit. `plainHashes` covers files not stored in LFS. */
 export function weightExtras(info, commit, names, plainHashes = {}) {
-  if (info.sha !== commit) throw new Error(`Hugging Face answered for commit ${info.sha}, not ${commit}`)
+  if (info.sha !== commit)
+    throw new Error(`Hugging Face answered for commit ${info.sha}, not ${commit}`)
   return names.map((name) => {
     const s = info.siblings.find((x) => x.rfilename === name)
     if (!s) throw new Error(`${name} is not in the repository at ${commit}`)

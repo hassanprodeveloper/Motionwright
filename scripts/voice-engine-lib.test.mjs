@@ -36,22 +36,39 @@ describe('pickWheel', () => {
     expect(pickWheel('wrapt', wheels).filename).toContain('macosx_11_0_arm64')
   })
   it('takes the only wheel', () => {
-    expect(pickWheel('zipp', parsePylock(lock)[1].wheels).filename).toBe('zipp-4.1.2-py3-none-any.whl')
+    expect(pickWheel('zipp', parsePylock(lock)[1].wheels).filename).toBe(
+      'zipp-4.1.2-py3-none-any.whl',
+    )
   })
   it('prefers an architecture build over universal2', () => {
     const w = (filename) => ({ ...wheels[0], filename })
-    const picked = pickWheel('regex', [w('regex-1-cp311-cp311-macosx_10_9_universal2.whl'), w('regex-1-cp311-cp311-macosx_11_0_arm64.whl')])
+    const picked = pickWheel('regex', [
+      w('regex-1-cp311-cp311-macosx_10_9_universal2.whl'),
+      w('regex-1-cp311-cp311-macosx_11_0_arm64.whl'),
+    ])
     expect(picked.filename).toContain('arm64')
   })
   it('refuses an ambiguous choice instead of guessing', () => {
-    const two = [wheels[0], { ...wheels[0], filename: 'wrapt-2.5.2-cp311-cp311-macosx_10_9_x86_64.whl' }]
+    const two = [
+      wheels[0],
+      { ...wheels[0], filename: 'wrapt-2.5.2-cp311-cp311-macosx_10_9_x86_64.whl' },
+    ]
     expect(() => pickWheel('wrapt', two)).toThrow(/ambiguous/i)
   })
 })
 
 describe('dropDevOnly', () => {
   it('removes tools only needed to develop (pre-commit chain), nothing else', () => {
-    const names = ['torch', 'pre-commit', 'virtualenv', 'identify', 'nodeenv', 'cfgv', 'distlib', 'python-discovery']
+    const names = [
+      'torch',
+      'pre-commit',
+      'virtualenv',
+      'identify',
+      'nodeenv',
+      'cfgv',
+      'distlib',
+      'python-discovery',
+    ]
     expect(dropDevOnly(names.map((name) => ({ name })))).toEqual([{ name: 'torch' }])
   })
 })
@@ -90,11 +107,16 @@ describe('weightExtras', () => {
   })
   it('takes the hash of a small non-LFS file from the caller', () => {
     const plain = { ...info, siblings: [{ rfilename: 'tokenizer.json', size: 7 }] }
-    expect(weightExtras(plain, commit, ['tokenizer.json'], { 'tokenizer.json': 'e'.repeat(64) })[0].sha256).toBe('e'.repeat(64))
+    expect(
+      weightExtras(plain, commit, ['tokenizer.json'], { 'tokenizer.json': 'e'.repeat(64) })[0]
+        .sha256,
+    ).toBe('e'.repeat(64))
     expect(() => weightExtras(plain, commit, ['tokenizer.json'])).toThrow(/sha256/)
   })
   it('rejects a response for a different commit or a missing file', () => {
-    expect(() => weightExtras({ ...info, sha: '2'.repeat(40) }, commit, ['ve.safetensors'])).toThrow(/commit/)
+    expect(() =>
+      weightExtras({ ...info, sha: '2'.repeat(40) }, commit, ['ve.safetensors']),
+    ).toThrow(/commit/)
     expect(() => weightExtras(info, commit, ['nope.pt'])).toThrow(/nope\.pt/)
   })
 })
