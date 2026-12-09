@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Button } from '@astryxdesign/core/Button'
 import { Grid } from '@astryxdesign/core/Grid'
 import { Stack } from '@astryxdesign/core/Stack'
@@ -16,13 +16,24 @@ import { DataState } from './states/DataState'
 import { screenState } from '../lib/screen-state'
 
 /** Brand kits: cards to edit, duplicate or delete, and the editor with its live preview. */
-export function BrandPage() {
+type Props = {
+  /** Tells the shell when a brand kit session is open, so it can give the session the whole area. */
+  onSessionChange?: (isOpen: boolean) => void
+}
+
+export function BrandPage({ onSessionChange }: Props) {
   const api = useBrand()
   const ai = useBrandDrafts(api.reload)
   const [editing, setEditing] = useState<BrandKit | 'new' | null>(null)
   const [deleting, setDeleting] = useState<
     { kit: BrandKit; count: number; collections: number } | undefined
   >()
+
+  const isSessionOpen = Boolean(ai.openId)
+  useEffect(() => {
+    onSessionChange?.(isSessionOpen)
+    return () => onSessionChange?.(false)
+  }, [isSessionOpen, onSessionChange])
 
   if (ai.openId)
     return <BrandSessionPage key={ai.openId} id={ai.openId} onClose={() => void ai.close()} />

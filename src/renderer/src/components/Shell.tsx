@@ -61,6 +61,8 @@ export function Shell({
   const [isStarting, setStarting] = useState(false)
   const [behind, setBehind] = useState<Page>('home')
   if (page !== 'settings' && page !== behind) setBehind(page)
+  // A brand kit session fills the content area like a chat: its header stays, its columns scroll alone.
+  const [isBrandSession, setBrandSession] = useState(false)
   const isSettings = page === 'settings'
   const shown: Page = isSettings ? behind : page
   return (
@@ -72,7 +74,7 @@ export function Shell({
     >
       <div className="mw-frame">
         <AppShell
-          contentPadding={openId ? 0 : 6}
+          contentPadding={openId || (shown === 'brand' && isBrandSession) ? 0 : 6}
           sideNav={
             <AppSideNav
               page={page}
@@ -92,7 +94,10 @@ export function Shell({
               onNavigate={() => onNavigate('brand')}
             />
           ) : (
-            <Stack gap={4}>
+            <Stack
+              gap={4}
+              style={isBrandSession && shown === 'brand' ? { height: '100%' } : undefined}
+            >
               {shown === 'home' ? (
                 <HomePage
                   onOpen={onOpen}
@@ -108,7 +113,7 @@ export function Shell({
               ) : shown === 'library' ? (
                 <LibraryPage onInstallPack={() => onNavigate('setup')} />
               ) : shown === 'brand' ? (
-                <BrandPage />
+                <BrandPage onSessionChange={setBrandSession} />
               ) : shown === 'activity' ? (
                 <ActivityPage onOpenChat={onOpen} />
               ) : shown === 'storage' ? (
