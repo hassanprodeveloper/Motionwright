@@ -6,6 +6,7 @@ import {
   voiceChoiceOptions,
   pickerAvailability,
   sampleIdOf,
+  ownIdOf,
 } from './voices-view'
 
 const list = (packInstalled: boolean) => ({
@@ -77,5 +78,26 @@ describe('voiceChoiceOptions', () => {
     const withSample = voiceChoiceOptions('sample:arlo')
     expect(withSample.at(-1)?.value).toBe('sample:arlo')
     expect(withSample.at(-1)?.label).toMatch(/^Voice sample: Arlo/)
+  })
+})
+
+describe('own voices', () => {
+  const mine = { id: 'abc', name: 'Ana', seconds: 12, createdAt: 'x' }
+  it('reads the id of an own setting and labels it My voice', () => {
+    expect(ownIdOf('own:abc')).toBe('abc')
+    expect(ownIdOf('sample:arlo')).toBeUndefined()
+    expect(describeVoiceSetting('own:abc', [mine])).toBe('My voice: Ana')
+    expect(describeVoiceSetting('own:zzz', [mine])).toBe('own:zzz')
+  })
+  it('offers the chosen own voice next to No voice', () => {
+    expect(voiceChoiceOptions('own:abc', [mine])).toEqual([
+      { value: '', label: 'No voice' },
+      { value: 'own:abc', label: 'My voice: Ana' },
+    ])
+    expect(voiceChoiceOptions('own:abc')).toHaveLength(1)
+  })
+  it('lets the user choose when they have a voice, even without the pack', () => {
+    expect(pickerAvailability({ ...list(false), uploads: [mine] })).toEqual({ canChoose: true })
+    expect(pickerAvailability(list(false)).canChoose).toBe(false)
   })
 })

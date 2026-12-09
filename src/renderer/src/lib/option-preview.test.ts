@@ -7,6 +7,7 @@ describe('previewSource', () => {
   it('maps a sample, a recording and a track to where their audio lives', () => {
     expect(previewSource('sample:arlo')).toEqual({ kind: 'sample', id: 'arlo' })
     expect(previewSource(`rec:${ID}`)).toEqual({ kind: 'library', library: 'voices', id: ID })
+    expect(previewSource(`own:${ID}`)).toEqual({ kind: 'library', library: 'voices', id: ID })
     expect(previewSource(`track:${ID}`)).toEqual({ kind: 'library', library: 'music', id: ID })
   })
   it('has nothing to play for presets, generated music, brand kit and empty', () => {

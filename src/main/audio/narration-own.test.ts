@@ -27,14 +27,23 @@ async function setup() {
     },
   }
   const work = { path: (f: string) => join(dir, 'work', f) } as AudioWork
-  const deps = { id: 'abc', library, transcriber: async () => undefined, sample: speaker } as unknown as AudioDeps
+  const deps = {
+    id: 'abc',
+    library,
+    transcriber: async () => undefined,
+    sample: speaker,
+  } as unknown as AudioDeps
   return { dir, own, rec, asked, deps: narrationDeps(deps, work) }
 }
 
 describe('narration in an own voice', () => {
   it('speaks the script from the stored clip of that voice', async () => {
     const { own, asked, deps } = await setup()
-    const r = await prepareNarration(`own:${own.id}`, { script: 'Hello there. Welcome back.' }, deps)
+    const r = await prepareNarration(
+      `own:${own.id}`,
+      { script: 'Hello there. Welcome back.' },
+      deps,
+    )
     expect(r.ok).toBe(true)
     expect(asked).toHaveLength(1)
     expect(asked[0]?.name).toBe('Ana')

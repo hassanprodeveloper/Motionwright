@@ -5,7 +5,9 @@ import { Stack } from '@astryxdesign/core/Stack'
 import { buildVoicesView } from '../lib/voices-view'
 import type { VoicesFilter } from '../lib/voices-view'
 import { screenState } from '../lib/screen-state'
+import { useOwnVoices } from '../lib/use-own-voices'
 import { useVoices } from '../lib/use-voices'
+import { OwnVoicesSection } from './OwnVoicesSection'
 import { DataState } from './states/DataState'
 import { EmptyState } from './states/EmptyState'
 import { VoiceGrid } from './VoiceGrid'
@@ -18,11 +20,13 @@ const noop = () => undefined
 /** The sample voices as playable cards with search and filters (spec 038). */
 export function VoicesLibrary({ onInstallPack = noop }: { onInstallPack?: () => void }) {
   const voices = useVoices()
+  const own = useOwnVoices(voices)
   const [filter, setFilter] = useState<VoicesFilter>(NO_FILTER)
   const view = buildVoicesView(voices.data, filter)
   const total = voices.data.samples.length
   return (
     <Stack gap={4}>
+      <OwnVoicesSection voices={own} />
       {voices.isLoaded && view.packMissing && (
         <Banner
           status="info"

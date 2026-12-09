@@ -3,13 +3,13 @@ import type { VoicePlayerState } from './voice-player'
 import { invoke as ipc } from './ipc'
 
 type Source =
-  | { kind: 'sample'; id: string }
-  | { kind: 'library'; library: 'voices' | 'music'; id: string }
+  { kind: 'sample'; id: string } | { kind: 'library'; library: 'voices' | 'music'; id: string }
 
 /** Where a dropdown option's audio lives. Presets, generated music and the brand kit have no stored sound. */
 export function previewSource(value: string): Source | undefined {
   if (value.startsWith('sample:')) return { kind: 'sample', id: value.slice(7) }
   if (value.startsWith('rec:')) return { kind: 'library', library: 'voices', id: value.slice(4) }
+  if (value.startsWith('own:')) return { kind: 'library', library: 'voices', id: value.slice(4) }
   if (value.startsWith('track:')) return { kind: 'library', library: 'music', id: value.slice(6) }
   return undefined
 }
@@ -25,8 +25,7 @@ export async function resolvePreviewUrl(
   if (!source) return { missing: true }
   if (source.kind === 'sample')
     return (await invoke('voices:sampleUrl', { id: source.id })) as
-      | { url: string }
-      | { missing: true }
+      { url: string } | { missing: true }
   const url = await invoke('library:previewUrl', { library: source.library, id: source.id })
   return typeof url === 'string' ? { url } : { missing: true }
 }

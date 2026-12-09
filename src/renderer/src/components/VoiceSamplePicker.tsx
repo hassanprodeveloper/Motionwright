@@ -2,17 +2,20 @@ import { useState } from 'react'
 import { Stack } from '@astryxdesign/core/Stack'
 import { useOpenSetup } from '../lib/open-setup'
 import { screenState } from '../lib/screen-state'
+import { useOwnVoices } from '../lib/use-own-voices'
 import { useVoices } from '../lib/use-voices'
 import {
   buildVoicesView,
   describeVoiceSetting,
   pickerAvailability,
+  ownIdOf,
   sampleIdOf,
 } from '../lib/voices-view'
 import type { VoicesFilter } from '../lib/voices-view'
 import { AppModal } from './AppModal'
 import { DataState } from './states/DataState'
 import { EmptyState } from './states/EmptyState'
+import { OwnVoiceCards } from './OwnVoiceCards'
 import { VoiceGrid } from './VoiceGrid'
 import { VoiceSampleTrigger } from './VoiceSampleTrigger'
 import { VoicesToolbar } from './VoicesToolbar'
@@ -31,16 +34,20 @@ type Props = {
 /** Choose one of the sample voices with search, filters and a play button on every card (spec 038). */
 export function VoiceSamplePicker({ value, onSelect, isUnavailable }: Props) {
   const voices = useVoices()
+  const own = useOwnVoices(voices)
   const openSetup = useOpenSetup()
   const [isOpen, setIsOpen] = useState(false)
   const [filter, setFilter] = useState<VoicesFilter>(NO_FILTER)
   const view = buildVoicesView(voices.data, filter)
   const selectedId = sampleIdOf(value)
+  const ownId = ownIdOf(value)
   return (
     <>
       <VoiceSampleTrigger
         availability={pickerAvailability(voices.data)}
-        selectedLabel={selectedId ? describeVoiceSetting(value) : undefined}
+        selectedLabel={
+          selectedId || ownId ? describeVoiceSetting(value, voices.data.uploads) : undefined
+        }
         isUnavailable={isUnavailable}
         onOpen={() => setIsOpen(true)}
         onOpenSetup={openSetup}
@@ -48,10 +55,19 @@ export function VoiceSamplePicker({ value, onSelect, isUnavailable }: Props) {
       <AppModal
         isOpen={isOpen}
         onClose={() => setIsOpen(false)}
-        title="Choose a sample voice"
+        title="Choose a voice"
         width="min(56rem, 94vw)"
       >
         <Stack gap={4}>
+          <OwnVoiceCards
+            uploads={own.uploads}
+            selectedId={ownId}
+            previewUrl={own.previewUrl}
+            onSelect={(id) => {
+              onSelect(`own:${id}`)
+              setIsOpen(false)
+            }}
+          />
           <VoicesToolbar filter={filter} onChange={setFilter} />
           <DataState
             state={screenState({

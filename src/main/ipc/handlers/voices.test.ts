@@ -166,7 +166,9 @@ describe('own voices over IPC', () => {
     )
     expect((await handlers['voices:list']()).uploads).toEqual([up])
     expect(await handlers['voices:pickOwn']()).toBe('/clip.wav')
-    expect(await handlers['voices:addOwn']({ path: '/clip.wav', rightsConfirmed: true })).toEqual(up)
+    expect(await handlers['voices:addOwn']({ path: '/clip.wav', rightsConfirmed: true })).toEqual(
+      up,
+    )
     expect((await handlers['voices:renameOwn']({ id: up.id, name: 'Bo' })).name).toBe('Bo')
     await handlers['voices:deleteOwn']({ id: up.id })
     expect(own.remove).toHaveBeenCalledWith(up.id)
