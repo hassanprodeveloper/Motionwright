@@ -96,6 +96,30 @@ describe('buildBrief', () => {
   })
 })
 
+describe('colour and font notes (what applyBrief seeds, and what the agent may note)', () => {
+  it('turns "colors:" and "fonts:" notes into tokens when there is no brand kit', () => {
+    const b = buildBrief(
+      reel({
+        kit: undefined,
+        notes: ['colors: primary #C2410C, soft tint #faf7f2', 'fonts: heading Poppins, body Lora'],
+      }),
+    )
+    expect(b.colors).toEqual({ primary: '#c2410c', 'soft-tint': '#faf7f2' })
+    expect(b.typography).toEqual({ heading: { family: 'Poppins' }, body: { family: 'Lora' } })
+    expect(b.notes.overview).toBe('')
+  })
+  it('lets the brand kit win over notes', () => {
+    const b = buildBrief(reel({ notes: ['colors: primary #000001', 'fonts: heading Comic'] }))
+    expect(b.colors['primary']).toBe('#112233')
+    expect(b.typography['heading']?.family).toBe('Inter')
+  })
+  it('keeps a colour note without a valid hex code as an overview line', () => {
+    const b = buildBrief(reel({ kit: undefined, notes: ['colors: warm orange'] }))
+    expect(b.colors).toEqual({})
+    expect(b.notes.overview).toBe('colors: warm orange')
+  })
+})
+
 describe('DESIGN.md lint (official @google/design.md 0.4.0, dev only)', () => {
   it('finds no errors in a built brief, extra sections included', () => {
     const report = lint(briefMarkdown(reel()))

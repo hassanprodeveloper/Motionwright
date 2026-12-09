@@ -4,6 +4,7 @@ import type { DesignBrief } from '@shared/design-brief'
 import type { Generation, GenerationSettings } from '@shared/generation'
 import type { DestinationPreset } from '@shared/presets/schema'
 import { renderBrief } from './render'
+import { routeNotes } from './route-notes'
 
 /** Everything the brief is made from: saved state only, no model call (ADR 0014). */
 export type BriefState = {
@@ -21,32 +22,6 @@ export type BriefState = {
 
 const orientation = (w: number, h: number): string =>
   w === h ? 'square' : w > h ? 'landscape' : 'portrait'
-
-/** A design note starting with `key:` goes to that part of the brief; the rest is the overview. */
-function routeNotes(notes: readonly string[]) {
-  const routed = {
-    layout: [] as string[],
-    tone: [] as string[],
-    dos: [] as string[],
-    donts: [] as string[],
-    other: [] as string[],
-  }
-  let pace: 'slow' | 'medium' | 'fast' | undefined
-  for (const note of notes) {
-    const m = /^(pace|layout|tone|do|don'?t)\s*:\s*(.+)$/i.exec(note)
-    const key = m?.[1]?.toLowerCase().replace("'", '')
-    const text = m?.[2] ?? note
-    if (key === 'pace') {
-      const word = /^(slow|medium|fast)\b/i.exec(text)?.[1]?.toLowerCase()
-      if (word) pace = word as 'slow' | 'medium' | 'fast'
-    } else if (key === 'layout') routed.layout.push(text)
-    else if (key === 'tone') routed.tone.push(text)
-    else if (key === 'do') routed.dos.push(text)
-    else if (key === 'dont') routed.donts.push(text)
-    else routed.other.push(text)
-  }
-  return { ...routed, pace }
-}
 
 /** The structured brief, built by code from the generation's saved state. Missing parts are left out. */
 export function buildBrief(s: BriefState): DesignBrief {
@@ -68,10 +43,10 @@ export function buildBrief(s: BriefState): DesignBrief {
           background: kit.colors.background.toLowerCase(),
           text: kit.colors.text.toLowerCase(),
         }
-      : {},
+      : n.colors,
     typography: kit
       ? { heading: { family: kit.fonts.heading.family }, body: { family: kit.fonts.body.family } }
-      : {},
+      : n.typography,
     motion: n.pace ? { pace: n.pace } : {},
     layout: [shape, ...n.layout].join(' ').slice(0, 400),
     audio: { voice, music: settings.music, captions: settings.captions },
