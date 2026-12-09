@@ -11,7 +11,9 @@ export const kindToggles = (): { kind: Kind; label: string }[] =>
   KINDS.map((kind) => ({ kind, label: kind === 'slider' ? 'Carousel' : kindLabel(kind) }))
 
 /** Destination cards for one kind (the template's suggestion cards). */
-export function destinationCards(kind: Kind): { id: DestinationId; label: string; detail: string }[] {
+export function destinationCards(
+  kind: Kind,
+): { id: DestinationId; label: string; detail: string }[] {
   return DESTINATIONS.filter((d) => d.kind === kind).map((d) => ({
     id: d.id,
     label: d.label,
