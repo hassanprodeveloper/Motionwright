@@ -38,7 +38,12 @@ export type StreamBlock = z.infer<typeof StreamBlock>
 export type ChatBlock = MessageBlock | StreamBlock
 
 export const StreamEvent = z.discriminatedUnion('type', [
-  z.object({ type: z.literal('stream-block'), generationId: z.uuid(), block: StreamBlock, at: time }),
+  z.object({
+    type: z.literal('stream-block'),
+    generationId: z.uuid(),
+    block: StreamBlock,
+    at: time,
+  }),
   /** Appends `text` to the `text` of the text or thinking block `id` (creating an agent text block if new). */
   z.object({ type: z.literal('delta'), generationId: z.uuid(), id, text: z.string(), at: time }),
   z.object({
