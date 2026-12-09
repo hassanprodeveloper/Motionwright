@@ -4,7 +4,7 @@ import type { ToolHost } from '../agent/port'
 import { errorBlock } from '../chat/log'
 import { runRender } from './run'
 import { runStill } from './run-still'
-import type { BuildDeps } from './run'
+import type { BuildDeps, RunOutcome } from './run'
 import { createBuildSession } from './session'
 
 export type Builder = {
@@ -16,6 +16,11 @@ export type Builder = {
   ) => Pick<ToolHost, 'call'>
   /** Renders the final video after the user approved the draft. Never throws. */
   final: (id: string) => Promise<void>
+  /**
+   * Renders a draft as a NEW version for a voiceover refresh, then the final too when `alsoFinal` (the video had been
+   * approved before). Never touches an older version. Never throws.
+   */
+  refreshVoiceover: (id: string, alsoFinal: boolean) => Promise<RunOutcome>
   /** Re-runs the render that failed, was cancelled or was interrupted. False when there is none. */
   retry: (id: string, blocks: readonly MessageBlock[]) => Promise<boolean>
   /** True when the last error block shown for this generation came from a render. */
@@ -56,6 +61,12 @@ export function createBuilder(deps: BuildDeps): Builder {
         onGaveUp: (stage) => void retryStage.set(id, stage),
       }),
     final: (id) => render(id, 'final'),
+    refreshVoiceover: async (id, alsoFinal) => {
+      const request = 'Voiceover refresh: the narration was spoken again to sound more natural.'
+      const draft = await runRender(deps, id, 'draft', request, undefined, true)
+      if (draft.state !== 'done' || !alsoFinal) return draft
+      return runRender(deps, id, 'final')
+    },
     hasRetry: (id) => retryStage.has(id),
     retry: async (id, blocks) => {
       const last = blocks.findLast((b) => b.type === 'progress')

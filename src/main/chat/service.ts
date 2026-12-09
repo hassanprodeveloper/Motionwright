@@ -5,6 +5,7 @@ import { createChatLog } from './log'
 import { createApply } from './apply'
 import { createOpener } from './open'
 import { createRollback } from './rollback'
+import { createRefreshVoiceover } from './refresh-voiceover'
 import type { ChatService, Deps } from './types'
 import { describeUserMessage, requestOf } from './prompt'
 import { displayName, emptyChoices } from '../library/choices'
@@ -85,6 +86,15 @@ export function createChatService({
       status(id, 'idle')
     }
   }
+  const refreshVoiceover = createRefreshVoiceover({
+    store,
+    versions,
+    audio,
+    builder: () => builder,
+    isBusy,
+    whileBusy: (id, work) => renderOnly(id, work),
+    failBlock: (id, blockId) => patch(id, blockId, { state: 'failed', label: '' }),
+  })
   const retryRender = async (id: string): Promise<void> => {
     if (running.has(id)) throw new Error('A turn is already running for this generation')
     await renderOnly(id, async () => builder.retry(id, await history(id)))
@@ -109,6 +119,7 @@ export function createChatService({
       if (last) await runTurn(id, last.prompt, last.request)
     },
     retryRender,
+    refreshVoiceover,
     rollback,
     isBusy,
     cancel: (id) => {

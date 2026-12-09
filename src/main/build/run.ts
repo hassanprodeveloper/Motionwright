@@ -50,6 +50,8 @@ export async function runRender(
   request?: string,
   /** What the design guards found before this draft; saved on the version and shown with the result. */
   checks?: Checks,
+  /** A voiceover refresh: save as the next version, never replace the latest draft. */
+  newVersion?: boolean,
 ): Promise<RunOutcome> {
   const { generations, versions, queue } = deps
   const blockId = randomUUID()
@@ -95,6 +97,7 @@ export async function runRender(
             request,
             checks,
             audioNames: await deps.audioNames?.(id),
+            newVersion,
           })
         : await versions.saveFinal({ generationId: id, rendered: outcome.outFile })
     await versions.cleanTemp(id, jobId)

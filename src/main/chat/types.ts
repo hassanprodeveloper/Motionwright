@@ -1,6 +1,7 @@
 import type { MessageBlock, UserMessage } from '@shared/blocks'
 import type { ChatEvent } from '@shared/chat'
 import type { Version } from '@shared/version'
+import type { RefreshOutcome } from '@shared/voiceover'
 import type { BrandWiring } from '../brand/port'
 import type { AudioTools } from '../audio/tools'
 import type { AudioChoices } from '../library/choices'
@@ -23,6 +24,8 @@ export type ChatService = {
   isBusy: (id: string) => boolean
   /** Re-runs the render that failed, was cancelled or was interrupted, without an agent turn. */
   retryRender: (id: string) => Promise<void>
+  /** Speaks a video's narration again and saves it as a new version (spec 021). Never throws. */
+  refreshVoiceover: (id: string) => Promise<RefreshOutcome>
   /** Makes an older version current and moves the newer ones to the trash. Refused while busy. */
   rollback: (id: string, to: string) => Promise<Version[]>
 }

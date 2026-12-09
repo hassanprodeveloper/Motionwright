@@ -39,6 +39,27 @@ describe('version store', () => {
     expect(await store.current(id)).toEqual(v)
   })
 
+  it('keeps the previous draft and makes the next number when a new version is asked for', async () => {
+    await store.saveDraft({
+      generationId: id,
+      rendered: await rendered('a.mp4', 'one'),
+      settings,
+      brief: '',
+    })
+    const v = await store.saveDraft({
+      generationId: id,
+      rendered: await rendered('b.mp4', 'two'),
+      settings,
+      brief: '',
+      request: 'Voiceover refresh',
+      newVersion: true,
+    })
+    expect(v).toMatchObject({ id: 'v2', number: 2, request: 'Voiceover refresh' })
+    const dir = join(root, id, 'versions')
+    expect((await readdir(dir)).sort()).toEqual(['v1', 'v2'])
+    expect(await readFile(join(dir, 'v1', 'draft.mp4'), 'utf8')).toBe('one')
+  })
+
   it('replaces the draft in place when it is rendered again', async () => {
     await store.saveDraft({
       generationId: id,

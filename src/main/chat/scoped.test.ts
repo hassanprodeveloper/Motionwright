@@ -16,6 +16,7 @@ const fake = (
 const generation = {
   ...fake('gen'),
   retryRender: () => Promise.resolve(),
+  refreshVoiceover: () => Promise.resolve({ state: 'skipped' as const, reason: 'x' }),
   rollback: () => Promise.resolve([]),
 } as ChatService
 const chat = scopedChat(generation, fake('brand'), (id) => Promise.resolve(id.startsWith('b')))

@@ -39,6 +39,8 @@ export type VersionStore = {
     checks?: Checks
     /** Display names of the chosen voice and music, kept with the version. */
     audioNames?: AudioNames
+    /** Make the next version even when the latest is a draft; nothing is overwritten. */
+    newVersion?: boolean
   }) => Promise<Version>
   saveFinal: (input: { generationId: string; rendered: string }) => Promise<Version>
   /** Saves an image, slider or PDF straight as the next final version (spec 009: stills have no draft). */

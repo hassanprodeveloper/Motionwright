@@ -12,6 +12,8 @@ export type SaveDraftInput = {
   request?: string
   checks?: Checks
   audioNames?: AudioNames
+  /** Always make the next version, even when the latest is a draft (a voiceover refresh never overwrites). */
+  newVersion?: boolean
 }
 
 export const oneLine = (text: string): string => text.replace(/\s+/g, ' ').trim().slice(0, 200)
@@ -34,7 +36,7 @@ type Deps = {
 export async function saveDraftVersion(deps: Deps, input: SaveDraftInput): Promise<Version> {
   const { rendered, settings, brief, request, checks, audioNames } = input
   const { latest } = deps
-  const existing = latest?.stage === 'draft' ? latest : undefined
+  const existing = latest?.stage === 'draft' && !input.newVersion ? latest : undefined
   const number = existing?.number ?? (latest ? latest.number + 1 : 1)
   const id = `v${number}`
   const target = deps.dir(id)
