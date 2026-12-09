@@ -63,6 +63,8 @@ export const agentTools = {
   search_web: z.object({ query: z.string().trim().min(QUERY_MIN).max(QUERY_MAX) }),
   fetch_page: z.object({ url: z.string().trim().min(1) }),
   ...brandSessionTools,
+  list_attachments: z.object({}),
+  use_attachment: z.object({ id: z.uuid(), name: z.string().trim().min(1).max(60).optional() }),
   note_design: z.object({ text: z.string().trim().min(1).max(NOTE_LINE_MAX) }),
   check_platform_metadata: z.object({
     title: z.string().optional(),

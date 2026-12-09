@@ -39,6 +39,7 @@ describe('MCP bridge', () => {
       'ask_brand_basics',
       'check_platform_metadata',
       'fetch_page',
+      'list_attachments',
       'make_music',
       'make_voiceover',
       'note_design',
@@ -52,6 +53,7 @@ describe('MCP bridge', () => {
       'show_form',
       'show_plan',
       'update_settings',
+      'use_attachment',
       'write_files',
     ])
   })

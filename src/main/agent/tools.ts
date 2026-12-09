@@ -1,4 +1,5 @@
 import { randomUUID } from 'node:crypto'
+import { join } from 'node:path'
 import { z } from 'zod'
 import { agentTools } from '@shared/agent-tools'
 import type { ToolName } from '@shared/agent-tools'
@@ -6,6 +7,8 @@ import type { MessageBlock } from '@shared/blocks'
 import type { GenerationStore } from '../generations/store'
 import { listStyles } from '../knowledge'
 import { createBasicsTools } from './tools-basics'
+import { createAttachmentTools } from './tools-attachments'
+import type { AttachmentService } from '../attachments/service'
 import type { BrandWiring } from '../brand/port'
 import { appendDesignNote } from '../brief/notes'
 import { describeChoices, emptyChoices, isValidMusic, isValidVoice } from '../library/choices'
@@ -28,6 +31,8 @@ type Deps = {
   platform?: Pick<ToolHost, 'call'>
   /** Marks a block changed (forms the agent replaces, spec 024). */
   patch?: (blockId: string, p: Record<string, unknown>) => Promise<void>
+  /** Attached images of this generation: list_attachments and use_attachment (spec 026). */
+  attachments?: Pick<AttachmentService, 'list' | 'get' | 'pathOf'>
   /** read_site_brand for this generation (spec 024). */
   siteBrand?: (url: string) => Promise<ToolResult>
 }
@@ -49,9 +54,20 @@ export function createToolHost({
   platform,
   patch,
   siteBrand,
+  attachments,
 }: Deps): ToolHost {
   const newId = (): string => randomUUID()
   const basics = createBasicsTools({ id, store, emit, patch, brand, siteBrand })
+  const images =
+    attachments &&
+    createAttachmentTools({
+      compositionDir: join(store.folder(id), 'composition'),
+      attachments: {
+        list: () => attachments.list(id),
+        get: (a) => attachments.get(id, a),
+        pathOf: (r) => attachments.pathOf(id, r),
+      },
+    })
   return {
     call: async (name, raw): Promise<ToolResult> => {
       if (!isToolName(name)) return fail(`Unknown tool: ${name}`)
@@ -135,6 +151,12 @@ export function createToolHost({
         case 'record_feedback':
           await store.appendFeedback(id, agentTools.record_feedback.parse(raw).text)
           return ok('Feedback recorded.')
+        case 'list_attachments':
+          return images ? images.list() : fail('Attached images are not available.')
+        case 'use_attachment':
+          return images
+            ? images.use(agentTools.use_attachment.parse(raw))
+            : fail('Attached images are not available.')
         case 'note_design':
           await appendDesignNote(store.folder(id), agentTools.note_design.parse(raw).text)
           return ok('Design note saved.')

@@ -103,6 +103,7 @@ export function createTurnRunner(d: TurnDeps) {
       const tools = createToolHost({
         patch: (blockId, p) => patch(id, blockId, p),
         siteBrand,
+        attachments: d.attachments,
         generationId: id,
         store,
         emit: (b) => add(id, b),
