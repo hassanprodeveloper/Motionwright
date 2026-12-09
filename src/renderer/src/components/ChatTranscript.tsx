@@ -70,7 +70,12 @@ export function ChatTranscript({
   }
   return (
     <>
-      <ChatLayout composer={composer} emptyState={hasRows ? undefined : placeholder(chat)}>
+      <ChatLayout
+        density="spacious"
+        style={{ height: '100%' }}
+        composer={composer}
+        emptyState={hasRows ? undefined : placeholder(chat)}
+      >
         {hasRows && (
           <ChatMessageList isStreaming={isWorking}>
             {rows.map((row) =>

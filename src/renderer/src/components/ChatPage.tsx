@@ -1,13 +1,10 @@
 import { useEffect, useState } from 'react'
-import { Badge } from '@astryxdesign/core/Badge'
-import { Button } from '@astryxdesign/core/Button'
+import { Layout, LayoutContent } from '@astryxdesign/core/Layout'
 import { canvasOf } from '@shared/canvas'
 import type { LibraryName } from '@shared/library'
-import { DESTINATIONS } from '@shared/generation'
 import type { Generation } from '@shared/generation'
 import { invoke } from '../lib/ipc'
 import { pickedMessage } from '../lib/library-view'
-import { kindLabel } from '../lib/start-view'
 import { useAttachments } from '../lib/use-attachments'
 import { useChat } from '../lib/use-chat'
 import { useFileDrop } from '../lib/use-file-drop'
@@ -15,16 +12,13 @@ import { useContextParts } from '../lib/use-context-parts'
 import { useGenerationResearch } from '../lib/use-research'
 import { useVersions } from '../lib/use-versions'
 import { versionRows, versionsKey } from '../lib/versions-view'
+import { ChatHeader } from './ChatHeader'
 import { ChatComposerBar } from './ChatComposerBar'
 import { ChatTranscript } from './ChatTranscript'
-import { CopyDesignButton } from './CopyDesignButton'
 import { LibrarySheet } from './LibrarySheet'
 import { MediaPickerSheet } from './MediaPickerSheet'
-import { helpNote } from '../lib/platform-view'
 import { useYoutubeHelp } from '../lib/use-platform'
-import { ResearchSwitch } from './ResearchSwitch'
 import { VersionDrawer } from './VersionDrawer'
-import { PageHeader } from './PageHeader'
 
 type Props = {
   id: string
@@ -55,57 +49,57 @@ export function ChatPage({ id, onBack, onNavigate }: Props) {
     void invoke('generations:get', { id }).then(setGeneration)
   }, [id])
 
-  const destination = DESTINATIONS.find((d) => d.id === generation?.destination)
   const canvas = (generation && canvasOf(generation.destination)) || { width: 1920, height: 1080 }
 
   return (
-    <div className="mw-chat" {...drop.handlers} data-drop-over={drop.isOver || undefined}>
-      <PageHeader
-        title={generation?.title ?? ''}
-        meta={
-          <>
-            {generation && <Badge label={kindLabel(generation.kind)} />}
-            {destination && <Badge label={destination.label} />}
-            {helpNote(generation?.destination, youtubeHelp.isOn) && (
-              <Badge label={helpNote(generation?.destination, youtubeHelp.isOn) ?? ''} />
-            )}
-          </>
+    <>
+      <Layout
+        height="fill"
+        header={
+          <ChatHeader
+            generation={generation}
+            generationId={id}
+            research={research}
+            isYoutubeHelpOn={youtubeHelp.isOn}
+            currentVersionId={currentId}
+            onOpenVersions={() => setDrawerOpen(true)}
+            onBack={onBack}
+          />
         }
-        actions={
-          <>
-            <ResearchSwitch
-              app={research.app}
-              generation={research.generation}
-              onChange={research.set}
-            />
-            <CopyDesignButton generationId={id} />
-            {currentId && (
-              <Button label={`${currentId} · Versions`} onClick={() => setDrawerOpen(true)} />
-            )}
-            <Button label="Back" variant="ghost" onClick={onBack} />
-          </>
+        content={
+          <LayoutContent role="main" padding={0} isScrollable={false}>
+            <div
+              {...drop.handlers}
+              style={{
+                height: '100%',
+                outline: drop.isOver ? '2px dashed var(--color-border-focus)' : undefined,
+                outlineOffset: 'calc(-1 * var(--spacing-2))',
+              }}
+            >
+              <ChatTranscript
+                id={id}
+                chat={chat}
+                currentVersionId={currentId}
+                onTurnOffResearch={() => void research.set(false)}
+                onNavigate={(target) =>
+                  target === 'brand-kit' ? onNavigate(target) : setSheet(target)
+                }
+                composer={
+                  <ChatComposerBar
+                    generationId={id}
+                    chat={chat}
+                    draft={draft}
+                    onDraftChange={setDraft}
+                    contextParts={contextParts}
+                    attach={attach}
+                    onOpenLibrary={() => setPickerOpen(true)}
+                  />
+                }
+              />
+            </div>
+          </LayoutContent>
         }
       />
-      <div className="mw-chat-body">
-        <ChatTranscript
-          id={id}
-          chat={chat}
-          currentVersionId={currentId}
-          onTurnOffResearch={() => void research.set(false)}
-          onNavigate={(target) => (target === 'brand-kit' ? onNavigate(target) : setSheet(target))}
-          composer={
-            <ChatComposerBar
-              generationId={id}
-              chat={chat}
-              draft={draft}
-              onDraftChange={setDraft}
-              contextParts={contextParts}
-              attach={attach}
-              onOpenLibrary={() => setPickerOpen(true)}
-            />
-          }
-        />
-      </div>
       <MediaPickerSheet
         isOpen={isPickerOpen}
         onClose={() => setPickerOpen(false)}
@@ -131,6 +125,6 @@ export function ChatPage({ id, onBack, onNavigate }: Props) {
           generation?.kind === 'video' ? () => invoke('voiceover:refresh', { id }) : undefined
         }
       />
-    </div>
+    </>
   )
 }

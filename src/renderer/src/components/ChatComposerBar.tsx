@@ -1,6 +1,5 @@
-import type { ClipboardEvent } from 'react'
 import { Button } from '@astryxdesign/core/Button'
-import { ChatComposer, ChatComposerDrawer } from '@astryxdesign/core/Chat'
+import { ChatComposer, ChatComposerDrawer, ChatComposerInput } from '@astryxdesign/core/Chat'
 import { Icon } from '@astryxdesign/core/Icon'
 import { Text } from '@astryxdesign/core/Text'
 import { looksLikeBrief } from '../lib/brief-view'
@@ -78,15 +77,8 @@ export function ChatComposerBar({
         )
         .catch((e: unknown) => attach.report(errorMessage(e)))
   }
-  // Pasted images become attachments; pasted text still lands in the box.
-  const onPaste = (e: ClipboardEvent) => {
-    const files = [...e.clipboardData.files]
-    if (files.length === 0) return
-    if (!e.clipboardData.getData('text/plain')) e.preventDefault()
-    void attach.addFiles(files, 'paste')
-  }
   return (
-    <div className="mw-composer" onPaste={onPaste}>
+    <div style={{ display: 'grid', gap: 'var(--spacing-2)' }}>
       <QueuedCards
         generationId={generationId}
         items={chat.queue}
@@ -100,6 +92,7 @@ export function ChatComposerBar({
         onChange={onDraftChange}
         onSubmit={send}
         isDisabled={view.isDisabled}
+        input={<ChatComposerInput onFiles={(files) => void attach.addFiles(files, 'paste')} />}
         placeholder={
           view.isStopShown ? 'Claude is working. Write the next message…' : 'Message Claude'
         }
