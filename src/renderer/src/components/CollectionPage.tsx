@@ -12,6 +12,7 @@ import type { CollectionsApi } from '../lib/use-collections'
 import { useGallery } from '../lib/use-gallery'
 import { useGenerations } from '../lib/use-generations'
 import { ColorStrip } from './BrandVisuals'
+import { CollectionDeleteHost } from './CollectionDeleteHost'
 import { CollectionDialog } from './CollectionDialog'
 import { GalleryCard } from './GalleryCard'
 import { GalleryDetailHost } from './GalleryDetailHost'
@@ -30,7 +31,7 @@ type Props = {
 export function CollectionPage({ id, api, kits, onBack, onOpenChat }: Props) {
   const gallery = useGallery()
   const { create } = useGenerations()
-  const [dialog, setDialog] = useState<'edit' | 'start' | null>(null)
+  const [dialog, setDialog] = useState<'edit' | 'start' | 'delete' | null>(null)
   const [openId, setOpenId] = useState<string | null>(null)
   const [movingId, setMovingId] = useState<string | null>(null)
   const collection = api.collections.find((c) => c.id === id)
@@ -73,6 +74,7 @@ export function CollectionPage({ id, api, kits, onBack, onOpenChat }: Props) {
           onClick={() => setDialog('start')}
         />
         <Button label="Edit" onClick={() => setDialog('edit')} />
+        <Button label="Delete" variant="destructive" onClick={() => setDialog('delete')} />
       </Stack>
       {gallery.isLoaded && items.length === 0 && (
         <Text type="supporting">Nothing here yet. Start the first item of this collection.</Text>
@@ -96,6 +98,16 @@ export function CollectionPage({ id, api, kits, onBack, onOpenChat }: Props) {
           kits={kits}
           onClose={() => setDialog(null)}
           onSave={async (input) => void (await api.update(id, input))}
+        />
+      )}
+      {dialog === 'delete' && (
+        <CollectionDeleteHost
+          id={id}
+          name={collection.name}
+          itemCount={items.length}
+          api={api}
+          onCancel={() => setDialog(null)}
+          onDeleted={onBack}
         />
       )}
       {moving && (

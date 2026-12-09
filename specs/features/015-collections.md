@@ -102,7 +102,7 @@ Drag to reorder and manual order, nested collections, a generation in several co
 - [x] UI: create and edit dialog (destination lock, brand select, brief preview)
 - [x] UI: collection page grid and "New in this collection"; start dialog "Add to a collection"
 - [x] UI: move dialog, Gallery badge and collection filter
-- [ ] UI: delete dialog with item choice and undo toast
+- [x] UI: delete dialog with item choice and undo toast
 - [ ] Manual run in the real app with the real CLI; mark spec done
 
 ## Open questions
