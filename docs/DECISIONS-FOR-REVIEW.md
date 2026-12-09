@@ -239,3 +239,11 @@ Each entry: what was decided, why, and how to change it. Owner reviews and may o
 - **Narration text is now saved** in `composition/audio/voiceover.json`; older videos recover it from captions or a transcript.
 - Ran it on this machine: 1 video re-voiced (v2), 3 skipped (no voiceover). I first ran it on the live folder, saw a 0.45 s late caption, restored that one generation from a backup copy and re-ran after fixing it, so only one v2 exists.
 - No new dependency; nothing downloaded.
+
+## Slice 23 (chat experience; needs owner confirmation)
+
+- **"Reverse scrolling so the newest shows first":** implemented as the usual chat behaviour, not a reversed list. Oldest at the top, newest at the bottom, view anchored to the newest, a jump-to-latest button when scrolled up. If you really wanted newest at the top, say so; it is a one-line change in the transcript but it would read oddly next to the composer at the bottom.
+- **No new dependency.** Astryx already ships `ChatLayout`, `ChatComposer`, `ChatMessage` and a scroll-to-bottom button, so stick-to-bottom libraries were not added (spec 023, Prior art).
+- **No timestamps** in the transcript: chat blocks store no time and I did not invent one. Adding a `createdAt` to blocks is a schema and persistence change for you to approve.
+- **No attach button**: the app has no attachment feature today.
+- **Cards** are our own typed blocks, not MCP-UI. Submitted forms, plans, choices and results collapse to a compact summary.
