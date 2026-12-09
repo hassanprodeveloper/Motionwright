@@ -44,6 +44,7 @@ Specs are the source of truth. Code follows the spec, never the reverse.
 | 021 | Natural voiceover             | done   |
 | 022 | Modal layout                  | done   |
 | 023 | Chat experience               | done   |
+| 025 | Chat live activity and queue  | done   |
 
 ## Skills mapped to the workflow (Matt Pocock, in `.claude/skills/`)
 

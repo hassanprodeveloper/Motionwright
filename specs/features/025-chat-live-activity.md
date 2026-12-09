@@ -1,7 +1,7 @@
 ---
 id: 025
 title: Chat live activity, queued messages, running pill, centered column (Orca-like)
-status: in-progress # draft | approved | in-progress | done
+status: done # draft | approved | in-progress | done
 ---
 
 ## Goal
@@ -34,8 +34,12 @@ While Claude works the user can see what it is doing and is never locked out. Be
 
 ## Acceptance criteria
 
-- [ ] Pure helpers tested: run and arrival stamps, turn grouping, activity line, elapsed format, queue, running items, context line, created-result line, attachment strip.
-- [ ] Verified in the running app over CDP with the `mw-chat-replay` fixture: live timeline, collapse to Worked row and expand, queued card flow, running pill, hover copy, centered column at wide and narrow widths.
+- [x] Pure helpers tested: run and arrival stamps, turn grouping, activity line, elapsed format, queue, running items, context line, created-result line, attachment strip.
+- [x] Verified in the running app over CDP with the `mw-chat-replay` fixture: live timeline, collapse to Worked row and expand, queued card flow, running pill, hover copy, centered column at wide and narrow widths.
+
+## Verification
+
+Verified in the running app over CDP (dark theme): replayed turn with thinking, a search tool, research row, a voiceover tool and render progress (live line "Rendering draft 80%" with ticking time, tool rows with Done and elapsed), collapse to "Worked for 10s" and expand, a message typed mid-turn becoming a queued card (Queued, Edit, Cancel, Send now) and being delivered when the turn ended (a real Claude turn ran, then Stop returned the composer to idle), the "N running" pill, hover Copy and clock time, the created-result row, centered column at 1280 and 640 wide. Not verified: Send now against a real interrupt, the paused queue after a failure in the app (unit-tested only), the light theme, real streamed thinking and tool events (the harness does not emit them on this base; the real turn only produced whole text blocks), the two-column form grid in the app, attachment components in the app (rendered in tests only). At 640 wide the composer is 12px further in than the messages.
 
 ## Out of scope
 
@@ -43,14 +47,14 @@ Attach/paste/library handling, message editing after send, reply/fork, model and
 
 ## Tasks
 
-- [ ] spec
-- [ ] times in state and stream events
-- [ ] turn grouping, activity line, worked row
-- [ ] queue and send port
-- [ ] running pill, context line, hover actions, created line
-- [ ] centered column, user bubble, form grid
-- [ ] attachments presentational components
-- [ ] verify in the app, mark done
+- [x] spec
+- [x] times in state and stream events
+- [x] turn grouping, activity line, worked row
+- [x] queue and send port
+- [x] running pill, context line, hover actions, created line
+- [x] centered column, user bubble, form grid
+- [x] attachments presentational components
+- [x] verify in the app, mark done
 
 ## Open questions
 
