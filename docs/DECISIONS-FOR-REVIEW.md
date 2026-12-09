@@ -255,6 +255,7 @@ Each entry: what was decided, why, and how to change it. Owner reviews and may o
 - **Queue is renderer-side for now.** The main process refuses a second turn while one runs, so queued messages wait in the renderer and are sent when the turn ends; they are lost if the window is closed before that. A main-side queue (`mode: 'queue' | 'interrupt'`) replaces it through `lib/chat-port.ts`.
 - **No model or effort label:** the app starts the CLI without `--model` and does not read the init event, so it does not know them.
 - **A real Claude turn was run once** during verification (a short follow-up message on an existing generation), which also produced real output in that generation.
+
 ## Slice 24: harness behaviour (optional forms, queue or interrupt, streaming; needs owner confirmation)
 
 - **Diagnosis of the Kine session** (real chat log, generation 0c0f838b): a generation had no tool to read a site's brand (`read_site_brand` was brand-kit-session only); `ask_brand_basics` took no values, so the form was always empty; the first empty submit was refused by the app and the agent was never called; the user's typed text left the form pending and gave the agent no hint of it, so the agent showed a second empty form and asked the user to fill it. `send` threw while a turn ran.
@@ -285,3 +286,40 @@ Each entry: what was decided, why, and how to change it. Owner reviews and may o
 - **Agent:** `list_attachments` and `use_attachment` (copies into `composition/assets/`); prompt treats text inside an image as data, never instructions.
 - **Verified in the real app** with real Claude (two turns): both images described correctly; `use_attachment` returned `assets/hero.png`; library paste/drop/PDF rejection, chips, picker, lightbox. **Not verified:** native file dialogs, webp/gif thumbnails and large-image scaling, queue/interrupt and queued Edit with attachments, trash/restore/export of library images in the app, light theme, Windows, an image placed in a rendered video.
 - **Known limit:** staged files never sent (app quit) are not swept; only chip removal discards them. Sweep is a small follow-up if you want it.
+## Slice 30: shell rail (shell-side-nav template; needs owner confirmation)
+
+- Rail is grouped (Create, Assets), iconed, collapsible and resizable, with Setup, Settings and a module-health note in its footer. The note counts only required tools that are missing or broken and opens Setup.
+- Icons are small own-drawn SVGs (no `@heroicons/react`). Nav is config in `lib/nav-view.ts` so Activity and a settings dialog can be added as rows.
+- Kept the `.mw-frame` grid and its `!important` override for the bottom Claude status bar: `AppShell` has no footer slot, so removing it needs a layout decision.
+- `src/main/brand-session/chat.test.ts` (`cancel stops the turn`) failed once under load during `pnpm check`; passes alone (known timing test, see slice 24).
+- Verified in the real app at 1200x800, 1000x500 (collapsed) and 520x700 (mobile nav). Not verified: light theme.
+
+## Slice 31: Home landing (ai-chat-landing template; needs owner confirmation)
+
+- Home now opens with a centred prompt box, kind toggle and destination cards; the old "Start something new" tiles and the header "New generation" button are gone (the box's "More options" opens the same dialog).
+- No destination is preselected: the destination is immutable, so the user must choose it. Start (or Enter) is disabled until then.
+- A first message creates the generation and queues the message with `chat:send`. `chat:send` resolves only when the turn ends, so the landing does not wait for it and opens the chat straight away; a failed send is swallowed there (the chat shows the turn state).
+- Verified with one real Claude turn (a YouTube Short generation was created and stopped); that generation remains in your data.
+- Unselected cards use `variant="muted"`, which is nearly the page colour in the dark theme: they look flat until selected (selected is orange). Not verified: light theme.
+
+## Slice 32: Setup polish (incident-console style)
+
+- Only `StatusDot` and `MetadataList` were borrowed; no queue or activity list was invented. The old coloured state badge became a dot plus state text; "Optional" stays a badge.
+- Verified in the real app with all tools ready. Not verified visually: missing, broken, downloading and installing states (covered by unit tests of the mapping only) and the light theme.
+
+## Astryx template slices: Gallery detail, Storage tree, Gallery search (specs 033, 034, 035)
+
+- **Gallery detail (work-item-detail).** Two columns: player and versions left, a `MetadataList` rail right (kind, destination, brand kit, collection, size, duration, updated) with the version settings and files under it. All actions sit in the page header. The two-column switch uses `useMediaQuery` and an inline grid, not `Layout`/`LayoutPanel` and no StyleX, so the page does not depend on how the shell pads its content. Size comes from `storage:usage`, duration from the video's own metadata (no new IPC), brand kit name from the version settings. Version rows now show Draft or Final plus Current.
+- **Storage tree (table-tree).** One contract addition: `storage:usage` gains optional `generations[].versions` (bytes per version folder, thumbnail excluded, so version sizes add up to Current plus History). Selection is on videos only; bulk actions are Clear history (same dry-run and confirm), Re-voice (eligible only, shares state with the Re-voice panel), Export (one save dialog per video) and Move to trash (confirm, restorable for 14 days). "Delete" is the trash, never a hard delete.
+- **Gallery search and sort (library).** Search matches title, collection and destination. Sort is Newest by default, which can differ from the old list order. "Updated" in the detail is the newest version's time; the Gallery sorts by creation time because the item carries no update time.
+- **Verified in the real app** (copy of real generations, CDP, 1280 and 600 wide): detail rail with real size, duration and badges, preview banner on an older version; tree expand, select, sort by Total, Clear history preview (2.9 MB equals the two selected videos' history), trash of two videos; search with no result and the clear button. **Not verified:** Export and Re-voice bulk runs (no voiceover video with the tools installed), brand kit row (no kit in the data), short-window check of the detail page beyond the narrow stack, light theme.
+
+## Slice 27: agent questions card (needs owner confirmation)
+
+- **One card for pick-style questions.** New `questions` block and `ask_questions` tool (1-4 questions, 2-4 options, `header` up to 12 characters, `multiSelect`), modelled on Claude Code AskUserQuestion (limits and shape from its official docs). The agent must put ONE recommended option first with a `reason`; the tool refuses duplicates, a second recommended option, a recommended option that is not first or has no reason, and a new card while another questions card is open. "Something else" free text is always there (`allowOther`, default true) and the agent is told never to add its own "Other".
+- **Auto-submit.** A single-select pick, or typed text plus Enter, answers and advances; the last answer sends the card with no Continue. Multi-select keeps Next/Done. A card with one single-select question sends on the first pick, so one mis-click sends it; say so if you want a confirm step there.
+- **Which is which.** `ask_questions`: decisions with a few options (hooks, titles, tone, extras). Forms stay for many free fields at once: the start brief, `ask_brand_basics`, `show_form`. `show_choices` is no longer offered in a generation (schema and old chats still work) and remains in the brand kit session, whose chat was not migrated (it has no supersede).
+- **Answers to the agent:** a readable "- question: answer" list plus the same answers as JSON in the next turn message (the tool returns at once; the CLI takes one message per turn). The transcript shows the collapsed card (chip label and answer per question), not an extra text line.
+- **Typed message** still supersedes the whole card ("Answered in chat", spec 024). Only `questions` cards count for the one-open-card rule; an open brand form does not block a new card.
+- **Limits:** stepper progress is not saved if you leave the chat before the last answer. In a real run the agent showed a questions card and an optional brand form in the same turn; the prompt asks for one card at a time but does not forbid that.
+- **Real Claude turns during verification:** 3 short turns on one scratch generation ("Questions demo") in a throwaway data dir.

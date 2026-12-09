@@ -7,6 +7,7 @@ import { ResearchBlock } from './research'
 import { Swatch } from './style'
 import { ATTACH_LIMITS, AttachmentRef } from './attachments'
 import { ThinkingBlock, ToolCallBlock, TurnBlock } from './blocks-stream'
+import { Answer, Question } from './questions'
 
 const id = z.string().min(1)
 
@@ -103,6 +104,19 @@ export const MessageBlock = z.discriminatedUnion('type', [
     superseded: z.boolean().optional(),
   }),
   z.object({
+    type: z.literal('questions'),
+    at: Stamp,
+    id,
+    title: z.string().optional(),
+    questions: z.array(Question).min(1).max(4),
+    /** Set once the user answered every question (spec 027). */
+    answers: z.array(Answer).optional(),
+    /** Why the app refused the answers; absent when there is no problem. */
+    error: z.string().optional(),
+    /** True when the user answered in the message box instead (spec 024). */
+    superseded: z.boolean().optional(),
+  }),
+  z.object({
     type: z.literal('navigation'),
     at: Stamp,
     id,
@@ -169,6 +183,7 @@ export const UserMessage = z.discriminatedUnion('kind', [
     }),
   z.object({ kind: z.literal('form'), formId: id, values: FormValues }),
   z.object({ kind: z.literal('choice'), choicesId: id, selected: z.array(z.string()) }),
+  z.object({ kind: z.literal('questions'), questionsId: id, answers: z.array(Answer).min(1) }),
   z.object({
     kind: z.literal('plan-decision'),
     planId: id,

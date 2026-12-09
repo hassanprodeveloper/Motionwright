@@ -1,6 +1,5 @@
 import type { ReactNode } from 'react'
 import { AppShell } from '@astryxdesign/core/AppShell'
-import { SideNav, SideNavItem } from '@astryxdesign/core/SideNav'
 import { Stack } from '@astryxdesign/core/Stack'
 import type { ClaudeStatus, ClaudeUsage } from '@shared/claude'
 import { ChatPage } from './ChatPage'
@@ -11,23 +10,15 @@ import { SettingsPage } from './SettingsPage'
 import { SetupPage } from './SetupPage'
 import { StoragePage } from './StoragePage'
 import { BrandPage } from './BrandPage'
-import { BrandMark } from './BrandMark'
+import { AppSideNav } from './AppSideNav'
+import { allNavItems } from '../lib/nav-view'
+import type { Page } from '../lib/nav-view'
+import { useModules } from '../lib/use-modules'
 import { CollectionsPage } from './CollectionsPage'
 import { StatusBar } from './StatusBar'
 import { PageHeader } from './PageHeader'
 
-export type Page =
-  'home' | 'gallery' | 'collections' | 'library' | 'brand' | 'storage' | 'settings' | 'setup'
-const pages: { id: Page; label: string }[] = [
-  { id: 'home', label: 'Home' },
-  { id: 'gallery', label: 'Gallery' },
-  { id: 'collections', label: 'Collections' },
-  { id: 'library', label: 'Library' },
-  { id: 'brand', label: 'Brand kits' },
-  { id: 'storage', label: 'Storage' },
-  { id: 'setup', label: 'Setup' },
-  { id: 'settings', label: 'Settings' },
-]
+export type { Page }
 
 type Props = {
   page: Page
@@ -42,7 +33,7 @@ type Props = {
 }
 
 function Placeholder({ page }: { page: Page }) {
-  const label = pages.find((p) => p.id === page)?.label ?? ''
+  const label = allNavItems().find((p) => p.id === page)?.label ?? ''
   return (
     <Stack gap={2}>
       <PageHeader title={label} subtitle="Coming soon." />
@@ -61,24 +52,20 @@ export function Shell({
   onRefreshClaude,
   onOpenStatus,
 }: Props): ReactNode {
+  const { modules } = useModules()
   return (
     <div className="mw-frame">
       <AppShell
         contentPadding={6}
         sideNav={
-          <SideNav header={<BrandMark />}>
-            {pages.map((p) => (
-              <SideNavItem
-                key={p.id}
-                label={p.label}
-                isSelected={page === p.id}
-                onClick={() => {
-                  onOpen(null)
-                  onNavigate(p.id)
-                }}
-              />
-            ))}
-          </SideNav>
+          <AppSideNav
+            page={page}
+            modules={modules}
+            onGo={(next) => {
+              onOpen(null)
+              onNavigate(next)
+            }}
+          />
         }
       >
         {openId ? (
