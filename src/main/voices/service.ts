@@ -14,6 +14,8 @@ const exists = (path: string): Promise<boolean> =>
 
 export type VoicesService = {
   importPack: (path: string) => Promise<{ imported: number }>
+  /** Asks the user for a pack file (native dialog in main) and installs it; null when cancelled. */
+  pickAndImportPack: () => Promise<{ imported: number } | null>
   list: () => Promise<{ packInstalled: boolean; samples: VoiceSample[] }>
   sampleUrl: (id: string) => Promise<{ url: string } | { missing: true }>
 }
@@ -23,8 +25,24 @@ export function createVoicesService(deps: {
   toolsDir: string
   state: StateStore
   modules: Pick<ModuleService, 'recheckAll'>
+  /** The native open dialog; undefined when cancelled. Absent in tests that never pick. */
+  pickFile?: () => Promise<string | undefined>
 }): VoicesService {
+  const importPack: VoicesService['importPack'] = async (path) => {
+    const result = await importVoicePack({
+      zipPath: path,
+      toolsDir: deps.toolsDir,
+      state: deps.state,
+    })
+    await deps.modules.recheckAll()
+    return result
+  }
   return {
+    importPack,
+    pickAndImportPack: async () => {
+      const path = await deps.pickFile?.()
+      return path ? importPack(path) : null
+    },
     list: async () => ({
       packInstalled: await exists(join(voicePackDir(deps.toolsDir), VOICE_PACK_BIN)),
       samples: [...VOICE_SAMPLES],
@@ -35,15 +53,6 @@ export function createVoicesService(deps: {
       return file && (await exists(file))
         ? { url: `app-media://voice-sample/${id}` }
         : { missing: true }
-    },
-    importPack: async (path) => {
-      const result = await importVoicePack({
-        zipPath: path,
-        toolsDir: deps.toolsDir,
-        state: deps.state,
-      })
-      await deps.modules.recheckAll()
-      return result
     },
   }
 }

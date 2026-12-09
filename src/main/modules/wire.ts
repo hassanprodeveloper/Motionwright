@@ -9,6 +9,7 @@ import { detectMachine } from '../machine/detect'
 import { resolveBundledPath } from './bundled-path'
 import { loadManifests } from './registry'
 import { createModuleService } from './service'
+import { pickPackFile } from '../voices/pick'
 import { createVoicesService } from '../voices/service'
 import { createStateStore } from './state'
 
@@ -49,6 +50,6 @@ export function createRealModules(inUse?: () => Promise<boolean>) {
     onChange: (view) => sendEvent('modules:changed', view),
     inUse,
   })
-  const voices = createVoicesService({ toolsDir, state, modules })
+  const voices = createVoicesService({ toolsDir, state, modules, pickFile: pickPackFile })
   return { modules, machine, voices }
 }

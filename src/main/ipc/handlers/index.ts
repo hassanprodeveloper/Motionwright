@@ -125,5 +125,5 @@ export const createHandlers = ({
   ...collectionHandlers(collections),
   ...diagnosticsHandlers(diagnostics),
   ...voiceoverHandlers(voiceover),
-  ...voicesHandlers(voices),
+  ...voicesHandlers(voices, store),
 })
