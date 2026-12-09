@@ -1,6 +1,7 @@
 import { existsSync } from 'node:fs'
 import { join } from 'node:path'
 import { app } from 'electron'
+import { resolveBundledPath } from '../modules/bundled-path'
 import { loadManifests } from '../modules/registry'
 import { createStateStore } from '../modules/state'
 import { createHyperframesRenderer } from './hyperframes'
@@ -17,7 +18,15 @@ export function createRealRenderer(): Renderer {
   return createHyperframesRenderer({
     target: () => ({
       file: process.execPath,
-      args: [join(app.getAppPath(), 'node_modules', 'hyperframes', 'bin', 'hyperframes.mjs')],
+      args: [
+        resolveBundledPath(
+          app.getAppPath(),
+          'node_modules',
+          'hyperframes',
+          'bin',
+          'hyperframes.mjs',
+        ),
+      ],
     }),
     tools: async () => {
       const installed = (await state.load()).installed

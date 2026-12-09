@@ -1,5 +1,5 @@
-import { join } from 'node:path'
 import { app } from 'electron'
+import { resolveBundledPath } from '../modules/bundled-path'
 import { createCraftGuard } from './craft'
 import { createHyperframesLintGuard } from './hyperframes-lint'
 import type { DesignGuard } from './port'
@@ -10,7 +10,15 @@ export function createRealGuards(): DesignGuard[] {
     createHyperframesLintGuard({
       target: () => ({
         file: process.execPath,
-        args: [join(app.getAppPath(), 'node_modules', 'hyperframes', 'bin', 'hyperframes.mjs')],
+        args: [
+          resolveBundledPath(
+            app.getAppPath(),
+            'node_modules',
+            'hyperframes',
+            'bin',
+            'hyperframes.mjs',
+          ),
+        ],
       }),
     }),
     createCraftGuard(),
