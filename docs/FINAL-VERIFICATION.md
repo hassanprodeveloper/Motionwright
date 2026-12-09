@@ -45,3 +45,10 @@ While launching the app I first overrode `HOME` to isolate data. That made pnpm 
 ## Verdict
 
 No blockers to release for functionality. Fix before shipping: the CSP font-src defect, the HANDOFF.md personal path, and ideally the five over-length files and the missing electron-builder row.
+
+## Resolved
+
+- CSP: `font-src 'self' app-media:`; a fresh-profile dev launch (CDP 9351) shows 0 console errors. Guarded by `src/main/csp.test.ts`.
+- `docs/THIRD-PARTY.md`: electron-builder row added (tables regenerated with `node scripts/notices.mjs`).
+- `docs/HANDOFF.md`: personal absolute path removed. Remaining `/Users/` hits are test fixtures and a spec description.
+- Over-length files split with behaviour unchanged: `versions/store.ts` (save-draft, rollback), `generations/store.ts` (chat-entries, notes), `modules/service.ts` (types), `chat/service.ts` (open), `shared/ipc/contract.ts` (contract-core). All are now under 150 lines.
