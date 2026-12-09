@@ -19,7 +19,7 @@ async function setup() {
     importer: { run: async () => entry },
     settingsInUse: async () => used,
   })
-  return { service, entry, track }
+  return { service, entry, track, store }
 }
 
 beforeEach(async () => {
@@ -45,6 +45,18 @@ describe('library service', () => {
     expect(await service.usage('voices', entry.id)).toEqual({ count: 1 })
     expect(await service.usage('music', track.id)).toEqual({ count: 1 })
     expect(await service.usage('music', entry.id)).toEqual({ count: 0 })
+  })
+
+  it('keeps own voices out of the recordings list but counts their use and previews them', async () => {
+    const { service, store } = await setup()
+    const source = join(dir, 'a.mp3')
+    const own = await store.add('voices', { source, name: 'Me', seconds: 9, kind: 'voice' })
+    expect((await service.list('voices')).entries.map((e) => e.name)).toEqual(['Ana'])
+    used = [{ voice: `own:${own.id}`, music: null }]
+    expect(await service.usage('voices', own.id)).toEqual({ count: 1 })
+    expect(await service.previewUrl('voices', own.id)).toBe(
+      `app-media://library/voices/${own.id}/a.mp3`,
+    )
   })
 
   it('previews through app-media and returns null for a missing entry', async () => {

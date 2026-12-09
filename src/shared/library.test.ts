@@ -4,6 +4,7 @@ import {
   LibraryEntry,
   MusicSetting,
   VoiceSetting,
+  isOwnVoice,
   musicIdOf,
   voiceIdOf,
 } from './library'
@@ -25,6 +26,14 @@ describe('LibraryEntry', () => {
     expect(LibraryEntry.safeParse(ok).success).toBe(true)
     expect(LibraryEntry.safeParse({ ...ok, seconds: 0 }).success).toBe(false)
   })
+  it('reads an old entry as a recording and tells own voices apart', () => {
+    const ok = { id, name: 'a', file: 'a.wav', seconds: 3, createdAt: 'x', source: 'upload' }
+    const old = LibraryEntry.parse(ok)
+    expect(isOwnVoice(old)).toBe(false)
+    const own = LibraryEntry.parse({ ...ok, kind: 'voice', rightsConfirmedAt: 'now' })
+    expect(isOwnVoice(own)).toBe(true)
+    expect(LibraryEntry.safeParse({ ...ok, kind: 'other' }).success).toBe(false)
+  })
 })
 
 describe('setting ids', () => {
@@ -41,6 +50,11 @@ describe('setting ids', () => {
     expect(VoiceSetting.safeParse('sample:not-a-voice').success).toBe(false)
     expect(VoiceSetting.safeParse('sample:').success).toBe(false)
     expect(voiceIdOf('sample:arlo')).toEqual({ kind: 'sample', id: 'arlo' })
+  })
+  it('accepts an own voice as own:<uuid>', () => {
+    expect(VoiceSetting.safeParse(`own:${id}`).success).toBe(true)
+    expect(VoiceSetting.safeParse('own:nope').success).toBe(false)
+    expect(voiceIdOf(`own:${id}`)).toEqual({ kind: 'own', id })
   })
   it('accepts generated, a track or null for music', () => {
     expect(MusicSetting.safeParse('generated').success).toBe(true)

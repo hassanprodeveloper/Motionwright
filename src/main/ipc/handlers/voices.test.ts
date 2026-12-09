@@ -6,9 +6,18 @@ import { VOICE_SAMPLES } from '@shared/voice-samples'
 import { voicePackDir } from '../../voices/pack'
 import { createStateStore } from '../../modules/state'
 import { createSettingsStore } from '../../settings/store'
+import type { OwnVoices } from '../../voices/own'
 import { createVoicesService } from '../../voices/service'
 import { makeZip } from '../../voices/zip-fixture'
 import { voicesHandlers } from './voices'
+
+const noOwn: OwnVoices = {
+  pick: async () => undefined,
+  list: async () => [],
+  add: async () => Promise.reject(new Error('unused')),
+  rename: async () => Promise.reject(new Error('unused')),
+  remove: async () => undefined,
+}
 
 describe('voices:importPack', () => {
   it('imports, re-checks the modules and returns the count', async () => {
@@ -20,6 +29,7 @@ describe('voices:importPack', () => {
     const handlers = voicesHandlers(
       createVoicesService({ toolsDir, state: createStateStore(toolsDir), modules: { recheckAll } }),
       createSettingsStore(dir),
+      noOwn,
     )
     expect(await handlers['voices:importPack']({ path: zip })).toEqual({ imported: 1 })
     expect(recheckAll).toHaveBeenCalledOnce()
@@ -36,6 +46,7 @@ describe('voices:list and voices:sampleUrl', () => {
         modules: { recheckAll: async () => [] },
       }),
       createSettingsStore(toolsDir),
+      noOwn,
     )
     return { toolsDir, handlers }
   }
@@ -81,6 +92,7 @@ describe('voices:pickPack', () => {
         pickFile,
       }),
       createSettingsStore(dir),
+      noOwn,
     )
     return { dir, handlers, recheckAll }
   }
@@ -120,6 +132,7 @@ describe('settings:setVoicePackSkipped', () => {
         modules: { recheckAll: async () => [] },
       }),
       settings,
+      noOwn,
     )
     expect((await handlers['settings:setVoicePackSkipped']({ skipped: true })).voicePack).toEqual({
       skipped: true,
@@ -128,5 +141,34 @@ describe('settings:setVoicePackSkipped', () => {
     expect(
       (await handlers['settings:setVoicePackSkipped']({ skipped: false })).voicePack.skipped,
     ).toBe(false)
+  })
+})
+
+describe('own voices over IPC', () => {
+  it('lists the uploads and passes add, rename, delete and pick to the own-voices service', async () => {
+    const dir = await mkdtemp(join(tmpdir(), 'mw-vo-'))
+    const up = { id: crypto.randomUUID(), name: 'Me', seconds: 9, createdAt: 'now' }
+    const own: OwnVoices = {
+      pick: async () => '/clip.wav',
+      list: async () => [up],
+      add: vi.fn(async () => up),
+      rename: vi.fn(async (_id: string, name: string) => ({ ...up, name })),
+      remove: vi.fn(async () => undefined),
+    }
+    const handlers = voicesHandlers(
+      createVoicesService({
+        toolsDir: dir,
+        state: createStateStore(dir),
+        modules: { recheckAll: async () => [] },
+      }),
+      createSettingsStore(dir),
+      own,
+    )
+    expect((await handlers['voices:list']()).uploads).toEqual([up])
+    expect(await handlers['voices:pickOwn']()).toBe('/clip.wav')
+    expect(await handlers['voices:addOwn']({ path: '/clip.wav', rightsConfirmed: true })).toEqual(up)
+    expect((await handlers['voices:renameOwn']({ id: up.id, name: 'Bo' })).name).toBe('Bo')
+    await handlers['voices:deleteOwn']({ id: up.id })
+    expect(own.remove).toHaveBeenCalledWith(up.id)
   })
 })

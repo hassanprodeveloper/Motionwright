@@ -1,9 +1,15 @@
 import { z } from 'zod'
+import { EntryName } from '../library'
 import { Settings } from '../settings'
 import { VoiceSample } from '../voice-samples'
 
-/** A voice the user added (slice C fills this in; the list is always empty until then). */
-export const VoiceUpload = z.object({ id: z.string().min(1), name: z.string().min(1) })
+/** A voice the user added to speak new scripts (`own:<id>` in a voice setting). */
+export const VoiceUpload = z.object({
+  id: z.string().min(1),
+  name: z.string().min(1),
+  seconds: z.number().positive(),
+  createdAt: z.string(),
+})
 export type VoiceUpload = z.infer<typeof VoiceUpload>
 
 /** Voice sample channels (spec 038), spread into the main contract. */
@@ -37,4 +43,21 @@ export const voicesContract = {
     input: z.object({ id: z.string().min(1) }),
     output: z.union([z.object({ url: z.string() }), z.object({ missing: z.literal(true) })]),
   },
+  /** Opens the file dialog in main for the user's own voice clip (wav, mp3 or m4a); null when cancelled. */
+  'voices:pickOwn': { input: z.void(), output: z.string().nullable() },
+  /** Adds the user's own voice: 5 to 30 s of clear speech; rejects unless the rights are confirmed. */
+  'voices:addOwn': {
+    input: z.object({
+      path: z.string().min(1),
+      name: EntryName.optional(),
+      rightsConfirmed: z.boolean(),
+    }),
+    output: VoiceUpload,
+  },
+  'voices:renameOwn': {
+    input: z.object({ id: z.uuid(), name: EntryName }),
+    output: VoiceUpload,
+  },
+  /** Moves the voice to the trash. */
+  'voices:deleteOwn': { input: z.object({ id: z.uuid() }), output: z.void() },
 } as const

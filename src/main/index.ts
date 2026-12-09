@@ -19,7 +19,7 @@ import { registerMediaProtocol, registerMediaScheme } from './media/protocol'
 import { createRealSpeech } from './audio/speech-wire'
 import { createRealSample } from './audio/sample-wire'
 import { createRealAudio } from './audio/wire'
-import { createRealLibrary, createRealLibraryStore } from './library/wire'
+import { createRealLibrary, createRealLibraryStore, createRealOwnVoices } from './library/wire'
 import { createRealModules } from './modules/wire'
 import { createRealRenderer } from './render/wire'
 import { bundledBrain } from './platform'
@@ -142,6 +142,7 @@ void app.whenReady().then(async () => {
       collections: collections.service,
       collectionStart: collections.start,
       voices,
+      ownVoices: createRealOwnVoices(libraryStore),
       voiceover: createVoiceoverService({
         generations,
         versions,

@@ -4,7 +4,11 @@ import { stat } from 'node:fs/promises'
 import { join } from 'node:path'
 import { app, BrowserWindow, dialog } from 'electron'
 import type { GenerationStore } from '../generations/store'
+import { installedFfmpeg, runTool } from '../audio/sample-wire'
 import { createStateStore } from '../modules/state'
+import { createOwnVoices } from '../voices/own'
+import type { OwnVoices } from '../voices/own'
+import { pickOwnVoiceFile } from '../voices/pick'
 import { createImporter, IMPORT_EXTENSIONS } from './import'
 import { parseProbe, probeArgs } from './probe'
 import type { Probe } from './probe'
@@ -32,14 +36,10 @@ export function createRealLibraryStore(): LibraryStore {
   return createLibraryStore({ root: join(data, 'libraries'), trashRoot: join(data, 'trash') })
 }
 
-/** Real-process wiring of the library service with the ffprobe the setup page installed. */
-export function createRealLibrary(deps: {
-  store: LibraryStore
-  generations: GenerationStore
-}): LibraryService {
-  const { store } = deps
+/** ffprobe from the Setup page's install; fails plainly when it is missing. */
+export function createRealProbe(): Probe {
   const state = createStateStore(join(app.getPath('userData'), 'tools'))
-  const probe: Probe = async (file) => {
+  return async (file) => {
     const entry = (await state.load()).installed.ffprobe
     if (!entry || !existsSync(entry.binPath))
       throw new Error('Set up the render tools first: ffprobe is missing.')
@@ -49,6 +49,27 @@ export function createRealLibrary(deps: {
       ),
     )
   }
+}
+
+/** The user's own voices over the library store, ffprobe and the ffmpeg the Setup page installed. */
+export function createRealOwnVoices(store: LibraryStore): OwnVoices {
+  const toolsDir = join(app.getPath('userData'), 'tools')
+  return createOwnVoices({
+    store,
+    probe: createRealProbe(),
+    ffmpeg: () => installedFfmpeg(toolsDir),
+    run: runTool,
+    pickFile: pickOwnVoiceFile,
+  })
+}
+
+/** Real-process wiring of the library service with the ffprobe the setup page installed. */
+export function createRealLibrary(deps: {
+  store: LibraryStore
+  generations: GenerationStore
+}): LibraryService {
+  const { store } = deps
+  const probe = createRealProbe()
   const importer = createImporter({
     store,
     pickFile,
