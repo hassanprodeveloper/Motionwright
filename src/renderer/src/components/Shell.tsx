@@ -93,7 +93,7 @@ export function Shell({
         ) : page === 'gallery' ? (
           <GalleryPage onOpenChat={onOpen} />
         ) : page === 'collections' ? (
-          <CollectionsPage />
+          <CollectionsPage onOpenChat={onOpen} />
         ) : page === 'library' ? (
           <LibraryPage />
         ) : page === 'brand' ? (

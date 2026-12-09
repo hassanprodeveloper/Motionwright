@@ -49,6 +49,7 @@ export function GalleryCard({ item, onOpen }: { item: GalleryItem; onOpen: () =>
           <Stack direction="horizontal" gap={2}>
             {item.currentVersionId && <Badge label={versionBadge(item)} />}
             {tag && <Badge label={tag} variant="warning" />}
+            {item.collectionName && <Badge label={item.collectionName} />}
           </Stack>
           <Button label="Open" onClick={onOpen} />
         </Stack>

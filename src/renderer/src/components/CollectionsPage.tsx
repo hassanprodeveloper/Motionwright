@@ -8,12 +8,24 @@ import { useBrand } from '../lib/use-brand'
 import { useCollections } from '../lib/use-collections'
 import { CollectionCard } from './CollectionCard'
 import { CollectionDialog } from './CollectionDialog'
+import { CollectionPage } from './CollectionPage'
 
 /** Collections: playlists, Shorts series and sets of Reels, each with its own brand kit and look. */
-export function CollectionsPage() {
+export function CollectionsPage({ onOpenChat }: { onOpenChat: (id: string) => void }) {
   const api = useCollections()
   const brand = useBrand()
   const [isCreating, setCreating] = useState(false)
+  const [openId, setOpenId] = useState<string | null>(null)
+  if (openId)
+    return (
+      <CollectionPage
+        id={openId}
+        api={api}
+        kits={brand.kits}
+        onBack={() => setOpenId(null)}
+        onOpenChat={onOpenChat}
+      />
+    )
   return (
     <Stack gap={4}>
       <Stack direction="horizontal" gap={3}>
@@ -35,7 +47,7 @@ export function CollectionsPage() {
             key={c.id}
             collection={c}
             colors={brand.kits.find((k) => k.id === c.brandKitId)?.colors}
-            onOpen={() => undefined}
+            onOpen={() => setOpenId(c.id)}
           />
         ))}
       </Grid>

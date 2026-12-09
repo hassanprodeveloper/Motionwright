@@ -5,22 +5,22 @@ import { Heading } from '@astryxdesign/core/Heading'
 import { Stack } from '@astryxdesign/core/Stack'
 import { Text } from '@astryxdesign/core/Text'
 import { ToggleButton } from '@astryxdesign/core/ToggleButton'
-import { useToast } from '@astryxdesign/core/Toast'
 import type { Kind } from '@shared/generation'
 import { DESTINATIONS } from '@shared/generation'
 import { filterByKind, kindsWithItems } from '../lib/gallery-view'
 import { kindLabel } from '../lib/start-view'
+import { useCollections } from '../lib/use-collections'
 import { useGallery } from '../lib/use-gallery'
 import { useGenerations } from '../lib/use-generations'
 import { GalleryCard } from './GalleryCard'
-import { GalleryDetail } from './GalleryDetail'
+import { GalleryDetailHost } from './GalleryDetailHost'
 import { StartDialog } from './StartDialog'
 
 /** Everything the user made: one card per generation, with its current version. */
 export function GalleryPage({ onOpenChat }: { onOpenChat: (id: string) => void }) {
   const gallery = useGallery()
-  const toast = useToast()
   const { create } = useGenerations()
+  const collections = useCollections()
   const [kind, setKind] = useState<Kind | 'all'>('all')
   const [isStarting, setStarting] = useState(false)
   const [openId, setOpenId] = useState<string | null>(null)
@@ -30,25 +30,11 @@ export function GalleryPage({ onOpenChat }: { onOpenChat: (id: string) => void }
 
   if (opened)
     return (
-      <GalleryDetail
+      <GalleryDetailHost
+        gallery={gallery}
         item={opened}
         onBack={() => setOpenId(null)}
-        onContinue={() => onOpenChat(opened.id)}
-        onChanged={() => void gallery.reload()}
-        onRename={(title) => gallery.rename(opened.id, title)}
-        onExport={(versionId) => gallery.exportVideo(opened.id, versionId)}
-        onDelete={async () => {
-          const trashId = await gallery.remove(opened.id)
-          setOpenId(null)
-          toast({
-            body: `Deleted "${opened.title}".`,
-            isAutoHide: true,
-            autoHideDuration: 10_000,
-            endContent: (
-              <Button label="Undo" size="sm" onClick={() => void gallery.restore(trashId)} />
-            ),
-          })
-        }}
+        onOpenChat={onOpenChat}
       />
     )
 
@@ -91,12 +77,14 @@ export function GalleryPage({ onOpenChat }: { onOpenChat: (id: string) => void }
       <StartDialog
         isOpen={isStarting}
         onClose={() => setStarting(false)}
-        onCreate={(destination, designBrief) =>
+        collections={collections.collections}
+        onCreate={(destination, designBrief, collectionId) =>
           create(
             DESTINATIONS.find((d) => d.id === destination)!.kind,
             destination,
             undefined,
             designBrief,
+            collectionId,
           )
         }
         onCreated={(g) => onOpenChat(g.id)}

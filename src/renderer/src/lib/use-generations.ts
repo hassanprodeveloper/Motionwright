@@ -8,8 +8,20 @@ export function useGenerations() {
     void invoke('generations:list').then(setGenerations)
   }, [])
   const create = useCallback(
-    async (kind: Kind, destination: DestinationId, title?: string, designBrief?: string) => {
-      const g = await invoke('generations:create', { kind, destination, title, designBrief })
+    async (
+      kind: Kind,
+      destination: DestinationId,
+      title?: string,
+      designBrief?: string,
+      collectionId?: string,
+    ) => {
+      const g = await invoke('generations:create', {
+        kind,
+        destination,
+        title,
+        designBrief,
+        collectionId,
+      })
       setGenerations((list) => [g, ...list])
       return g
     },
