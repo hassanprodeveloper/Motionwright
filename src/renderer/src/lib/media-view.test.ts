@@ -1,6 +1,13 @@
 import { describe, expect, it } from 'vitest'
 import type { MediaEntry } from '@shared/media-library'
-import { batchProblems, mediaDeletePrompt, mediaFacts, mediaView, pickState } from './media-view'
+import {
+  batchProblems,
+  mediaBulkDeletePrompt,
+  mediaDeletePrompt,
+  mediaFacts,
+  mediaView,
+  pickState,
+} from './media-view'
 
 const entry: MediaEntry = {
   id: '3f2b8a1e-9c4d-4e7a-8b1f-0a2c4d6e8f10',
@@ -40,5 +47,15 @@ describe('media view', () => {
     expect(pickState(0, 3)).toEqual({ room: 2, label: 'Choose images' })
     expect(pickState(2, 3).label).toBe('Attach 2 images')
     expect(pickState(1, 5)).toMatchObject({ room: 0, label: 'Attach 1 image' })
+  })
+})
+
+describe('bulk delete prompt', () => {
+  it('names the count and sums the usage', () => {
+    const none = mediaBulkDeletePrompt(3, 0)
+    expect(none.title).toBe('Delete 3 images?')
+    expect(none.body).toBe('They move to the trash and can be restored.')
+    expect(mediaBulkDeletePrompt(2, 1).body).toContain('1 message.')
+    expect(mediaBulkDeletePrompt(2, 4).body).toContain('4 messages')
   })
 })

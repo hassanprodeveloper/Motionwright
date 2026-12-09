@@ -1,83 +1,105 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { Button } from '@astryxdesign/core/Button'
 import { Stack } from '@astryxdesign/core/Stack'
 import { Text } from '@astryxdesign/core/Text'
 import type { MediaEntry } from '@shared/media-library'
-import { mediaDeletePrompt, mediaEmptyLabel, mediaView } from '../lib/media-view'
+import { MEDIA_TYPE_LABELS } from '../lib/library-browse'
+import type { MediaType } from '../lib/library-browse'
+import { mediaEmptyLabel, mediaView } from '../lib/media-view'
 import { screenState } from '../lib/screen-state'
 import type { MediaLibraryData } from '../lib/use-media'
 import { useFileDrop } from '../lib/use-file-drop'
-import { DeleteEntryDialog, RenameEntryDialog } from './LibraryDialogs'
+import { useMediaBrowse } from '../lib/use-media-browse'
+import { usePasteFiles } from '../lib/use-paste-files'
 import { ImageLightbox } from './ImageLightbox'
+import { LibraryToolbar } from './LibraryToolbar'
+import { MediaDialogs } from './MediaDialogs'
+import type { MediaDeleting } from './MediaDialogs'
 import { MediaGrid } from './MediaGrid'
+import { MediaProblems } from './MediaProblems'
+import { MediaSelectionBar } from './MediaSelectionBar'
 import { DataState } from './states/DataState'
+import { EmptyState } from './states/EmptyState'
 
 type Props = {
   data: MediaLibraryData
-  /** Pick mode: tiles select instead of open, and `onSelectionChange` reports the ids (at most `room`). */
+  /** Pick mode (chat attach): the parent owns the selection, limited to `room` images; no menus. */
   pick?: { room: number; selected: ReadonlySet<string>; onChange: (ids: Set<string>) => void }
 }
 
-const isTyping = (t: EventTarget | null): boolean =>
-  t instanceof HTMLElement && (t.isContentEditable || ['INPUT', 'TEXTAREA'].includes(t.tagName))
-
-/** The Reference media library: import (dialog, paste, drop), rename, delete with a usage warning, thumbnail grid. */
+/** The Reference media library on the `library` template: toolbar, card grid, selection and bulk delete. */
 export function MediaLibrary({ data, pick }: Props) {
+  const [own, setOwn] = useState<Set<string>>(new Set())
   const [renaming, setRenaming] = useState<MediaEntry | undefined>()
-  const [deleting, setDeleting] = useState<{ entry: MediaEntry; count: number } | undefined>()
+  const [deleting, setDeleting] = useState<MediaDeleting | undefined>()
   const [opened, setOpened] = useState<MediaEntry | undefined>()
-  const { addFiles } = data
+  const browse = useMediaBrowse(data.entries)
+  const { shown } = browse
+  const selected = pick?.selected ?? own
+  const setSelected = pick?.onChange ?? setOwn
+  const room = pick?.room ?? Infinity
+
   const select = (added: MediaEntry[]) => {
     if (!pick || added.length === 0) return
     const next = new Set(pick.selected)
-    for (const e of added) if (next.size < pick.room) next.add(e.id)
-    pick.onChange(next)
+    for (const e of added) if (next.size < room) next.add(e.id)
+    setSelected(next)
   }
-  const drop = useFileDrop((files) => void addFiles(files).then(select))
-
-  // Pasting an image anywhere on this screen adds it (unless the user is typing in a field).
-  useEffect(() => {
-    const onPaste = (e: ClipboardEvent) => {
-      const files = [...(e.clipboardData?.files ?? [])]
-      if (files.length === 0 || isTyping(e.target)) return
-      e.preventDefault()
-      void addFiles(files).then(select)
-    }
-    document.addEventListener('paste', onPaste)
-    return () => document.removeEventListener('paste', onPaste)
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [addFiles, pick])
-
   const toggle = (id: string) => {
-    if (!pick) return
-    const next = new Set(pick.selected)
+    const next = new Set(selected)
     if (next.has(id)) next.delete(id)
-    else if (next.size < pick.room) next.add(id)
-    pick.onChange(next)
+    else if (next.size < room) next.add(id)
+    setSelected(next)
   }
+  const askDelete = (entries: MediaEntry[]) =>
+    void Promise.all(entries.map((e) => data.usage(e.id))).then((counts) =>
+      setDeleting({ entries, count: counts.reduce((a, b) => a + b, 0) }),
+    )
+  const addFiles = (files: File[]) => void data.addFiles(files).then(select)
+  const drop = useFileDrop(addFiles)
+  usePasteFiles(addFiles)
+
   return (
     <div {...drop.handlers} style={{ outline: drop.isOver ? '2px dashed currentColor' : 'none' }}>
-      <Stack gap={3}>
-        <Stack direction="horizontal" gap={2}>
-          <Button
-            label="Add images"
-            variant="primary"
-            onClick={() => void data.importFiles().then(select)}
-          />
-        </Stack>
-        <Text type="supporting" size="sm">
-          Choose files, paste or drop png, jpeg, webp or gif images (10 MB each).
-        </Text>
-        {data.problems.length > 0 && (
-          <div role="alert" style={{ color: 'var(--color-text-error)' }}>
-            {data.problems.map((p) => (
-              <Text key={p} size="sm" color="inherit">
-                {p}
-              </Text>
-            ))}
-            <Button label="Dismiss" size="sm" variant="ghost" onClick={data.dismissProblems} />
-          </div>
+      <Stack gap={4}>
+        <LibraryToolbar
+          query={browse.query}
+          onQuery={browse.setQuery}
+          placeholder="Search images by name or type"
+          sort={browse.sort}
+          onSort={browse.setSort}
+          filter={{
+            label: 'Filter by image type',
+            value: browse.type,
+            options: [
+              { value: 'all', label: 'All' },
+              ...browse.types.map((t) => ({ value: t, label: MEDIA_TYPE_LABELS[t] })),
+            ],
+          }}
+          onFilter={(v) => browse.setType(v === 'all' ? 'all' : (v as MediaType))}
+          actions={
+            <Button
+              label="Add images"
+              variant={pick ? undefined : 'primary'}
+              onClick={() => void data.importFiles().then(select)}
+            />
+          }
+        />
+        {!pick && (
+          <Text type="supporting" size="sm">
+            Choose files, paste or drop png, jpeg, webp or gif images (10 MB each).
+          </Text>
         )}
+        <MediaProblems problems={data.problems} onDismiss={data.dismissProblems} />
+        <MediaSelectionBar
+          count={selected.size}
+          shown={Math.min(shown.length, room)}
+          onSelectAll={() => setSelected(new Set(shown.slice(0, room).map((e) => e.id)))}
+          onClear={() => setSelected(new Set())}
+          onDelete={
+            pick ? undefined : () => askDelete(data.entries.filter((e) => selected.has(e.id)))
+          }
+        />
         <DataState
           state={screenState({
             isLoaded: data.isLoaded,
@@ -88,40 +110,36 @@ export function MediaLibrary({ data, pick }: Props) {
           onRetry={() => void data.retry()}
           empty={{ title: 'Nothing here yet', description: mediaEmptyLabel, isCompact: true }}
         >
-          <MediaGrid
-            entries={data.entries}
-            selected={pick?.selected}
-            onToggle={toggle}
-            onOpen={setOpened}
-            onRename={setRenaming}
-            onDelete={(entry) =>
-              void data.usage(entry.id).then((count) => setDeleting({ entry, count }))
-            }
-          />
+          {shown.length === 0 ? (
+            <EmptyState
+              title="No results found"
+              description="No image fits this search and filter."
+              actions={<Button label="Clear search and filters" onClick={browse.clear} />}
+              isCompact
+            />
+          ) : (
+            <MediaGrid
+              entries={shown}
+              selected={selected}
+              isCompact={pick !== undefined}
+              onToggle={toggle}
+              onOpen={pick ? undefined : setOpened}
+              onRename={pick ? undefined : setRenaming}
+              onDelete={pick ? undefined : (entry) => askDelete([entry])}
+            />
+          )}
         </DataState>
       </Stack>
-      {renaming && (
-        <RenameEntryDialog
-          initialName={renaming.name}
-          onCancel={() => setRenaming(undefined)}
-          onSave={async (name) => {
-            await data.rename(renaming.id, name)
-            setRenaming(undefined)
-          }}
-        />
-      )}
-      {deleting && (
-        <DeleteEntryDialog
-          name={deleting.entry.name}
-          count={deleting.count}
-          prompt={mediaDeletePrompt(deleting.entry.name, deleting.count)}
-          onCancel={() => setDeleting(undefined)}
-          onConfirm={async () => {
-            await data.remove(deleting.entry.id)
-            setDeleting(undefined)
-          }}
-        />
-      )}
+      <MediaDialogs
+        data={data}
+        renaming={renaming}
+        deleting={deleting}
+        onClose={() => {
+          setRenaming(undefined)
+          setDeleting(undefined)
+        }}
+        onDeleted={(ids) => setSelected(new Set([...selected].filter((id) => !ids.includes(id))))}
+      />
       <ImageLightbox image={opened && mediaView(opened)} onClose={() => setOpened(undefined)} />
     </div>
   )
