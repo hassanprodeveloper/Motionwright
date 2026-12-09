@@ -8,8 +8,8 @@ export const sample: DesignBrief = {
   typography: { heading: { family: 'Inter', size: '48px', weight: 700 }, body: { family: 'Lora' } },
   motion: { pace: 'fast', durationMs: 300, easing: 'power2.out' },
   layout: 'Vertical 1080x1920, big text in the middle.',
-  audio: { voice: { id: 'en_us', speed: 1 }, music: 'generated', captions: true },
-  style: 'bold',
+  audio: { voice: { id: 'af_heart', speed: 1 }, music: 'generated', captions: true },
+  style: 'clean-motion',
   source: { kind: 'video', destination: 'instagram-reel', brandKit: 'Acme' },
   notes: {
     overview: 'Bold and quick.',

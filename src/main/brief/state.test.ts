@@ -11,13 +11,13 @@ describe('buildBriefFor', () => {
   it('builds from a generation folder that has no version yet', async () => {
     const store = createGenerationStore(await mkdtemp(join(tmpdir(), 'mw-bs-')))
     const g = await store.create({ kind: 'video', destination: 'youtube-short', title: 'Teaser' })
-    await store.writeSettings(g.id, { ...(await store.readSettings(g.id)), style: 'bold' })
+    await store.writeSettings(g.id, { ...(await store.readSettings(g.id)), style: 'clean-motion' })
     await appendDesignNote(store.folder(g.id), 'pace: slow')
     const r = parseBrief(await buildBriefFor(store, g.id, '9.9.9', new Date('2026-01-02')))
     if (!r.ok) throw new Error(r.errors.join())
     expect(r.brief).toMatchObject({
       name: 'Teaser',
-      style: 'bold',
+      style: 'clean-motion',
       motion: { pace: 'slow' },
       source: { destination: 'youtube-short', appVersion: '9.9.9', created: '2026-01-02' },
     })

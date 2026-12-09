@@ -12,7 +12,7 @@ const kit: BrandKit = {
   ...input('Acme'),
   id: crypto.randomUUID(),
   fonts: { heading: { family: 'Inter' }, body: { family: 'Georgia' } },
-  voice: { id: 'en_us', speed: 1.1 },
+  voice: { id: 'af_heart', speed: 1.1 },
   logo: null,
   createdAt: 'a',
   updatedAt: 'b',
@@ -23,8 +23,8 @@ const reel = (over: Partial<BriefState> = {}): BriefState => ({
   settings: GenerationSettings.parse({
     kind: 'video',
     destination: 'instagram-reel',
-    style: 'bold',
-    voice: 'en_us',
+    style: 'clean-motion',
+    voice: 'af_heart',
     captions: true,
     music: 'generated',
     brandKitId: kit.id,
@@ -49,11 +49,11 @@ describe('buildBrief', () => {
     expect(b.typography['heading']?.family).toBe('Inter')
     expect(b.typography['body']?.family).toBe('Georgia')
     expect(b.audio).toEqual({
-      voice: { id: 'en_us', speed: 1.1 },
+      voice: { id: 'af_heart', speed: 1.1 },
       music: 'generated',
       captions: true,
     })
-    expect(b.style).toBe('bold')
+    expect(b.style).toBe('clean-motion')
     expect(b.source).toMatchObject({
       kind: 'video',
       destination: 'instagram-reel',
