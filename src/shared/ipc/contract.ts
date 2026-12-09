@@ -7,6 +7,7 @@ import { MessageBlock, UserMessage } from '../blocks'
 import { SendMode } from '../blocks-stream'
 import { ChatEvent } from '../chat'
 import { BRIEF_MAX } from '../design-brief'
+import { activityContract } from './contract-activity'
 import { appDataContract } from './contract-appdata'
 import { briefContract } from './contract-brief'
 import { coreContract } from './contract-core'
@@ -27,6 +28,7 @@ import { Version, VersionDetail, VersionId } from '../version'
 export const ipcContract = {
   ...coreContract,
   ...appDataContract,
+  ...activityContract,
   'generations:create': {
     input: z.object({
       kind: Kind,
