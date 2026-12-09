@@ -167,3 +167,13 @@ Each entry: what was decided, why, and how to change it. Owner reviews and may o
 - Clear history for "all" is refused while any generation is busy (names it). Module removal waits while any generation is busy (no finer per-module tracking).
 - Cache cleanup treats a generation as finished when its current version is final; it then clears `audio-work/`.
 - Real app (CDP 9340, separate user-data dir, seeded data): usage matched `du`; clear history, undo delete, version-set restore, module remove and reinstall (ffprobe) all run through the UI/IPC. The native save dialog could not be driven in this environment: export was run against the same seeded folder with the real exporter code and a fake dialog (`unzip -t` clean); the real dialog path is unit-tested only. Low-disk banner is unit-tested only (disk had 231 GB free).
+
+## Slice 17 outcome (needs owner confirmation)
+
+- The six facts stated as rules were re-fetched 2026-12-09 from the official help pages (URL and date in `resources/platforms/youtube/facts.json`). Title-truncation lengths, thumbnail word counts and hook scores are not on an official page: the guide labels them "unverified" or "craft advice".
+- Tool `check_platform_metadata` has an extra optional `videoSeconds` so the last chapter can be checked against the video length. It errors for destinations without a pack and when the switch is off (checked on every call, so a switch change applies in open chats).
+- Platform guidance has its own room in the context: the 6,000-character cap for feedback is extended by the guidance length, so the guide never squeezes out the user's feedback (the cap tests are unchanged).
+- New channel `settings:setPlatform` (only `youtube` for now). The plan header shows a badge "YouTube help on/off" for YouTube destinations only.
+- `NOTICE` does not exist yet (slice 18): the credit lives in `docs/THIRD-PARTY.md`, ADR 0005 and the pack licence file. Owner: slice 18 should add the NOTICE line and decide whether MIT-adapted text needs more than the notice.
+- Real app (real Claude CLI, CDP 9343, separate user-data dir): for a YouTube video the agent offered 3 hooks and 3 titles, caught the 123-character title using the tool, switching the help off made the tool reply "YouTube help is turned off in Settings." to the agent, and the Settings toggle worked through the UI and persisted. Not driven in the real app: the plan header badge (unit-tested view function only), a Short, a chapters check (unit-tested).
+- Unrelated: `modules/service*.test.ts` and `claude/status.test.ts` failed intermittently under load (other workers running); they pass alone and on retry.
