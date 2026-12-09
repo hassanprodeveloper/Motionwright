@@ -3,6 +3,7 @@ import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { beforeEach, describe, expect, it } from 'vitest'
 import type { MessageBlock } from '@shared/blocks'
+import type { ChatEvent } from '@shared/chat'
 import { createFakeAgent } from '../agent/fake'
 import type { FakeStep } from '../agent/fake'
 import type { Agent, AgentTurn } from '../agent/port'
@@ -20,8 +21,13 @@ let turns: AgentTurn[]
 let script: (n: number) => FakeStep[]
 let release: () => void
 let chat: ChatService
+let events: ChatEvent[]
 
 const tick = (ms = 20) => new Promise((r) => setTimeout(r, ms))
+/** Waits until the agent has been started for the first turn and is working. */
+const working = async (): Promise<void> => {
+  for (let i = 0; i < 100 && !(turns.length > 0 && chat.isBusy(id)); i++) await tick(10)
+}
 const blocks = (): Promise<MessageBlock[]> => store.readChat(id)
 const userTexts = async () =>
   (await blocks()).flatMap((b) => (b.type === 'text' && b.role === 'user' ? [b.text] : []))
@@ -44,6 +50,7 @@ beforeEach(async () => {
   store = createGenerationStore(await mkdtemp(join(tmpdir(), 'mw-harness-')))
   id = (await store.create({ kind: 'video', destination: 'youtube-short', title: 'T' })).id
   turns = []
+  events = []
   script = () => [{ say: 'ok' }]
   const agent: Agent = {
     runTurn: (t) => (turns.push(t), createFakeAgent(script(turns.length)).runTurn(t)),
@@ -52,7 +59,7 @@ beforeEach(async () => {
     store,
     agent,
     isReady: async () => true,
-    emit: () => undefined,
+    emit: (e) => void events.push(e),
     versions: createVersionStore(store.folder),
     queue: createRenderQueue(gatedRenderer()),
   })
@@ -84,13 +91,55 @@ describe('forms never block (spec 024)', () => {
   })
 })
 
+describe('streaming and timeline (spec 024)', () => {
+  it('streams text, thinking and tool calls into stamped blocks and closes them', async () => {
+    script = () => [
+      { stream: 'Let me think about it', channel: 'thinking' },
+      { tool: 'record_decision', input: { text: 'blue' }, trace: true },
+      { stream: 'Hello there friend ' },
+    ]
+    await chat.send(id, { kind: 'text', text: 'hi' })
+    const all = await blocks()
+    const think = all.find((b) => b.type === 'thinking')
+    expect(think).toMatchObject({ text: 'Let me think about it', streaming: false })
+    const tool = all.find((b) => b.type === 'tool-call')
+    expect(tool).toMatchObject({
+      name: 'record_decision',
+      state: 'done',
+      label: 'Recording a decision',
+    })
+    expect(tool?.type === 'tool-call' && tool.endedAt).toBeGreaterThan(0)
+    const reply = all.find((b) => b.type === 'text' && b.role === 'agent')
+    expect(reply).toMatchObject({ text: 'Hello there friend ', streaming: false })
+    expect(all.every((b) => typeof b.at === 'number')).toBe(true)
+    const turn = all.findLast((b) => b.type === 'turn')
+    expect(turn).toMatchObject({ state: 'done' })
+    const closing = events.findLast((e) => e.type === 'status')
+    expect(closing).toMatchObject({
+      status: 'idle',
+      turn: { startedAt: expect.any(Number), endedAt: expect.any(Number) },
+    })
+  })
+
+  it('a stopped turn closes its open blocks and records a stopped turn', async () => {
+    script = () => [{ stream: 'partial ', delayMs: 0 }, { hang: true }]
+    const first = chat.send(id, { kind: 'text', text: 'go' })
+    await working()
+    chat.cancel(id)
+    await first
+    const all = await blocks()
+    expect(all.some((b) => b.type === 'text' && b.streaming === true)).toBe(false)
+    expect(all.findLast((b) => b.type === 'turn')).toMatchObject({ state: 'stopped' })
+  })
+})
+
 describe('steer, queue and stop (spec 024)', () => {
   it('a message while the agent works interrupts it and runs as the next turn', async () => {
     script = (n) => (n === 1 ? [{ hang: true }] : [{ say: 'Done it your way' }])
     const first = chat.send(id, { kind: 'text', text: 'first' })
-    await tick()
+    await working()
     expect(chat.isBusy(id)).toBe(true)
-    await chat.send(id, { kind: 'text', text: 'actually, do this' })
+    await chat.send(id, { kind: 'text', text: 'actually, do this' }, 'interrupt')
     await first
     expect(turns).toHaveLength(2)
     expect(turns[0]?.signal.aborted).toBe(true)
@@ -103,10 +152,10 @@ describe('steer, queue and stop (spec 024)', () => {
   it('messages sent while one is waiting are all read by the agent', async () => {
     script = (n) => (n === 1 ? [{ hang: true }] : [{ say: 'ok' }])
     const first = chat.send(id, { kind: 'text', text: 'one' })
-    await tick()
+    await working()
     await Promise.all([
-      chat.send(id, { kind: 'text', text: 'two' }),
-      chat.send(id, { kind: 'text', text: 'three' }),
+      chat.send(id, { kind: 'text', text: 'two' }, 'interrupt'),
+      chat.send(id, { kind: 'text', text: 'three' }, 'interrupt'),
     ])
     await first
     const later = turns
@@ -121,7 +170,7 @@ describe('steer, queue and stop (spec 024)', () => {
   it('Stop cancels the turn, drops waiting messages and leaves an idle, consistent chat', async () => {
     script = (n) => (n === 1 ? [{ hang: true }] : [{ say: 'ok' }])
     const first = chat.send(id, { kind: 'text', text: 'go' })
-    await tick()
+    await working()
     chat.cancel(id)
     await first
     expect(chat.isBusy(id)).toBe(false)
@@ -129,6 +178,46 @@ describe('steer, queue and stop (spec 024)', () => {
     expect((await blocks()).some((b) => b.type === 'error')).toBe(false)
     await chat.send(id, { kind: 'text', text: 'again' })
     expect(turns).toHaveLength(2)
+  })
+
+  it('a queued message waits for the turn, shows in the queue, then becomes a line (default mode)', async () => {
+    script = (n) =>
+      n === 1
+        ? [
+            { stream: 'working on it ', delayMs: 40 },
+            { stream: 'still ', delayMs: 40 },
+          ]
+        : [{ say: 'ok' }]
+    const first = chat.send(id, { kind: 'text', text: 'first' })
+    await working()
+    await chat.send(id, { kind: 'text', text: 'and then this' })
+    expect(await userTexts()).toEqual(['first'])
+    expect(turns[0]?.signal.aborted).toBe(false)
+    await first
+    expect(turns).toHaveLength(2)
+    expect(turns[1]?.prompt).toContain('and then this')
+    expect(turns[1]?.prompt).not.toContain('while you were working')
+    expect(await userTexts()).toEqual(['first', 'and then this'])
+    const ops = events.flatMap((e) => (e.type === 'queue' ? [e.change.op] : []))
+    expect(ops).toEqual(['queued', 'dequeued'])
+    const queued = events.find((e) => e.type === 'queue')
+    expect(queued).toMatchObject({ change: { item: { text: 'and then this', mode: 'queue' } } })
+  })
+
+  it('a queued message can be taken back before it runs', async () => {
+    script = (n) => (n === 1 ? [{ stream: 'busy ', delayMs: 60 }] : [{ say: 'ok' }])
+    const first = chat.send(id, { kind: 'text', text: 'first' })
+    await working()
+    await chat.send(id, { kind: 'text', text: 'never mind' })
+    const q = events.findLast((e) => e.type === 'queue')
+    if (q?.type !== 'queue') throw new Error('no queue event')
+    chat.cancelQueued(id, q.change.item.id)
+    await first
+    expect(turns).toHaveLength(1)
+    expect(await userTexts()).toEqual(['first'])
+    expect(events.findLast((e) => e.type === 'queue')).toMatchObject({
+      change: { op: 'cancelled', queue: [] },
+    })
   })
 
   it('a message during a render waits for it instead of killing it', async () => {
@@ -164,7 +253,7 @@ describe('steer, queue and stop (spec 024)', () => {
   it('a form submit during a turn is still refused', async () => {
     script = () => [{ hang: true }]
     const first = chat.send(id, { kind: 'text', text: 'go' })
-    await tick()
+    await working()
     await expect(
       chat.send(id, { kind: 'choice', choicesId: 'x', selected: ['a'] }),
     ).rejects.toThrow(/already running/)

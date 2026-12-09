@@ -15,6 +15,7 @@ const fake = (
 })
 const generation = {
   ...fake('gen'),
+  cancelQueued: () => undefined,
   retryRender: () => Promise.resolve(),
   refreshVoiceover: () => Promise.resolve({ state: 'skipped' as const, reason: 'x' }),
   rollback: () => Promise.resolve([]),

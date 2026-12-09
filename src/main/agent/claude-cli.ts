@@ -7,7 +7,7 @@ import { createInterface } from 'node:readline'
 import type { UsageWindow } from '@shared/claude'
 import { childEnv } from '../claude/probe'
 import { buildArgv } from './claude-argv'
-import { parseStreamLine } from './claude-stream'
+import { createPartialParser } from './claude-stream-partial'
 import type { McpBridge } from './mcp-server'
 import { MCP_SERVER_NAME } from './mcp-server'
 import type { Agent, AgentEvent, AgentTurn } from './port'
@@ -121,12 +121,19 @@ export function createClaudeCliAgent({ bridge, claudePath, onLimits }: Deps): Ag
         )
 
         let result: { isError: boolean; message: string; sessionId?: string } | undefined
-        for await (const line of lines) {
-          const e = parseStreamLine(line)
-          if (e?.kind === 'text') yield { type: 'text', text: e.text }
-          else if (e?.kind === 'limits') onLimits?.(e.windows)
-          else if (e?.kind === 'result') result = e
-        }
+        const parse = createPartialParser()
+        for await (const line of lines)
+          for (const e of parse(line)) {
+            if (e.kind === 'text') yield { type: 'text', text: e.text }
+            else if (e.kind === 'limits') onLimits?.(e.windows)
+            else if (e.kind === 'result') result = e
+            else if (e.kind === 'delta') yield { ...e, type: 'delta' }
+            else if (e.kind === 'block-end') yield { type: 'block-end', key: e.key }
+            else if (e.kind === 'tool-start') yield { ...e, type: 'tool-start' }
+            else if (e.kind === 'tool-input') yield { ...e, type: 'tool-input' }
+            else if (e.kind === 'tool-result') yield { ...e, type: 'tool-result' }
+            else yield { type: 'retry', attempt: e.attempt, max: e.max }
+          }
         const code = turn.signal.aborted ? null : await exited
         turn.signal.removeEventListener('abort', kill)
 

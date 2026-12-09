@@ -23,6 +23,7 @@ export function buildArgv(input: ArgvInput): string[] {
     '--output-format',
     'stream-json',
     '--verbose',
+    '--include-partial-messages',
     ...(input.sessionId ? ['--resume', input.sessionId] : ['--session-id', input.newSessionId]),
     '--tools',
     '',

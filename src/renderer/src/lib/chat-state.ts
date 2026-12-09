@@ -11,6 +11,7 @@ export function applyChatEvent(
 ): ChatState {
   if (event.generationId !== generationId) return state
   if (event.type === 'status') return { ...state, status: event.status }
+  if (event.type === 'queue') return state // drawn by the queue UI (spec 025)
   if (event.type === 'block')
     return state.blocks.some((b) => b.id === event.block.id)
       ? state

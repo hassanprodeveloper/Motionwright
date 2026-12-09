@@ -4,6 +4,7 @@ import type { createBuilder } from '../build/builder'
 import { errorBlock, type createChatLog } from './log'
 import { transcriptOf } from './prompt'
 import { turnContext } from './turn-context'
+import { createStreamBlocks } from './stream-blocks'
 import { createGenerationSiteTool } from './site-brand'
 import type { Deps } from './types'
 import type { AudioChoices } from '../library/choices'
@@ -24,7 +25,9 @@ type TurnDeps = Pick<
 > & {
   choices: () => Promise<AudioChoices>
   builder: ReturnType<typeof createBuilder>
-  log: Pick<Log, 'add' | 'patch' | 'status'>
+  log: Pick<Log, 'add' | 'patch' | 'status' | 'live'>
+  /** Messages waiting for the next turn, for the live activity line. */
+  queued?: (id: string) => number
   running: Map<string, AbortController>
   lastPrompt: Map<string, { prompt: string; request?: string }>
   isPlanApproved: (id: string) => Promise<boolean>
@@ -33,7 +36,7 @@ type TurnDeps = Pick<
 /** One agent turn: context, tools, then the event loop that writes the chat. */
 export function createTurnRunner(d: TurnDeps) {
   const { store, versions, agent, builder, running, lastPrompt } = d
-  const { add, patch, status } = d.log
+  const { add, patch, status, live } = d.log
   const choices = d.choices
   const { brand, research, platform, isReady, isPlanApproved, collectionName } = d
   async function runTurn(
@@ -52,7 +55,10 @@ export function createTurnRunner(d: TurnDeps) {
     if (!generation) return add(id, errorBlock('This generation no longer exists.', false))
     const ctrl = new AbortController()
     running.set(id, ctrl)
-    status(id, 'thinking')
+    const startedAt = Date.now()
+    status(id, 'thinking', { kind: 'thinking', queued: d.queued?.(id) ?? 0 }, { startedAt })
+    let outcome: 'done' | 'stopped' | 'failed' | undefined = 'done'
+    const stream = createStreamBlocks({ add, patch, live, status }, id, () => d.queued?.(id) ?? 0)
     try {
       const sessionId = rebuilt ? undefined : generation.sessionId
       const context = await turnContext(
@@ -109,20 +115,32 @@ export function createTurnRunner(d: TurnDeps) {
         signal: ctrl.signal,
         tools,
       })) {
-        if (e.type === 'text')
-          await add(id, { type: 'text', id: randomUUID(), role: 'agent', text: e.text })
-        else if (e.type === 'done') {
+        if (e.type !== 'done' && e.type !== 'error') {
+          await stream.handle(e)
+          continue
+        }
+        if (e.type === 'done') {
           if (e.sessionId) await store.saveSessionId(id, e.sessionId)
-        } else if (e.code === 'cancelled') break
-        else if (e.code === 'session-lost' && !rebuilt) {
+        } else if (e.code === 'cancelled') {
+          outcome = 'stopped'
+          break
+        } else if (e.code === 'session-lost' && !rebuilt) {
           await store.saveSessionId(id, undefined)
           running.delete(id)
+          outcome = undefined // the rebuilt turn reports itself
           return runTurn(id, prompt, request, true)
-        } else await add(id, errorBlock(e.message, true))
+        } else {
+          outcome = 'failed'
+          await add(id, errorBlock(e.message, true))
+        }
       }
     } finally {
+      await stream.finish()
+      const endedAt = Date.now()
+      if (outcome)
+        await add(id, { type: 'turn', id: randomUUID(), startedAt, endedAt, state: outcome })
       running.delete(id)
-      status(id, 'idle')
+      status(id, 'idle', undefined, { startedAt, endedAt })
     }
   }
   return runTurn

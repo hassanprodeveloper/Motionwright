@@ -1,5 +1,6 @@
 import type { MessageBlock, UserMessage } from '@shared/blocks'
 import type { ChatEvent } from '@shared/chat'
+import type { SendMode } from '@shared/blocks-stream'
 import type { Version } from '@shared/version'
 import type { RefreshOutcome } from '@shared/voiceover'
 import type { BrandWiring } from '../brand/port'
@@ -18,7 +19,13 @@ import type { VersionStore } from '../versions/store'
 export type ChatService = {
   open: (id: string) => Promise<MessageBlock[]>
   history: (id: string) => Promise<MessageBlock[]>
-  send: (id: string, message: UserMessage) => Promise<void>
+  /**
+   * Sends what the user typed or answered. While the agent works, text is queued (default: it runs as the next
+   * turn) or, with mode 'interrupt', the running turn stops and it runs now (spec 024).
+   */
+  send: (id: string, message: UserMessage, mode?: SendMode) => Promise<void>
+  /** Takes a waiting message back. A no-op when it was already delivered. */
+  cancelQueued: (id: string, queuedId: string) => void
   retry: (id: string) => Promise<void>
   cancel: (id: string) => void
   /** True while an agent turn or a render runs for this generation. */

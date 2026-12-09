@@ -34,7 +34,7 @@ export function createChatService({
   /** Generations whose current work is a render with no agent turn (final, retry, refresh). */
   const renderOnlyIds = new Set<string>()
 
-  const { add, patch, live, status } = createChatLog(store, emit)
+  const { add, patch, live, status, queueChange } = createChatLog(store, emit)
   const open = createOpener({ store, brand, choices, add, history, builder: () => builder })
   const applyUserMessage = createApply(store, add, patch, choices, brand)
   const builder = createBuilder({
@@ -74,13 +74,17 @@ export function createChatService({
     collectionName,
     siteReader,
     builder,
-    log: { add, patch, status },
+    log: { add, patch, status, live },
+    queued: (id) => inbox.count(id),
     running,
     lastPrompt,
     isPlanApproved,
   })
 
-  const inbox = createInbox((id, prompt, request) => runTurn(id, prompt, request))
+  const inbox = createInbox({
+    run: (id, prompt, request) => runTurn(id, prompt, request),
+    onChange: (id, change) => queueChange(id, change),
+  })
 
   /** Runs a render that needs no agent turn (final, retry) while the chat shows it is busy. */
   async function renderOnly(id: string, work: () => Promise<unknown>): Promise<void> {
@@ -103,9 +107,11 @@ export function createChatService({
     hasVersion: async (id) => Boolean(await versions.current(id)),
     inbox,
     isBusy,
-    isWorking: (id) => queue.isBusy(id) || renderOnlyIds.has(id) || (stills?.isBusy(id) ?? false),
-    isTurnRunning: (id) => running.has(id),
-    interrupt: (id) => running.get(id)?.abort(),
+    canInterrupt: (id) => running.has(id) && !renderOnlyIds.has(id),
+    interrupt: (id) => {
+      running.get(id)?.abort()
+      builder.cancel(id) // a draft render of the stopped turn stops with it
+    },
     finalRender: (id) => renderOnly(id, () => builder.final(id)),
   })
   const refreshVoiceover = createRefreshVoiceover({
@@ -126,6 +132,7 @@ export function createChatService({
     history,
     open,
     send,
+    cancelQueued: (id, queuedId) => void inbox.cancel(id, queuedId),
     retry: async (id) => {
       if (running.has(id)) throw new Error('A turn is already running for this generation')
       if (builder.hasRetry(id)) return retryRender(id)

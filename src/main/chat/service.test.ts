@@ -67,7 +67,7 @@ describe('chat service', () => {
       music: 'generated',
       style: null,
     })
-    const chatLog = await store.readChat(id)
+    const chatLog = (await store.readChat(id)).filter((b) => b.type !== 'turn')
     expect(chatLog[0]).toMatchObject({ type: 'form', isSubmitted: true })
     expect(chatLog.at(-1)).toMatchObject({
       type: 'text',
@@ -81,7 +81,7 @@ describe('chat service', () => {
   it('adds the user text, runs the turn and reports thinking then idle', async () => {
     const chat = make(scripted([{ say: 'Hi' }]))
     await chat.send(id, { kind: 'text', text: 'Hello' })
-    const log = await store.readChat(id)
+    const log = (await store.readChat(id)).filter((b) => b.type !== 'turn')
     expect(log.map((b) => (b.type === 'text' ? `${b.role}:${b.text}` : b.type))).toEqual([
       'user:Hello',
       'agent:Hi',
@@ -164,14 +164,17 @@ describe('chat service', () => {
     }
     const chat = make(agent)
     await chat.send(id, { kind: 'text', text: 'go' })
-    expect((await store.readChat(id)).at(-1)).toMatchObject({
+    expect((await store.readChat(id)).filter((b) => b.type !== 'turn').at(-1)).toMatchObject({
       type: 'error',
       message: 'boom',
       canRetry: true,
     })
     fail = false
     await chat.retry(id)
-    expect((await store.readChat(id)).at(-1)).toMatchObject({ type: 'text', text: 'fine' })
+    expect((await store.readChat(id)).filter((b) => b.type !== 'turn').at(-1)).toMatchObject({
+      type: 'text',
+      text: 'fine',
+    })
     expect(seen[1]?.prompt).toBe('go')
   })
 
@@ -180,7 +183,7 @@ describe('chat service', () => {
     const chat = make(scripted([], seen), false)
     await chat.send(id, { kind: 'text', text: 'go' })
     expect(seen).toHaveLength(0)
-    expect((await store.readChat(id)).at(-1)).toMatchObject({
+    expect((await store.readChat(id)).filter((b) => b.type !== 'turn').at(-1)).toMatchObject({
       type: 'error',
       message: expect.stringMatching(/claude/i),
     })
