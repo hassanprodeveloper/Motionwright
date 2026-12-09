@@ -72,3 +72,17 @@ export function checkChapters(chapters: readonly ChapterInput[], videoSeconds?: 
     ? bad(`Chapter ${short + 1} is shorter than 10 seconds; each chapter must be at least 10 seconds.`)
     : []
 }
+
+/** Runs every check the input has a field for. */
+export function checkMetadata(input: {
+  title?: string
+  description?: string
+  chapters?: readonly ChapterInput[]
+  videoSeconds?: number
+}): Issue[] {
+  return [
+    ...(input.title !== undefined ? checkTitle(input.title) : []),
+    ...(input.description !== undefined ? checkDescription(input.description) : []),
+    ...(input.chapters ? checkChapters(input.chapters, input.videoSeconds) : []),
+  ]
+}
