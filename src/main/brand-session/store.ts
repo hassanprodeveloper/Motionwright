@@ -113,6 +113,20 @@ export function createBrandSessionStore({ root, trashRoot }: Options) {
     },
     readChat: async (id: string): Promise<MessageBlock[]> =>
       foldChat(await readFile(file(id, 'chat.ndjson'), 'utf8').catch(() => '')),
+    /** The 011 privacy notice is shown with the first site read of a session. */
+    noticeShown: async (id: string): Promise<boolean> =>
+      readFile(file(id, 'notice.flag'), 'utf8').then(
+        () => true,
+        () => false,
+      ),
+    markNotice: (id: string) => writeFile(file(id, 'notice.flag'), '1'),
+    appendDecision: (id: string, text: string) =>
+      appendFile(file(id, 'decisions.md'), `- ${text.replace(/\s+/g, ' ').trim()}\n`),
+    readDecisions: async (id: string): Promise<string[]> =>
+      (await readFile(file(id, 'decisions.md'), 'utf8').catch(() => ''))
+        .split('\n')
+        .filter((l) => l.startsWith('- '))
+        .map((l) => l.slice(2)),
     remove: (id: string) => rm(dir(id), { recursive: true, force: true }),
   }
 }

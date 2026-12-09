@@ -22,6 +22,10 @@ const mentions = (texts: readonly string[], value: string): boolean =>
 /** Where a colour came from, or undefined when it is not allowed (ADR 0001: colours come from code or the user). */
 function colourSource(hex: string, c: ProposeContext): DraftSource | undefined {
   const h = lower(hex)
+  // A colour already in the draft (for example the kit being improved) stays allowed with its source.
+  const kept = Object.entries(c.draft.colors).find(([, v]) => lower(v ?? '') === h)
+  const keptSource = kept ? c.draft.sources[`colors.${kept[0]}`] : undefined
+  if (keptSource && keptSource !== 'description' && keptSource !== 'model') return keptSource
   if (c.userTexts.some((t) => hexesIn(t).includes(h))) return 'user'
   if (c.swatches.some((s) => lower(s.hex) === h)) return 'logo'
   if (lower(c.site?.themeColor ?? '') === h || c.site?.colours.some((x) => lower(x.hex) === h))
