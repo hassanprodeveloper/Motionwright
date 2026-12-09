@@ -3,6 +3,7 @@ import type { BrandService } from '../../brand/service'
 import type { BrandSessionService } from '../../brand-session/service'
 import type { BriefService } from '../../brief/service'
 import type { ChatService } from '../../chat/types'
+import type { DiagnosticsService } from '../../diagnostics/service'
 import type { GalleryService } from '../../gallery/service'
 import type { GenerationStore } from '../../generations/store'
 import type { ClaudeService } from '../../claude/service'
@@ -18,6 +19,7 @@ import { brandSessionHandlers } from './brand-session'
 import { briefHandlers } from './brief'
 import { chatHandlers } from './chat'
 import { claudeHandlers } from './claude'
+import { diagnosticsHandlers } from './diagnostics'
 import { galleryHandlers } from './gallery'
 import { generationHandlers } from './generations'
 import { libraryHandlers } from './library'
@@ -46,6 +48,7 @@ type Services = {
   /** Opens a saved research source in the browser (spec 011). */
   openSource: (id: string, url: string) => Promise<void>
   storage: StorageService
+  diagnostics: DiagnosticsService
 }
 
 /** Compose per-domain handler groups here. TypeScript errors if a contract channel is missing. */
@@ -65,6 +68,7 @@ export const createHandlers = ({
   briefs,
   openSource,
   storage,
+  diagnostics,
 }: Services): IpcHandlers => ({
   ...appHandlers,
   ...claudeHandlers(claude, store, openTerminal),
@@ -83,4 +87,5 @@ export const createHandlers = ({
   ...platformHandlers({ settings: store }),
 
   ...storageHandlers(storage),
+  ...diagnosticsHandlers(diagnostics),
 })

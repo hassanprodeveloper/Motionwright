@@ -8,6 +8,8 @@ import { createRealBrandSession } from './brand-session/wire'
 import { createRealChat } from './chat/wire'
 import { createRealGallery } from './gallery/wire'
 import { createRealClaudeService, openTerminal } from './claude/wire'
+import { installErrorLog } from './diagnostics/error-log'
+import { createRealDiagnostics } from './diagnostics/wire'
 import { createHandlers } from './ipc/handlers'
 import { registerIpc } from './ipc/register'
 import { registerMediaProtocol, registerMediaScheme } from './media/protocol'
@@ -24,6 +26,7 @@ import { createRealStillExporter } from './still/wire'
 import { createRealStorage } from './storage/wire'
 import { createMainWindow } from './window'
 
+const errorLog = installErrorLog() // recent main-process errors for "Copy diagnostics"
 app.setName('Motionwright')
 registerMediaScheme() // must run before the app is ready (ADR 0016)
 
@@ -95,6 +98,14 @@ void app.whenReady().then(async () => {
         await research.openSource(id, url)
       },
       storage,
+      diagnostics: createRealDiagnostics({
+        claude,
+        modules,
+        machine,
+        generations,
+        versions,
+        errors: errorLog,
+      }),
     }),
   )
   createMainWindow()
