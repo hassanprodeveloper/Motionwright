@@ -9,6 +9,7 @@ import { applyBrandBasics } from './apply-brand'
 import { briefFromAnswers } from '../presets/questions'
 import { keepBriefLook } from '../brief/keep'
 import { readPreset } from '../presets/snapshot'
+import { validateAnswers } from '@shared/questions'
 import { START_FORM_ID, settingsFromStartForm } from './start-form'
 
 /** Records what the user did in the chat: the block change plus the decision or feedback it implies. */
@@ -45,6 +46,20 @@ export function createApply(
         if (next.brandKitId) await brand?.attach(id, next.brandKitId)
       }
       return patch(id, msg.formId, { isSubmitted: true, values: msg.values })
+    }
+    if (msg.kind === 'questions') {
+      const card = (await store.readChat(id)).find(
+        (b) => b.type === 'questions' && b.id === msg.questionsId,
+      )
+      if (card?.type !== 'questions') return false
+      const problem = card.answers
+        ? 'These questions were already answered.'
+        : validateAnswers(card.questions, msg.answers)
+      if (problem) {
+        await patch(id, card.id, { error: problem })
+        return false
+      }
+      return patch(id, card.id, { answers: msg.answers, error: '' })
     }
     if (msg.kind === 'choice') return patch(id, msg.choicesId, { selected: msg.selected })
     const [target, label] =

@@ -5,14 +5,17 @@ import type { ChatLog } from './log'
 /** A question the app drew that still waits for an answer: an unsent form, or choices with no pick (spec 024). */
 export const isOpenQuestion = (b: MessageBlock): boolean =>
   (b.type === 'form' && !b.isSubmitted && !b.superseded) ||
-  (b.type === 'choices' && !b.selected && !b.superseded)
+  (b.type === 'choices' && !b.selected && !b.superseded) ||
+  (b.type === 'questions' && !b.answers && !b.superseded)
 
 const describe = (b: MessageBlock): string =>
   b.type === 'form'
     ? `form "${b.title}" (fields: ${b.fields.map((f) => f.label).join(', ')})`
     : b.type === 'choices'
       ? `choices "${b.prompt}" (options: ${b.options.map((o) => o.label).join(', ')})`
-      : ''
+      : b.type === 'questions'
+        ? `questions (${b.questions.map((q) => `"${q.question}"`).join(', ')})`
+        : ''
 
 /**
  * Marks every open form and choices block as answered in chat (patch event, so the screen can show it) and

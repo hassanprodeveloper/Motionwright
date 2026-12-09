@@ -1,4 +1,5 @@
 import type { MessageBlock, UserMessage } from '@shared/blocks'
+import { answersText } from '@shared/questions'
 
 /** Turns what the user did in the chat into the plain-text message the agent receives. */
 export function describeUserMessage(msg: UserMessage, blocks: readonly MessageBlock[]): string {
@@ -18,6 +19,14 @@ export function describeUserMessage(msg: UserMessage, blocks: readonly MessageBl
         (block?.type === 'choices' ? block.options.find((o) => o.id === s)?.label : undefined) ?? s,
     )
     return `The user chose: ${names.join(', ')}`
+  }
+  if (msg.kind === 'questions') {
+    const card = blocks.find((b) => b.type === 'questions' && b.id === msg.questionsId)
+    const qs = card?.type === 'questions' ? card.questions : []
+    const json = JSON.stringify(
+      msg.answers.map((a) => ({ ...a, question: qs.find((q) => q.id === a.questionId)?.question })),
+    )
+    return `The user answered your questions:\n${answersText(qs, msg.answers)}\nStructured answers: ${json}\nUse these answers, never ask them again and continue the work.`
   }
   if (msg.kind === 'result-decision') {
     const shown = blocks.find((b) => b.type === 'result' && b.id === msg.resultId)
