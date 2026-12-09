@@ -1,72 +1,67 @@
 ---
 id: 038
-title: Voice samples, cloned voiceover, playable cards, user voice upload
+title: Voice samples (voice pack, playable cards, voiceover in the chosen voice, own voices)
 status: draft # draft | approved | in-progress | done
 ---
 
 ## Goal
 
-The 70 bundled voice samples (`assets/voices/<Name>.wav`) replace the current preset voices. The user picks a sample (or one they uploaded) and the voiceover is spoken **in that voice, with that delivery**. Every voice card can be played. Users can add their own voice audio, and it is selectable everywhere a voice is (generation form, library, brand kit).
+The user picks one of 70 sample voices (or one they added) and the video's voiceover is spoken in that voice. Cards are playable. Samples are NOT bundled: Setup downloads a **voice pack** from a public GitHub Release, or the user imports it from a file, or skips it and uses only their own voices. No developer tools needed (no GitHub account, Node, Python or terminal).
+
+In the UI this is "choose a voice". Internally the engine speaks the script using the sample as a reference (voice cloning); the UI never says "cloning" except in the rights confirmation for the user's own voices.
 
 ## Prior art
 
-See `docs/research/038-voice-cloning.md` (checked 2026-12-09, nothing was run or listened to). No engine meets every constraint. Candidate to test first: **Pocket TTS** (Kyutai; MIT code, CC-BY-4.0 weights, ~100M params, official Rust binaries for macOS x86/ARM and Windows, no PyTorch). Whether it copies emotion is UNVERIFIED. Fallbacks: VoxCPM2 or Qwen3-TTS 0.6B (Apache-2.0, community GGUF ports, slow on CPU, VoxCPM2 needs the sample's transcript). Out: F5-TTS (NC weights), Fish-Speech (revenue cap), Chatterbox (retired), IndexTTS2 (non-OSI licence, needs an owner ruling).
+- `docs/research/038-voice-cloning.md` (engines, licences). Spike on this Intel i9 (2026-12-09): **Chatterbox** (MIT code and weights, public, no login) cloned `Zephyr.wav`: 4.8 s of audio in 68.7 s, median F0 207 Hz against 229 Hz. Pocket TTS rejected (gated weights, needs HF login).
+- Owner's earlier video (`/Users/hassanprodeveloper/Projects/testing-video/kine-promo/HANDOFF-VOICE-AND-VIDEO.md`) used Coqui XTTS-v2 (CPML, non-commercial, ~2 min per line): not used, licence conflicts with ADR 0005 and 0019. Its useful lessons are adopted below (short lines, several takes, post-processing, honest limits).
+- Download pattern: ADR 0013 (music pack), ADR 0015 and 0017 (downloaded modules, hash-pinned manifests).
 
-## Blocking decisions (need the owner before approval)
+## Decisions (owner, 2026-12-09)
 
-1. **ADR 0007/0013 reversal.** They forbid cloning and file import. A new ADR must supersede them. Proposed: upload allowed with a required "I have the right to use this voice" confirmation, stored locally, no recording-only rule. Owner decides.
-2. **Licence of the 70 samples.** Names match Google TTS voices (Gemini/Chirp). Confirm we may ship them in the installer and clone from them (ADR 0005). Samples must also be **short, clean and with known transcripts** (`details.md` has none; VoxCPM2 needs them).
-3. **Engine and "same emotion".** Run a listening spike (task 1) on 5 samples before committing to Pocket TTS vs a fallback. If no engine copies emotion, say so in the UI copy; do not promise it.
-4. **Download vs bundle.** 70 WAVs are ~15 MB. Bundle in the app; engine weights download as a module (ADR 0017).
+- Engine: Chatterbox, as a downloaded module. No bundled weights, no cloud TTS.
+- Repo goes public; the voice pack is a zip attached to a GitHub Release, fetched over plain HTTPS.
+- The old Kokoro preset voices are removed from every picker (they are not playable).
+- Still owed by the owner: (a) confirmation that we may publish the 70 samples publicly (names match Google Gemini TTS voices), (b) a new ADR amending 0007 and 0013 (voice upload and cloning allowed, with a rights confirmation).
 
 ## Acceptance criteria
 
-- [ ] The old preset voice list (Kokoro presets) is gone from every picker; Kokoro is no longer a voice choice. Existing brand kits and generations that stored a preset id still open and show "Voice no longer available" with a one-click pick of a replacement.
-- [ ] Voice picker (generation form, brand kit, drawer) lists the 70 samples with name, gender, style and use case from `details.md`, searchable and filterable by gender and use case, plus "No voiceover" and the user's uploaded voices.
-- [ ] Every voice card has a play/pause button; only one plays at a time; works in the picker and in the Library Voices tab.
-- [ ] `make_voiceover` speaks the script with the selected sample as the reference; same sample gives the same voice across lines; captions alignment and sentence times stay as in 021.
-- [ ] A listening spike on 5 samples records, per engine, whether delivery (pace, pitch range, energy) tracks the sample, using the 021 proxy metrics; result written into this spec.
-- [ ] Voices tab: "Add voice" accepts wav, mp3, m4a (10 to 30 s, trimmed or rejected with a reason), asks for the rights confirmation, copies the file into the app folder, lets the user rename and delete it, and it is selectable in the brand kit and generation form.
-- [ ] Deleting a voice used by a brand kit or generation warns and falls back as in the Library usage rules (026).
-- [ ] If the speech engine module is not installed, the picker still plays samples and shows "Install voice module to generate".
-- [ ] `pnpm check` green; real-engine test behind `MW_REAL_SPEECH=1`.
+- [ ] **Voice pack module:** manifest with URL, size, SHA-256 and licence; Setup shows a "Voice pack" card with Download, "Import from a file" and "Skip, use my own voices"; progress, cancel, retry; shown in Storage with remove and re-download; works with no developer tools installed.
+- [ ] Picker (generation form, brand kit, drawer) lists the 70 voices with name, gender, style and use case (from `assets/voices/details.md`), searchable and filterable, plus "No voiceover" and the user's own voices. Before the pack is installed, cards say "Voice pack not installed" with an install button.
+- [ ] Every voice card has play and pause; one plays at a time; same card in the Library Voices tab and the picker.
+- [ ] Old Kokoro preset voices are gone from every picker; brand kits and generations that stored one open with "Voice no longer available" and a one-click replacement.
+- [ ] **Voice engine module** (Chatterbox, pinned Python stack and weights, hash-verified, ADR 0017 pattern) installs from Setup with its size shown first; if missing, the picker still plays samples and "Make voiceover" says to install it.
+- [ ] `make_voiceover` speaks each script line with the chosen sample as reference; several takes per line are generated and the best passes automatic checks (no cut-off, no repeated words, sensible length for the text, no clipping); each line is post-processed (trim silence, level) and placed with deliberate gaps; sentence times and captions stay as in 021.
+- [ ] Generation shows real progress per line and can be cancelled; the UI warns that voiceover can take minutes on older computers.
+- [ ] **Own voices:** "Add voice" accepts wav, mp3 or m4a (10 to 30 s), asks "I have the right to use this voice", copies the file into the app folder, lets the user rename and delete, and the voice is selectable in the brand kit and generation form. Deleting a voice in use warns and falls back as in 026.
+- [ ] Every output carries the engine's watermark; the About text says so.
+- [ ] `pnpm check` green; real-engine test behind `MW_REAL_SPEECH=1`; a human listening test is recorded in this spec.
 
 ## Design
 
-- **Data:** sample catalogue generated from `assets/voices/details.md` into `src/shared/voice-samples.ts` (Zod `VoiceSample`: id, label, gender, pitch, style, useCase, file). `VoiceSetting` (`library.ts`) gains `{ kind: 'sample' }`; `recording` becomes `upload` (clone reference); `preset` is removed.
-- **Main:** `audio/clone-port.ts` (new adapter port, contract suite like `contract-speech.ts`), engine adapter chosen by the spike, `library` store for uploaded voices (reuse `media-store`), `app-media` protocol (ADR 0016) serves sample and upload audio for playback.
-- **IPC:** `voices:list-samples`, `voices:add-upload`, `voices:rename`, `voices:delete`, existing library channels updated; all in `contract.ts` first.
-- **UI:** shared `VoiceCard` with play button, used by picker and Library; `AddVoiceDialog` (slide-over, ADR 0011).
+- **Shared:** `src/shared/voice-samples.ts` (Zod `VoiceSample` generated from `details.md`); `VoiceSetting` in `library.ts` becomes `sample | upload` (no `preset`).
+- **Modules:** `voice-pack` (zip, manifest, import from file) and `voice-engine` (Python 3.11 plus pinned wheels `torch 2.2.2` on Intel Mac, newer builds elsewhere, `chatterbox-tts` 0.1.7, weights) under `src/main/modules/manifests/`.
+- **Main:** `audio/clone-port.ts` port with a contract suite (like `contract-speech.ts`), a Chatterbox adapter running a subprocess with JSON on stdin and stdout (ADR 0017), `audio/takes.ts` (take selection checks), `audio/post.ts` (ffmpeg trim, level, gaps). `app-media` protocol (ADR 0016) serves samples for playback.
+- **IPC (contract.ts first):** `voices:list`, `voices:add-upload`, `voices:rename`, `voices:delete`, module install channels reuse the existing module service.
+- **UI:** shared `VoiceCard` with play button; `VoicePackSetupCard`; `AddVoiceDialog` in a slide-over (ADR 0011).
+- **Script writing:** the agent prompt tells it to write spoken-style lines (contractions, varied length, punctuation as intonation, numbers as words, one or two short sentences per line), as in the handoff.
 
 ## Out of scope
 
-Recording in-app, emotion override per line, languages other than English, watermarking (unless the chosen engine has it), a Kokoro fallback voice.
+Recording in-app, per-line emotion override, languages other than English, cloud TTS, XTTS, an engine switch.
 
-## Tasks (vertical slices, in order)
+## Tasks (vertical slices, finish one before the next)
 
-1. Spike: install candidate engine, clone 5 samples, record metrics here. Stop and report.
-2. Slice A: sample catalogue + playable cards in Library and picker (no cloning yet).
-3. Slice B: cloned voiceover from a selected sample end to end, remove presets, migrate old settings.
-4. Slice C: upload your own voice, rights confirmation, brand kit selection.
-5. ADR superseding 0007/0013; update GLOSSARY and `specs/README.md` index.
+1. **Slice A: voice pack and playable cards.** Manifest, download and import, Setup card, Storage entry, `VoiceCard` and picker in Library and form; remove presets and migrate old settings. Publishing the zip needs the public repo.
+2. **Slice B: voice engine and voiceover.** Engine module, port, adapter, takes, post-processing, progress and cancel, agent prompt, real test.
+3. **Slice C: own voices.** Add, rename, delete, rights confirmation, brand kit selection.
+4. **Slice D: docs.** New ADR superseding 0007 and 0013, GLOSSARY, README index, NOTICE entry for Chatterbox (MIT) and the pack.
 
 ## Open questions
 
-- Is a transcript required per sample? If yes, who writes the 70?
-- Pocket TTS weights repo is gated on Hugging Face: can the module download it without a user login?
+- Which Apple silicon and Windows stacks does Chatterbox need (untested)? Add to slice B's verification.
+- Is a short transcript per sample needed? Not for Chatterbox (reference audio only).
 
-## Spike log (2026-12-09)
+## Spike log (kept for history)
 
-- Pocket TTS v4.0.1 official binary (x86_64-apple-darwin, checksum verified) runs on this Intel i9; `generate --voice <wav>` is the cloning interface.
-- **Blocked:** the voice-cloning weights (`hf://kyutai/pocket-tts`) are gated. The binary fails with "accept the terms ... make sure you're logged in (`uvx hf auth login`)". Only the catalogue voices (alba, marius, ...) work without login, and those are not our samples. The separate `pocket-tts-without-voice-cloning` repo has no cloning.
-- Consequence for the product: the module download (ADR 0017) cannot fetch these weights anonymously, and every end user would need a Hugging Face account. Unless Kyutai's terms allow us to re-host the weights (CC-BY-4.0 on the card says yes, the gate and prohibited-use policy need a read), Pocket TTS does not fit. No listening or speed results yet.
-
-## Spike result 2 (2026-12-09): Chatterbox works, ungated
-
-Found on the owner's machine: `~/.cache/huggingface/hub/models--ResembleAI--chatterbox` (3.0 GB) and `chatterbox-tts` 0.1.7 in the uv cache; this is what generated the owner's earlier cloned video. Licence MIT (code and weights), **no Hugging Face login** (public repo). Replaces Pocket TTS as the primary candidate.
-
-- Working stack on macOS Intel (Python 3.11): `torch==2.2.2`, `torchaudio==2.2.2`, `numpy<2`, `transformers==4.46.3`, `tokenizers<0.21`, `numba==0.60.0`, `llvmlite==0.43.0`, `setuptools<81`, `chatterbox-tts==0.1.7 --no-deps` plus its other deps. `torch` 2.2.2 is the last Intel Mac wheel; newer `transformers` (5.x) and `llvmlite` have no Intel build.
-- Clone of `Zephyr.wav` (2.0 s reference) saying a 22-word line: 4.8 s of audio, model load 7.6 s, generation **68.7 s** on this Intel i9 CPU (about 14x slower than real time). Median F0 207 Hz against 229 Hz in the sample (same register). Listening test still owed.
-- Chatterbox embeds an imperceptible Perth watermark in every output (supports the consent story).
-- Costs: ~3 GB weights + ~1 GB of Python packages as a downloaded module (ADR 0017 pattern, hash-pinned). Upstream retired it in Aug 2026, so we pin versions. Apple silicon and Windows stacks untested.
-- Delivery: the `exaggeration` and `cfg_weight` knobs exist; copying the sample's emotion is a property of the reference prompt and is unmeasured beyond pitch.
+- Pocket TTS 4.0.1 runs on this machine, but its cloning weights are gated on Hugging Face: rejected.
+- Chatterbox: working Intel Mac stack `torch==2.2.2`, `torchaudio==2.2.2`, `numpy<2`, `transformers==4.46.3`, `tokenizers<0.21`, `numba==0.60.0`, `llvmlite==0.43.0`, `setuptools<81`, `chatterbox-tts==0.1.7 --no-deps` plus its other deps; model load 7.6 s, 68.7 s for 4.8 s of audio; Perth watermark on by default. Upstream retired it in Aug 2026, so versions are pinned.
