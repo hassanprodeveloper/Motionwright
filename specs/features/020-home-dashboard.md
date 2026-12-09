@@ -20,8 +20,8 @@ Same as spec 019 (Astryx components only; the wireframe is the design source). N
 - [ ] "Continue" row: latest generations as cards with kind and version badge, opens the chat; "Open gallery" button.
 - [ ] Collections list (name, destination, item count, kit) with an "All" button; "Needs attention" lists only problems or optional downloads (module not installed with Install button, Claude not ready) and is hidden when all is healthy.
 - [ ] Each section has its own loading, empty and error state.
-- [ ] Sidebar grouped as in the wireframe (Dashboard, Gallery, Organize: Collections, Brand kits, Voices and music; System: Storage, Setup, Settings) with a module-health note at the bottom.
-- [ ] Search field is omitted (the app has no search feature); recorded in `docs/DECISIONS-FOR-REVIEW.md`.
+- [ ] Every card and button links into an existing page (Open gallery, Collections All, recent item opens its chat, Brand kits and Storage KPIs, Install for modules).
+- [ ] Navigation, sidebar grouping and page names stay exactly as they are (owner directive); the wireframe's search field and grouped sidebar are not built.
 
 ## Design
 
@@ -37,7 +37,6 @@ Same as spec 019 (Astryx components only; the wireframe is the design source). N
 
 - [ ] home-view helpers (tests first)
 - [ ] Home sections
-- [ ] Sidebar grouping and module-health note
 - [ ] Wireframe comparison
 
 ## Open questions
