@@ -13,11 +13,11 @@ const patterns = parse(readFileSync('electron-builder.yml', 'utf8')).asarUnpack
 function toRegExp(glob) {
   const body = glob
     .replace(/[.+^${}()|[\]\\]/g, '\\$&')
-    .replace(/\*\*\//g, '\u0000')
-    .replace(/\*\*/g, '\u0001')
+    .replace(/\*\*\//g, '@@DEEP@@')
+    .replace(/\*\*/g, '@@ANY@@')
     .replace(/\*/g, '[^/]*')
-    .replace(/\u0000/g, '(?:.*/)?')
-    .replace(/\u0001/g, '.*')
+    .replace(/@@DEEP@@/g, '(?:.*/)?')
+    .replace(/@@ANY@@/g, '.*')
   return new RegExp(`^${body}$`)
 }
 const matchers = patterns.map(toRegExp)
