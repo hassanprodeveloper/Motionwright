@@ -10,7 +10,12 @@ const none = [] as const
 /** The list of videos and the one-at-a-time re-voice run, with a state per video and Retry for a failed one. */
 export function useVoiceover() {
   const load = useCallback(() => invoke('voiceover:list', {}), [])
-  const { data: videos, error, retry, isLoaded } = useLoad(load, [...none] as Awaited<ReturnType<typeof load>>)
+  const {
+    data: videos,
+    error,
+    retry,
+    isLoaded,
+  } = useLoad(load, [...none] as Awaited<ReturnType<typeof load>>)
   const [states, setStates] = useState<Record<string, ItemState>>({})
   const [isRunning, setRunning] = useState(false)
 

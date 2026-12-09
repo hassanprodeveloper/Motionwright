@@ -1,76 +1,15 @@
 import { useState } from 'react'
-import type { SelectorOptionData } from '@astryxdesign/core/Selector'
 import { Button } from '@astryxdesign/core/Button'
-import { Card } from '@astryxdesign/core/Card'
-import { Heading } from '@astryxdesign/core/Heading'
-import { Selector, SelectorOption } from '@astryxdesign/core/Selector'
 import { Stack } from '@astryxdesign/core/Stack'
-import { Switch } from '@astryxdesign/core/Switch'
 import { Text } from '@astryxdesign/core/Text'
-import { TextArea } from '@astryxdesign/core/TextArea'
-import { TextInput } from '@astryxdesign/core/TextInput'
 import type { FormField, FormValues, MessageBlock } from '@shared/blocks'
-import { SwatchStrip } from './SwatchStrip'
+import { formStatus, formSummary, groupFields } from '../../lib/chat-view'
+import type { FormExtras } from '../../lib/chat-view'
+import { CardShell, SummaryCard } from './CardShell'
+import { FormField as Field } from './FormField'
 
-type Form = Extract<MessageBlock, { type: 'form' }>
+type Form = Extract<MessageBlock, { type: 'form' }> & FormExtras
 type Props = { block: Form; onSubmit: (values: FormValues) => void }
-
-function Field({
-  field,
-  value,
-  onChange,
-  isDisabled,
-}: {
-  field: FormField
-  value: string | boolean | undefined
-  onChange: (v: string | boolean) => void
-  isDisabled: boolean
-}) {
-  if (field.kind === 'toggle')
-    return (
-      <Switch
-        label={field.label}
-        value={value === true}
-        onChange={onChange}
-        isDisabled={isDisabled}
-      />
-    )
-  if (field.kind === 'select') {
-    const swatches = new Map(field.options.map((o) => [o.value, o.swatch]))
-    const preview = (o: SelectorOptionData) => {
-      const swatch = swatches.get(o.value)
-      return (
-        <SelectorOption
-          label={o.label ?? o.value}
-          description={o.description}
-          endContent={swatch ? <SwatchStrip swatch={swatch} /> : undefined}
-        />
-      )
-    }
-    return (
-      <Selector
-        label={field.label}
-        options={field.options.map(({ value, label, description }) => ({
-          value,
-          label,
-          description,
-        }))}
-        renderOption={preview}
-        renderValue={preview}
-        value={typeof value === 'string' ? value : null}
-        hasClear
-        isDisabled={isDisabled}
-        onChange={(v) => onChange(v ?? '')}
-      />
-    )
-  }
-  const text = typeof value === 'string' ? value : ''
-  return field.kind === 'textarea' ? (
-    <TextArea label={field.label} value={text} onChange={onChange} isDisabled={isDisabled} />
-  ) : (
-    <TextInput label={field.label} value={text} onChange={onChange} isDisabled={isDisabled} />
-  )
-}
 
 /** Toggles start on when asked, and a select starts on its default option. */
 const initialValues = (fields: readonly FormField[]): FormValues =>
@@ -84,28 +23,66 @@ const initialValues = (fields: readonly FormField[]): FormValues =>
     ),
   )
 
+const layout = {
+  brief: { display: 'grid', gap: 'var(--spacing-3)' },
+  options: {
+    display: 'grid',
+    gap: 'var(--spacing-3)',
+    gridTemplateColumns: 'repeat(auto-fit, minmax(14rem, 1fr))',
+  },
+  switches: { display: 'flex', flexWrap: 'wrap', gap: 'var(--spacing-4)' },
+} as const
+
+/** The start brief or any form the agent asks: fields in groups, one inline action; collapses once answered. */
 export function FormBlock({ block, onSubmit }: Props) {
   const [values, setValues] = useState<FormValues>(block.values ?? initialValues(block.fields))
+  const status = formStatus(block)
+  if (status === 'answered-in-chat')
+    return (
+      <SummaryCard
+        eyebrow="Brief"
+        title={block.title}
+        status={{ label: 'Answered in chat', variant: 'info' }}
+        rows={formSummary(block)}
+      />
+    )
+  if (status === 'sent')
+    return (
+      <SummaryCard
+        eyebrow="Brief"
+        title={block.title}
+        status={{ label: 'Sent', variant: 'success' }}
+        rows={formSummary(block)}
+      />
+    )
+  const hasSources = Object.keys(block.valueSources ?? {}).length > 0
   return (
-    <Card>
-      <Stack gap={3}>
-        <Heading level={3}>{block.title}</Heading>
-        {block.fields.map((f) => (
-          <Field
-            key={f.name}
-            field={f}
-            value={values[f.name]}
-            isDisabled={block.isSubmitted}
-            onChange={(v) => setValues((s) => ({ ...s, [f.name]: v }))}
-          />
+    <CardShell
+      eyebrow="Brief"
+      title={block.title}
+      status={{ label: 'Waiting for you', variant: 'warning' }}
+      actions={
+        <Button label={block.submitLabel} variant="primary" onClick={() => onSubmit(values)} />
+      }
+    >
+      <Stack gap={4}>
+        {groupFields(block.fields).map((g) => (
+          <div key={g.key} style={layout[g.key]}>
+            {g.fields.map((f) => (
+              <Field
+                key={f.name}
+                field={f}
+                value={values[f.name]}
+                hint={block.valueSources?.[f.name]}
+                onChange={(v) => setValues((s) => ({ ...s, [f.name]: v }))}
+              />
+            ))}
+          </div>
         ))}
-        {block.error && !block.isSubmitted && <Text type="supporting">{block.error}</Text>}
-        {block.isSubmitted ? (
-          <Text type="supporting">Sent</Text>
-        ) : (
-          <Button label={block.submitLabel} variant="primary" onClick={() => onSubmit(values)} />
-        )}
+        {hasSources && <Text type="supporting">Prefilled from what we know. Change anything.</Text>}
+        {block.error && <Text type="supporting">{block.error}</Text>}
+        <Text type="supporting">You can also just tell Claude in the message box below.</Text>
       </Stack>
-    </Card>
+    </CardShell>
   )
 }

@@ -1,13 +1,10 @@
 import { useEffect, useState } from 'react'
 import { Badge } from '@astryxdesign/core/Badge'
 import { Button } from '@astryxdesign/core/Button'
-import { Stack } from '@astryxdesign/core/Stack'
-import { TextArea } from '@astryxdesign/core/TextArea'
 import { canvasOf } from '@shared/canvas'
 import type { LibraryName } from '@shared/library'
 import { DESTINATIONS } from '@shared/generation'
 import type { Generation } from '@shared/generation'
-import { looksLikeBrief } from '../lib/brief-view'
 import { invoke } from '../lib/ipc'
 import { pickedMessage } from '../lib/library-view'
 import { kindLabel } from '../lib/start-view'
@@ -15,7 +12,7 @@ import { useChat } from '../lib/use-chat'
 import { useGenerationResearch } from '../lib/use-research'
 import { useVersions } from '../lib/use-versions'
 import { versionRows, versionsKey } from '../lib/versions-view'
-import { ApplyBriefChip } from './ApplyBriefChip'
+import { ChatComposerBar } from './ChatComposerBar'
 import { ChatTranscript } from './ChatTranscript'
 import { CopyDesignButton } from './CopyDesignButton'
 import { LibrarySheet } from './LibrarySheet'
@@ -45,17 +42,11 @@ export function ChatPage({ id, onBack, onNavigate }: Props) {
     void invoke('generations:get', { id }).then(setGeneration)
   }, [id])
 
-  const submit = () => {
-    const text = draft.trim()
-    if (!text) return
-    setDraft('')
-    void chat.send({ kind: 'text', text })
-  }
   const destination = DESTINATIONS.find((d) => d.id === generation?.destination)
   const canvas = (generation && canvasOf(generation.destination)) || { width: 1920, height: 1080 }
 
   return (
-    <Stack gap={4}>
+    <div className="mw-chat">
       <PageHeader
         title={generation?.title ?? ''}
         meta={
@@ -82,36 +73,18 @@ export function ChatPage({ id, onBack, onNavigate }: Props) {
           </>
         }
       />
-      <ChatTranscript
-        id={id}
-        chat={chat}
-        currentVersionId={currentId}
-        onTurnOffResearch={() => void research.set(false)}
-        onNavigate={(target) => (target === 'brand-kit' ? onNavigate(target) : setSheet(target))}
-      />
-      <Stack gap={2}>
-        <TextArea label="Message" value={draft} onChange={setDraft} rows={2} />
-        {looksLikeBrief(draft) && (
-          <ApplyBriefChip
-            generationId={id}
-            draft={draft}
-            isBusy={chat.status === 'thinking'}
-            onApplied={(message) => {
-              setDraft('')
-              void chat.send({ kind: 'text', text: message })
-            }}
-          />
-        )}
-        <Stack direction="horizontal" gap={2}>
-          <Button
-            label="Send"
-            variant="primary"
-            isDisabled={chat.status === 'thinking' || !draft.trim()}
-            onClick={submit}
-          />
-          {chat.status === 'thinking' && <Button label="Cancel" onClick={chat.cancel} />}
-        </Stack>
-      </Stack>
+      <div className="mw-chat-body">
+        <ChatTranscript
+          id={id}
+          chat={chat}
+          currentVersionId={currentId}
+          onTurnOffResearch={() => void research.set(false)}
+          onNavigate={(target) => (target === 'brand-kit' ? onNavigate(target) : setSheet(target))}
+          composer={
+            <ChatComposerBar generationId={id} chat={chat} draft={draft} onDraftChange={setDraft} />
+          }
+        />
+      </div>
       <LibrarySheet
         library={sheet}
         onClose={() => setSheet(undefined)}
@@ -131,6 +104,6 @@ export function ChatPage({ id, onBack, onNavigate }: Props) {
           generation?.kind === 'video' ? () => invoke('voiceover:refresh', { id }) : undefined
         }
       />
-    </Stack>
+    </div>
   )
 }

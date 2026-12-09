@@ -1,17 +1,19 @@
 import { Button } from '@astryxdesign/core/Button'
-import { Card } from '@astryxdesign/core/Card'
-import { Stack } from '@astryxdesign/core/Stack'
 import { Text } from '@astryxdesign/core/Text'
-import type { MessageBlock, UserMessage } from '@shared/blocks'
+import type { UserMessage } from '@shared/blocks'
+import type { ChatBlock } from '@shared/blocks-stream'
+import { CardShell } from './CardShell'
 import { ChoicesBlock } from './ChoicesBlock'
 import { FormBlock } from './FormBlock'
 import { PlanBlock } from './PlanBlock'
 import { ProgressBlock } from './ProgressBlock'
 import { ResearchBlock } from './ResearchBlock'
 import { ResultBlock } from './ResultBlock'
+import { ThinkingBlock } from './ThinkingBlock'
+import { ToolBlock } from './ToolBlock'
 
 type Props = {
-  block: MessageBlock
+  block: ChatBlock
   generationId: string
   currentVersionId?: string
   send: (message: UserMessage) => void
@@ -36,11 +38,7 @@ export function BlockView({
 }: Props) {
   switch (block.type) {
     case 'text':
-      return (
-        <Card variant={block.role === 'user' ? 'muted' : 'default'}>
-          <Text>{block.text}</Text>
-        </Card>
-      )
+      return null // drawn by ChatRow as a bubble
     case 'form':
       return (
         <FormBlock
@@ -81,22 +79,40 @@ export function BlockView({
       return (
         <ResearchBlock block={block} generationId={generationId} onTurnOff={onTurnOffResearch} />
       )
+    case 'thinking':
+      return <ThinkingBlock block={block} />
+    case 'tool':
+      return <ToolBlock block={block} />
     case 'version-note':
       return (
-        <Card variant="muted">
+        <CardShell eyebrow="Version" tone="muted">
           <Text type="supporting">{block.text}</Text>
-        </Card>
+        </CardShell>
       )
     case 'navigation':
-      return <Button label={block.label} onClick={() => onNavigate(block.target)} />
+      return (
+        <CardShell
+          eyebrow="Library"
+          actions={
+            <Button
+              label={block.label}
+              variant="primary"
+              onClick={() => onNavigate(block.target)}
+            />
+          }
+        />
+      )
     case 'error':
       return (
-        <Card variant="red">
-          <Stack gap={2}>
-            <Text>{block.message}</Text>
-            {block.canRetry && <Button label="Retry" onClick={retry} />}
-          </Stack>
-        </Card>
+        <CardShell
+          eyebrow="Something went wrong"
+          tone="red"
+          actions={
+            block.canRetry ? <Button label="Retry" variant="primary" onClick={retry} /> : undefined
+          }
+        >
+          <Text>{block.message}</Text>
+        </CardShell>
       )
   }
 }

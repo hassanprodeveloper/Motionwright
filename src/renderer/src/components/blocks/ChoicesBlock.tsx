@@ -1,39 +1,53 @@
 import { useState } from 'react'
 import { Button } from '@astryxdesign/core/Button'
-import { Card } from '@astryxdesign/core/Card'
-import { Stack } from '@astryxdesign/core/Stack'
-import { Text } from '@astryxdesign/core/Text'
 import type { MessageBlock } from '@shared/blocks'
+import { choiceSummary } from '../../lib/chat-view'
+import { CardShell, SummaryCard } from './CardShell'
 
 type Choices = Extract<MessageBlock, { type: 'choices' }>
 type Props = { block: Choices; onChoose: (selected: string[]) => void }
 
+/** A question with buttons; once answered it shrinks to the chosen labels. */
 export function ChoicesBlock({ block, onChoose }: Props) {
   const [picked, setPicked] = useState<string[]>([])
-  const done = block.selected !== undefined
+  if (block.selected !== undefined)
+    return (
+      <SummaryCard
+        eyebrow="Question"
+        title={block.prompt}
+        status={{ label: 'Answered', variant: 'success' }}
+        rows={[{ label: 'You chose', value: choiceSummary(block) || 'Nothing' }]}
+      />
+    )
   const toggle = (id: string) => {
     if (!block.allowMultiple) return onChoose([id])
     setPicked((p) => (p.includes(id) ? p.filter((x) => x !== id) : [...p, id]))
   }
   return (
-    <Card>
-      <Stack gap={3}>
-        <Text>{block.prompt}</Text>
-        <Stack direction="horizontal" gap={2}>
+    <CardShell
+      eyebrow={block.allowMultiple ? 'Pick any' : 'Pick one'}
+      title={block.prompt}
+      status={{ label: 'Waiting for you', variant: 'warning' }}
+      actions={
+        <>
           {block.options.map((o) => (
             <Button
               key={o.id}
               label={o.label}
-              isDisabled={done}
-              variant={(block.selected ?? picked).includes(o.id) ? 'primary' : 'secondary'}
+              variant={picked.includes(o.id) ? 'primary' : 'secondary'}
               onClick={() => toggle(o.id)}
             />
           ))}
-        </Stack>
-        {block.allowMultiple && !done && (
-          <Button label="Continue" variant="primary" onClick={() => onChoose(picked)} />
-        )}
-      </Stack>
-    </Card>
+          {block.allowMultiple && (
+            <Button
+              label="Continue"
+              variant="primary"
+              isDisabled={picked.length === 0}
+              onClick={() => onChoose(picked)}
+            />
+          )}
+        </>
+      }
+    />
   )
 }

@@ -21,6 +21,28 @@ export function hostOf(url: string): string {
 export const sourceLabel = (s: Pick<SearchResult, 'title' | 'url'>): string =>
   `${s.title} · ${hostOf(s.url)}`
 
+/** Title and site of a source; the title is dropped when it only repeats the site ("github.com"). */
+export function sourceParts(s: Pick<SearchResult, 'title' | 'url'>): {
+  title: string
+  host: string
+} {
+  const host = hostOf(s.url)
+  const title = s.title.trim()
+  const same = (t: string) => t.toLowerCase().replace(/^www\./, '') === host.toLowerCase()
+  return { title: !title || same(title) ? '' : title, host }
+}
+
+/** The collapsed row: "Searched the web · 8 sources", or what page was read. */
+export function researchRowLabel(b: ResearchBlock): string {
+  if (b.kind === 'page') return researchHeading(b)
+  if (b.state === 'searching') return 'Searching the web…'
+  if (b.state === 'failed') return 'Web search failed'
+  const n = b.sources.length
+  return n === 0
+    ? 'Searched the web · no sources'
+    : `Searched the web · ${n} ${n === 1 ? 'source' : 'sources'}`
+}
+
 export function researchHeading(b: ResearchBlock): string {
   if (b.kind === 'search') return `Searched the web for “${b.query}”`
   return `Read a page: ${b.title ?? (b.url ? hostOf(b.url) : b.query)}`

@@ -81,38 +81,40 @@ export function Shell({
           </SideNav>
         }
       >
-        <Stack gap={4}>
-          {openId ? (
-            <ChatPage
-              id={openId}
-              onBack={() => onOpen(null)}
-              onNavigate={() => onNavigate('brand')}
-            />
-          ) : page === 'home' ? (
-            <HomePage
-              onOpen={onOpen}
-              onNavigate={onNavigate}
-              status={status}
-              onOpenStatus={onOpenStatus}
-            />
-          ) : page === 'gallery' ? (
-            <GalleryPage onOpenChat={onOpen} />
-          ) : page === 'collections' ? (
-            <CollectionsPage onOpenChat={onOpen} />
-          ) : page === 'library' ? (
-            <LibraryPage />
-          ) : page === 'brand' ? (
-            <BrandPage />
-          ) : page === 'storage' ? (
-            <StoragePage />
-          ) : page === 'setup' ? (
-            <SetupPage />
-          ) : page === 'settings' ? (
-            <SettingsPage />
-          ) : (
-            <Placeholder page={page} />
-          )}
-        </Stack>
+        {openId ? (
+          <ChatPage
+            id={openId}
+            onBack={() => onOpen(null)}
+            onNavigate={() => onNavigate('brand')}
+          />
+        ) : (
+          <Stack gap={4}>
+            {page === 'home' ? (
+              <HomePage
+                onOpen={onOpen}
+                onNavigate={onNavigate}
+                status={status}
+                onOpenStatus={onOpenStatus}
+              />
+            ) : page === 'gallery' ? (
+              <GalleryPage onOpenChat={onOpen} />
+            ) : page === 'collections' ? (
+              <CollectionsPage onOpenChat={onOpen} />
+            ) : page === 'library' ? (
+              <LibraryPage />
+            ) : page === 'brand' ? (
+              <BrandPage />
+            ) : page === 'storage' ? (
+              <StoragePage />
+            ) : page === 'setup' ? (
+              <SetupPage />
+            ) : page === 'settings' ? (
+              <SettingsPage />
+            ) : (
+              <Placeholder page={page} />
+            )}
+          </Stack>
+        )}
       </AppShell>
       <StatusBar
         status={status}
