@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { ModuleView } from '@shared/modules'
-import { NAV_FOOTER, NAV_GROUPS, allNavItems, moduleHealthNote } from './nav-view'
+import { NEW_LABEL, NAV_FOOTER, NAV_GROUPS, allNavItems, moduleHealthNote } from './nav-view'
 
 const mod = (state: ModuleView['state'], required = true): ModuleView =>
   ({ id: 'm', state, required }) as ModuleView
@@ -22,6 +22,10 @@ describe('nav config', () => {
         'settings',
       ]),
     )
+  })
+  it('has a New with Agent action that is not a page', () => {
+    expect(NEW_LABEL).toBe('New with Agent')
+    expect(allNavItems().map((i) => i.label)).not.toContain(NEW_LABEL)
   })
   it('puts Activity, Setup and Settings in the footer group', () => {
     expect(NAV_FOOTER.map((i) => i.id)).toEqual(['activity', 'setup', 'settings'])

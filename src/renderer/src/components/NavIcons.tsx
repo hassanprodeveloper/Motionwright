@@ -21,6 +21,8 @@ const make = (d: string): ComponentType<P> =>
     )
   }
 
+export const NEW_ICON = make('M12 5v14M5 12h14')
+
 export const NAV_ICONS: Record<Page, ComponentType<P>> = {
   home: make('M3 11.5 12 4l9 7.5M5.5 10v9.5h13V10M10 19.5v-5h4v5'),
   gallery: make('M4 5h16v14H4zM4 15l4.5-4.5 4 4 3-3L20 16M15.5 9.2h.01'),
