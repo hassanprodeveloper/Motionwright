@@ -5,7 +5,7 @@ import { invoke, onEvent } from './ipc'
 /** The trash list sweeps expired items first, so the usage that follows already reflects it. */
 const load = async (): Promise<[TrashItem[], StorageUsage]> => {
   const items = await invoke('storage:trashList', {})
-  return [items, await invoke('storage:usage', {})]
+  return [items, await invoke('storage:usage', { fresh: true })]
 }
 
 /** State and actions of the Storage page. Every action reloads the numbers afterwards. */

@@ -97,7 +97,10 @@ export function createStorageService(deps: StorageDeps) {
   }
 
   return {
-    usage: (): Promise<StorageUsage> => cache.get(),
+    usage: (fresh = false): Promise<StorageUsage> => {
+      if (fresh) cache.invalidate()
+      return cache.get()
+    },
     clearCaches: async (input: { dryRun: boolean }): Promise<{ bytes: number }> =>
       changed(await cleaner.clear(input)),
     clearHistory: async (input: ClearHistoryInput): Promise<ClearPreview> =>

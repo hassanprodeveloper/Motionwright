@@ -12,7 +12,7 @@ type Keys =
   | 'storage:exportCancel'
 
 export const storageHandlers = (storage: StorageService): Pick<IpcHandlers, Keys> => ({
-  'storage:usage': () => storage.usage(),
+  'storage:usage': ({ fresh }) => storage.usage(fresh),
   'storage:clearCaches': (input) => storage.clearCaches(input),
   'storage:clearHistory': (input) => storage.clearHistory(input),
   'storage:trashList': () => storage.trashList(),

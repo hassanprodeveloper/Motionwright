@@ -42,7 +42,8 @@ describe('storage handlers', () => {
   const handlers = storageHandlers(service as unknown as StorageService)
 
   it('passes each channel to the service', async () => {
-    await handlers['storage:usage']({})
+    await handlers['storage:usage']({ fresh: true })
+    expect(service.usage).toHaveBeenCalledWith(true)
     expect(await handlers['storage:clearCaches']({ dryRun: true })).toEqual({ bytes: 1 })
     expect(service.clearCaches).toHaveBeenCalledWith({ dryRun: true })
     await handlers['storage:clearHistory']({ ids: 'all', dryRun: true })

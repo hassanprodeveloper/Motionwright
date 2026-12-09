@@ -64,7 +64,7 @@ export function freesLabel(preview: ClearPreview): string {
 const DAY_MS = 86_400_000
 
 export function expiryLabel(expiresAt: string, now: number): string {
-  const days = Math.floor((Date.parse(expiresAt) - now) / DAY_MS)
+  const days = Math.round((Date.parse(expiresAt) - now) / DAY_MS)
   if (days <= 0) return 'Empties today'
   return `Empties in ${days} ${days === 1 ? 'day' : 'days'}`
 }

@@ -113,7 +113,8 @@ export const ipcContract = {
   'modules:recheckAll': { input: z.void(), output: z.array(ModuleView) },
   /** Deletes a downloaded module's files; refused for bundled modules and while a job runs. */
   'modules:remove': { input: z.object({ id: z.string() }), output: ModuleView },
-  'storage:usage': { input: z.object({}), output: StorageUsage },
+  /** `fresh` skips the 60 second cache, for example when the page opens or after a download. */
+  'storage:usage': { input: z.object({ fresh: z.boolean().optional() }), output: StorageUsage },
   /** `dryRun` returns the bytes a real run would free without deleting. */
   'storage:clearCaches': {
     input: z.object({ dryRun: z.boolean() }),

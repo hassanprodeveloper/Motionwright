@@ -58,6 +58,14 @@ describe('storage service', () => {
     expect(usage.generations).toEqual([{ id: g1, title: 'Teaser', outputs: 300, history: 100 }])
   })
 
+  it('measures again when asked for fresh numbers', async () => {
+    const { service } = make()
+    await service.usage()
+    await put(`data/generations/${g1}/versions/v2/extra.bin`, 1000)
+    expect((await service.usage()).categories.outputs).toBe(300)
+    expect((await service.usage(true)).categories.outputs).toBe(1300)
+  })
+
   it('sweeps expired trash when the list is read', async () => {
     const { service } = make()
     expect(await service.trashList()).toEqual([])
