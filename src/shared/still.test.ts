@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { MAX_PDF_PAGES, MAX_SLIDES, canvasOf } from './canvas'
+import { canvasOf } from './canvas'
+import { presetOf } from './presets'
 import { DESTINATIONS, kindOf } from './generation'
 import { MessageBlock } from './blocks'
 import { StillEvent, mediaOf } from './still'
@@ -10,16 +11,19 @@ describe('canvasOf for stills', () => {
   it('has a size for every destination', () => {
     for (const d of DESTINATIONS) expect(canvasOf(d.id)).toBeDefined()
   })
-  it('uses the temporary sizes of spec 009', () => {
+  it('uses the preset sizes of spec 013', () => {
     expect(canvasOf('poster')).toEqual({ width: 1080, height: 1620 })
     expect(canvasOf('instagram-post')).toEqual({ width: 1080, height: 1350 })
-    expect(canvasOf('linkedin-post')).toEqual({ width: 1200, height: 627 })
+    expect(canvasOf('linkedin-post')).toEqual({ width: 1200, height: 628 })
     expect(canvasOf('instagram-carousel')).toEqual({ width: 1080, height: 1350 })
     expect(canvasOf('linkedin-document')).toEqual({ width: 1080, height: 1350 })
     expect(canvasOf('youtube-video')).toEqual({ width: 1920, height: 1080 })
   })
   it('limits sliders to 10 slides and PDFs to 20 pages', () => {
-    expect([MAX_SLIDES, MAX_PDF_PAGES]).toEqual([10, 20])
+    expect([
+      presetOf('instagram-carousel').count?.appMax,
+      presetOf('linkedin-document').count?.appMax,
+    ]).toEqual([10, 20])
   })
   it('lists the poster as an image', () => expect(kindOf('poster')).toBe('image'))
 })

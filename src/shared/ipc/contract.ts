@@ -1,5 +1,6 @@
 import { z } from 'zod'
 import { BrandAssetRef, BrandKit, BrandKitInput, BrandRef, BrandUsage } from '../brand'
+import { DestinationPreset } from '../presets/schema'
 import { ClaudeStatus } from '../claude'
 import { MessageBlock, UserMessage } from '../blocks'
 import { ChatEvent } from '../chat'
@@ -79,6 +80,12 @@ export const ipcContract = {
   'library:usage': { input: LibraryRef, output: z.object({ count: z.number().int() }) },
   'library:delete': { input: LibraryRef, output: z.void() },
   'library:previewUrl': { input: LibraryRef, output: z.string().nullable() },
+  'presets:list': { input: z.void(), output: z.array(DestinationPreset) },
+  /** With `generationId` the preset the generation was made with (its snapshot), else the current one. */
+  'presets:get': {
+    input: z.object({ destination: DestinationId, generationId: z.uuid().optional() }),
+    output: DestinationPreset,
+  },
   'brand:list': { input: z.void(), output: z.array(BrandKit) },
   'brand:get': { input: BrandRef, output: BrandKit.nullable() },
   'brand:create': { input: BrandKitInput, output: BrandKit },

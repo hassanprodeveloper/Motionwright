@@ -2,10 +2,10 @@ import { randomUUID } from 'node:crypto'
 import { existsSync } from 'node:fs'
 import { join } from 'node:path'
 import type { MessageBlock } from '@shared/blocks'
-import { canvasOf } from '@shared/canvas'
 import type { RenderStage } from '@shared/render'
 import type { AudioNames } from '@shared/version'
 import type { Checks } from '@shared/checks'
+import { presetFor } from '../presets/of-generation'
 import type { AudioTools } from '../audio/tools'
 import type { GenerationStore } from '../generations/store'
 import type { DesignGuard } from '../guard/port'
@@ -62,14 +62,20 @@ export async function runRender(
   await deps.add(id, { type: 'progress', id: blockId, stage, state: 'running', fraction: 0 })
   const jobId = randomUUID()
   const outFile = join(versions.tempDir(id, jobId), `${stage}.mp4`)
+  const preset = await presetFor(generations, id)
+  if (!preset) return failed('This generation does not exist.')
   let lastShown = 0
-  const outcome = await queue.run(id, { compositionDir, outFile, stage, footage: [] }, (u) => {
-    if (u.state === 'queued')
-      return void deps.live(id, blockId, { state: 'queued', label: 'Queued' })
-    if (u.fraction !== undefined && u.fraction - lastShown < 0.01 && u.fraction < 1) return
-    lastShown = u.fraction ?? lastShown
-    deps.live(id, blockId, { state: 'running', fraction: u.fraction, label: u.stage })
-  })
+  const outcome = await queue.run(
+    id,
+    { compositionDir, outFile, stage, footage: [], fps: preset.fps },
+    (u) => {
+      if (u.state === 'queued')
+        return void deps.live(id, blockId, { state: 'queued', label: 'Queued' })
+      if (u.fraction !== undefined && u.fraction - lastShown < 0.01 && u.fraction < 1) return
+      lastShown = u.fraction ?? lastShown
+      deps.live(id, blockId, { state: 'running', fraction: u.fraction, label: u.stage })
+    },
+  )
 
   if (outcome.state === 'cancelled') {
     await versions.cleanTemp(id, jobId)
@@ -95,7 +101,7 @@ export async function runRender(
     // Stems and narration clips are only needed until the video is final; the soundtrack stays in the composition.
     if (stage === 'final') await deps.audio?.(id).cleanup()
     await deps.patch(id, blockId, { state: 'done', fraction: 1, label: '' })
-    const canvas = canvasOf((await generations.readSettings(id)).destination)
+    const { canvas } = preset
     await deps.add(id, {
       type: 'result',
       id: randomUUID(),

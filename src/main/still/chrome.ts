@@ -26,7 +26,7 @@ export function createChromeStillExporter(deps: Deps): StillExporter {
   return {
     async *export(req: StillRequest): AsyncIterable<StillEvent> {
       if (req.signal.aborted) return yield err('Cancelled')
-      const plan = await planStill(req.kind, req.compositionDir)
+      const plan = await planStill(req.kind, req.compositionDir, req.maxCount)
       if (!plan.ok) return yield err(plan.error)
       const browser = await deps.browser()
       if (typeof browser !== 'string')

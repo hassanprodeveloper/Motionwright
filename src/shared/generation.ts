@@ -1,34 +1,14 @@
 import { z } from 'zod'
 import { MusicSetting, VoiceSetting } from './library'
 
-export const Kind = z.enum(['video', 'image', 'slider', 'pdf'])
-export type Kind = z.infer<typeof Kind>
+import { PRESETS } from './presets'
+import { DestinationId, Kind } from './presets/schema'
 
-/** Minimal destination list for slice 3. Full presets (sizes, limits, safe areas) arrive in slice 13. */
-export const DESTINATIONS = [
-  { id: 'youtube-video', label: 'YouTube video', kind: 'video' },
-  { id: 'youtube-short', label: 'YouTube Short', kind: 'video' },
-  { id: 'instagram-reel', label: 'Instagram Reel', kind: 'video' },
-  { id: 'ad', label: 'Ad', kind: 'video' },
-  { id: 'poster', label: 'Poster', kind: 'image' },
-  { id: 'instagram-post', label: 'Instagram post', kind: 'image' },
-  { id: 'linkedin-post', label: 'LinkedIn post', kind: 'image' },
-  { id: 'instagram-carousel', label: 'Instagram carousel', kind: 'slider' },
-  { id: 'linkedin-document', label: 'LinkedIn document (PDF)', kind: 'pdf' },
-] as const satisfies readonly { id: string; label: string; kind: Kind }[]
+export { DestinationId, Kind }
 
-export const DestinationId = z.enum([
-  'youtube-video',
-  'youtube-short',
-  'instagram-reel',
-  'ad',
-  'poster',
-  'instagram-post',
-  'linkedin-post',
-  'instagram-carousel',
-  'linkedin-document',
-])
-export type DestinationId = z.infer<typeof DestinationId>
+/** Destinations, derived from the presets (spec 013). */
+export const DESTINATIONS: readonly { id: DestinationId; label: string; kind: Kind }[] =
+  PRESETS.map(({ id, label, kind }) => ({ id, label, kind }))
 
 export const kindOf = (id: DestinationId): Kind =>
   DESTINATIONS.find((d) => d.id === id)?.kind ?? 'video'

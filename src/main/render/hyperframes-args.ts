@@ -17,7 +17,7 @@ export function buildRenderArgs(r: Omit<RenderRequest, 'signal'>): string[] {
     '--quality',
     draft ? 'draft' : 'looks',
     '--fps',
-    draft ? '15' : '30',
+    draft ? '15' : String(r.fps ?? 30),
   ]
 }
 

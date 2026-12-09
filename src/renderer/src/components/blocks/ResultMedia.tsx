@@ -1,5 +1,9 @@
+import { useState } from 'react'
+import { Stack } from '@astryxdesign/core/Stack'
 import type { Media } from '@shared/still'
 import { mediaUrl } from '../../lib/build-view'
+import { useSafeArea } from '../../lib/use-safe-area'
+import { SafeAreaFrame, SafeAreaToggle } from '../SafeAreaOverlay'
 import { SlideStrip } from './SlideStrip'
 
 type Props = {
@@ -13,33 +17,43 @@ type Props = {
   aspectRatio: string
 }
 
+const fill = { width: '100%', height: '100%', objectFit: 'contain' } as const
+
 /** The picture of a version: a video player, one image, or a strip of slides or PDF pages (spec 009). */
 export function ResultMedia({ generationId, media, file, files, title, aspectRatio }: Props) {
-  if (media === 'slider' || media === 'pdf')
-    return (
+  const safeArea = useSafeArea(generationId)
+  const [isOn, setOn] = useState(false)
+  const frame = (picture: React.ReactNode) => (
+    <SafeAreaFrame aspectRatio={aspectRatio} safeArea={isOn ? safeArea : undefined}>
+      {picture}
+    </SafeAreaFrame>
+  )
+  const body =
+    media === 'slider' || media === 'pdf' ? (
       <SlideStrip
         key={file}
         generationId={generationId}
         files={files?.length ? files : [file]}
         media={media}
-        aspectRatio={aspectRatio}
+        frame={frame}
       />
-    )
-  if (media === 'image')
-    return (
-      <img
-        src={mediaUrl(generationId, file)}
-        alt={title}
-        style={{ width: '100%', maxHeight: '70vh', aspectRatio, objectFit: 'contain' }}
-      />
+    ) : media === 'image' ? (
+      frame(<img src={mediaUrl(generationId, file)} alt={title} style={fill} />)
+    ) : (
+      frame(
+        <video
+          controls
+          preload="metadata"
+          src={mediaUrl(generationId, file)}
+          aria-label={title}
+          style={fill}
+        />,
+      )
     )
   return (
-    <video
-      controls
-      preload="metadata"
-      src={mediaUrl(generationId, file)}
-      aria-label={title}
-      style={{ width: '100%', maxHeight: '70vh', aspectRatio }}
-    />
+    <Stack gap={2}>
+      {body}
+      {safeArea && <SafeAreaToggle safeArea={safeArea} isOn={isOn} onToggle={setOn} />}
+    </Stack>
   )
 }

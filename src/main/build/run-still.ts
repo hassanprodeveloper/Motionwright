@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto'
-import { canvasOf } from '@shared/canvas'
+import { presetFor } from '../presets/of-generation'
 import type { Checks } from '@shared/checks'
 import type { Kind } from '@shared/generation'
 import type { StillKind } from '@shared/still'
@@ -31,7 +31,9 @@ export async function runStill(
   if (stills.isBusy(id)) return failed('An export is already running for this generation.')
 
   const settings = await generations.readSettings(id)
-  const canvas = canvasOf(settings.destination)
+  const preset = await presetFor(generations, id)
+  if (!preset) return failed('This generation does not exist.')
+  const { canvas } = preset
   await deps.add(id, {
     type: 'progress',
     id: blockId,
@@ -44,7 +46,13 @@ export async function runStill(
   const outDir = versions.tempDir(id, jobId)
   const outcome = await stills.run(
     id,
-    { kind, compositionDir: versions.compositionDir(id), canvas, outDir },
+    {
+      kind,
+      compositionDir: versions.compositionDir(id),
+      canvas,
+      maxCount: preset.count?.appMax ?? 1,
+      outDir,
+    },
     (u) => {
       if (u.state === 'queued')
         return void deps.live(id, blockId, { state: 'queued', label: 'Queued' })

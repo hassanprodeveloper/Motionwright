@@ -17,6 +17,7 @@ import { galleryHandlers } from './gallery'
 import { generationHandlers } from './generations'
 import { libraryHandlers } from './library'
 import { moduleHandlers } from './modules'
+import { presetHandlers } from './presets'
 import { renderHandlers } from './render'
 import { researchHandlers } from './research'
 import { versionHandlers } from './versions'
@@ -63,4 +64,5 @@ export const createHandlers = ({
   ...libraryHandlers(library),
   ...brandHandlers(brand),
   ...researchHandlers({ settings: store, generations, openSource }),
+  ...presetHandlers(generations),
 })

@@ -1,5 +1,4 @@
 import { describe, expect, it } from 'vitest'
-import { MAX_PDF_PAGES, MAX_SLIDES } from '@shared/canvas'
 import { TOOL_DESCRIPTIONS } from './tool-descriptions'
 import { SYSTEM_PROMPT } from './system-prompt'
 import { STILL_SECTIONS } from './still-prompt'
@@ -43,7 +42,7 @@ describe('still prompt sections', () => {
   it('slider: slides/NN.html in order with the limit, and what to ask', () => {
     const t = STILL_SECTIONS.slider
     expect(t).toContain('slides/01.html')
-    expect(t).toContain(`${MAX_SLIDES} slides`)
+    expect(t).toMatch(/Destination preset" block/)
     expect(t).toMatch(/no gaps/i)
     expect(t).toMatch(/ask/i)
   })
@@ -51,7 +50,7 @@ describe('still prompt sections', () => {
   it('pdf: one section.page per page with the limit, and what to ask', () => {
     const t = STILL_SECTIONS.pdf
     expect(t).toContain('<section class="page">')
-    expect(t).toContain(`${MAX_PDF_PAGES} pages`)
+    expect(t).toMatch(/Destination preset" block/)
     expect(t).toMatch(/ask/i)
   })
 

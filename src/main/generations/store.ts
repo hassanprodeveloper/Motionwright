@@ -6,6 +6,8 @@ import { MessageBlock } from '@shared/blocks'
 import { RenameInput } from '@shared/gallery'
 import { Generation, GenerationSettings } from '@shared/generation'
 import type { DestinationId, Kind } from '@shared/generation'
+import { presetOf } from '@shared/presets'
+import { writeSnapshot } from '../presets/snapshot'
 import { createGenerationTrash } from './trash'
 
 const ChatEntry = z.discriminatedUnion('op', [
@@ -32,6 +34,7 @@ export type GenerationStore = {
   readSettings: (id: string) => Promise<GenerationSettings>
   writeSettings: (id: string, settings: GenerationSettings) => Promise<void>
   readBrief: (id: string) => Promise<string>
+  writeBrief: (id: string, text: string) => Promise<void>
   appendDecision: (id: string, text: string) => Promise<void>
   readDecisions: (id: string) => Promise<string[]>
   appendFeedback: (id: string, text: string) => Promise<void>
@@ -86,6 +89,7 @@ export function createGenerationStore(
         destination: input.destination,
       })
       await writeFile(file(generation.id, 'settings.json'), JSON.stringify(settings, null, 2))
+      await writeSnapshot(dir(generation.id), presetOf(input.destination))
       for (const name of ['brief.md', 'decisions.md', 'feedback.md', 'chat.ndjson'])
         await writeFile(file(generation.id, name), '')
       return generation
@@ -123,6 +127,7 @@ export function createGenerationStore(
         JSON.stringify(GenerationSettings.parse(settings), null, 2),
       ),
     readBrief: (id) => readText(id, 'brief.md'),
+    writeBrief: (id, text) => writeFile(file(id, 'brief.md'), text),
     appendDecision: (id, text) => appendFile(file(id, 'decisions.md'), `- ${oneLine(text)}\n`),
     readDecisions: async (id) => lines(await readText(id, 'decisions.md')),
     appendFeedback: (id, text) => appendFile(file(id, 'feedback.md'), `- ${oneLine(text)}\n`),

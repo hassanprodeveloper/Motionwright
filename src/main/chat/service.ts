@@ -7,6 +7,7 @@ import { createRollback } from './rollback'
 import type { ChatService, Deps } from './types'
 import { describeUserMessage, requestOf } from './prompt'
 import { displayName, emptyChoices } from '../library/choices'
+import { readPreset } from '../presets/snapshot'
 import { startForm } from './start-form'
 
 export function createChatService({
@@ -26,11 +27,14 @@ export function createChatService({
   const running = new Map<string, AbortController>()
   const opening = new Map<string, Promise<MessageBlock[]>>()
   const openOnce = async (id: string) => {
-    if ((await history(id)).length === 0)
+    if ((await history(id)).length === 0) {
+      const generation = await store.get(id)
+      const preset = generation && (await readPreset(store.folder(id), generation.destination))
       await add(
         id,
-        startForm(await choices(), (await brand?.kits()) ?? [], (await store.get(id))?.kind),
+        startForm(await choices(), (await brand?.kits()) ?? [], generation?.kind, preset),
       )
+    }
     await builder.interrupt(id, await history(id))
     return history(id)
   }

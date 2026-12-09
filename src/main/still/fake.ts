@@ -18,7 +18,7 @@ export function createFakeStillExporter(mode: FakeStillMode = 'normal'): StillEx
     async *export(request): AsyncIterable<StillEvent> {
       const fail = (error: string): StillEvent => ({ type: 'error', error })
       if (request.signal.aborted) return yield fail('Cancelled')
-      const plan = await planStill(request.kind, request.compositionDir)
+      const plan = await planStill(request.kind, request.compositionDir, request.maxCount)
       if (!plan.ok) return yield fail(plan.error)
       if (mode === 'failing') return yield fail('The browser could not draw the page.')
       if (mode === 'hanging' && !request.signal.aborted)

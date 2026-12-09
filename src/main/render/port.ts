@@ -9,6 +9,8 @@ export type RenderRequest = {
   stage: RenderStage
   /** Footage files to use. Always empty in v1; the editing phase needs no new capability (ADR 0003). */
   footage: readonly string[]
+  /** Frame rate of the final render, from the destination preset. Draft always uses a low rate. */
+  fps?: number
   signal: AbortSignal
 }
 

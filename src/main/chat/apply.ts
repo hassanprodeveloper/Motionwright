@@ -6,6 +6,8 @@ import type { AudioChoices } from '../library/choices'
 import type { ChatLog } from './log'
 import { BRAND_BASICS_ID } from '../brand/basics'
 import { applyBrandBasics } from './apply-brand'
+import { briefFromAnswers } from '../presets/questions'
+import { readPreset } from '../presets/snapshot'
 import { START_FORM_ID, settingsFromStartForm } from './start-form'
 
 /** Records what the user did in the chat: the block change plus the decision or feedback it implies. */
@@ -32,6 +34,14 @@ export function createApply(
           kits,
         )
         await store.writeSettings(id, next)
+        const g = await store.get(id)
+        if (g) {
+          const answers = briefFromAnswers(
+            await readPreset(store.folder(id), g.destination),
+            msg.values,
+          )
+          if (answers) await store.writeBrief(id, answers)
+        }
         if (next.brandKitId) await brand?.attach(id, next.brandKitId)
       }
       return patch(id, msg.formId, { isSubmitted: true, values: msg.values })
