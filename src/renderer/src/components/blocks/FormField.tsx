@@ -1,9 +1,11 @@
 import type { SelectorOptionData } from '@astryxdesign/core/Selector'
 import { Selector, SelectorOption } from '@astryxdesign/core/Selector'
+import { Stack } from '@astryxdesign/core/Stack'
 import { Switch } from '@astryxdesign/core/Switch'
 import { TextArea } from '@astryxdesign/core/TextArea'
 import { TextInput } from '@astryxdesign/core/TextInput'
 import type { FormField as FormFieldType } from '@shared/blocks'
+import { VoiceSamplePicker } from '../VoiceSamplePicker'
 import { SwatchStrip } from './SwatchStrip'
 
 type Props = {
@@ -28,7 +30,9 @@ export function FormField({ field, value, onChange }: Props) {
         />
       )
     }
-    return (
+    const hasSamples =
+      field.name === 'voice' && field.options.some((o) => o.value.startsWith('sample:'))
+    const selector = (
       <Selector
         label={field.label}
         options={field.options.map(({ value, label, description }) => ({
@@ -42,6 +46,14 @@ export function FormField({ field, value, onChange }: Props) {
         hasClear
         onChange={(v) => onChange(v ?? '')}
       />
+    )
+    return hasSamples ? (
+      <Stack gap={2}>
+        {selector}
+        <VoiceSamplePicker value={typeof value === 'string' ? value : ''} onSelect={onChange} />
+      </Stack>
+    ) : (
+      selector
     )
   }
   const text = typeof value === 'string' ? value : ''

@@ -3,6 +3,7 @@ import { Stack } from '@astryxdesign/core/Stack'
 import type { BrandKit } from '@shared/brand'
 import { fontFaceCss, fontFamilyCss, previewStyle } from '../lib/brand-view'
 import type { KitDraft } from '../lib/brand-view'
+import { describeVoiceSetting } from '../lib/voices-view'
 import { BrandLogo, useAssetUrl } from './BrandVisuals'
 
 type Props = { draft: KitDraft; kit?: BrandKit }
@@ -51,6 +52,11 @@ export function BrandPreview({ draft, kit }: Props) {
           >
             Body text looks like this. {draft.tone || 'Your tone of voice shows here.'}
           </div>
+          {draft.voiceId && (
+            <div data-testid="brand-preview-voice" style={{ fontSize: 'var(--text-body-size)' }}>
+              {describeVoiceSetting(draft.voiceId)}
+            </div>
+          )}
         </Stack>
       </div>
     </Card>
