@@ -25,3 +25,4 @@ Format: Context, Decision, Consequences, with a status line.
 | 0017 | [The speech runtime is a separate, downloaded program](0017-speech-runtime-as-a-separate-downloaded-program.md) | Accepted, amends 0005                  |
 | 0018 | [Integrate open source before building](0018-integrate-open-source-before-building.md)                          | Accepted                               |
 | 0019 | [App licence: Apache-2.0](0019-app-licence.md)                                                                  | Accepted (delegated; owner to confirm) |
+| 0020 | [The microphone is allowed for the app's own page only](0020-microphone-access.md)                              | Accepted                               |
