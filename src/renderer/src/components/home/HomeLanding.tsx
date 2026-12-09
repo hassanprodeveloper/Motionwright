@@ -91,7 +91,7 @@ export function HomeLanding({ isBusy, onStart, onMoreOptions }: Props) {
             <ClickableCard
               key={d.id}
               label={d.label}
-              variant={destination === d.id ? 'orange' : 'muted'}
+              variant={destination === d.id ? 'orange' : 'default'}
               padding={3}
               onClick={() => setDestination(d.id)}
             >

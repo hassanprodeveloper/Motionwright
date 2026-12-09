@@ -19,7 +19,7 @@ const count = (l: Load<number>): string | null => (l.isLoaded ? String(l.data) :
 export function KpiRow({ generations, collections, kits, storage, onNavigate }: Props) {
   const used = storage.data ? storageKpi(storage.data) : null
   return (
-    <Grid columns={{ minWidth: 200, repeat: 'fill' }} gap={3}>
+    <Grid columns={{ minWidth: 200, repeat: 'fit' }} gap={3}>
       <KpiCard
         label="Generations"
         value={count(generations)}

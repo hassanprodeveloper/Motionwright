@@ -93,7 +93,7 @@ export function HomePage({ onOpen, onNavigate, status, onOpenStatus }: Props) {
         onOpenGallery={() => onNavigate('gallery')}
         onStart={() => setStarting({})}
       />
-      <Grid columns={{ minWidth: 320, repeat: 'fill' }} gap={5} align="start">
+      <Grid columns={{ minWidth: 320, repeat: 'fit' }} gap={5} align="start">
         <CollectionsList
           collections={{
             ...collections,

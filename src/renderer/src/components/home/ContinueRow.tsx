@@ -44,7 +44,7 @@ export function ContinueRow({ gallery, onOpen, onOpenGallery, onStart }: Props) 
           isCompact: true,
         }}
       >
-        <Grid columns={{ minWidth: 240, repeat: 'fill' }} gap={4}>
+        <Grid columns={{ minWidth: 240, repeat: 'fit' }} gap={4}>
           {recent.map((item) => (
             <GalleryCard key={item.id} item={item} onOpen={() => onOpen(item.id)} />
           ))}
