@@ -37,6 +37,11 @@ body,
   gap: var(--spacing-3);
   min-height: 0;
 }
+.mw-chat[data-drop-over] .mw-chat-body {
+  outline: 2px dashed var(--color-border-focus, currentColor);
+  outline-offset: calc(-1 * var(--spacing-2));
+  border-radius: var(--radius-element);
+}
 .mw-chat-body {
   flex: 1 1 auto;
   min-height: 0;

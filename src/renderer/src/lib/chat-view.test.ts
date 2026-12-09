@@ -87,6 +87,10 @@ describe('decisionLabel', () => {
 })
 
 describe('composerView', () => {
+  it('can send images with no text', () => {
+    expect(composerView('idle', true, '  ', 1).canSend).toBe(true)
+    expect(composerView('idle', false, '', 1).canSend).toBe(false)
+  })
   it('sends only a non-empty draft on an idle opened chat', () => {
     expect(composerView('idle', true, 'hi')).toEqual({
       canSend: true,

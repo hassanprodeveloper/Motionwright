@@ -1,3 +1,4 @@
+import type { ClipboardEvent } from 'react'
 import { Button } from '@astryxdesign/core/Button'
 import { ChatComposer, ChatComposerDrawer } from '@astryxdesign/core/Chat'
 import { Icon } from '@astryxdesign/core/Icon'
@@ -5,10 +6,12 @@ import { Text } from '@astryxdesign/core/Text'
 import { looksLikeBrief } from '../lib/brief-view'
 import { composerView } from '../lib/chat-view'
 import { runningItems } from '../lib/running-view'
+import { errorMessage } from '../lib/screen-state'
+import type { Attachments } from '../lib/use-attachments'
 import type { useChat } from '../lib/use-chat'
 import { ApplyBriefChip } from './ApplyBriefChip'
-import { AttachmentChips } from './AttachmentChips'
-import type { AttachmentView } from './AttachmentThumbs'
+import { AttachMenu } from './AttachMenu'
+import { ComposerAttachments } from './ComposerAttachments'
 import { QueuedCards } from './QueuedCards'
 import { RunningPill } from './RunningPill'
 
@@ -19,9 +22,10 @@ type Props = {
   onDraftChange: (value: string) => void
   /** The line under the box: what this chat makes and how. */
   contextParts?: string[]
-  /** Files waiting to be sent with the message (shown as removable chips). Nothing adds them yet. */
-  attachments?: readonly AttachmentView[]
-  onRemoveAttachment?: (id: string) => void
+  /** The images waiting to be sent with the message. */
+  attach: Attachments
+  /** Opens the Reference media picker. */
+  onOpenLibrary?: () => void
 }
 
 /** The prompt box. It never locks: while Claude works a message waits as a queued card above it. */
@@ -31,16 +35,28 @@ export function ChatComposerBar({
   draft,
   onDraftChange,
   contextParts = [],
-  attachments = [],
-  onRemoveAttachment,
+  attach,
+  onOpenLibrary,
 }: Props) {
-  const view = composerView(chat.status, chat.isOpened, draft)
+  const view = composerView(chat.status, chat.isOpened, draft, attach.count)
   const send = (text: string) => {
-    if (!composerView(chat.status, chat.isOpened, text).canSend) return
+    if (!composerView(chat.status, chat.isOpened, text, attach.count).canSend) return
+    const refs = attach.items
     onDraftChange('')
-    void chat.submit(text)
+    attach.clear()
+    // A refusal (an image that vanished, too many) hands the message and the images back.
+    void chat
+      .submit(
+        text,
+        refs.map((r) => r.id),
+      )
+      .catch((e: unknown) => {
+        onDraftChange(text)
+        attach.restore(refs)
+        attach.report(errorMessage(e))
+      })
   }
-  // Edit and Send now take the message back first, then reuse its text (it is gone from the queue if delivered).
+  // Edit and Send now take the message back first, then reuse it (it is gone from the queue if delivered).
   const take = async (id: string) => {
     const item = chat.queue.find((i) => i.id === id)
     if (item) await chat.cancelQueued(id)
@@ -48,15 +64,31 @@ export function ChatComposerBar({
   }
   const edit = async (id: string) => {
     const item = await take(id)
-    if (item) onDraftChange(draft.trim() ? `${item.text}\n${draft}` : item.text)
+    if (!item) return
+    onDraftChange(draft.trim() ? `${item.text}\n${draft}` : item.text)
+    attach.restore(item.attachments ?? [])
   }
   const sendNow = async (id: string) => {
     const item = await take(id)
-    if (item) await chat.sendNow(item.text)
+    if (item)
+      await chat
+        .sendNow(
+          item.text,
+          (item.attachments ?? []).map((a) => a.id),
+        )
+        .catch((e: unknown) => attach.report(errorMessage(e)))
+  }
+  // Pasted images become attachments; pasted text still lands in the box.
+  const onPaste = (e: ClipboardEvent) => {
+    const files = [...e.clipboardData.files]
+    if (files.length === 0) return
+    if (!e.clipboardData.getData('text/plain')) e.preventDefault()
+    void attach.addFiles(files, 'paste')
   }
   return (
-    <div className="mw-composer">
+    <div className="mw-composer" onPaste={onPaste}>
       <QueuedCards
+        generationId={generationId}
         items={chat.queue}
         onEdit={(id) => void edit(id)}
         onCancel={(id) => void chat.cancelQueued(id)}
@@ -72,14 +104,18 @@ export function ChatComposerBar({
           view.isStopShown ? 'Claude is working. Write the next message…' : 'Message Claude'
         }
         drawer={
-          attachments.length > 0 ? (
+          attach.count > 0 || attach.problems.length > 0 ? (
             <ChatComposerDrawer>
-              <AttachmentChips
-                attachments={attachments}
-                onRemove={(id) => onRemoveAttachment?.(id)}
-              />
+              <ComposerAttachments generationId={generationId} attach={attach} />
             </ChatComposerDrawer>
           ) : undefined
+        }
+        footerActions={
+          <AttachMenu
+            isDisabled={view.isDisabled}
+            onUpload={() => void attach.pick()}
+            onFromLibrary={onOpenLibrary}
+          />
         }
         sendActions={
           view.isStopShown ? (

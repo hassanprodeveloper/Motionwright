@@ -4,8 +4,11 @@ import { Icon } from '@astryxdesign/core/Icon'
 import { IconButton } from '@astryxdesign/core/IconButton'
 import { Text } from '@astryxdesign/core/Text'
 import type { QueuedMessage } from '@shared/blocks-stream'
+import { attachmentViews } from '../lib/attach-view'
+import { AttachmentThumbs } from './AttachmentThumbs'
 
 type Props = {
+  generationId: string
   items: readonly QueuedMessage[]
   onEdit: (id: string) => void
   onCancel: (id: string) => void
@@ -23,7 +26,7 @@ const clamp = {
 } as const
 
 /** Messages written while Claude works, waiting above the composer: edit, cancel, or send now. */
-export function QueuedCards({ items, onEdit, onCancel, onSendNow }: Props) {
+export function QueuedCards({ generationId, items, onEdit, onCancel, onSendNow }: Props) {
   if (items.length === 0) return null
   return (
     <div style={{ display: 'grid', gap: 'var(--spacing-2)' }} aria-label="Queued messages">
@@ -33,8 +36,15 @@ export function QueuedCards({ items, onEdit, onCancel, onSendNow }: Props) {
             <Text type="supporting" size="sm">
               Queued
             </Text>
+            {item.attachments && (
+              <AttachmentThumbs
+                attachments={attachmentViews(generationId, item.attachments)}
+                maxShown={2}
+                size="2rem"
+              />
+            )}
             <div style={clamp}>
-              <Text>{item.text}</Text>
+              <Text>{item.text || 'Images'}</Text>
             </div>
             <Button label="Edit" size="sm" variant="ghost" onClick={() => onEdit(item.id)} />
             <IconButton

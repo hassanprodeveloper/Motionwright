@@ -15,6 +15,8 @@ type Props = {
   note?: string
   /** Images or library references sent with a user message (shown as thumbnails above the text). */
   attachments?: readonly AttachmentView[]
+  /** Opens an attached image large. */
+  onOpenAttachment?: (attachment: AttachmentView) => void
   /** The card or control for any block that is not plain text. */
   children: ReactNode
 }
@@ -30,17 +32,26 @@ const avatar = (isRunStart: boolean) =>
   )
 
 /** One transcript row: a user bubble on the right, or an assistant message (text bubble or card) on the left. */
-export function ChatRow({ block, isRunStart, note, attachments, children }: Props) {
+export function ChatRow({
+  block,
+  isRunStart,
+  note,
+  attachments,
+  onOpenAttachment,
+  children,
+}: Props) {
   if (block.type === 'text' && block.role === 'user')
     return (
       <div className="mw-user-row">
         <ChatMessage sender="assistant">
           <ChatMessageBubble metadata={note}>
             <div style={{ display: 'grid', gap: 'var(--spacing-2)' }}>
-              <AttachmentThumbs attachments={attachments} />
-              <div style={plain}>
-                <Text>{block.text}</Text>
-              </div>
+              <AttachmentThumbs attachments={attachments} onOpen={onOpenAttachment} />
+              {block.text && (
+                <div style={plain}>
+                  <Text>{block.text}</Text>
+                </div>
+              )}
             </div>
           </ChatMessageBubble>
         </ChatMessage>

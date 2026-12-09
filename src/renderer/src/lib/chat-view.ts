@@ -35,9 +35,14 @@ export const decisionLabel = (d: 'approved' | 'changes-requested'): string =>
 export type ComposerView = { canSend: boolean; isStopShown: boolean; isDisabled: boolean }
 
 /** Stop shows while Claude works, but typing and sending stay open (a message then waits in the queue). */
-export function composerView(status: ChatStatus, isOpened: boolean, draft: string): ComposerView {
+export function composerView(
+  status: ChatStatus,
+  isOpened: boolean,
+  draft: string,
+  imageCount = 0,
+): ComposerView {
   return {
-    canSend: isOpened && draft.trim().length > 0,
+    canSend: isOpened && (draft.trim().length > 0 || imageCount > 0),
     isStopShown: status === 'thinking',
     isDisabled: !isOpened,
   }

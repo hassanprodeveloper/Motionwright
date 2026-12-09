@@ -66,11 +66,19 @@ export function useChat(id: string) {
     reopen: open,
     send,
     /** Typed text: delivered at once when idle, otherwise it waits in the main process queue. */
-    submit: (text: string) => send({ kind: 'text', text: text.trim() }, 'queue'),
+    submit: (text: string, attachments: string[] = []) =>
+      send(
+        { kind: 'text', text: text.trim(), ...(attachments.length ? { attachments } : {}) },
+        'queue',
+      ),
     /** Takes a waiting message back (a no-op when it was already delivered). */
     cancelQueued: (queuedId: string) => invoke('chat:cancelQueued', { id, queuedId }),
     /** Stops the running turn and runs this text at once. */
-    sendNow: (text: string) => send({ kind: 'text', text: text.trim() }, 'interrupt'),
+    sendNow: (text: string, attachments: string[] = []) =>
+      send(
+        { kind: 'text', text: text.trim(), ...(attachments.length ? { attachments } : {}) },
+        'interrupt',
+      ),
     retry: () => void invoke('chat:retry', { id }),
     cancel,
     cancelRender: () => void invoke('render:cancel', { id }),

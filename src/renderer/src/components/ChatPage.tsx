@@ -8,7 +8,9 @@ import type { Generation } from '@shared/generation'
 import { invoke } from '../lib/ipc'
 import { pickedMessage } from '../lib/library-view'
 import { kindLabel } from '../lib/start-view'
+import { useAttachments } from '../lib/use-attachments'
 import { useChat } from '../lib/use-chat'
+import { useFileDrop } from '../lib/use-file-drop'
 import { useContextParts } from '../lib/use-context-parts'
 import { useGenerationResearch } from '../lib/use-research'
 import { useVersions } from '../lib/use-versions'
@@ -31,6 +33,8 @@ type Props = {
 
 export function ChatPage({ id, onBack, onNavigate }: Props) {
   const chat = useChat(id)
+  const attach = useAttachments(id)
+  const drop = useFileDrop((files) => void attach.addFiles(files, 'drop'))
   const [generation, setGeneration] = useState<Generation | null>(null)
   const [draft, setDraft] = useState('')
   const [isDrawerOpen, setDrawerOpen] = useState(false)
@@ -53,7 +57,7 @@ export function ChatPage({ id, onBack, onNavigate }: Props) {
   const canvas = (generation && canvasOf(generation.destination)) || { width: 1920, height: 1080 }
 
   return (
-    <div className="mw-chat">
+    <div className="mw-chat" {...drop.handlers} data-drop-over={drop.isOver || undefined}>
       <PageHeader
         title={generation?.title ?? ''}
         meta={
@@ -94,6 +98,7 @@ export function ChatPage({ id, onBack, onNavigate }: Props) {
               draft={draft}
               onDraftChange={setDraft}
               contextParts={contextParts}
+              attach={attach}
             />
           }
         />
