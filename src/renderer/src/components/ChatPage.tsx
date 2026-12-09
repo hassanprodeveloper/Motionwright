@@ -127,6 +127,9 @@ export function ChatPage({ id, onBack, onNavigate }: Props) {
         aspectRatio={`${canvas.width} / ${canvas.height}`}
         onRollback={versions.rollback}
         loadDetail={versions.detail}
+        onRefreshVoice={
+          generation?.kind === 'video' ? () => invoke('voiceover:refresh', { id }) : undefined
+        }
       />
     </Stack>
   )

@@ -16,6 +16,7 @@ import { StorageGenerations } from './StorageGenerations'
 import { StorageModules } from './StorageModules'
 import { StorageTrash } from './StorageTrash'
 import { StorageUsageCard } from './StorageUsageCard'
+import { VoiceoverPanel } from './VoiceoverPanel'
 import { PageHeader } from './PageHeader'
 import { ErrorState } from './states/ErrorState'
 import { LoadingState } from './states/LoadingState'
@@ -86,6 +87,7 @@ export function StoragePage() {
             generations={usage.generations}
             onClear={(ids) => void clearHistory(ids)}
           />
+          <VoiceoverPanel />
           <Card>
             <Stack gap={2}>
               <Heading level={2}>Working files</Heading>

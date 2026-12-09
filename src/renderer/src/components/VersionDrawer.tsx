@@ -8,6 +8,8 @@ import { Stack } from '@astryxdesign/core/Stack'
 import type { Version, VersionDetail as Detail } from '@shared/version'
 import { mediaUrl } from '../lib/build-view'
 import { playableFile, rollbackPrompt, versionRows } from '../lib/versions-view'
+import type { RefreshOutcome } from '@shared/voiceover'
+import { RefreshVoiceButton } from './RefreshVoiceButton'
 import { RollbackDialog } from './RollbackDialog'
 import { VersionDetail } from './VersionDetail'
 import { VersionRow } from './VersionRow'
@@ -21,6 +23,8 @@ type Props = {
   aspectRatio: string
   onRollback: (to: string) => Promise<void>
   loadDetail: (versionId: string) => Promise<Detail>
+  /** Speaks the narration again into a new version; absent for a generation that cannot do it. */
+  onRefreshVoice?: () => Promise<RefreshOutcome>
 }
 
 /** Every version of the generation: play any of them, see its settings and files, roll back to an older one. */
@@ -76,6 +80,7 @@ export function VersionDrawer(props: Props) {
             />
           ))}
         </List>
+        {props.onRefreshVoice && <RefreshVoiceButton run={props.onRefreshVoice} />}
         <Divider />
         {selected && (
           <VersionDetail
