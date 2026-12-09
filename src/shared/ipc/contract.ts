@@ -7,6 +7,7 @@ import { MessageBlock, UserMessage } from '../blocks'
 import { SendMode } from '../blocks-stream'
 import { ChatEvent } from '../chat'
 import { BRIEF_MAX } from '../design-brief'
+import { appDataContract } from './contract-appdata'
 import { briefContract } from './contract-brief'
 import { coreContract } from './contract-core'
 import { diagnosticsContract } from './contract-diagnostics'
@@ -25,6 +26,7 @@ import { Version, VersionDetail, VersionId } from '../version'
 /** Source of truth for every IPC channel, named `<domain>:<action>`; add one here first. */
 export const ipcContract = {
   ...coreContract,
+  ...appDataContract,
   'generations:create': {
     input: z.object({
       kind: Kind,

@@ -1,6 +1,6 @@
 import { existsSync } from 'node:fs'
 import { join } from 'node:path'
-import { app, BrowserWindow } from 'electron'
+import { app, BrowserWindow, shell } from 'electron'
 import { createBrandWiring } from './brand/attach'
 import { createRealBrief } from './brief/wire'
 import { createRealBrand, createRealBrandStore } from './brand/wire'
@@ -113,6 +113,10 @@ void app.whenReady().then(async () => {
       openSource: async (id, url) => {
         if (!research) throw new Error('Research is not available.')
         await research.openSource(id, url)
+      },
+      dataFolder: {
+        path: join(app.getPath('userData'), 'data'),
+        reveal: (path) => shell.showItemInFolder(path),
       },
       storage,
       collections: collections.service,
