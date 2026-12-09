@@ -1,26 +1,40 @@
-import type { MessageBlock } from '@shared/blocks'
+import type { FormField, MessageBlock } from '@shared/blocks'
 import { BrandKitInput, HexColor } from '@shared/brand'
 
 /** Id prefix of the "no kit" form; every ask has its own id after the prefix. */
 export const BRAND_BASICS_ID = 'brand-basics'
 
 /** The short form the app draws when a generation has no brand kit (ADR 0011). It costs no model tokens. */
-export const brandBasicsForm = (id: string): MessageBlock => ({
-  type: 'form',
-  id,
-  title: 'Your brand basics',
-  submitLabel: 'Use these',
-  isSubmitted: false,
-  fields: [
-    { kind: 'text', name: 'primary', label: 'Main colour', placeholder: '#1a2b3c' },
-    { kind: 'text', name: 'accent', label: 'Accent colour', placeholder: '#ff5500' },
-    { kind: 'text', name: 'headingFont', label: 'Heading font', placeholder: 'Inter' },
-    { kind: 'text', name: 'bodyFont', label: 'Body font', placeholder: 'Georgia' },
-    { kind: 'text', name: 'tone', label: 'Tone of voice', placeholder: 'Warm and direct' },
-    { kind: 'toggle', name: 'save', label: 'Save as a brand kit' },
-    { kind: 'text', name: 'kitName', label: 'Kit name (when saving)' },
-  ],
-})
+export const brandBasicsForm = (
+  id: string,
+  defaults: Partial<Record<string, string>> = {},
+  note?: string,
+): MessageBlock => {
+  const text = (name: string, label: string, placeholder?: string): FormField => ({
+    kind: 'text',
+    name,
+    label,
+    ...(placeholder ? { placeholder } : {}),
+    ...(defaults[name] ? { defaultValue: defaults[name] } : {}),
+  })
+  return {
+    type: 'form',
+    id,
+    title: 'Your brand basics',
+    submitLabel: 'Use these',
+    isSubmitted: false,
+    ...(note ? { note } : {}),
+    fields: [
+      text('primary', 'Main colour', '#1a2b3c'),
+      text('accent', 'Accent colour', '#ff5500'),
+      text('headingFont', 'Heading font', 'Inter'),
+      text('bodyFont', 'Body font', 'Georgia'),
+      text('tone', 'Tone of voice', 'Warm and direct'),
+      { kind: 'toggle', name: 'save', label: 'Save as a brand kit' },
+      text('kitName', 'Kit name (when saving)'),
+    ],
+  }
+}
 
 type Values = Record<string, string | boolean>
 export type Basics =

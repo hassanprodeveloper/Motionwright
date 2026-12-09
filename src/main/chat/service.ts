@@ -24,6 +24,7 @@ export function createChatService({
   research,
   platform,
   collectionName,
+  siteReader,
 }: Deps): ChatService {
   const history = (id: string): Promise<MessageBlock[]> => store.readChat(id)
   const choices = audio?.choices ?? (async () => emptyChoices)
@@ -68,6 +69,7 @@ export function createChatService({
     research,
     platform,
     collectionName,
+    siteReader,
     builder,
     log: { add, patch, status },
     running,

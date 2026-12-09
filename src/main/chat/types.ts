@@ -6,6 +6,7 @@ import type { BrandWiring } from '../brand/port'
 import type { AudioTools } from '../audio/tools'
 import type { AudioChoices } from '../library/choices'
 import type { Agent } from '../agent/port'
+import type { SiteReader } from '../brand-session/tools-site'
 import type { GenerationStore } from '../generations/store'
 import type { DesignGuard } from '../guard/port'
 import type { RenderQueue } from '../render/queue'
@@ -53,6 +54,8 @@ export type Deps = {
   brand?: BrandWiring
   /** Web research tools and state (spec 011). Absent in tests that do not need it. */
   research?: ResearchWiring
+  /** Reads a site's brand cues for read_site_brand (spec 024). Absent in tests that do not need it. */
+  siteReader?: SiteReader
   /** Platform guidance and checks (spec 017). Absent in tests that do not need it. */
   platform?: PlatformWiring
   /** The name of a collection, for the one context line (spec 015). Absent in tests that do not need it. */

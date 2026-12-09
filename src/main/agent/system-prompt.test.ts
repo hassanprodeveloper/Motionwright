@@ -49,11 +49,13 @@ describe('system prompt', () => {
       'record_feedback',
       'write_files',
       'ask_brand_basics',
+      'apply_brand',
       'render',
       'make_voiceover',
       'make_music',
       'search_web',
       'fetch_page',
+      'read_site_brand',
       'note_design',
       'check_platform_metadata',
     ])

@@ -18,6 +18,8 @@ import { createStillQueue } from '../still/queue'
 import type { VersionStore } from '../versions/store'
 import { createVersionStore } from '../versions/store'
 import { createChatService } from './service'
+import { createGuardedGet } from '../research/guarded-get'
+import { createGenerationSiteReader } from './site-brand'
 
 /** Real-process wiring of the generations store, the MCP bridge, the CLI agent and the chat service. */
 export async function createRealChat(
@@ -55,6 +57,9 @@ export async function createRealChat(
     audio: makeAudio({ generations, versions }),
     brand: makeBrand?.(generations),
     research,
+    siteReader: createGenerationSiteReader(
+      createGuardedGet({ userAgent: `Motionwright/${app.getVersion()}` }),
+    ),
     platform,
     collectionName,
     store: generations,

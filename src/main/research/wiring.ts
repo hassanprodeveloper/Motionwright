@@ -21,6 +21,8 @@ export type ResearchWiring = {
   ) => Pick<ToolHost, 'call'>
   /** The last 5 search texts of the generation, newest first. */
   recentQueries: (generationId: string) => Promise<string[]>
+  /** True when a search or page read of the generation returned this address. */
+  isSource: (generationId: string, url: string) => Promise<boolean>
   /** Opens a saved source in the default browser; throws for any other address. */
   openSource: (generationId: string, url: string) => Promise<void>
 }
@@ -76,6 +78,7 @@ export function createResearchWiring({
         ...io,
       }),
     recentQueries: (id) => store.lastQueries(id, 5),
+    isSource: (id, url) => store.hasSource(id, url),
     openSource: async (id, url) => {
       if (!/^https?:\/\//i.test(url) || !(await store.hasSource(id, url)))
         throw new Error('That address is not one of this chat’s research sources.')

@@ -4,6 +4,7 @@ import type { createBuilder } from '../build/builder'
 import { errorBlock, type createChatLog } from './log'
 import { transcriptOf } from './prompt'
 import { turnContext } from './turn-context'
+import { createGenerationSiteTool } from './site-brand'
 import type { Deps } from './types'
 import type { AudioChoices } from '../library/choices'
 
@@ -11,7 +12,15 @@ type Log = ReturnType<typeof createChatLog>
 
 type TurnDeps = Pick<
   Deps,
-  'store' | 'versions' | 'agent' | 'isReady' | 'brand' | 'research' | 'platform' | 'collectionName'
+  | 'store'
+  | 'versions'
+  | 'agent'
+  | 'isReady'
+  | 'brand'
+  | 'research'
+  | 'platform'
+  | 'collectionName'
+  | 'siteReader'
 > & {
   choices: () => Promise<AudioChoices>
   builder: ReturnType<typeof createBuilder>
@@ -59,7 +68,24 @@ export function createTurnRunner(d: TurnDeps) {
         await platform?.guidance(generation.destination),
         generation.collectionId ? await collectionName?.(generation.collectionId) : undefined,
       )
+      const siteBrand =
+        d.siteReader && research
+          ? createGenerationSiteTool({
+              id,
+              store,
+              reader: d.siteReader,
+              isResearchOn: () => research.isEnabled(id),
+              isSource: (url) => research.isSource(id, url),
+              noticeShown: async () =>
+                (await store.readChat(id)).some((b) => b.type === 'research' && b.notice === true),
+              add: (b) => add(id, b),
+              patch: (blockId, p) => patch(id, blockId, p),
+              signal: ctrl.signal,
+            })
+          : undefined
       const tools = createToolHost({
+        patch: (blockId, p) => patch(id, blockId, p),
+        siteBrand,
         generationId: id,
         store,
         emit: (b) => add(id, b),
