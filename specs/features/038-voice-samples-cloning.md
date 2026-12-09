@@ -32,7 +32,7 @@ In the UI this is "choose a voice". Internally the engine speaks the script usin
 - [ ] **Voice engine module** (Chatterbox, pinned Python stack and weights, hash-verified, ADR 0017 pattern) installs from Setup with its size shown first; if missing, the picker still plays samples and "Make voiceover" says to install it.
 - [ ] `make_voiceover` speaks each script line with the chosen sample as reference; several takes per line are generated and the best passes automatic checks (no cut-off, no repeated words, sensible length for the text, no clipping); each line is post-processed (trim silence, level) and placed with deliberate gaps; sentence times and captions stay as in 021.
 - [ ] Generation shows real progress per line and can be cancelled; the UI warns that voiceover can take minutes on older computers.
-- [ ] **Own voices:** "Add voice" accepts wav, mp3 or m4a (10 to 30 s), asks "I have the right to use this voice", copies the file into the app folder, lets the user rename and delete, and the voice is selectable in the brand kit and generation form. Deleting a voice in use warns and falls back as in 026.
+- [ ] **Own voices:** "Add voice" accepts wav, mp3 or m4a (5 to 30 s), asks "I have the right to use this voice", copies the file into the app folder, lets the user rename and delete, and the voice is selectable in the brand kit and generation form. Deleting a voice in use warns and falls back as in 026.
 - [ ] Every output carries the engine's watermark; the About text says so.
 - [ ] `pnpm check` green; real-engine test behind `MW_REAL_SPEECH=1`; a human listening test is recorded in this spec.
 
