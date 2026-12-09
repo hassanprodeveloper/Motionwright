@@ -3,8 +3,8 @@ import { voiceIdOf } from '@shared/library'
 import type { LibraryStore } from '../library/store'
 import { alignScript, anchorToSentences, sentencesFromWords, wordsFromSentences } from './align'
 import type { Transcriber } from './transcriber-port'
-import { SAMPLE_NEEDS_ENGINE } from './voice-kind'
-import type { Voice } from './voice-port'
+import type { SampleOutcome } from './sample-speaker'
+import { isOwnVoice } from '@shared/library'
 
 export type Narration = { file: string; seconds: number; sentences: Sentence[]; words: Word[] }
 /** What the agent wrote: lines for the ear (preferred) or a plain script. */
@@ -17,53 +17,68 @@ export type NarrationInput = {
 export type NarrationResult =
   { ok: true; narration: Narration; transcript?: string } | { ok: false; error: string }
 
-type Deps = {
+export type NarrationDeps = {
   library: LibraryStore
-  voice: () => Promise<Voice | undefined>
   transcriber: () => Promise<Transcriber | undefined>
   /** Absolute path for the generated narration. */
   narrationFile: string
+  /** Speaks lines in a sample voice (spec 038); undefined when the voice engine is not wired. */
+  sample?: ((sampleId: string, input: NarrationInput) => Promise<SampleOutcome>) | undefined
+  /** Speaks lines in the user's own voice from its stored clip; undefined when the voice engine is not wired. */
+  own?:
+    | ((voice: { reference: string; name: string }, input: NarrationInput) => Promise<SampleOutcome>)
+    | undefined
 }
 
-/** Makes (preset voice) or finds (recording) the narration, with word times for captions. */
+type Spoken = { file: string; seconds: number; sentences: Sentence[] }
+
+/** Word times of a spoken narration: the narration's own timing, replaced by what the transcriber heard. */
+async function timed(spoken: Spoken, transcriber: Transcriber | undefined): Promise<Narration> {
+  let words = wordsFromSentences(spoken.sentences)
+  if (transcriber)
+    words = await transcriber.transcribe(spoken.file).then(
+      (heard) =>
+        anchorToSentences(
+          alignScript(heard, spoken.sentences.map((s) => s.text).join(' ')),
+          spoken.sentences,
+        ),
+      () => words,
+    )
+  return { file: spoken.file, seconds: spoken.seconds, sentences: spoken.sentences, words }
+}
+
+/** Makes (sample voice) or finds (recording) the narration, with word times for captions. */
 export async function prepareNarration(
   setting: string,
   input: NarrationInput,
-  deps: Deps,
+  deps: NarrationDeps,
 ): Promise<NarrationResult> {
   const choice = voiceIdOf(setting)
-  if (choice.kind === 'sample') return { ok: false, error: SAMPLE_NEEDS_ENGINE }
   const transcriber = await deps.transcriber()
-  if (choice.kind === 'preset') {
-    const voice = await deps.voice()
-    if (!voice)
-      return {
-        ok: false,
-        error:
-          'The voice module is not installed, so preset voices cannot speak. Tell the user to install it on the Setup page, or to pick "No voiceover" or a narration recording.',
-      }
-    const spoken = await voice.speak({
-      text: input.lines?.map((l) => l.text).join(' ') ?? input.script ?? '',
-      ...(input.lines ? { lines: input.lines } : {}),
-      voiceId: choice.id,
-      speed: input.speed ?? 1,
-      outFile: deps.narrationFile,
-    })
-    let words = wordsFromSentences(spoken.sentences) // the narration's own timing
-    if (transcriber)
-      words = await transcriber.transcribe(spoken.file).then(
-        (heard) =>
-          anchorToSentences(
-            alignScript(heard, spoken.sentences.map((s) => s.text).join(' ')),
-            spoken.sentences,
-          ),
-        () => words,
-      )
-    return {
-      ok: true,
-      narration: { file: spoken.file, seconds: spoken.seconds, sentences: spoken.sentences, words },
-    }
+  if (choice.kind === 'sample') {
+    if (!deps.sample) return { ok: false, error: 'The voice engine is not available in this app.' }
+    const made = await deps.sample(choice.id, input)
+    return made.ok
+      ? { ok: true, narration: await timed(made.spoken, transcriber) }
+      : { ok: false, error: made.error }
   }
+  if (choice.kind === 'own') {
+    const entry = await deps.library.get('voices', choice.id)
+    if (!entry || !isOwnVoice(entry))
+      return { ok: false, error: 'That voice is no longer in the library.' }
+    if (!deps.own) return { ok: false, error: 'The voice engine is not available in this app.' }
+    const reference = deps.library.filePath('voices', entry)
+    const made = await deps.own({ reference, name: entry.name }, input)
+    return made.ok
+      ? { ok: true, narration: await timed(made.spoken, transcriber) }
+      : { ok: false, error: made.error }
+  }
+  if (choice.kind === 'removed')
+    return {
+      ok: false,
+      error:
+        'That voice is no longer available. Ask the user to choose a sample voice or a narration recording.',
+    }
   const entry = await deps.library.get('voices', choice.id)
   if (!entry) return { ok: false, error: 'That narration recording is no longer in the library.' }
   let words = entry.transcript ?? []

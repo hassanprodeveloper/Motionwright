@@ -18,6 +18,7 @@ import type { Page } from '../lib/nav-view'
 import { useModules } from '../lib/use-modules'
 import { OpenSetupProvider } from '../lib/open-setup'
 import { CollectionsPage } from './CollectionsPage'
+import { NewAgentDialog } from './NewAgentDialog'
 import { StatusBar } from './StatusBar'
 import { PageHeader } from './PageHeader'
 
@@ -57,6 +58,7 @@ export function Shell({
 }: Props): ReactNode {
   const { modules } = useModules()
   // Settings is a dialog over the page the user was on (settings-dialog template, spec 036).
+  const [isStarting, setStarting] = useState(false)
   const [behind, setBehind] = useState<Page>('home')
   if (page !== 'settings' && page !== behind) setBehind(page)
   const isSettings = page === 'settings'
@@ -75,6 +77,7 @@ export function Shell({
             <AppSideNav
               page={page}
               modules={modules}
+              onNew={() => setStarting(true)}
               onGo={(next) => {
                 if (next !== 'settings') onOpen(null) // Settings opens over the open chat
                 onNavigate(next)
@@ -96,6 +99,7 @@ export function Shell({
                   onNavigate={onNavigate}
                   status={status}
                   onOpenStatus={onOpenStatus}
+                  onStart={() => setStarting(true)}
                 />
               ) : shown === 'gallery' ? (
                 <GalleryPage onOpenChat={onOpen} />
@@ -117,6 +121,7 @@ export function Shell({
             </Stack>
           )}
         </AppShell>
+        <NewAgentDialog isOpen={isStarting} onClose={() => setStarting(false)} onOpen={onOpen} />
         <SettingsDialog
           isOpen={isSettings}
           onClose={() => onNavigate(behind)}

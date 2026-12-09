@@ -1,5 +1,5 @@
+import type { VoiceUpload } from '@shared/ipc/contract-voices'
 import type { IpcOutput } from '@shared/ipc/contract'
-import { PRESET_VOICES } from '@shared/library'
 import {
   filterVoiceSamples,
   findVoiceSample,
@@ -29,30 +29,48 @@ export function buildVoicesView(list: VoicesList, filter: VoicesFilter): VoicesV
 export const sampleIdOf = (setting: string): string | undefined =>
   setting.startsWith('sample:') ? setting.slice(7) : undefined
 
-/** A voice setting as words: sample label, preset name, or the raw value when it is not known. */
-export function describeVoiceSetting(setting: string): string {
+/** The id inside an `own:<id>` voice setting, or undefined for any other value. */
+export const ownIdOf = (setting: string): string | undefined =>
+  setting.startsWith('own:') ? setting.slice(4) : undefined
+
+export const ownVoiceLabel = (upload: Pick<VoiceUpload, 'name'>): string =>
+  `My voice: ${upload.name}`
+
+const findOwn = (uploads: readonly VoiceUpload[], setting: string): VoiceUpload | undefined =>
+  uploads.find((u) => u.id === ownIdOf(setting))
+
+/** A voice setting as words: the sample's or the user's voice label, or the raw value when it is not known. */
+export function describeVoiceSetting(
+  setting: string,
+  uploads: readonly VoiceUpload[] = [],
+): string {
   if (!setting) return 'No voice'
+  const own = findOwn(uploads, setting)
+  if (own) return ownVoiceLabel(own)
   const sample = findVoiceSample(sampleIdOf(setting) ?? '')
   if (sample) return voiceSampleLabel(sample)
-  const preset = PRESET_VOICES.find((p) => p.id === setting)
-  return preset ? `Preset voice: ${preset.label}` : setting
+  return setting
 }
 
-/** The sample picker is usable once the pack is installed; otherwise it says what to do. */
+/** The picker is usable once the pack is installed or the user has a voice of their own; otherwise it says what to do. */
 export function pickerAvailability(
   list: VoicesList,
 ): { canChoose: true } | { canChoose: false; reason: string } {
-  return list.packInstalled
+  return list.packInstalled || list.uploads.length > 0
     ? { canChoose: true }
     : { canChoose: false, reason: 'Install the voice pack in Setup to choose a sample voice.' }
 }
 
-/** Selector options for places that offer presets: No voice, the presets, and the chosen sample if there is one. */
-export function presetAndSampleOptions(current: string): { value: string; label: string }[] {
+/** Selector options next to the sample picker: No voice, and the chosen sample if there is one. */
+export function voiceChoiceOptions(
+  current: string,
+  uploads: readonly VoiceUpload[] = [],
+): { value: string; label: string }[] {
   const sample = sampleIdOf(current) ? findVoiceSample(sampleIdOf(current) ?? '') : undefined
+  const own = findOwn(uploads, current)
   return [
     { value: '', label: 'No voice' },
-    ...PRESET_VOICES.map((v) => ({ value: v.id, label: `${v.label} (${v.language})` })),
     ...(sample ? [{ value: current, label: voiceSampleLabel(sample) }] : []),
+    ...(own ? [{ value: current, label: ownVoiceLabel(own) }] : []),
   ]
 }

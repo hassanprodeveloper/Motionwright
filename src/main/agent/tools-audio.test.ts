@@ -2,7 +2,7 @@ import { mkdtemp } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { beforeEach, describe, expect, it } from 'vitest'
-import { PRESET_VOICES } from '@shared/library'
+import { VOICE_SAMPLES } from '@shared/voice-samples'
 import { createGenerationStore } from '../generations/store'
 import type { GenerationStore } from '../generations/store'
 import type { AudioChoices } from '../library/choices'
@@ -18,9 +18,9 @@ const entry = (id: string, name: string) => ({
   source: 'upload' as const,
 })
 const choices: AudioChoices = {
-  presets: [...PRESET_VOICES],
-  samples: [],
+  samples: VOICE_SAMPLES.slice(0, 2),
   recordings: [entry(A, 'Mine')],
+  ownVoices: [],
   tracks: [],
 }
 
@@ -42,7 +42,7 @@ beforeEach(async () => {
 describe('update_settings with sound', () => {
   it('accepts a catalog voice, a recording, generated music, captions and null', async () => {
     for (const patch of [
-      { voice: 'af_heart' },
+      { voice: 'sample:arlo' },
       { voice: `rec:${A}` },
       { music: 'generated' },
       { captions: true },
@@ -53,13 +53,21 @@ describe('update_settings with sound', () => {
   })
 
   it('rejects ids that are not in the libraries or the catalog and says what exists', async () => {
-    const voice = await host.call('update_settings', { patch: { voice: 'zz_nobody' } })
-    expect(voice).toMatchObject({ ok: false, error: expect.stringMatching(/voice.*af_heart/is) })
+    const voice = await host.call('update_settings', { patch: { voice: 'rec:deadbeef-0000-0000-0000-000000000000' } })
+    expect(voice).toMatchObject({ ok: false, error: expect.stringMatching(/voice.*sample:arlo/is) })
     const gone = await host.call('update_settings', {
       patch: { music: 'track:deadbeef-0000-0000-0000-000000000000' },
     })
     expect(gone).toMatchObject({ ok: false, error: expect.stringMatching(/music.*generated/is) })
     expect((await store.readSettings(id)).voice).toBeNull()
+  })
+
+  it('rejects an old preset voice with a clear message', async () => {
+    const r = await host.call('update_settings', { patch: { voice: 'af_heart' } })
+    expect(r).toMatchObject({
+      ok: false,
+      error: expect.stringMatching(/preset voice was removed/i),
+    })
   })
 
   it('rejects a malformed id with a tool error, not a crash', async () => {

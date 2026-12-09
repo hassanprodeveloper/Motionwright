@@ -2,6 +2,7 @@ import { mkdtemp } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { beforeEach, describe, expect, it } from 'vitest'
+import type { AudioLive } from '../audio/live'
 import type { AudioTools } from '../audio/tools'
 import { createGenerationStore } from '../generations/store'
 import type { GenerationStore } from '../generations/store'
@@ -18,8 +19,10 @@ let id: string
 let called: string[]
 let cleaned: number
 
-const audio = (): AudioTools => ({
+let lent: AudioLive | undefined
+const audio = (_id?: string, live?: AudioLive): AudioTools => ({
   call: async (name) => {
+    lent = live
     called.push(name)
     return { ok: true, message: 'done' }
   },
@@ -50,6 +53,12 @@ beforeEach(async () => {
 })
 
 describe('build session: audio tools', () => {
+  it('lend the turn signal and progress to the audio tools', async () => {
+    const live: AudioLive = { signal: new AbortController().signal, onProgress: () => undefined }
+    await createBuildSession({ ...deps(), audioLive: live }).call('make_voiceover', { script: 'x' })
+    expect(lent).toBe(live)
+  })
+
   it('are refused before the plan is approved, like write_files', async () => {
     const s = createBuildSession(deps({ approved: false }))
     for (const name of ['make_voiceover', 'make_music'] as const)

@@ -3,7 +3,7 @@ import type { LibraryName, LibraryView } from '@shared/library'
 import { invoke } from './ipc'
 import { useLoad } from './use-load'
 
-const empty: LibraryView = { entries: [], presets: [] }
+const empty: LibraryView = { entries: [] }
 
 /** One library and its actions. Every action keeps the list in sync with main. */
 export function useLibrary(library: LibraryName) {

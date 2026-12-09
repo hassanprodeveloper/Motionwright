@@ -1,7 +1,7 @@
 ---
 id: 031
 title: Home landing (ai-chat-landing template)
-status: done # draft | approved | in-progress | done
+status: superseded # replaced by the "New with Agent" sidebar dialog; Home keeps the dashboard only
 ---
 
 ## Goal

@@ -1,6 +1,7 @@
 import { useCallback } from 'react'
 import { Link } from '@astryxdesign/core/Link'
 import { Text } from '@astryxdesign/core/Text'
+import { VOICE_WATERMARK_NOTICE } from '@shared/voice-notices'
 import { invoke } from '../../lib/ipc'
 import { useLoad } from '../../lib/use-load'
 import { ErrorState } from '../states/ErrorState'
@@ -41,6 +42,7 @@ export function AboutPanel() {
             </Link>
           }
         />
+        <SettingsRow title="Voice watermark" description={VOICE_WATERMARK_NOTICE} />
       </SettingsCard>
     </>
   )

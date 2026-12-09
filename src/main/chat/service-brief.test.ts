@@ -88,7 +88,7 @@ describe('starting from a design brief', () => {
     expect(await generations.readSettings(g.id)).toMatchObject({
       description: 'Teaser',
       style: 'clean-motion',
-      voice: 'af_heart',
+      voice: 'sample:arlo',
       music: 'generated',
       captions: true,
     })
@@ -102,11 +102,11 @@ describe('starting from a design brief', () => {
     await chat.send(g.id, {
       kind: 'form',
       formId: 'start-form',
-      values: { description: 'x', style: 'stickman', voice: 'am_adam', music: '', captions: false },
+      values: { description: 'x', style: 'stickman', voice: 'sample:arlo', music: '', captions: false },
     })
     expect(await generations.readSettings(g.id)).toMatchObject({
       style: 'stickman',
-      voice: 'am_adam',
+      voice: 'sample:arlo',
       captions: false,
     })
   })

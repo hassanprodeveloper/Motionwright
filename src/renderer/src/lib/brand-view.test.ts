@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import type { BrandKit } from '@shared/brand'
+import { BrandKit } from '@shared/brand'
 import {
   deleteBrandPrompt,
   draftFromKit,
@@ -10,6 +10,7 @@ import {
   kitProblems,
   previewStyle,
   styleLabel,
+  voiceUnavailable,
 } from './brand-view'
 
 const kit: BrandKit = {
@@ -44,6 +45,16 @@ describe('kit drafts', () => {
     const input = inputFromDraft(d)
     expect(input).toMatchObject({ name: 'Acme', style: 'stickman', voice: null, tone: 'Warm' })
     expect(input.fonts).toEqual({ heading: { family: 'Inter' }, body: { family: 'Georgia' } })
+  })
+
+  it('opens a kit that named a removed preset voice as "voice no longer available" until one is chosen', () => {
+    const old = BrandKit.parse({ ...kit, voice: { id: 'af_heart', speed: 1 } })
+    const d = draftFromKit(old)
+    expect(d.voiceId).toBe('')
+    expect(voiceUnavailable(d)).toBe(true)
+    expect(voiceUnavailable({ ...d, voiceId: 'sample:arlo' })).toBe(false)
+    expect(voiceUnavailable(draftFromKit(kit))).toBe(false)
+    expect(inputFromDraft(d).voice).toBeNull()
   })
 
   it('says why Save is disabled: empty name and each invalid colour, in plain words', () => {

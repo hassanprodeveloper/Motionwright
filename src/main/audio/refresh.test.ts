@@ -6,7 +6,8 @@ import { createGenerationStore } from '../generations/store'
 import { createLibraryStore } from '../library/store'
 import { createVersionStore } from '../versions/store'
 import { createFakeMusic } from './fake-music'
-import { createFakeTranscriber, createFakeVoice } from './fake-speech'
+import { createFakeSampleSpeaker } from './fake-sample'
+import { createFakeTranscriber } from './fake-speech'
 import { createAudioTools } from './tools'
 import type { AudioTools } from './tools'
 import { encodeWav } from './wav'
@@ -18,16 +19,25 @@ let tools: AudioTools
 let mixed: string[][]
 
 /** A video with a 10 s soundtrack whose narration ended at 8 s; voice and music set. */
-async function setup(opts: { voice?: string | null; captions?: boolean; meta?: boolean } = {}) {
+async function setup(
+  opts: {
+    voice?: string | null
+    removedVoice?: string
+    blocked?: string
+    captions?: boolean
+    meta?: boolean
+  } = {},
+) {
   const dir = await mkdtemp(join(tmpdir(), 'mw-refresh-'))
   generations = createGenerationStore(join(dir, 'g'))
   const library = createLibraryStore({ root: join(dir, 'lib'), trashRoot: join(dir, 'trash') })
   id = (await generations.create({ kind: 'video', destination: 'youtube-video', title: 'T' })).id
   await generations.writeSettings(id, {
     ...(await generations.readSettings(id)),
-    voice: opts.voice === undefined ? 'af_heart' : opts.voice,
+    voice: opts.voice === undefined ? 'sample:arlo' : opts.voice,
     music: null,
     captions: true,
+    ...(opts.removedVoice ? { removedVoice: opts.removedVoice } : {}),
   })
   composition = createVersionStore(generations.folder).compositionDir(id)
   await mkdir(join(composition, 'audio'), { recursive: true })
@@ -53,7 +63,7 @@ async function setup(opts: { voice?: string | null; captions?: boolean; meta?: b
     store: generations,
     compositionDir: () => composition,
     library,
-    voice: async () => createFakeVoice(),
+    sample: createFakeSampleSpeaker(opts.blocked),
     transcriber: async () =>
       createFakeTranscriber('welcome to the show today we talk about captions'),
     music: createFakeMusic(),
@@ -110,11 +120,19 @@ describe('refresh skips with a reason', () => {
     expect(await tools.refresh()).toMatchObject({ ok: false, skipped: true })
   })
   it('sample voice', async () => {
-    await setup({ voice: 'sample:arlo' })
+    await setup({ voice: 'sample:arlo', blocked: 'The voice engine is not installed.' })
     expect(await tools.refresh()).toMatchObject({
       ok: false,
       skipped: true,
       error: expect.stringContaining('voice engine'),
+    })
+  })
+  it('a removed preset voice: the user has to choose a new one', async () => {
+    await setup({ voice: null, removedVoice: 'af_heart' })
+    expect(await tools.refresh()).toMatchObject({
+      ok: false,
+      skipped: true,
+      error: expect.stringMatching(/no longer available.*choose a new voice/i),
     })
   })
   it('no soundtrack', async () => {
@@ -137,7 +155,7 @@ describe('refresh failure', () => {
         root: join(composition, '..', 'lib2'),
         trashRoot: join(composition, '..', 't2'),
       }),
-      voice: async () => createFakeVoice(),
+      sample: createFakeSampleSpeaker(),
       transcriber: async () => undefined,
       music: createFakeMusic(),
       ffmpeg: async () => '/bin/ffmpeg',

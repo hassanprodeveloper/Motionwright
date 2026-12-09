@@ -89,4 +89,19 @@ describe('library store', () => {
     )
     expect(await store.list('music')).toEqual([])
   })
+
+  it('keeps the kind, the rights time and the stored file name of an own voice, and reads old entries as recordings', async () => {
+    const own = await store.add('voices', {
+      source,
+      name: 'Me',
+      seconds: 12,
+      kind: 'voice',
+      rightsConfirmedAt: '2026-12-10T10:00:00.000Z',
+      fileName: 'voice.wav',
+    })
+    expect(own).toMatchObject({ kind: 'voice', file: 'voice.wav' })
+    expect(await store.list('voices')).toEqual([own])
+    const old = await add()
+    expect(old.kind).toBeUndefined()
+  })
 })

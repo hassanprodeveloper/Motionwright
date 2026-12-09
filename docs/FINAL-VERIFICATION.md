@@ -78,7 +78,7 @@ Branch `hassanprodeveloper/Development` after the merge of specs 019-045. Indepe
 - Activity page: the header and the list start 8px to the left of every other page title (full-bleed console layout from the template). Cosmetic.
 - Home: the landing composer and destinations are a centred 45rem column while the dashboard below is full width; deliberate in the template, but the left edges differ.
 - Gallery cards for untitled generations all read "YouTube Short" or "YouTube video"; nothing distinguishes them (needs auto-titles).
-- Preset voices in Library > Voices have no Play button (only the user's own recording does).
+- Preset voices in Library > Voices have no Play button (only the user's own recording does). Superseded: preset voices were removed and sample voices are playable cards (spec 038, ADR 0021).
 - Console: 5 Astryx warnings "focus return: no element could take focus when a layer closed" after closing dialogs (library warning, no user effect). No errors, no uncaught exceptions, no IPC errors seen.
 - The app window vanished once between two CDP runs (process still alive, no page target). Not reproduced after a restart; cause not found.
 

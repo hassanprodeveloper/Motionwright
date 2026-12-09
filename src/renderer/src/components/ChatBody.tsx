@@ -1,6 +1,8 @@
 import type { Attachments } from '../lib/use-attachments'
 import type { useChat } from '../lib/use-chat'
+import { pendingQuestions } from '../lib/questions-view'
 import { useFileDrop } from '../lib/use-file-drop'
+import { QuestionsDock } from './blocks/QuestionsDock'
 import { ChatComposerBar } from './ChatComposerBar'
 import { ChatTranscript } from './ChatTranscript'
 
@@ -13,6 +15,7 @@ type Props = {
   contextParts: string[]
   currentVersionId?: string
   onTurnOffResearch: () => void
+  onOpenArtifact?: (versionId: string) => void
   onNavigate: (target: 'voices' | 'music' | 'brand-kit') => void
   onOpenLibrary: () => void
 }
@@ -20,6 +23,7 @@ type Props = {
 /** The conversation and its composer; dropping files anywhere on it attaches them. */
 export function ChatBody({ id, chat, attach, draft, onDraftChange, ...rest }: Props) {
   const drop = useFileDrop((files) => void attach.addFiles(files, 'drop'))
+  const asking = pendingQuestions(chat.blocks)
   return (
     <div
       {...drop.handlers}
@@ -34,17 +38,28 @@ export function ChatBody({ id, chat, attach, draft, onDraftChange, ...rest }: Pr
         chat={chat}
         currentVersionId={rest.currentVersionId}
         onTurnOffResearch={rest.onTurnOffResearch}
+        onOpenArtifact={rest.onOpenArtifact}
         onNavigate={rest.onNavigate}
         composer={
-          <ChatComposerBar
-            generationId={id}
-            chat={chat}
-            draft={draft}
-            onDraftChange={onDraftChange}
-            contextParts={rest.contextParts}
-            attach={attach}
-            onOpenLibrary={rest.onOpenLibrary}
-          />
+          asking ? (
+            <QuestionsDock
+              key={asking.id}
+              block={asking}
+              onSubmit={(answers) =>
+                void chat.send({ kind: 'questions', questionsId: asking.id, answers })
+              }
+            />
+          ) : (
+            <ChatComposerBar
+              generationId={id}
+              chat={chat}
+              draft={draft}
+              onDraftChange={onDraftChange}
+              contextParts={rest.contextParts}
+              attach={attach}
+              onOpenLibrary={rest.onOpenLibrary}
+            />
+          )
         }
       />
     </div>

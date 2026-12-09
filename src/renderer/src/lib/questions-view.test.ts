@@ -7,9 +7,11 @@ import {
   back,
   initialState,
   keyAction,
+  pendingQuestions,
   pickOption,
   questionsStatus,
   setOther,
+  skip,
   stepLabel,
   summaryRows,
   toggleOption,
@@ -147,5 +149,35 @@ describe('summary and status', () => {
       { label: 'Two', value: 'A; B; more' },
       { label: 'Three', value: 'own' },
     ])
+  })
+})
+
+describe('skip', () => {
+  it('moves on without an answer and sends the skip with the rest', () => {
+    let r = skip(qs, initialState())
+    expect(r.state.step).toBe(1)
+    r = pickOption(qs, r.state, 1, 'a')
+    r = advance(qs, r.state)
+    r = skip(qs, r.state)
+    expect(r.submit).toEqual([
+      { questionId: 'q1', optionIds: [], skipped: true },
+      { questionId: 'q2', optionIds: ['a'] },
+      { questionId: 'q3', optionIds: [], skipped: true },
+    ])
+  })
+  it('a later pick replaces a skip', () => {
+    const skipped = skip(qs, initialState()).state
+    const picked = pickOption(qs, { ...skipped, step: 0 }, 0, 'b').state
+    expect(answersOf(qs, picked)[0]).toEqual({ questionId: 'q1', optionIds: ['b'] })
+  })
+})
+
+describe('pendingQuestions', () => {
+  const card = (extra: object): MessageBlock =>
+    ({ type: 'questions', id: 'x', questions: qs, ...extra }) as MessageBlock
+  it('finds the open card and ignores answered or superseded ones', () => {
+    expect(pendingQuestions([card({ answers: [] })])).toBeUndefined()
+    expect(pendingQuestions([card({ superseded: true })])).toBeUndefined()
+    expect(pendingQuestions([card({})])?.id).toBe('x')
   })
 })

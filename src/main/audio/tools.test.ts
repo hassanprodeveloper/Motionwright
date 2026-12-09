@@ -8,7 +8,8 @@ import type { GenerationStore } from '../generations/store'
 import { createLibraryStore } from '../library/store'
 import type { LibraryStore } from '../library/store'
 import { createVersionStore } from '../versions/store'
-import { createFakeTranscriber, createFakeVoice } from './fake-speech'
+import { createFakeSampleSpeaker, writeFakeNarration } from './fake-sample'
+import { createFakeTranscriber } from './fake-speech'
 import { createFakeMusic } from './fake-music'
 import { createAudioTools } from './tools'
 import type { AudioTools } from './tools'
@@ -34,7 +35,7 @@ async function setup(settings: Record<string, unknown> = {}, over: Over = {}): P
     store: generations,
     compositionDir: () => composition,
     library,
-    voice: async () => (over.voice === false ? undefined : createFakeVoice()),
+    ...(over.voice === false ? {} : { sample: createFakeSampleSpeaker() }),
     transcriber: async () =>
       over.transcriber === false
         ? undefined
@@ -63,7 +64,7 @@ const text = (r: { ok: boolean; message?: string; error?: string }): string =>
 describe('make_voiceover', () => {
   it('speaks lines written for the ear and reports one time per line', async () => {
     const r = await (
-      await setup({ voice: 'af_heart' })
+      await setup({ voice: 'sample:arlo' })
     ).call('make_voiceover', {
       lines: [
         { text: "Here's the thing.", delivery: 'warm', pause: 'beat' },
@@ -86,25 +87,15 @@ describe('make_voiceover', () => {
     expect(text(r)).toMatch(/no voice/i)
   })
 
-  it('is a tool error when the voice module is not installed', async () => {
-    const tools = await setup({ voice: 'af_heart' }, { voice: false })
+  it('is a tool error when the voice engine is not available', async () => {
+    const tools = await setup({ voice: 'sample:arlo' }, { voice: false })
     const r = await tools.call('make_voiceover', { script: SCRIPT })
     expect(r.ok).toBe(false)
-    expect(text(r)).toMatch(/voice module/i)
-  })
-
-  it('is a clear tool error for a sample voice and never speaks with another voice', async () => {
-    const tools = await setup({ voice: 'sample:arlo' })
-    const r = await tools.call('make_voiceover', { script: SCRIPT })
-    expect(r.ok).toBe(false)
-    expect(text(r)).toBe(
-      'Speaking in sample voices needs the voice engine (coming in the next step). Choose a preset or a recording for now.',
-    )
-    expect(existsSync(join(composition, 'audio', 'soundtrack.wav'))).toBe(false)
+    expect(text(r)).toMatch(/voice engine/i)
   })
 
   it('speaks, returns the spoken length and sentence times, and builds the soundtrack', async () => {
-    const tools = await setup({ voice: 'af_heart' })
+    const tools = await setup({ voice: 'sample:arlo' })
     const r = await tools.call('make_voiceover', { script: SCRIPT })
     expect(r.ok).toBe(true)
     expect(text(r)).toMatch(/\d+(\.\d+)? s/)
@@ -116,7 +107,7 @@ describe('make_voiceover', () => {
   })
 
   it('writes caption files from the transcript when captions are on, with the script spelling', async () => {
-    const tools = await setup({ voice: 'af_heart', captions: true })
+    const tools = await setup({ voice: 'sample:arlo', captions: true })
     await tools.call('make_voiceover', { script: SCRIPT })
     const cues = JSON.parse(
       await readFile(join(composition, 'audio', 'captions.json'), 'utf8'),
@@ -129,13 +120,13 @@ describe('make_voiceover', () => {
 
   it('writes no caption files when captions are off', async () => {
     await (
-      await setup({ voice: 'af_heart', captions: false })
+      await setup({ voice: 'sample:arlo', captions: false })
     ).call('make_voiceover', { script: SCRIPT })
     expect(existsSync(join(composition, 'audio', 'captions.json'))).toBe(false)
   })
 
   it('times captions from the narration itself when no transcriber is installed', async () => {
-    const tools = await setup({ voice: 'af_heart', captions: true }, { transcriber: false })
+    const tools = await setup({ voice: 'sample:arlo', captions: true }, { transcriber: false })
     const r = await tools.call('make_voiceover', { script: SCRIPT })
     expect(r.ok).toBe(true)
     expect(existsSync(join(composition, 'audio', 'captions.json'))).toBe(true)
@@ -143,12 +134,7 @@ describe('make_voiceover', () => {
 
   it('uses a narration recording as-is, ignores the script and transcribes it once', async () => {
     const source = join(dir, 'rec.wav')
-    await createFakeVoice().speak({
-      text: 'This is my own recording. Thank you.',
-      voiceId: 'x',
-      speed: 1,
-      outFile: source,
-    })
+    await writeFakeNarration('This is my own recording. Thank you.', source)
     const entry = await library.add('voices', { source, name: 'Mine', seconds: 3 })
     let transcribed = 0
     const base = await setup({ voice: `rec:${entry.id}`, captions: true })
@@ -157,7 +143,6 @@ describe('make_voiceover', () => {
       store: generations,
       compositionDir: () => composition,
       library,
-      voice: async () => undefined,
       transcriber: async () => ({
         name: 't',
         transcribe: async () => {
@@ -184,7 +169,7 @@ describe('make_voiceover', () => {
   })
 
   it('is a tool error when ffmpeg is not installed', async () => {
-    const tools = await setup({ voice: 'af_heart' }, { ffmpeg: false })
+    const tools = await setup({ voice: 'sample:arlo' }, { ffmpeg: false })
     expect(text(await tools.call('make_voiceover', { script: SCRIPT }))).toMatch(
       /render tools|ffmpeg/i,
     )
@@ -207,7 +192,7 @@ describe('make_music', () => {
   })
 
   it('mixes under an existing narration', async () => {
-    const tools = await setup({ voice: 'af_heart', music: 'generated' })
+    const tools = await setup({ voice: 'sample:arlo', music: 'generated' })
     await tools.call('make_voiceover', { script: SCRIPT })
     await tools.call('make_music', { seconds: 20 })
     const last = ffmpegCalls.at(-1)?.join(' ') ?? ''
@@ -216,7 +201,7 @@ describe('make_music', () => {
   })
 
   it('refuses to replace a finished soundtrack that had narration the app no longer has', async () => {
-    const tools = await setup({ voice: 'af_heart', music: 'generated' })
+    const tools = await setup({ voice: 'sample:arlo', music: 'generated' })
     await mkdir(join(composition, 'audio'), { recursive: true })
     await writeFile(join(composition, 'audio', 'soundtrack.wav'), 'old')
     const r = await tools.call('make_music', { seconds: 20 })

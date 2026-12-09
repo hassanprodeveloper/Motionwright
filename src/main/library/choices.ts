@@ -1,26 +1,30 @@
-import { PRESET_VOICES } from '@shared/library'
-import type { LibraryEntry, VoicePreset } from '@shared/library'
+import { isOwnVoice } from '@shared/library'
+import type { LibraryEntry } from '@shared/library'
 import { findVoiceSample, voiceSampleLabel } from '@shared/voice-samples'
 import type { VoiceSample } from '@shared/voice-samples'
+import type { LibraryStore } from './store'
 
-/** What a generation can pick for sound right now: the installed presets and the user's own entries. */
+/** What a generation can pick for sound right now: the sample voices and the user's own entries. */
 export type AudioChoices = {
-  presets: VoicePreset[]
   /** Sample voices; empty until the voice pack is installed (spec 038). */
   samples: VoiceSample[]
   recordings: LibraryEntry[]
+  /** The user's own voices (`own:<id>`), spoken by the voice engine like the samples. */
+  ownVoices: LibraryEntry[]
   tracks: LibraryEntry[]
 }
 
-export const emptyChoices: AudioChoices = { presets: [], samples: [], recordings: [], tracks: [] }
+export const emptyChoices: AudioChoices = { samples: [], recordings: [], ownVoices: [], tracks: [] }
 
 export type Option = { value: string; label: string }
 
-/** "No voiceover" is always first; presets only appear when the voice module is ready. */
+const ownLabel = (v: LibraryEntry): string => `My voice: ${v.name}`
+
+/** "No voiceover" is always first; sample voices appear once the voice pack is installed. */
 export const voiceOptions = (c: AudioChoices): Option[] => [
   { value: '', label: 'No voiceover' },
-  ...c.presets.map((p) => ({ value: p.id, label: `${p.label} (${p.language})` })),
   ...c.samples.map((v) => ({ value: `sample:${v.id}`, label: voiceSampleLabel(v) })),
+  ...c.ownVoices.map((v) => ({ value: `own:${v.id}`, label: ownLabel(v) })),
   ...c.recordings.map((r) => ({ value: `rec:${r.id}`, label: `${r.name} (narration recording)` })),
 ]
 
@@ -30,12 +34,12 @@ export const musicOptions = (c: AudioChoices): Option[] => [
   ...c.tracks.map((t) => ({ value: `track:${t.id}`, label: t.name })),
 ]
 
-/** Preset ids are valid whenever they are in the catalog, so a script can be made once the module is installed. */
+/** Sample ids are valid whenever they are in the catalogue, so a script can be made once the pack is installed. */
 export const isValidVoice = (c: AudioChoices, setting: string | null): boolean =>
   setting === null ||
-  PRESET_VOICES.some((p) => p.id === setting) ||
   (setting.startsWith('sample:') && findVoiceSample(setting.slice(7)) !== undefined) ||
-  c.recordings.some((r) => `rec:${r.id}` === setting)
+  c.recordings.some((r) => `rec:${r.id}` === setting) ||
+  c.ownVoices.some((v) => `own:${v.id}` === setting)
 
 export const isValidMusic = (c: AudioChoices, setting: string | null): boolean =>
   setting === null || setting === 'generated' || c.tracks.some((t) => `track:${t.id}` === setting)
@@ -48,12 +52,11 @@ export function describeChoices(c: AudioChoices): string {
   const music = musicOptions(c).map((o) =>
     o.value ? `${o.value} = ${o.label}` : `null = ${o.label}`,
   )
-  const note = c.presets.length === 0 ? ' Preset voices need the voice module (Setup page).' : ''
   const samples =
-    c.samples.length > 0
-      ? ' Sample voices can be chosen but cannot be spoken yet (the voice engine is not installed): for make_voiceover prefer a preset or a recording.'
+    c.samples.length > 0 || c.ownVoices.length > 0
+      ? ' Sample voices and own voices (My voice) are spoken by the voice engine and can take minutes: keep the script short. If make_voiceover says the voice pack or engine is missing, tell the user to install it on the Setup page.'
       : ''
-  return `Voice choices: ${voices.join('; ')}.${note}${samples}\nMusic choices: ${music.join('; ')}.`
+  return `Voice choices: ${voices.join('; ')}.${samples}\nMusic choices: ${music.join('; ')}.`
 }
 
 /** The name a version snapshot keeps, so an old version still reads right after the entry is deleted. */
@@ -65,9 +68,19 @@ export function displayName(
   if (!setting) return undefined
   if (which === 'voice') {
     if (setting.startsWith('rec:')) return c.recordings.find((r) => `rec:${r.id}` === setting)?.name
+    const own = c.ownVoices.find((v) => `own:${v.id}` === setting)
+    if (own) return ownLabel(own)
     if (setting.startsWith('sample:')) return findVoiceSample(setting.slice(7))?.name
-    return PRESET_VOICES.find((p) => p.id === setting)?.label
+    return undefined
   }
   if (setting === 'generated') return 'Generated music'
   return c.tracks.find((t) => `track:${t.id}` === setting)?.name
+}
+
+/** The voices library split into narration recordings and the user's own voices. */
+export async function voiceEntries(
+  library: Pick<LibraryStore, 'list'>,
+): Promise<Pick<AudioChoices, 'recordings' | 'ownVoices'>> {
+  const all = await library.list('voices')
+  return { recordings: all.filter((e) => !isOwnVoice(e)), ownVoices: all.filter(isOwnVoice) }
 }

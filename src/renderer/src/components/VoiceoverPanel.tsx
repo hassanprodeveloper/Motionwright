@@ -46,7 +46,7 @@ export function VoiceoverPanel({ v }: { v: ReturnType<typeof useVoiceover> }) {
         {!v.error && v.isLoaded && v.videos.length === 0 && (
           <EmptyState
             title="No videos to re-voice"
-            description="Videos with a preset voice appear here."
+            description="Videos with a sample voice appear here."
             isCompact
           />
         )}

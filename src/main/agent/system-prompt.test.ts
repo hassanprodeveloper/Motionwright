@@ -107,6 +107,16 @@ describe('system prompt: sound', () => {
     expect(SYSTEM_PROMPT).toMatch(/delivery/)
     expect(SYSTEM_PROMPT).toMatch(/pause/)
   })
+  it('teaches sample voices: spoken style, numbers as words, minutes, short scripts, install from Setup', () => {
+    expect(SYSTEM_PROMPT).toMatch(/sample:/)
+    expect(SYSTEM_PROMPT).toMatch(/1 to 2 short sentences per line/)
+    expect(SYSTEM_PROMPT).toMatch(/punctuation as intonation/i)
+    expect(SYSTEM_PROMPT).toMatch(/numbers and symbols as words/i)
+    expect(SYSTEM_PROMPT).toMatch(/several minutes/)
+    expect(SYSTEM_PROMPT).toMatch(/keep the script short/)
+    expect(SYSTEM_PROMPT).toMatch(/voice engine is not installed.*Setup/)
+    expect(SYSTEM_PROMPT).not.toMatch(/cannot be spoken/)
+  })
   it('never leaves the user stuck: it offers the library panel and No voiceover', () => {
     expect(SYSTEM_PROMPT).toMatch(/open_panel/)
     expect(SYSTEM_PROMPT).toMatch(/No voiceover/)

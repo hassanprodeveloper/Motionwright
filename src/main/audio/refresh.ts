@@ -2,8 +2,9 @@ import { cp, mkdir, readFile, rm } from 'node:fs/promises'
 import { join } from 'node:path'
 import { musicIdOf } from '@shared/library'
 import { prepareNarration, type NarrationInput } from './narration'
+import { narrationDeps } from './narration-deps'
 import { fitSpeed } from './refresh-fit'
-import { refreshSkipReason } from './voice-kind'
+import { noVoiceReason, refreshSkipReason } from './voice-kind'
 import { readMeta, textFromCaptions, writeMeta } from './refresh-source'
 import { remix } from './soundtrack'
 import type { AudioDeps } from './tools'
@@ -21,12 +22,12 @@ const seedOf = (id: string): number => Number.parseInt(id.slice(0, 8), 16)
 /**
  * Speaks a video's narration again with the delivery planner and rebuilds its soundtrack and caption files in the
  * working composition (spec 021). The scenes were timed to the old narration, so the new one is fitted to its length.
- * The audio folder is restored if anything fails. Needs the voice module and ffmpeg.
+ * The audio folder is restored if anything fails. Needs the voice pack, the voice engine and ffmpeg.
  */
 export async function refreshAudio(deps: AudioDeps, work: AudioWork): Promise<RefreshAudio> {
   const settings = await deps.store.readSettings(deps.id)
-  if (!settings.voice) return skip('No voiceover.')
-  const reason = refreshSkipReason(settings.voice)
+  if (!settings.voice) return skip(noVoiceReason(settings.removedVoice))
+  const reason = await refreshSkipReason(settings.voice, deps.sample)
   if (reason) return skip(reason)
   const audioDir = join(deps.compositionDir(), 'audio')
   const soundtrack = join(audioDir, 'soundtrack.wav')
@@ -58,16 +59,7 @@ export async function refreshAudio(deps: AudioDeps, work: AudioWork): Promise<Re
   await cp(audioDir, backup, { recursive: true })
   try {
     const speak = (speed: number) =>
-      prepareNarration(
-        settings.voice ?? '',
-        { ...input, speed },
-        {
-          library: deps.library,
-          voice: deps.voice,
-          transcriber: deps.transcriber,
-          narrationFile: work.path('narration.wav'),
-        },
-      )
+      prepareNarration(settings.voice ?? '', { ...input, speed }, narrationDeps(deps, work))
     const limit = before - 1
     let made = await speak(1)
     if (!made.ok) throw new Error(made.error)

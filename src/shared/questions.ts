@@ -31,6 +31,8 @@ export const Answer = z.object({
   optionIds: z.array(z.string()),
   /** The user's own words; used instead of or next to the picked options. */
   other: z.string().optional(),
+  /** The user chose to skip this question; the agent decides for itself. */
+  skipped: z.boolean().optional(),
 })
 export type Answer = z.infer<typeof Answer>
 
@@ -57,6 +59,7 @@ export type AskQuestionsInput = z.infer<typeof AskQuestionsInput>
 
 /** The answer as one line: option labels, then free text. */
 export function answerText(q: Question, a: Answer): string {
+  if (a.skipped) return 'skipped'
   const labels = a.optionIds.map((i) => q.options.find((o) => o.id === i)?.label ?? i)
   const own = a.other?.trim()
   return [...labels, ...(own ? [own] : [])].join('; ')
@@ -79,6 +82,7 @@ export function validateAnswers(
 ): string | undefined {
   for (const q of qs) {
     const a = answers.find((x) => x.questionId === q.id)
+    if (a?.skipped) continue
     if (!a || (a.optionIds.length === 0 && !a.other?.trim())) return `Please answer "${q.header}".`
     if (a.optionIds.some((i) => !q.options.some((o) => o.id === i)))
       return `Unknown option for "${q.header}".`

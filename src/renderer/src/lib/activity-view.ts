@@ -61,3 +61,21 @@ export function stepMillis(block: MessageBlock, now: number): number | undefined
   const end = block.endedAt ?? (running ? now : undefined)
   return end === undefined ? undefined : Math.max(0, end - block.at)
 }
+
+const isRunning = (b: MessageBlock): boolean =>
+  (b.type === 'tool-call' && b.state === 'running') ||
+  (b.type === 'research' && b.state === 'searching') ||
+  (b.type === 'thinking' && b.streaming === true)
+
+/**
+ * The steps to list under the live headline. The headline already names the step running now
+ * ("Thinking… 12s"), so that row is left out rather than shown twice; a thinking step that already
+ * has text stays, because it opens to that text.
+ */
+export function stepsBelowHeadline(steps: readonly MessageBlock[]): MessageBlock[] {
+  const last = steps.findLastIndex(isRunning)
+  if (last < 0) return [...steps]
+  const b = steps[last]
+  if (b?.type === 'thinking' && b.text.trim() !== '') return [...steps]
+  return steps.filter((_, i) => i !== last)
+}

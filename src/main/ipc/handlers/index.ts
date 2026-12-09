@@ -15,6 +15,7 @@ import type { ModuleService } from '../../modules/service'
 import type { SettingsStore } from '../../settings/store'
 import type { StorageService } from '../../storage/service'
 import type { VersionStore } from '../../versions/store'
+import type { OwnVoices } from '../../voices/own'
 import type { VoicesService } from '../../voices/service'
 import type { VoiceoverService } from '../../voiceover/service'
 import type { IpcHandlers } from '../register'
@@ -69,6 +70,7 @@ type Services = {
   diagnostics: DiagnosticsService
   voiceover: VoiceoverService
   voices: VoicesService
+  ownVoices: OwnVoices
   /** The folder the app keeps its data in, and how to show it (spec 036). */
   dataFolder: DataFolder
   activity: ActivityService
@@ -98,6 +100,7 @@ export const createHandlers = ({
   diagnostics,
   voiceover,
   voices,
+  ownVoices,
   dataFolder,
   activity,
 }: Services): IpcHandlers => ({
@@ -125,5 +128,5 @@ export const createHandlers = ({
   ...collectionHandlers(collections),
   ...diagnosticsHandlers(diagnostics),
   ...voiceoverHandlers(voiceover),
-  ...voicesHandlers(voices, store),
+  ...voicesHandlers(voices, store, ownVoices),
 })

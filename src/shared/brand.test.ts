@@ -39,8 +39,8 @@ describe('brand schemas', () => {
     expect(ok({ name: '   ' })).toBe(false)
     expect(ok({ name: 'x'.repeat(61) })).toBe(false)
     expect(ok({ tone: 'x'.repeat(201) })).toBe(false)
-    expect(ok({ voice: { id: 'af_heart', speed: 2.5 } })).toBe(false)
-    expect(ok({ voice: { id: 'af_heart', speed: 1.2 } })).toBe(true)
+    expect(ok({ voice: { id: 'sample:arlo', speed: 2.5 } })).toBe(false)
+    expect(ok({ voice: { id: 'sample:arlo', speed: 1.2 } })).toBe(true)
   })
   it('lists the five colours in order', () => {
     expect(colorList(input.colors)).toEqual(['#112233', '#445566', '#ff5500', '#ffffff', '#000000'])

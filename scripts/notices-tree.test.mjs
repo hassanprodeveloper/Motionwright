@@ -26,8 +26,8 @@ describe('production dependency notices', () => {
   it('has a known, allowed licence for each package (no GPL, AGPL, SSPL, non-commercial)', () => {
     expect(checkLicences(rows.filter((r) => closure.some((p) => p.name === r.name)))).toEqual([])
   })
-  it('limits LGPL to the sharp native packages', () => {
-    const lgpl = rows.filter((r) => r.license.includes('LGPL'))
+  it('limits LGPL to the sharp native packages (downloaded programs, named "Name (id)", are listed separately)', () => {
+    const lgpl = rows.filter((r) => r.license.includes('LGPL') && !/\([a-z-]+\)$/.test(r.name))
     expect(lgpl.length).toBeGreaterThan(0)
     for (const r of lgpl) expect(r.name.startsWith('@img/sharp-')).toBe(true)
   })

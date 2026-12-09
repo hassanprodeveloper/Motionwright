@@ -1,4 +1,6 @@
 import { z } from 'zod'
+import { VoiceSetting } from './library'
+import { migrateKitVoice } from './removed-voice'
 
 export const MAX_BRAND_KITS = 50
 export const MAX_ASSET_BYTES = 5 * 1024 * 1024
@@ -31,7 +33,7 @@ export const BrandLogo = z.object({
   height: z.number().int().positive(),
 })
 
-export const BrandVoice = z.object({ id: z.string().min(1), speed: z.number().min(0.5).max(2) })
+export const BrandVoice = z.object({ id: VoiceSetting.unwrap(), speed: z.number().min(0.5).max(2) })
 
 /** What the user edits. Files are added through `brand:importAsset`, never in this object. */
 export const BrandKitInput = z.object({
@@ -47,13 +49,17 @@ export const BrandKitInput = z.object({
 })
 export type BrandKitInput = z.infer<typeof BrandKitInput>
 
-export const BrandKit = BrandKitInput.extend({
+const BrandKitShape = BrandKitInput.extend({
   id: z.uuid(),
   fonts: z.object({ heading: BrandFont, body: BrandFont }),
   logo: BrandLogo.nullable(),
   createdAt: z.string(),
   updatedAt: z.string(),
+  /** An old preset voice id this kit named (spec 038): the UI says "Voice no longer available" until one is chosen. */
+  removedVoice: z.string().optional(),
 })
+/** Reading maps a removed preset voice to none plus `removedVoice`. */
+export const BrandKit = z.preprocess(migrateKitVoice, BrandKitShape)
 export type BrandKit = z.infer<typeof BrandKit>
 
 export const BrandRef = z.object({ id: z.uuid() })

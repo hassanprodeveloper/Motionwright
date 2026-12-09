@@ -9,6 +9,7 @@ import {
   versionsKey,
   playableFile,
   selectedVersion,
+  panelSubtitle,
 } from './versions-view'
 
 const v = (n: number, stage: Version['stage'], request?: string): Version => ({
@@ -97,18 +98,35 @@ describe('settingsRows: sound', () => {
   const s = GenerationSettings.parse({
     kind: 'video',
     destination: 'youtube-short',
-    voice: 'af_heart',
+    voice: 'sample:arlo',
     music: 'generated',
     captions: true,
   })
   it('shows the saved display names instead of ids, and captions', () => {
-    const rows = settingsRows(s, { voice: 'Heart', music: 'Generated music' })
-    expect(rows).toContainEqual({ label: 'Voice', value: 'Heart', isLocked: false })
+    const rows = settingsRows(s, { voice: 'Arlo', music: 'Generated music' })
+    expect(rows).toContainEqual({ label: 'Voice', value: 'Arlo', isLocked: false })
     expect(rows).toContainEqual({ label: 'Music', value: 'Generated music', isLocked: false })
     expect(rows).toContainEqual({ label: 'Captions', value: 'On', isLocked: false })
   })
+  it('says a removed preset voice is no longer available, with the name it had', () => {
+    const old = GenerationSettings.parse({ ...s, voice: 'af_heart' })
+    expect(settingsRows(old, { voice: 'Heart' })).toContainEqual({
+      label: 'Voice',
+      value: 'Heart (no longer available)',
+      isLocked: false,
+    })
+    expect(settingsRows(old)).toContainEqual({
+      label: 'Voice',
+      value: 'No longer available',
+      isLocked: false,
+    })
+  })
   it('falls back to the id for versions made before names were saved', () => {
-    expect(settingsRows(s)).toContainEqual({ label: 'Voice', value: 'af_heart', isLocked: false })
+    expect(settingsRows(s)).toContainEqual({
+      label: 'Voice',
+      value: 'sample:arlo',
+      isLocked: false,
+    })
   })
 })
 
@@ -118,5 +136,14 @@ describe('selectedVersion', () => {
     expect(selectedVersion(list)?.id).toBe('v3')
     expect(selectedVersion(list, 'gone')?.id).toBe('v3')
     expect(selectedVersion([])).toBeUndefined()
+  })
+})
+
+describe('panelSubtitle', () => {
+  it('names the kind and when the shown version was made', () => {
+    expect(panelSubtitle('Video', list[1])).toMatch(/^Video · Updated .*2026/)
+  })
+  it('says nothing was made yet without a version', () => {
+    expect(panelSubtitle('Video', undefined)).toBe('Video · Nothing made yet')
   })
 })

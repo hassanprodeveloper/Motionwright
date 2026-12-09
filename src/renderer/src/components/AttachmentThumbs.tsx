@@ -14,6 +14,8 @@ type Props = {
   maxShown?: number
   /** Tile edge as a CSS length; the bubble uses the default, queued cards a smaller one. */
   size?: string
+  /** Which side the tiles sit on; the user's bubble is right-aligned, so `end` keeps them with the message. */
+  align?: 'start' | 'end'
   /** Called when a thumbnail is clicked (opens the lightbox). */
   onOpen?: (attachment: AttachmentView) => void
 }
@@ -31,7 +33,7 @@ const tile = {
 } as const
 
 /** Small rounded thumbnails above the text of a user message; shows "+N" past `maxShown`. */
-export function AttachmentThumbs({ attachments = [], maxShown = 4, size, onOpen }: Props) {
+export function AttachmentThumbs({ attachments = [], maxShown = 4, size, align = 'end', onOpen }: Props) {
   const box = size ? { ...tile, width: size, height: size } : tile
   if (attachments.length === 0) return null
   const shown = attachments.slice(0, maxShown)
@@ -40,7 +42,13 @@ export function AttachmentThumbs({ attachments = [], maxShown = 4, size, onOpen 
     <div
       role="list"
       aria-label="Attachments"
-      style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--spacing-2)', alignSelf: 'flex-start' }}
+      style={{
+        display: 'flex',
+        flexWrap: 'wrap',
+        gap: 'var(--spacing-2)',
+        alignSelf: align === 'end' ? 'flex-end' : 'flex-start',
+        justifyContent: align === 'end' ? 'flex-end' : 'flex-start',
+      }}
     >
       {shown.map((a) =>
         a.src ? (

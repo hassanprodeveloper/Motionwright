@@ -2,9 +2,10 @@ import { Selector } from '@astryxdesign/core/Selector'
 import { Stack } from '@astryxdesign/core/Stack'
 import { TextArea } from '@astryxdesign/core/TextArea'
 import { TextInput } from '@astryxdesign/core/TextInput'
-import { colorFields } from '../lib/brand-view'
+import { colorFields, voiceUnavailable } from '../lib/brand-view'
 import type { KitDraft } from '../lib/brand-view'
-import { presetAndSampleOptions } from '../lib/voices-view'
+import { useVoices } from '../lib/use-voices'
+import { voiceChoiceOptions } from '../lib/voices-view'
 import { ColorField } from './ColorField'
 import { VoiceSamplePicker } from './VoiceSamplePicker'
 
@@ -16,6 +17,7 @@ type Props = {
 
 /** The text, colour, style, voice and tone fields of the kit editor. Files are handled in BrandAssets. */
 export function BrandFields({ draft, styles, onChange }: Props) {
+  const voices = useVoices()
   return (
     <Stack gap={3}>
       <TextInput label="Name" value={draft.name} onChange={(name) => onChange({ name })} />
@@ -49,11 +51,15 @@ export function BrandFields({ draft, styles, onChange }: Props) {
       />
       <Selector
         label="Voice"
-        options={presetAndSampleOptions(draft.voiceId)}
+        options={voiceChoiceOptions(draft.voiceId, voices.data.uploads)}
         value={draft.voiceId}
         onChange={(voiceId) => onChange({ voiceId: voiceId ?? '' })}
       />
-      <VoiceSamplePicker value={draft.voiceId} onSelect={(voiceId) => onChange({ voiceId })} />
+      <VoiceSamplePicker
+        value={draft.voiceId}
+        isUnavailable={voiceUnavailable(draft)}
+        onSelect={(voiceId) => onChange({ voiceId })}
+      />
       <TextArea
         label="Tone of voice"
         value={draft.tone}

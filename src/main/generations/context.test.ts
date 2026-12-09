@@ -8,7 +8,7 @@ const base = {
     destination: 'youtube-short',
     description: 'Launch teaser',
     style: null,
-    voice: 'af_heart',
+    voice: 'sample:arlo',
     music: null,
     captions: false,
     brandKitId: null,
@@ -25,7 +25,7 @@ describe('buildContext', () => {
     expect(text).toContain('Kind: video (locked)')
     expect(text).toContain('Destination: youtube-short (locked)')
     expect(text).toContain('Description: Launch teaser')
-    expect(text).toContain('Voice: af_heart')
+    expect(text).toContain('Voice: sample:arlo')
     expect(text).toContain('- Calm tone')
     expect(text).toContain('- Too fast')
   })
@@ -117,6 +117,14 @@ describe('buildContext: sound', () => {
     expect(text).toContain('Music: Generated music (generated)')
     expect(text).toContain('Captions: on')
     expect(text).toContain('Voice choices: null = No voiceover.')
+  })
+
+  it('tells the agent when the chosen voice was removed', () => {
+    const text = buildContext({
+      ...base,
+      settings: { ...base.settings, voice: null, removedVoice: 'af_heart' },
+    })
+    expect(text).toMatch(/Voice: none.*no longer available.*choose a sample voice/)
   })
 
   it('says captions are off when there is no voice', () => {

@@ -21,6 +21,8 @@ export type BlockHandlers = {
   onNavigate: (target: 'voices' | 'music' | 'brand-kit') => void
   /** Turns web research off for this generation (the notice button). */
   onTurnOffResearch: () => void
+  /** Opens the preview on a version (the artifact card). */
+  onOpenArtifact?: (versionId: string) => void
 }
 type Props = BlockHandlers & { block: MessageBlock }
 
@@ -53,12 +55,7 @@ export function BlockView({
         />
       )
     case 'questions':
-      return (
-        <QuestionsBlock
-          block={block}
-          onSubmit={(answers) => send({ kind: 'questions', questionsId: block.id, answers })}
-        />
-      )
+      return <QuestionsBlock block={block} />
     case 'plan':
       return (
         <PlanBlock

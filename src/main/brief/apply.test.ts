@@ -31,11 +31,11 @@ const withRecording: AudioChoices = {
 const brief = (over: Partial<DesignBrief> = {}): DesignBrief => ({ ...sample, ...over })
 
 describe('planBrief', () => {
-  it('keeps a known style, preset voice, generated music and captions', () => {
+  it('keeps a known style, sample voice, generated music and captions', () => {
     const p = planBrief(sample, emptyChoices, 'video')
     expect(p.patch).toEqual({
       style: 'clean-motion',
-      voice: 'af_heart',
+      voice: 'sample:arlo',
       music: 'generated',
       captions: true,
     })

@@ -59,7 +59,7 @@ describe('start form brand kit select', () => {
 })
 
 describe('settingsFromStartForm with kits', () => {
-  const a = kit('Acme', { style: 'stickman', voice: { id: 'af_heart', speed: 1 } })
+  const a = kit('Acme', { style: 'stickman', voice: { id: 'sample:arlo', speed: 1 } })
   const plain = kit('Plain')
 
   it('stores the chosen kit id, and drops an unknown one', () => {
@@ -79,7 +79,7 @@ describe('settingsFromStartForm with kits', () => {
       undefined,
       [a],
     )
-    expect(s).toMatchObject({ style: 'stickman', voice: 'af_heart', captions: true })
+    expect(s).toMatchObject({ style: 'stickman', voice: 'sample:arlo', captions: true })
   })
 
   it('falls back to the old default when the kit has none, or when no kit is chosen', () => {

@@ -9,20 +9,11 @@ const make = (installed: Record<string, string>) =>
   })
 
 describe('speech modules', () => {
-  it('offers no voice and no transcriber until their modules are installed', async () => {
-    const s = make({})
-    expect(await s.voice()).toBeUndefined()
-    expect(await s.transcriber()).toBeUndefined()
-  })
-
-  it('needs the runtime and the voice files for a voice, the runtime and the model for a transcriber', async () => {
-    expect(await make({ 'speech-runtime': '/py' }).voice()).toBeUndefined()
-    expect(await make({ 'kokoro-voices': '/m/voices-v1.0.bin' }).voice()).toBeUndefined()
-    const both = make({ 'speech-runtime': '/py', 'kokoro-voices': '/m/voices-v1.0.bin' })
-    expect((await both.voice())?.name).toBe('kokoro')
-    expect(await both.transcriber()).toBeUndefined()
+  it('offers no transcriber until the runtime and the model are installed', async () => {
+    expect(await make({}).transcriber()).toBeUndefined()
+    expect(await make({ 'speech-runtime': '/py' }).transcriber()).toBeUndefined()
+    expect(await make({ 'whisper-small-en': '/w/model.bin' }).transcriber()).toBeUndefined()
     const t = make({ 'speech-runtime': '/py', 'whisper-small-en': '/w/model.bin' })
     expect((await t.transcriber())?.name).toBe('faster-whisper')
-    expect(await t.voice()).toBeUndefined()
   })
 })

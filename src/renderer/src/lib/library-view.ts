@@ -12,7 +12,7 @@ export function durationLabel(seconds: number): string {
 
 export const emptyLabel = (library: LibraryName): string =>
   library === 'voices'
-    ? 'No narration recording yet. Add one to use your own voice, or pick a preset voice when the voice module is installed.'
+    ? 'No narration recording yet. Add one to use your own voice, or choose a sample voice when you make a video.'
     : 'No track yet. Generated music is always available; add a track to use your own.'
 
 export const addLabel = (library: LibraryName): string =>

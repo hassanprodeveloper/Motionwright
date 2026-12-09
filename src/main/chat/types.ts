@@ -4,6 +4,7 @@ import type { SendMode } from '@shared/blocks-stream'
 import type { Version } from '@shared/version'
 import type { RefreshOutcome } from '@shared/voiceover'
 import type { BrandWiring } from '../brand/port'
+import type { AudioLive } from '../audio/live'
 import type { AudioTools } from '../audio/tools'
 import type { AudioChoices } from '../library/choices'
 import type { Agent } from '../agent/port'
@@ -42,7 +43,7 @@ export type ChatService = {
 /** Voices, music and the audio tools of a generation (spec 008). Absent in tests that do not need sound. */
 export type AudioWiring = {
   choices: () => Promise<AudioChoices>
-  tools: (id: string) => AudioTools
+  tools: (id: string, live?: AudioLive) => AudioTools
 }
 
 export type Deps = {

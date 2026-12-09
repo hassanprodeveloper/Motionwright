@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { MessageBlock } from '@shared/blocks'
-import { activityLine, stepMillis, toolText } from './activity-view'
+import { stepsBelowHeadline, activityLine, stepMillis, toolText } from './activity-view'
 
 const tool = (
   label: string,
@@ -105,5 +105,26 @@ describe('stepMillis', () => {
   it('is empty when no start time is known or a finished step has no end', () => {
     expect(stepMillis(tool('x'), 5000)).toBeUndefined()
     expect(stepMillis(tool('x', 'done', { at: 1000 }), 5000)).toBeUndefined()
+  })
+})
+
+describe('stepsBelowHeadline', () => {
+  const think = (streaming: boolean, text = ''): MessageBlock => ({
+    type: 'thinking',
+    id: 'k',
+    text,
+    streaming,
+  })
+  const tool = (id: string, state: 'running' | 'done'): MessageBlock =>
+    ({ type: 'tool-call', id, label: 'Read file', state }) as MessageBlock
+  it('leaves out the running step the headline already names', () => {
+    expect(stepsBelowHeadline([think(true)])).toEqual([])
+    expect(stepsBelowHeadline([tool('a', 'done'), tool('b', 'running')]).map((b) => b.id)).toEqual([
+      'a',
+    ])
+  })
+  it('keeps a thinking step that has text, and finished steps', () => {
+    expect(stepsBelowHeadline([think(true, 'hmm')])).toHaveLength(1)
+    expect(stepsBelowHeadline([think(false), tool('a', 'done')])).toHaveLength(2)
   })
 })

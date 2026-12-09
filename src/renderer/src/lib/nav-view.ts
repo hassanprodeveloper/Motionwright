@@ -35,6 +35,9 @@ export const NAV_GROUPS: NavGroup[] = [
   },
 ]
 
+/** The rail's first row: opens the New with Agent dialog instead of a page. */
+export const NEW_LABEL = 'New with Agent'
+
 /** Pinned to the bottom of the rail, above the module-health note. */
 export const NAV_FOOTER: NavItem[] = [
   { id: 'activity', label: 'Activity' },

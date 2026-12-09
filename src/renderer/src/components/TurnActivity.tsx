@@ -2,7 +2,7 @@ import { Collapsible } from '@astryxdesign/core/Collapsible'
 import { Spinner } from '@astryxdesign/core/Spinner'
 import { Text } from '@astryxdesign/core/Text'
 import type { Activity, TurnClock } from '@shared/blocks-stream'
-import { activityLine } from '../lib/activity-view'
+import { activityLine, stepsBelowHeadline } from '../lib/activity-view'
 import { formatElapsed, liveStart, workedLabel } from '../lib/turn-view'
 import type { Turn } from '../lib/turn-view'
 import { useNow } from '../lib/use-now'
@@ -19,6 +19,7 @@ type Props = {
 function LiveActivity({ turn, clock, activity, generationId }: Props) {
   const now = useNow(1000)
   const start = liveStart(turn, clock)
+  const listed = stepsBelowHeadline(turn.steps)
   return (
     <div style={{ display: 'grid', gap: 'var(--spacing-1)', minWidth: 0 }} role="status">
       <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--spacing-2)' }}>
@@ -32,7 +33,9 @@ function LiveActivity({ turn, clock, activity, generationId }: Props) {
           </Text>
         )}
       </div>
-      <StepCalls steps={turn.steps} generationId={generationId} defaultIsExpanded />
+      {listed.length > 0 && (
+        <StepCalls steps={listed} generationId={generationId} defaultIsExpanded />
+      )}
     </div>
   )
 }

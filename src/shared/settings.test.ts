@@ -7,6 +7,12 @@ describe('Settings', () => {
     expect(defaultSettings.research.enabled).toBe(true)
   })
 
+  it('shows the welcome on a fresh install only, never to an existing one', () => {
+    expect(defaultSettings.setupDone).toBe(false)
+    const old = { schemaVersion: 1, claude: {}, research: { enabled: true } }
+    expect(Settings.parse(old).setupDone).toBe(true)
+  })
+
   it('rejects a wrong schema version', () => {
     expect(Settings.safeParse({ ...defaultSettings, schemaVersion: 2 }).success).toBe(false)
   })

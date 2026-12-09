@@ -3,6 +3,7 @@ import { join } from 'node:path'
 import { app, BrowserWindow, dialog } from 'electron'
 import type { ChatService } from '../chat/types'
 import type { GenerationStore } from '../generations/store'
+import { voiceEntries } from '../library/choices'
 import type { LibraryStore } from '../library/store'
 import { installedSamples } from '../voices/installed'
 import { createBriefService } from './service'
@@ -31,7 +32,7 @@ export function createRealBrief(deps: {
     choices: async () => ({
       presets: [],
       samples: await installedSamples(join(app.getPath('userData'), 'tools')),
-      recordings: await deps.library.list('voices'),
+      ...(await voiceEntries(deps.library)),
       tracks: await deps.library.list('music'),
     }),
     appVersion: app.getVersion(),

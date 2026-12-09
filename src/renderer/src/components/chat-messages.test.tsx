@@ -1,6 +1,7 @@
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 import { StepCalls } from './blocks/StepCalls'
+import { CreatedRow } from './CreatedRow'
 import { UserRow } from './UserRow'
 
 describe('UserRow', () => {
@@ -11,7 +12,30 @@ describe('UserRow', () => {
     expect(html).not.toContain('<time')
   })
   it('shows Sent while waiting for an answer', () => {
-    expect(renderToStaticMarkup(<UserRow text="Hi" isSent />)).toContain('Sent')
+    expect(renderToStaticMarkup(<UserRow text="Hi" status="sent" />)).toContain('Sent')
+  })
+  it('shows Delivered under the newest answered message', () => {
+    expect(renderToStaticMarkup(<UserRow text="Hi" status="delivered" />)).toContain('Delivered')
+  })
+})
+
+describe('CreatedRow', () => {
+  const result = {
+    type: 'result',
+    id: 'r',
+    stage: 'draft',
+    versionId: 'v2',
+    file: 'x.mp4',
+    width: 1920,
+    height: 1080,
+  } as const
+  it('is a button that opens the preview when it can', () => {
+    const html = renderToStaticMarkup(<CreatedRow block={result} onOpen={() => undefined} />)
+    expect(html).toContain('<button')
+    expect(html).toContain('Draft video')
+  })
+  it('stays a plain card when nothing can open', () => {
+    expect(renderToStaticMarkup(<CreatedRow block={result} />)).not.toContain('<button')
   })
 })
 
