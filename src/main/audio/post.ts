@@ -39,13 +39,23 @@ export const deliverySpeed = (delivery: Delivery | undefined): number =>
 
 const SILENCE = '-45dB'
 const clamp = (n: number): number => Math.min(1.1, Math.max(0.95, n))
+const round = (n: number): number => Math.round(n * 1000) / 1000
+/** ffmpeg's atempo accepts 0.5 to 2 in one step. */
+const clampPace = (n: number): number => Math.min(2, Math.max(0.5, n))
 
 /**
  * ffmpeg arguments for one line: trim silence at both ends (keeping a hair), a gentle 80 Hz high-pass, optional tempo.
  * Loudness is set once, on the final mix (handoff lesson E), never per line.
  */
-export function buildPostArgs(o: { input: string; output: string; speed: number }): string[] {
-  const speed = Math.round(clamp(o.speed) * 1000) / 1000
+export function buildPostArgs(o: {
+  input: string
+  output: string
+  speed: number
+  /** Whole-narration pace on top of the delivery tempo (refresh fits the old length with it). */
+  pace?: number
+}): string[] {
+  const speed = round(clamp(o.speed))
+  const pace = round(clampPace(o.pace ?? 1))
   const trim = (keep: number): string =>
     `silenceremove=start_periods=1:start_threshold=${SILENCE}:start_silence=${String(keep)}`
   const filter = [
@@ -55,6 +65,7 @@ export function buildPostArgs(o: { input: string; output: string; speed: number 
     'areverse',
     'highpass=f=80',
     ...(speed === 1 ? [] : [`atempo=${String(speed)}`]),
+    ...(pace === 1 ? [] : [`atempo=${String(pace)}`]),
   ].join(',')
   return [
     '-y',
@@ -82,10 +93,19 @@ export async function postProcessLine(o: {
   input: string
   output: string
   delivery?: Delivery | undefined
+  pace?: number | undefined
 }): Promise<void> {
   if (!o.ffmpeg) throw missingFfmpeg()
   try {
-    await o.run(o.ffmpeg, buildPostArgs({ ...o, speed: deliverySpeed(o.delivery) }))
+    await o.run(
+      o.ffmpeg,
+      buildPostArgs({
+        input: o.input,
+        output: o.output,
+        speed: deliverySpeed(o.delivery),
+        ...(o.pace ? { pace: o.pace } : {}),
+      }),
+    )
   } catch (cause) {
     throw new PostError('FfmpegFailed', 'Could not clean up a spoken line with ffmpeg.', { cause })
   }

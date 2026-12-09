@@ -3,6 +3,7 @@ import { join } from 'node:path'
 import type { ScriptLine, Sentence } from '@shared/audio'
 import { assemble, CLAUSE_GAP, gapAfterLine } from './clone-assemble'
 import type { Piece } from './clone-assemble'
+import { pieceReport, sentencesOf } from './clone-report'
 import type { CloneReport, NarrationProgress, PieceReport } from './clone-report'
 import { CloneError } from './clone-port'
 import type { CloneVoicePort } from './clone-port'
@@ -23,6 +24,8 @@ export type CloneNarrationInput = {
   /** Takes, cleaned lines and the narration are written here. */
   workDir: string
   takes?: number
+  /** Pace multiplier for the whole narration (default 1); refresh uses it to keep the old length. */
+  pace?: number
   seed: number
   signal?: AbortSignal
   onProgress?: (event: NarrationProgress) => void
@@ -59,9 +62,17 @@ export async function speakCloned(
     if (input.signal?.aborted) throw cancelled()
   }
   try {
-    await mkdir(takesDir, { recursive: true })
-    await mkdir(cleanDir, { recursive: true })
+    await Promise.all([takesDir, cleanDir].map((d) => mkdir(d, { recursive: true })))
     const units = plan.units.map((u, i) => ({ ...u, id: `u${String(i + 1).padStart(3, '0')}` }))
+    const say = (phase: 'checking' | 'assembling', n: number, lineId: string): void =>
+      input.onProgress?.({
+        phase,
+        lineId,
+        unit: n + 1,
+        units: units.length,
+        done: n,
+        total: units.length,
+      })
     const spoken = await deps.port.speak({
       reference: input.voice.reference,
       lines: units.map((u) => ({ id: u.id, text: u.text })),
@@ -70,7 +81,16 @@ export async function speakCloned(
       outDir: takesDir,
       ...(input.signal ? { signal: input.signal } : {}),
       onProgress: (e) =>
-        input.onProgress?.({ phase: 'speaking', lineId: e.lineId, done: e.done, total: e.total }),
+        input.onProgress?.({
+          phase: 'speaking',
+          lineId: e.lineId,
+          unit: units.findIndex((u) => u.id === e.lineId) + 1,
+          units: units.length,
+          take: e.take,
+          takes: input.takes ?? DEFAULT_TAKES,
+          done: e.done,
+          total: e.total,
+        }),
     })
     const pieces: Piece[] = []
     const reports: PieceReport[] = []
@@ -79,7 +99,7 @@ export async function speakCloned(
       const result = spoken.lines.find((l) => l.id === unit.id)
       if (!result || result.takes.length === 0)
         throw new CloneError('EngineFailed', 'The voice engine returned no audio for a line.')
-      input.onProgress?.({ phase: 'checking', lineId: unit.id, done: n, total: units.length })
+      say('checking', n, unit.id)
       const audio = await Promise.all(
         result.takes.map(async (t) => {
           const wav = await readFile(t.file).then(readWav, () => undefined)
@@ -89,7 +109,7 @@ export async function speakCloned(
       const choice = chooseTake(unit.text, audio)
       const chosen = result.takes[choice.index]
       if (!chosen) throw new CloneError('EngineFailed', 'No take could be chosen.')
-      input.onProgress?.({ phase: 'assembling', lineId: unit.id, done: n, total: units.length })
+      say('assembling', n, unit.id)
       const cleaned = join(cleanDir, `${unit.id}.wav`)
       await postProcessLine({
         ffmpeg,
@@ -97,36 +117,20 @@ export async function speakCloned(
         input: chosen.file,
         output: cleaned,
         delivery: plan.lines[unit.line]?.delivery,
+        pace: input.pace,
       })
-      const lastOfLine = units[n + 1]?.line !== unit.line
-      const last = n === units.length - 1
-      const gapAfter = last
+      const next = units[n + 1]
+      const gapAfter = !next
         ? 0
-        : lastOfLine
+        : next.line !== unit.line
           ? gapAfterLine(plan.lines[unit.line] ?? { text: '' })
           : CLAUSE_GAP
       pieces.push({ file: cleaned, line: unit.line, gapAfter })
-      reports.push({
-        id: unit.id,
-        line: unit.line,
-        text: unit.text,
-        take: choice.index + 1,
-        seed: chosen.seed,
-        degraded: choice.degraded,
-        reasons: choice.reasons,
-        takes: result.takes.map((t, i) => ({
-          file: t.file,
-          seconds: t.seconds,
-          failures: choice.failures[i] ?? [],
-        })),
-      })
+      reports.push(pieceReport(unit, choice, result.takes, chosen))
     }
     check()
     const joined = await assemble(pieces, file)
-    const sentences = plan.lines.map((line, i): Sentence => {
-      const mine = joined.spans.filter((s) => s.line === i)
-      return { text: line.text, start: mine[0]?.start ?? 0, end: mine.at(-1)?.end ?? 0 }
-    })
+    const sentences = sentencesOf(plan.lines, joined.spans)
     await rm(cleanDir, { recursive: true, force: true })
     return {
       file,

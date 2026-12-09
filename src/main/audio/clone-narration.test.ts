@@ -103,6 +103,29 @@ describe('speakCloned', () => {
     expect(events[0]).toMatchObject({ phase: 'speaking', lineId: 'u001' })
   })
 
+  it('tells which piece and take is being spoken, for the live label', async () => {
+    const events: NarrationProgress[] = []
+    await speakCloned(
+      { ...base(), onProgress: (e) => events.push(e) },
+      { port: port(), ffmpeg, run },
+    )
+    const speaking = events.filter((e) => e.phase === 'speaking')
+    expect(speaking[0]).toMatchObject({ unit: 1, units: 3, take: 1, takes: 2 })
+    expect(speaking.at(-1)).toMatchObject({ unit: 3, units: 3, take: 2, takes: 2 })
+    expect(events.find((e) => e.phase === 'checking')).toMatchObject({ unit: 1, units: 3 })
+  })
+
+  it('applies a pace to every cleaned line (refresh fits the old length)', async () => {
+    const seen: string[] = []
+    const record = async (f: string, args: string[]): Promise<void> => {
+      seen.push(args[args.indexOf('-af') + 1] ?? '')
+      await run(f, args)
+    }
+    await speakCloned({ ...base(), pace: 1.2 }, { port: port(), ffmpeg, run: record })
+    expect(seen).toHaveLength(3)
+    for (const f of seen) expect(f.endsWith('atempo=1.2')).toBe(true)
+  })
+
   it('fails with a typed error before speaking when ffmpeg is missing', async () => {
     const calls = { n: 0 }
     const error = await speakCloned(base(), {

@@ -39,6 +39,17 @@ describe('buildPostArgs', () => {
     const wild = buildPostArgs({ input: 'a', output: 'b', speed: 2 })
     expect(wild[wild.indexOf('-af') + 1]).toContain('atempo=1.1')
   })
+
+  it('adds the whole-narration pace after the delivery tempo, within what atempo accepts', () => {
+    const f = (pace: number) => {
+      const a = buildPostArgs({ input: 'a', output: 'b', speed: 1.07, pace })
+      return a[a.indexOf('-af') + 1] ?? ''
+    }
+    expect(f(1)).toBe(filter.replace('highpass=f=80', 'highpass=f=80,atempo=1.07'))
+    expect(f(1.2).endsWith('atempo=1.07,atempo=1.2')).toBe(true)
+    expect(f(5).endsWith('atempo=2')).toBe(true)
+    expect(f(0.1).endsWith('atempo=0.5')).toBe(true)
+  })
 })
 
 describe('postProcessLine', () => {
