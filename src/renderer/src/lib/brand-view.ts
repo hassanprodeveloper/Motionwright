@@ -16,6 +16,8 @@ export type KitDraft = {
   /** Voice id, or '' for none. */
   voiceId: string
   voiceSpeed: number
+  /** The old preset voice id the kit named before the presets were removed, or '' (spec 038). */
+  removedVoice: string
   tone: string
 }
 
@@ -42,6 +44,7 @@ export const emptyDraft = (): KitDraft => ({
   style: '',
   voiceId: '',
   voiceSpeed: 1,
+  removedVoice: '',
   tone: '',
 })
 
@@ -53,8 +56,12 @@ export const draftFromKit = (kit: BrandKit): KitDraft => ({
   style: kit.style ?? '',
   voiceId: kit.voice?.id ?? '',
   voiceSpeed: kit.voice?.speed ?? 1,
+  removedVoice: kit.removedVoice ?? '',
   tone: kit.tone,
 })
+
+/** True while the kit's old preset voice is gone and no replacement is chosen: the editor says so. */
+export const voiceUnavailable = (d: KitDraft): boolean => d.removedVoice !== '' && d.voiceId === ''
 
 export const inputFromDraft = (d: KitDraft): BrandKitInput => ({
   name: d.name.trim(),

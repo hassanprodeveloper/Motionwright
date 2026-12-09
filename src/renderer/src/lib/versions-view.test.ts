@@ -108,8 +108,25 @@ describe('settingsRows: sound', () => {
     expect(rows).toContainEqual({ label: 'Music', value: 'Generated music', isLocked: false })
     expect(rows).toContainEqual({ label: 'Captions', value: 'On', isLocked: false })
   })
+  it('says a removed preset voice is no longer available, with the name it had', () => {
+    const old = GenerationSettings.parse({ ...s, voice: 'af_heart' })
+    expect(settingsRows(old, { voice: 'Heart' })).toContainEqual({
+      label: 'Voice',
+      value: 'Heart (no longer available)',
+      isLocked: false,
+    })
+    expect(settingsRows(old)).toContainEqual({
+      label: 'Voice',
+      value: 'No longer available',
+      isLocked: false,
+    })
+  })
   it('falls back to the id for versions made before names were saved', () => {
-    expect(settingsRows(s)).toContainEqual({ label: 'Voice', value: 'sample:arlo', isLocked: false })
+    expect(settingsRows(s)).toContainEqual({
+      label: 'Voice',
+      value: 'sample:arlo',
+      isLocked: false,
+    })
   })
 })
 

@@ -50,6 +50,13 @@ export function rollbackPrompt(
   }
 }
 
+/** The voice of a snapshot; a removed preset voice says so (spec 038). */
+function voiceRow(s: GenerationSettings, names?: AudioNames): string | null {
+  if (s.voice) return names?.voice ?? s.voice
+  if (!s.removedVoice) return null
+  return names?.voice ? `${names.voice} (no longer available)` : 'No longer available'
+}
+
 export type SettingRow = { label: string; value: string; isLocked: boolean }
 
 /** The settings snapshot of a version. Kind and destination are shown as locked. */
@@ -58,7 +65,7 @@ export function settingsRows(s: GenerationSettings, names?: AudioNames): Setting
   const optional: [string, string | null][] = [
     ['Description', s.description || null],
     ['Style', s.style],
-    ['Voice', s.voice ? (names?.voice ?? s.voice) : null],
+    ['Voice', voiceRow(s, names)],
     ['Music', s.music ? (names?.music ?? s.music) : null],
     ['Captions', s.voice && s.captions ? 'On' : null],
   ]

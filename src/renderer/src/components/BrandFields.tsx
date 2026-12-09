@@ -2,7 +2,7 @@ import { Selector } from '@astryxdesign/core/Selector'
 import { Stack } from '@astryxdesign/core/Stack'
 import { TextArea } from '@astryxdesign/core/TextArea'
 import { TextInput } from '@astryxdesign/core/TextInput'
-import { colorFields } from '../lib/brand-view'
+import { colorFields, voiceUnavailable } from '../lib/brand-view'
 import type { KitDraft } from '../lib/brand-view'
 import { voiceChoiceOptions } from '../lib/voices-view'
 import { ColorField } from './ColorField'
@@ -53,7 +53,11 @@ export function BrandFields({ draft, styles, onChange }: Props) {
         value={draft.voiceId}
         onChange={(voiceId) => onChange({ voiceId: voiceId ?? '' })}
       />
-      <VoiceSamplePicker value={draft.voiceId} onSelect={(voiceId) => onChange({ voiceId })} />
+      <VoiceSamplePicker
+        value={draft.voiceId}
+        isUnavailable={voiceUnavailable(draft)}
+        onSelect={(voiceId) => onChange({ voiceId })}
+      />
       <TextArea
         label="Tone of voice"
         value={draft.tone}

@@ -8,12 +8,20 @@ type Props = {
   availability: ReturnType<typeof pickerAvailability>
   /** The sample chosen now, as words, if any. */
   selectedLabel?: string | undefined
+  /** The voice that was chosen is gone (an old preset): say so and offer a replacement. */
+  isUnavailable?: boolean | undefined
   onOpen: () => void
   onOpenSetup: () => void
 }
 
 /** The button that opens the sample list; disabled with the reason and a Setup link until the pack is installed. */
-export function VoiceSampleTrigger({ availability, selectedLabel, onOpen, onOpenSetup }: Props) {
+export function VoiceSampleTrigger({
+  availability,
+  selectedLabel,
+  isUnavailable,
+  onOpen,
+  onOpenSetup,
+}: Props) {
   const { canChoose } = availability
   return (
     <Stack gap={2}>
@@ -21,7 +29,7 @@ export function VoiceSampleTrigger({ availability, selectedLabel, onOpen, onOpen
         <Tooltip content={canChoose ? '' : availability.reason} isEnabled={!canChoose}>
           <span>
             <Button
-              label="Choose a sample voice"
+              label={isUnavailable ? 'Choose a replacement voice' : 'Choose a sample voice'}
               variant="secondary"
               size="sm"
               isDisabled={!canChoose}
@@ -36,6 +44,11 @@ export function VoiceSampleTrigger({ availability, selectedLabel, onOpen, onOpen
       {!availability.canChoose && (
         <Text type="supporting" size="sm">
           {availability.reason}
+        </Text>
+      )}
+      {isUnavailable && !selectedLabel && (
+        <Text type="supporting" size="sm">
+          Voice no longer available
         </Text>
       )}
       {selectedLabel && (

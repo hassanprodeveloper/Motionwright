@@ -24,10 +24,12 @@ type Props = {
   value: string
   /** Called with `sample:<id>` when the user chooses a card. */
   onSelect: (setting: string) => void
+  /** The voice that was chosen before is gone (an old preset): the trigger offers a replacement. */
+  isUnavailable?: boolean
 }
 
 /** Choose one of the sample voices with search, filters and a play button on every card (spec 038). */
-export function VoiceSamplePicker({ value, onSelect }: Props) {
+export function VoiceSamplePicker({ value, onSelect, isUnavailable }: Props) {
   const voices = useVoices()
   const openSetup = useOpenSetup()
   const [isOpen, setIsOpen] = useState(false)
@@ -39,6 +41,7 @@ export function VoiceSamplePicker({ value, onSelect }: Props) {
       <VoiceSampleTrigger
         availability={pickerAvailability(voices.data)}
         selectedLabel={selectedId ? describeVoiceSetting(value) : undefined}
+        isUnavailable={isUnavailable}
         onOpen={() => setIsOpen(true)}
         onOpenSetup={openSetup}
       />
