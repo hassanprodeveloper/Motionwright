@@ -30,6 +30,8 @@ export function UserRow({ text, at, isSent, attachments, onOpenAttachment }: Pro
       <AttachmentThumbs attachments={attachments} onOpen={onOpenAttachment} />
       {text && (
         <ChatMessageBubble
+          width="fit-content"
+          style={{ maxWidth: '100%' }}
           metadata={
             hasMeta ? (
               <ChatMessageMetadata
