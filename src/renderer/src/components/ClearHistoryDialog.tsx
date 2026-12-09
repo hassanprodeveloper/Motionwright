@@ -1,9 +1,8 @@
 import { useState } from 'react'
 import { Button } from '@astryxdesign/core/Button'
-import { Dialog } from '@astryxdesign/core/Dialog'
-import { Heading } from '@astryxdesign/core/Heading'
 import { Stack } from '@astryxdesign/core/Stack'
 import { Text } from '@astryxdesign/core/Text'
+import { AppModal } from './AppModal'
 
 export type FreeSpaceAsk = {
   title: string
@@ -42,13 +41,12 @@ export function ClearHistoryDialog({ ask, onClose }: Props) {
   }
 
   return (
-    <Dialog isOpen={ask !== null} onOpenChange={(open) => !open && close()}>
-      <Stack gap={4}>
-        <Heading level={2}>{ask?.title}</Heading>
-        <Text weight="semibold">{ask?.summary}</Text>
-        <Text>{ask?.note}</Text>
-        {error && <Text type="supporting">{error}</Text>}
-        <Stack direction="horizontal" gap={2}>
+    <AppModal
+      isOpen={ask !== null}
+      onClose={close}
+      title={ask?.title}
+      footer={
+        <>
           <Button label="Cancel" variant="ghost" onClick={close} />
           <Button
             label={ask?.confirmLabel ?? 'Confirm'}
@@ -56,8 +54,14 @@ export function ClearHistoryDialog({ ask, onClose }: Props) {
             isLoading={isBusy}
             onClick={() => void confirm()}
           />
-        </Stack>
+        </>
+      }
+    >
+      <Stack gap={4}>
+        <Text weight="semibold">{ask?.summary}</Text>
+        <Text>{ask?.note}</Text>
+        {error && <Text type="supporting">{error}</Text>}
       </Stack>
-    </Dialog>
+    </AppModal>
   )
 }

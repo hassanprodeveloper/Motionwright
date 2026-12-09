@@ -1,10 +1,9 @@
 import { useState } from 'react'
 import { Button } from '@astryxdesign/core/Button'
-import { Dialog } from '@astryxdesign/core/Dialog'
-import { Heading } from '@astryxdesign/core/Heading'
 import { Stack } from '@astryxdesign/core/Stack'
 import { Text } from '@astryxdesign/core/Text'
 import { deleteBrandPrompt } from '../lib/brand-view'
+import { AppModal } from './AppModal'
 
 type Props = {
   name: string
@@ -26,16 +25,21 @@ export function BrandDeleteDialog({ name, count, collections = 0, onCancel, onCo
     }
   }
   return (
-    <Dialog isOpen onOpenChange={(open) => !open && onCancel()}>
-      <Stack gap={4}>
-        <Heading level={2}>{prompt.title}</Heading>
-        <Text>{prompt.body}</Text>
-        {error && <Text type="supporting">{error}</Text>}
-        <Stack direction="horizontal" gap={2}>
+    <AppModal
+      isOpen
+      onClose={onCancel}
+      title={prompt.title}
+      footer={
+        <>
           <Button label="Cancel" variant="ghost" onClick={onCancel} />
           <Button label="Delete" variant="destructive" onClick={() => void confirm()} />
-        </Stack>
+        </>
+      }
+    >
+      <Stack gap={4}>
+        <Text>{prompt.body}</Text>
+        {error && <Text type="supporting">{error}</Text>}
       </Stack>
-    </Dialog>
+    </AppModal>
   )
 }

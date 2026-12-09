@@ -1,13 +1,12 @@
 import { useState } from 'react'
 import { Button } from '@astryxdesign/core/Button'
-import { Dialog } from '@astryxdesign/core/Dialog'
-import { Heading } from '@astryxdesign/core/Heading'
 import { RadioList, RadioListItem } from '@astryxdesign/core/RadioList'
 import { Stack } from '@astryxdesign/core/Stack'
 import { Text } from '@astryxdesign/core/Text'
 import type { CollectionSummary } from '@shared/collection'
 import type { GalleryItem } from '@shared/gallery'
 import { moveChoices } from '../lib/collection-view'
+import { AppModal } from './AppModal'
 
 const NONE = '__none__'
 
@@ -38,9 +37,24 @@ export function MoveToCollectionDialog({ item, collections, onClose, onMove }: P
   }
 
   return (
-    <Dialog isOpen onOpenChange={(open) => !open && onClose()}>
+    <AppModal
+      isOpen
+      onClose={onClose}
+      title="Move to collection"
+      footer={
+        <>
+          <Button label="Cancel" variant="ghost" onClick={onClose} />
+          <Button
+            label="Move"
+            variant="primary"
+            isDisabled={picked === ''}
+            isLoading={isBusy}
+            onClick={() => void move()}
+          />
+        </>
+      }
+    >
       <Stack gap={4}>
-        <Heading level={2}>Move to collection</Heading>
         <Text type="supporting">
           Only the collection changes. &quot;{item.title}&quot; keeps its own brand kit and design
           brief.
@@ -61,17 +75,7 @@ export function MoveToCollectionDialog({ item, collections, onClose, onMove }: P
         )}
         {choices.reason && choices.canRemove && <Text type="supporting">{choices.reason}</Text>}
         {error && <Text type="supporting">{error}</Text>}
-        <Stack direction="horizontal" gap={2}>
-          <Button label="Cancel" variant="ghost" onClick={onClose} />
-          <Button
-            label="Move"
-            variant="primary"
-            isDisabled={picked === ''}
-            isLoading={isBusy}
-            onClick={() => void move()}
-          />
-        </Stack>
       </Stack>
-    </Dialog>
+    </AppModal>
   )
 }

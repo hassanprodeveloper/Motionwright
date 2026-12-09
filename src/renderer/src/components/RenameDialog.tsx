@@ -1,11 +1,10 @@
 import { useState } from 'react'
 import { Button } from '@astryxdesign/core/Button'
-import { Dialog } from '@astryxdesign/core/Dialog'
-import { Heading } from '@astryxdesign/core/Heading'
 import { Stack } from '@astryxdesign/core/Stack'
 import { Text } from '@astryxdesign/core/Text'
 import { TextInput } from '@astryxdesign/core/TextInput'
 import { titleProblem } from '../lib/gallery-view'
+import { AppModal } from './AppModal'
 
 type Props = {
   isOpen: boolean
@@ -33,17 +32,12 @@ export function RenameDialog({ isOpen, initialTitle, onCancel, onSave }: Props) 
   }
 
   return (
-    <Dialog isOpen={isOpen} onOpenChange={(open) => !open && onCancel()}>
-      <Stack gap={4}>
-        <Heading level={2}>Rename</Heading>
-        <TextInput
-          label="Name"
-          value={title}
-          onChange={setTitle}
-          onEnter={() => !problem && void save()}
-        />
-        {(problem || error) && <Text type="supporting">{error || problem}</Text>}
-        <Stack direction="horizontal" gap={2}>
+    <AppModal
+      isOpen={isOpen}
+      onClose={onCancel}
+      title="Rename"
+      footer={
+        <>
           <Button label="Cancel" variant="ghost" onClick={onCancel} />
           <Button
             label="Save"
@@ -52,8 +46,18 @@ export function RenameDialog({ isOpen, initialTitle, onCancel, onSave }: Props) 
             isLoading={isBusy}
             onClick={() => void save()}
           />
-        </Stack>
+        </>
+      }
+    >
+      <Stack gap={4}>
+        <TextInput
+          label="Name"
+          value={title}
+          onChange={setTitle}
+          onEnter={() => !problem && void save()}
+        />
+        {(problem || error) && <Text type="supporting">{error || problem}</Text>}
       </Stack>
-    </Dialog>
+    </AppModal>
   )
 }
