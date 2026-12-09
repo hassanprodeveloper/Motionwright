@@ -4,7 +4,7 @@
 
 Reads ONE JSON request on stdin:
   {"reference": wav path, "weightsDir": dir, "outDir": dir, "seed": int, "takes": int,
-   "lines": [{"id", "text", "exaggeration"?, "cfgWeight"?}], "device"?: "cuda"|"mps"|"cpu"}
+   "lines": [{"id", "text", "exaggeration"?, "cfgWeight"?}], "device"?: "cuda"|"mps"|"cpu", "allowMps"?: bool (mps only after cuda, Apple silicon)}
 Prints one JSON object per line on stdout; everything else goes to stderr:
   {"event":"loaded","device"} {"event":"take","lineId","take","file","seconds"} {"event":"done"}
   {"event":"error","code":"reference_missing"|"weights_missing"|"failed","message"}
@@ -35,12 +35,12 @@ class Failure(Exception):
         self.code = code
 
 
-def pick_device(torch, wanted):
+def pick_device(torch, wanted, allow_mps):
     if wanted:
         return wanted
     if torch.cuda.is_available():
         return "cuda"
-    if getattr(torch.backends, "mps", None) and torch.backends.mps.is_available():
+    if allow_mps and getattr(torch.backends, "mps", None) and torch.backends.mps.is_available():
         return "mps"
     return "cpu"
 
@@ -69,7 +69,7 @@ def run(req):
     import torch
     from chatterbox.tts import ChatterboxTTS
 
-    device = pick_device(torch, req.get("device"))
+    device = pick_device(torch, req.get("device"), bool(req.get("allowMps")))
     model = ChatterboxTTS.from_local(req["weightsDir"], device)
     emit(event="loaded", device=device)
     for line in req["lines"]:

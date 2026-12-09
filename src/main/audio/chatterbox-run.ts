@@ -3,6 +3,7 @@ import { rm } from 'node:fs/promises'
 import { z } from 'zod'
 import { CloneError, takeFile } from './clone-port'
 import type { CloneRequest, CloneResult } from './clone-port'
+import { devicePolicy } from './device-policy'
 import { killTree, treeSpawnOptions } from './kill-tree'
 import type { EnginePaths } from './voice-engine-paths'
 
@@ -23,10 +24,15 @@ const CODES: Record<string, CloneError['code']> = { reference_missing: 'Referenc
 
 /** Runs chatterbox.py once for a request: parses its events, reports progress, kills it on cancel. */
 export function runSidecar(
-  deps: { script: string; device?: string },
+  deps: { script: string; device?: string; platform?: string; arch?: string },
   paths: EnginePaths,
   r: CloneRequest,
 ): Promise<CloneResult> {
+  const policy = devicePolicy(
+    deps.platform ?? process.platform,
+    deps.arch ?? process.arch,
+    deps.device,
+  )
   const total = r.lines.length * r.takes
   const taken = new Map<string, CloneResult['lines'][number]['takes']>()
   const expected = r.lines.flatMap((l) =>
@@ -37,7 +43,7 @@ export function runSidecar(
   return new Promise((resolve, reject) => {
     const child = spawn(paths.python, ['-I', deps.script], {
       ...treeSpawnOptions,
-      env: { ...process.env, PYTHONIOENCODING: 'utf-8', HF_HUB_OFFLINE: '1' },
+      env: { ...process.env, PYTHONIOENCODING: 'utf-8', HF_HUB_OFFLINE: '1', ...policy.env },
     })
     let buffer = ''
     let stderr = ''
@@ -105,7 +111,8 @@ export function runSidecar(
         seed: r.seed,
         takes: r.takes,
         lines: r.lines,
-        ...(deps.device ? { device: deps.device } : {}),
+        allowMps: policy.allowMps,
+        ...(policy.device ? { device: policy.device } : {}),
       }),
     )
   })
