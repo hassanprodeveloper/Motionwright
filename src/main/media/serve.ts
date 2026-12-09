@@ -4,6 +4,7 @@ import { extname, join, relative, sep } from 'node:path'
 import { Readable } from 'node:stream'
 import { brandTypeOf, resolveBrandFile } from './serve-brand'
 import { resolveSessionFile, sessionTypeOf } from './serve-brand-session'
+import { resolveVoiceSampleFile } from './serve-voice'
 import { audioTypeOf, imageTypeOf, resolveLibraryFile } from './serve-library'
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
@@ -63,6 +64,7 @@ export async function serveMedia(
   libraryRoot?: string,
   brandRoot?: string,
   sessionRoot?: string,
+  toolsDir?: string,
 ): Promise<Response> {
   if (request.method !== 'GET' && request.method !== 'HEAD')
     return new Response(null, { status: 405 })
@@ -72,13 +74,15 @@ export async function serveMedia(
     const url = new URL(request.url)
     isBrand = url.hostname === 'brand'
     file =
-      url.hostname === 'brand-session'
-        ? sessionRoot && (await resolveSessionFile(sessionRoot, url))
-        : url.hostname === 'library'
-          ? libraryRoot && (await resolveLibraryFile(libraryRoot, url))
-          : isBrand
-            ? brandRoot && (await resolveBrandFile(brandRoot, url))
-            : await resolveFile(root, url)
+      url.hostname === 'voice-sample'
+        ? toolsDir && (await resolveVoiceSampleFile(toolsDir, url))
+        : url.hostname === 'brand-session'
+          ? sessionRoot && (await resolveSessionFile(sessionRoot, url))
+          : url.hostname === 'library'
+            ? libraryRoot && (await resolveLibraryFile(libraryRoot, url))
+            : isBrand
+              ? brandRoot && (await resolveBrandFile(brandRoot, url))
+              : await resolveFile(root, url)
   } catch {
     return notFound()
   }
