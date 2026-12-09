@@ -69,7 +69,9 @@ export function checkChapters(chapters: readonly ChapterInput[], videoSeconds?: 
     return end !== undefined && end - t < MIN_CHAPTER_SECONDS
   })
   return short >= 0
-    ? bad(`Chapter ${short + 1} is shorter than 10 seconds; each chapter must be at least 10 seconds.`)
+    ? bad(
+        `Chapter ${short + 1} is shorter than 10 seconds; each chapter must be at least 10 seconds.`,
+      )
     : []
 }
 

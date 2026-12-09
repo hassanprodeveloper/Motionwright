@@ -2,7 +2,9 @@ import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { Fact, Issue, PlatformPack } from './platform'
 
-const facts = JSON.parse(readFileSync('resources/platforms/youtube/facts.json', 'utf8')) as unknown[]
+const facts = JSON.parse(
+  readFileSync('resources/platforms/youtube/facts.json', 'utf8'),
+) as unknown[]
 
 describe('platform schemas', () => {
   it('the bundled facts are all valid, official and dated', () => {
