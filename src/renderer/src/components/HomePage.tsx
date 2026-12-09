@@ -1,3 +1,4 @@
+import { Button } from '@astryxdesign/core/Button'
 import { Grid } from '@astryxdesign/core/Grid'
 import { Stack } from '@astryxdesign/core/Stack'
 import type { ClaudeStatus } from '@shared/claude'
@@ -15,6 +16,7 @@ import { CollectionsList } from './home/CollectionsList'
 import { ContinueRow } from './home/ContinueRow'
 import { KpiRow } from './home/KpiRow'
 import { LowDiskBanner } from './LowDiskBanner'
+import { PageHeader } from './PageHeader'
 
 type Props = {
   onOpen: (id: string) => void
@@ -46,6 +48,11 @@ export function HomePage({ onOpen, onNavigate, status, onOpenStatus, onStart }: 
 
   return (
     <Stack gap={6}>
+      <PageHeader
+        title="Home"
+        subtitle="Pick up where you left off, or start something new."
+        actions={<Button label="New with Agent" variant="primary" onClick={onStart} />}
+      />
       <LowDiskBanner freeBytes={freeBytes} onOpenStorage={() => onNavigate('storage')} />
       <KpiRow
         generations={{ ...gallery, data: gallery.items.length, retry: retry(gallery.retry) }}
