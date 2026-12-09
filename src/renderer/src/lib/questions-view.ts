@@ -5,7 +5,7 @@ import type { SummaryRow } from './chat-view'
 
 type Card = Extract<MessageBlock, { type: 'questions' }>
 
-export type Draft = { optionIds: string[]; other: string }
+export type Draft = { optionIds: string[]; other: string; skipped?: boolean }
 /** Where the user is in the stepper and what they have answered so far. */
 export type QState = { step: number; drafts: Record<string, Draft> }
 export type Step = {
@@ -15,7 +15,8 @@ export type Step = {
 
 export const draftOf = (s: QState, q: Question): Draft =>
   s.drafts[q.id] ?? { optionIds: [], other: '' }
-const isAnswered = (d: Draft): boolean => d.optionIds.length > 0 || d.other.trim().length > 0
+const isAnswered = (d: Draft): boolean =>
+  d.skipped === true || d.optionIds.length > 0 || d.other.trim().length > 0
 const put = (s: QState, q: Question, d: Draft): QState => ({
   ...s,
   drafts: { ...s.drafts, [q.id]: d },
@@ -36,6 +37,7 @@ export function answersOf(qs: readonly Question[], s: QState): Answer[] {
   return qs.flatMap((q): Answer[] => {
     const d = draftOf(s, q)
     if (!isAnswered(d)) return []
+    if (d.skipped) return [{ questionId: q.id, optionIds: [], skipped: true }]
     const other = d.other.trim()
     return [{ questionId: q.id, optionIds: d.optionIds, ...(other ? { other } : {}) }]
   })
@@ -48,6 +50,13 @@ export function advance(qs: readonly Question[], s: QState): Step {
   const gap = qs.findIndex((_, i) => !stepAnswered(qs, s, i))
   if (gap >= 0) return { state: { ...s, step: gap } }
   return { state: s, submit: answersOf(qs, s) }
+}
+
+/** Skips the question on this step and moves on; on the last step the card is sent. */
+export function skip(qs: readonly Question[], s: QState): Step {
+  const q = qs[s.step]
+  if (!q) return { state: s }
+  return advance(qs, put(s, q, { optionIds: [], other: '', skipped: true }))
 }
 
 export const back = (s: QState): QState => ({ ...s, step: Math.max(0, s.step - 1) })
@@ -69,7 +78,7 @@ export function toggleOption(
   const optionIds = d.optionIds.includes(optionId)
     ? d.optionIds.filter((x) => x !== optionId)
     : [...d.optionIds, optionId]
-  return put(s, q, { ...d, optionIds })
+  return put(s, q, { optionIds, other: d.other })
 }
 
 /** Single-select: picks an option (clearing typed text) and moves on; multi-select only toggles. */
