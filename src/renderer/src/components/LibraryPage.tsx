@@ -1,11 +1,13 @@
 import { useState } from 'react'
 import { SegmentedControl, SegmentedControlItem } from '@astryxdesign/core/SegmentedControl'
+import { Heading } from '@astryxdesign/core/Heading'
 import { Stack } from '@astryxdesign/core/Stack'
 import type { LibraryName } from '@shared/library'
 import { libraryTitle } from '../lib/library-view'
 import { useLibrary } from '../lib/use-library'
 import { useMedia } from '../lib/use-media'
 import { MediaLibrary } from './MediaLibrary'
+import { VoicesLibrary } from './VoicesLibrary'
 import { LibraryList } from './LibraryList'
 import { PageHeader } from './PageHeader'
 
@@ -34,7 +36,15 @@ export function LibraryPage({ initial = 'voices' }: { initial?: Tab }) {
       {tab === 'media' ? (
         <MediaLibrary data={media} />
       ) : (
-        <LibraryList key={library} library={library} data={data} />
+        <>
+          {library === 'voices' && (
+            <>
+              <VoicesLibrary />
+              <Heading level={2}>Your recordings</Heading>
+            </>
+          )}
+          <LibraryList key={library} library={library} data={data} />
+        </>
       )}
     </Stack>
   )
