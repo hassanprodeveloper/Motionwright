@@ -4,6 +4,7 @@ import { brandSessionContract } from './contract-brandsession'
 import { DestinationPreset } from '../presets/schema'
 import { ClaudeStatus, ClaudeUsage } from '../claude'
 import { MessageBlock, UserMessage } from '../blocks'
+import { SendMode } from '../blocks-stream'
 import { ChatEvent } from '../chat'
 import { BRIEF_MAX } from '../design-brief'
 import { briefContract } from './contract-brief'
@@ -39,7 +40,14 @@ export const ipcContract = {
   'generations:list': { input: z.void(), output: z.array(Generation) },
   'generations:get': { input: z.object({ id: z.uuid() }), output: Generation.nullable() },
   'chat:open': { input: z.object({ id: z.uuid() }), output: z.array(MessageBlock) },
-  'chat:send': { input: z.object({ id: z.uuid(), message: UserMessage }), output: z.void() },
+  'chat:send': {
+    input: z.object({ id: z.uuid(), message: UserMessage, mode: SendMode.optional() }),
+    output: z.void(),
+  },
+  'chat:cancelQueued': {
+    input: z.object({ id: z.uuid(), queuedId: z.string().min(1) }),
+    output: z.void(),
+  },
   'chat:retry': { input: z.object({ id: z.uuid() }), output: z.void() },
   'chat:cancel': { input: z.object({ id: z.uuid() }), output: z.void() },
   'render:cancel': { input: z.object({ id: z.uuid() }), output: z.void() },
