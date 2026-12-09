@@ -38,8 +38,13 @@ export function HomePage({ onOpen }: { onOpen: (id: string) => void }) {
       <StartDialog
         isOpen={isStarting}
         onClose={() => setStarting(false)}
-        onCreate={(destination) =>
-          create(DESTINATIONS.find((d) => d.id === destination)!.kind, destination)
+        onCreate={(destination, designBrief) =>
+          create(
+            DESTINATIONS.find((d) => d.id === destination)!.kind,
+            destination,
+            undefined,
+            designBrief,
+          )
         }
         onCreated={(g) => onOpen(g.id)}
       />

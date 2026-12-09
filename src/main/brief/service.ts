@@ -54,7 +54,12 @@ export function createBriefService(d: Deps): BriefService {
     validate: (markdown) => {
       const r = parseBrief(markdown)
       return r.ok
-        ? { ok: true, errors: [], summary: `${r.brief.name}: ${summaryOf(r.brief)}` }
+        ? {
+            ok: true,
+            errors: [],
+            summary: `${r.brief.name}: ${summaryOf(r.brief)}`,
+            name: r.brief.name,
+          }
         : { ok: false, errors: r.errors, summary: '' }
     },
     check,

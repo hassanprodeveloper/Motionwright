@@ -9,6 +9,7 @@ import { canvasOf } from '@shared/canvas'
 import type { LibraryName } from '@shared/library'
 import { DESTINATIONS } from '@shared/generation'
 import type { Generation } from '@shared/generation'
+import { looksLikeBrief } from '../lib/brief-view'
 import { invoke } from '../lib/ipc'
 import { pickedMessage } from '../lib/library-view'
 import { kindLabel } from '../lib/start-view'
@@ -16,6 +17,7 @@ import { useChat } from '../lib/use-chat'
 import { useGenerationResearch } from '../lib/use-research'
 import { useVersions } from '../lib/use-versions'
 import { versionRows, versionsKey } from '../lib/versions-view'
+import { ApplyBriefChip } from './ApplyBriefChip'
 import { BlockView } from './blocks/BlockView'
 import { CopyDesignButton } from './CopyDesignButton'
 import { LibrarySheet } from './LibrarySheet'
@@ -88,6 +90,17 @@ export function ChatPage({ id, onBack, onNavigate }: Props) {
       </Stack>
       <Stack gap={2}>
         <TextArea label="Message" value={draft} onChange={setDraft} rows={2} />
+        {looksLikeBrief(draft) && (
+          <ApplyBriefChip
+            generationId={id}
+            draft={draft}
+            isBusy={chat.status === 'thinking'}
+            onApplied={(message) => {
+              setDraft('')
+              void chat.send({ kind: 'text', text: message })
+            }}
+          />
+        )}
         <Stack direction="horizontal" gap={2}>
           <Button
             label="Send"

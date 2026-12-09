@@ -55,6 +55,7 @@ describe('brief service', () => {
     const good = svc.validate(renderBrief(sample))
     expect(good).toMatchObject({ ok: true, errors: [] })
     expect(good.summary).toBe('Spring Reel: 2 colours, 2 fonts, fast pace')
+    expect(good.name).toBe('Spring Reel')
     const bad = svc.validate('no front matter')
     expect(bad.ok).toBe(false)
     expect(bad.errors[0]).toMatch(/front matter/)

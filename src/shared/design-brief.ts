@@ -77,5 +77,7 @@ export const BriefCheck = z.object({
   errors: z.array(z.string()),
   /** One line the UI shows once a brief is valid, e.g. "Spring Reel: 5 colours, 2 fonts, fast". */
   summary: z.string(),
+  /** The brief's name, when valid. */
+  name: z.string().optional(),
 })
 export type BriefCheck = z.infer<typeof BriefCheck>
