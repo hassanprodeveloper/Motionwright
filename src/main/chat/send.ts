@@ -1,8 +1,10 @@
 import { randomUUID } from 'node:crypto'
+import type { AttachmentRef } from '@shared/attachments'
 import type { MessageBlock, UserMessage } from '@shared/blocks'
 import type { SendMode } from '@shared/blocks-stream'
 import type { createInbox } from './inbox'
 import type { ChatLog } from './log'
+import { attachmentNote } from './attachment-note'
 import { describeUserMessage, requestOf } from './prompt'
 import { supersededNote, supersedeOpen } from './supersede'
 
@@ -13,7 +15,9 @@ type Deps = {
   history: (id: string) => Promise<MessageBlock[]>
   patch: ChatLog['patch']
   /** Records the message in the chat; false when the app refused it. */
-  apply: (id: string, m: UserMessage) => Promise<boolean | void>
+  apply: (id: string, m: UserMessage, refs?: AttachmentRef[]) => Promise<boolean | void>
+  /** Turns staged image ids into refs; throws a plain reason (spec 026). Absent in tests without attachments. */
+  resolveAttachments?: (id: string, ids: readonly string[]) => Promise<AttachmentRef[]>
   hasVersion: (id: string) => Promise<boolean>
   inbox: ReturnType<typeof createInbox>
   isBusy: (id: string) => boolean
@@ -49,19 +53,27 @@ export function createSend(d: Deps) {
       return d.inbox.pump(id)
     }
     const steer = active && mode === 'interrupt' && d.canInterrupt(id)
+    const ids = message.attachments ?? []
+    if (ids.length > 0 && !d.resolveAttachments) throw new Error('Images cannot be attached here.')
+    const refs = ids.length > 0 ? await (d.resolveAttachments?.(id, ids) ?? []) : []
     d.inbox.push(id, {
       id: randomUUID(),
       at: Date.now(),
       text: message.text,
       mode,
+      attachments: refs,
       silent: !active, // delivered at once: it never shows in the queue
       prepare: async () => {
         const answered = await supersedeOpen({ readChat: d.history }, d.patch, id)
-        await d.apply(id, message)
-        const request = (await d.hasVersion(id)) ? requestOf(message) : undefined
+        await d.apply(id, message, refs)
+        const request = message.text && (await d.hasVersion(id)) ? requestOf(message) : undefined
         return {
-          prompt: (steer ? STEER_NOTE : '') + supersededNote(answered) + message.text,
+          prompt:
+            (steer ? STEER_NOTE : '') +
+            supersededNote(answered) +
+            attachmentNote(refs, message.text),
           request,
+          attachments: refs,
         }
       },
     })

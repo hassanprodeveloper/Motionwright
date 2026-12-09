@@ -1,4 +1,5 @@
 import type { ToolName, ToolScope } from '@shared/agent-tools'
+import type { ImageMime } from '@shared/attachments'
 
 export type ToolResult = { ok: true; message: string } | { ok: false; error: string }
 
@@ -7,9 +8,14 @@ export type ToolHost = {
   call: (name: ToolName | (string & {}), input: unknown) => Promise<ToolResult>
 }
 
+/** An image the model sees: bytes as base64, already within the model limits (spec 026). */
+export type ModelImage = { mime: ImageMime; base64: string }
+
 export type AgentTurn = {
   /** The user's message, in plain text. */
   prompt: string
+  /** Images the user attached to this turn, shown to the model before the text. */
+  images?: ModelImage[]
   /** Compact state summary built by code; sent on every turn. */
   context: string
   /** Recent chat text, given only when a lost session is rebuilt. */

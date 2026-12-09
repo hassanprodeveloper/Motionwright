@@ -7,6 +7,7 @@ import type { BrandWiring } from '../brand/port'
 import type { AudioTools } from '../audio/tools'
 import type { AudioChoices } from '../library/choices'
 import type { Agent } from '../agent/port'
+import type { AttachmentService } from '../attachments/service'
 import type { SiteReader } from '../brand-session/tools-site'
 import type { GenerationStore } from '../generations/store'
 import type { DesignGuard } from '../guard/port'
@@ -57,6 +58,8 @@ export type Deps = {
   /** Design guards run before each draft render (spec 007). */
   guards?: readonly DesignGuard[]
   audio?: AudioWiring
+  /** Staged images of a generation: resolved on send and given to the agent (spec 026). */
+  attachments?: AttachmentService
   /** Brand kits and the generation's own copy of one (spec 010). Absent in tests that do not need it. */
   brand?: BrandWiring
   /** Web research tools and state (spec 011). Absent in tests that do not need it. */

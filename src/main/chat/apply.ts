@@ -1,4 +1,5 @@
 import { randomUUID } from 'node:crypto'
+import type { AttachmentRef } from '@shared/attachments'
 import type { UserMessage } from '@shared/blocks'
 import type { BrandWiring } from '../brand/port'
 import type { GenerationStore } from '../generations/store'
@@ -20,9 +21,19 @@ export function createApply(
   brand?: BrandWiring,
 ) {
   /** Resolves to false when the message was refused and the agent should not run (a bad brand basics form). */
-  return async function applyUserMessage(id: string, msg: UserMessage): Promise<boolean | void> {
+  return async function applyUserMessage(
+    id: string,
+    msg: UserMessage,
+    attachments: readonly AttachmentRef[] = [],
+  ): Promise<boolean | void> {
     if (msg.kind === 'text')
-      return add(id, { type: 'text', id: randomUUID(), role: 'user', text: msg.text })
+      return add(id, {
+        type: 'text',
+        id: randomUUID(),
+        role: 'user',
+        text: msg.text,
+        ...(attachments.length ? { attachments: [...attachments] } : {}),
+      })
     if (msg.kind === 'form') {
       if (brand && msg.formId.startsWith(BRAND_BASICS_ID))
         return applyBrandBasics(id, msg.formId, msg.values, { store, patch, brand })

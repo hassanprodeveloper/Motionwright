@@ -1,4 +1,5 @@
 import { randomUUID } from 'node:crypto'
+import type { AttachmentRef } from '@shared/attachments'
 import { createToolHost } from '../agent/tools'
 import type { createBuilder } from '../build/builder'
 import { errorBlock, type createChatLog } from './log'
@@ -22,6 +23,7 @@ type TurnDeps = Pick<
   | 'platform'
   | 'collectionName'
   | 'siteReader'
+  | 'attachments'
 > & {
   choices: () => Promise<AudioChoices>
   builder: ReturnType<typeof createBuilder>
@@ -29,7 +31,7 @@ type TurnDeps = Pick<
   /** Messages waiting for the next turn, for the live activity line. */
   queued?: (id: string) => number
   running: Map<string, AbortController>
-  lastPrompt: Map<string, { prompt: string; request?: string }>
+  lastPrompt: Map<string, { prompt: string; request?: string; attachments?: AttachmentRef[] }>
   isPlanApproved: (id: string) => Promise<boolean>
 }
 
@@ -44,8 +46,9 @@ export function createTurnRunner(d: TurnDeps) {
     prompt: string,
     request?: string,
     rebuilt = false,
+    attachments: AttachmentRef[] = [],
   ): Promise<void> {
-    lastPrompt.set(id, { prompt, request })
+    lastPrompt.set(id, { prompt, request, attachments })
     if (!(await isReady()))
       return add(
         id,
@@ -61,6 +64,14 @@ export function createTurnRunner(d: TurnDeps) {
     const stream = createStreamBlocks({ add, patch, live, status }, id, () => d.queued?.(id) ?? 0)
     try {
       const sessionId = rebuilt ? undefined : generation.sessionId
+      let images
+      try {
+        images =
+          attachments.length > 0 ? await d.attachments?.modelImages(id, attachments) : undefined
+      } catch (e) {
+        outcome = 'failed'
+        return await add(id, errorBlock(e instanceof Error ? e.message : 'An image failed.', true))
+      }
       const context = await turnContext(
         store,
         versions,
@@ -108,6 +119,7 @@ export function createTurnRunner(d: TurnDeps) {
       const transcript = sessionId ? undefined : transcriptOf(await store.readChat(id))
       for await (const e of agent.runTurn({
         prompt,
+        images,
         context,
         transcript,
         sessionId,
@@ -128,7 +140,7 @@ export function createTurnRunner(d: TurnDeps) {
           await store.saveSessionId(id, undefined)
           running.delete(id)
           outcome = undefined // the rebuilt turn reports itself
-          return runTurn(id, prompt, request, true)
+          return runTurn(id, prompt, request, true, attachments)
         } else {
           outcome = 'failed'
           await add(id, errorBlock(e.message, true))

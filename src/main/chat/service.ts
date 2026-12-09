@@ -1,3 +1,4 @@
+import type { AttachmentRef } from '@shared/attachments'
 import type { MessageBlock } from '@shared/blocks'
 import { createBuilder } from '../build/builder'
 import { createTurnRunner } from './turn'
@@ -26,11 +27,15 @@ export function createChatService({
   platform,
   collectionName,
   siteReader,
+  attachments,
 }: Deps): ChatService {
   const history = (id: string): Promise<MessageBlock[]> => store.readChat(id)
   const choices = audio?.choices ?? (async () => emptyChoices)
   const running = new Map<string, AbortController>()
-  const lastPrompt = new Map<string, { prompt: string; request?: string }>()
+  const lastPrompt = new Map<
+    string,
+    { prompt: string; request?: string; attachments?: AttachmentRef[] }
+  >()
   /** Generations whose current work is a render with no agent turn (final, retry, refresh). */
   const renderOnlyIds = new Set<string>()
 
@@ -73,6 +78,7 @@ export function createChatService({
     platform,
     collectionName,
     siteReader,
+    attachments,
     builder,
     log: { add, patch, status, live },
     queued: (id) => inbox.count(id),
@@ -82,7 +88,7 @@ export function createChatService({
   })
 
   const inbox = createInbox({
-    run: (id, prompt, request) => runTurn(id, prompt, request),
+    run: (id, prompt, request, refs) => runTurn(id, prompt, request, false, refs),
     onChange: (id, change) => queueChange(id, change),
   })
 
@@ -104,6 +110,7 @@ export function createChatService({
     history,
     patch,
     apply: applyUserMessage,
+    resolveAttachments: attachments && ((id, ids) => attachments.resolve(id, ids)),
     hasVersion: async (id) => Boolean(await versions.current(id)),
     inbox,
     isBusy,
@@ -137,7 +144,7 @@ export function createChatService({
       if (running.has(id)) throw new Error('A turn is already running for this generation')
       if (builder.hasRetry(id)) return retryRender(id)
       const last = lastPrompt.get(id)
-      if (last) await runTurn(id, last.prompt, last.request)
+      if (last) await runTurn(id, last.prompt, last.request, false, last.attachments)
     },
     retryRender,
     refreshVoiceover,

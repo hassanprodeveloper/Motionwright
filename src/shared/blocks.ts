@@ -5,6 +5,7 @@ import { RenderStage } from './render'
 import { Media } from './still'
 import { ResearchBlock } from './research'
 import { Swatch } from './style'
+import { ATTACH_LIMITS, AttachmentRef } from './attachments'
 import { ThinkingBlock, ToolCallBlock, TurnBlock } from './blocks-stream'
 
 const id = z.string().min(1)
@@ -64,6 +65,8 @@ export const MessageBlock = z.discriminatedUnion('type', [
     id,
     role: z.enum(['user', 'agent']),
     text: z.string(),
+    /** Images sent with a user message (spec 026). Absent in older chats. */
+    attachments: z.array(AttachmentRef).optional(),
     /** True while the agent still writes this text (spec 024). */
     streaming: z.boolean().optional(),
     /** When the agent finished writing this text. */
@@ -154,7 +157,16 @@ export type MessageBlock = z.infer<typeof MessageBlock>
 
 /** What the user can send: free text, or an answer to a block the app drew. */
 export const UserMessage = z.discriminatedUnion('kind', [
-  z.object({ kind: z.literal('text'), text: z.string().trim().min(1) }),
+  z
+    .object({
+      kind: z.literal('text'),
+      text: z.string().trim(),
+      /** Ids of staged images (spec 026). The text may be empty when images are sent. */
+      attachments: z.array(z.uuid()).max(ATTACH_LIMITS.maxCount).optional(),
+    })
+    .refine((m) => m.text.length > 0 || (m.attachments?.length ?? 0) > 0, {
+      message: 'Write a message or attach an image.',
+    }),
   z.object({ kind: z.literal('form'), formId: id, values: FormValues }),
   z.object({ kind: z.literal('choice'), choicesId: id, selected: z.array(z.string()) }),
   z.object({

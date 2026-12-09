@@ -41,7 +41,11 @@ export function requestOf(msg: UserMessage): string | undefined {
 /** Last few chat lines, handed to the agent only when a lost CLI session is rebuilt. */
 export function transcriptOf(blocks: readonly MessageBlock[], limit = 4000): string {
   const lines = blocks.flatMap((b) =>
-    b.type === 'text' ? [`${b.role === 'user' ? 'User' : 'Agent'}: ${b.text}`] : [],
+    b.type === 'text'
+      ? [
+          `${b.role === 'user' ? 'User' : 'Agent'}: ${b.text}${b.attachments?.length ? ` [attached ${String(b.attachments.length)} image(s): ${b.attachments.map((a) => a.name).join(', ')}]` : ''}`,
+        ]
+      : [],
   )
   const kept: string[] = []
   let used = 0

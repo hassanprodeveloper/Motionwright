@@ -1,3 +1,4 @@
+import type { AttachmentRef } from '@shared/attachments'
 import type { QueueChange, QueuedMessage, SendMode } from '@shared/blocks-stream'
 
 export type Item = {
@@ -6,21 +7,36 @@ export type Item = {
   at: number
   text: string
   mode: SendMode
+  /** Images that go with the message (spec 026). */
+  attachments?: AttachmentRef[]
   /** Silent items (answers to blocks) never show in the queue. */
   silent?: boolean
   /**
    * Called when the item is delivered: records it in the chat and returns what the agent reads, or
    * undefined when the app refused it (nothing runs for it).
    */
-  prepare: () => Promise<{ prompt: string; request?: string } | undefined>
+  prepare: () => Promise<
+    { prompt: string; request?: string; attachments?: AttachmentRef[] } | undefined
+  >
 }
 
 type Deps = {
-  run: (id: string, prompt: string, request?: string) => Promise<void>
+  run: (
+    id: string,
+    prompt: string,
+    request?: string,
+    attachments?: AttachmentRef[],
+  ) => Promise<void>
   onChange: (id: string, change: QueueChange) => void
 }
 
-const view = (i: Item): QueuedMessage => ({ id: i.id, text: i.text, at: i.at, mode: i.mode })
+const view = (i: Item): QueuedMessage => ({
+  id: i.id,
+  text: i.text,
+  at: i.at,
+  mode: i.mode,
+  ...(i.attachments?.length ? { attachments: i.attachments } : {}),
+})
 
 /**
  * The messages a generation's chat has accepted but not yet given to the agent (spec 024). One pump per
@@ -77,14 +93,19 @@ export function createInbox({ run, onChange }: Deps) {
           const batch = list(id)
           items.delete(id)
           for (const i of batch) change(id, 'dequeued', i)
-          const ready: { prompt: string; request?: string }[] = []
+          const ready: { prompt: string; request?: string; attachments?: AttachmentRef[] }[] = []
           for (const i of batch) {
             const r = await i.prepare()
             if (r) ready.push(r)
           }
           if (ready.length === 0) continue
           const request = ready.findLast((r) => r.request)?.request
-          await run(id, ready.map((r) => r.prompt).join('\n\n'), request)
+          await run(
+            id,
+            ready.map((r) => r.prompt).join('\n\n'),
+            request,
+            ready.flatMap((r) => r.attachments ?? []),
+          )
         }
       } finally {
         pumping.delete(id)

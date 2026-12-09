@@ -1,5 +1,6 @@
 import { z } from 'zod'
 import { Stamp } from './stamp'
+import { AttachmentRef } from './attachments'
 
 /**
  * Streaming shapes of the chat (spec 024). Additive: old chats and old readers keep working.
@@ -72,6 +73,8 @@ export const QueuedMessage = z.object({
   /** When the user sent it. */
   at: z.number().int().nonnegative(),
   mode: SendMode,
+  /** Images that go with it (spec 026). */
+  attachments: z.array(AttachmentRef).optional(),
 })
 export type QueuedMessage = z.infer<typeof QueuedMessage>
 

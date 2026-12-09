@@ -3,6 +3,8 @@ import { app } from 'electron'
 import { createClaudeCliAgent } from '../agent/claude-cli'
 import { createMcpBridge } from '../agent/mcp-server'
 import { sendEvent } from '../claude/wire'
+import type { AttachmentService } from '../attachments/service'
+import { createRealAttachments } from '../attachments/wire'
 import type { BrandWiring } from '../brand/port'
 import type { PlatformWiring } from '../platform/wiring'
 import type { ResearchWiring } from '../research/wiring'
@@ -31,6 +33,8 @@ export async function createRealChat(
   makeResearch?: (generations: GenerationStore) => ResearchWiring,
   platform?: PlatformWiring,
   collectionName?: (collectionId: string) => Promise<string | undefined>,
+  makeAttachments: (generations: GenerationStore) => AttachmentService = (generations) =>
+    createRealAttachments({ generations }),
 ) {
   const generations = createGenerationStore(join(app.getPath('userData'), 'data', 'generations'))
   const bridge = await createMcpBridge()
@@ -49,6 +53,7 @@ export async function createRealChat(
   const stills = createStillQueue(stillExporter)
   app.on('will-quit', () => stills.cancelAll())
   const versions = createVersionStore(generations.folder)
+  const attachments = makeAttachments(generations)
   const chat = createChatService({
     versions,
     queue,
@@ -63,9 +68,10 @@ export async function createRealChat(
     platform,
     collectionName,
     store: generations,
+    attachments,
     agent,
     isReady: async () => (await claude.getStatus()).state === 'ready',
     emit: (event) => sendEvent('chat:event', event),
   })
-  return { generations, chat, versions, research, agent }
+  return { generations, chat, versions, research, agent, attachments }
 }

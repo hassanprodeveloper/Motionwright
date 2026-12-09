@@ -10,8 +10,9 @@ import { buildArgv } from './claude-argv'
 import { createPartialParser } from './claude-stream-partial'
 import type { McpBridge } from './mcp-server'
 import { MCP_SERVER_NAME } from './mcp-server'
-import type { Agent, AgentEvent, AgentTurn } from './port'
+import type { Agent, AgentEvent } from './port'
 import { BRAND_KIT_PROMPT } from './brand-kit-prompt'
+import { stdinMessage } from './stdin-message'
 import { SYSTEM_PROMPT } from './system-prompt'
 
 type Deps = {
@@ -27,15 +28,6 @@ const redact = (text: string): string =>
     .split(homedir())
     .join('~')
     .replace(/[\w.+-]+@[\w-]+\.[\w.]+/g, '<email>')
-
-const userMessage = (turn: AgentTurn): string => {
-  const tag = turn.scope === 'brand-kit' ? 'draft_state' : 'generation_state'
-  const parts = [`<${tag}>\n${turn.context}\n</${tag}>`]
-  if (turn.transcript)
-    parts.push(`<earlier_conversation>\n${turn.transcript}\n</earlier_conversation>`)
-  parts.push(turn.prompt)
-  return parts.join('\n\n')
-}
 
 /** Maps a failed result onto an error code the chat can act on. */
 export function classifyFailure(message: string): Extract<AgentEvent, { type: 'error' }> {
@@ -116,9 +108,7 @@ export function createClaudeCliAgent({ bridge, claudePath, onLimits }: Deps): Ag
         const exited = new Promise<number | null>((resolve) => child.on('close', resolve))
         child.on('error', () => undefined)
         child.stdin.on('error', () => undefined)
-        child.stdin.end(
-          `${JSON.stringify({ type: 'user', message: { role: 'user', content: [{ type: 'text', text: userMessage(turn) }] } })}\n`,
-        )
+        child.stdin.end(stdinMessage(turn))
 
         let result: { isError: boolean; message: string; sessionId?: string } | undefined
         const parse = createPartialParser()
