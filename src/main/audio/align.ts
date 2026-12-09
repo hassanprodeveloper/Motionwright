@@ -48,3 +48,27 @@ export function sentencesFromWords(words: readonly Word[]): Sentence[] {
   flush()
   return out
 }
+
+/**
+ * The speech engine knows exactly when each sentence starts and ends; a transcriber's first word after a pause is
+ * often a few tenths late. When the word counts match, the first and last word of every sentence are moved to
+ * those known edges. Otherwise the words are returned as they are.
+ */
+export function anchorToSentences(
+  heard: readonly Word[],
+  sentences: readonly { text: string; start: number; end: number }[],
+): Word[] {
+  const counts = sentences.map((s) => s.text.split(/\s+/).filter((w) => w.length > 0).length)
+  if (counts.reduce((a, b) => a + b, 0) !== heard.length) return [...heard]
+  const out = heard.map((w) => ({ ...w }))
+  let at = 0
+  sentences.forEach((s, i) => {
+    const first = out[at]
+    const last = out[at + (counts[i] ?? 0) - 1]
+    if (first) first.start = s.start
+    if (last) last.end = Math.max(s.end, last.start)
+    if (first && first.end < first.start) first.end = first.start
+    at += counts[i] ?? 0
+  })
+  return out
+}

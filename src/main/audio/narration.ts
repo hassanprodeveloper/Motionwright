@@ -1,7 +1,7 @@
 import type { ScriptLine, Sentence, Word } from '@shared/audio'
 import { voiceIdOf } from '@shared/library'
 import type { LibraryStore } from '../library/store'
-import { alignScript, sentencesFromWords, wordsFromSentences } from './align'
+import { alignScript, anchorToSentences, sentencesFromWords, wordsFromSentences } from './align'
 import type { Transcriber } from './transcriber-port'
 import type { Voice } from './voice-port'
 
@@ -50,7 +50,11 @@ export async function prepareNarration(
     let words = wordsFromSentences(spoken.sentences) // the narration's own timing
     if (transcriber)
       words = await transcriber.transcribe(spoken.file).then(
-        (heard) => alignScript(heard, spoken.sentences.map((s) => s.text).join(' ')),
+        (heard) =>
+          anchorToSentences(
+            alignScript(heard, spoken.sentences.map((s) => s.text).join(' ')),
+            spoken.sentences,
+          ),
         () => words,
       )
     return {
