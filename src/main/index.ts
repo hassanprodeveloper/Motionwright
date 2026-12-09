@@ -84,7 +84,6 @@ void app.whenReady().then(async () => {
   const library = createRealLibrary({
     store: libraryStore,
     generations,
-    presetsReady: async () => (await speech.voice()) !== undefined,
   })
   const brand = createRealBrand({ store: brandStore, generations, collections: collectionStore })
   const { service: brandSession, chat } = createRealBrandSession({

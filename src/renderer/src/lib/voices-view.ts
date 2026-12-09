@@ -1,5 +1,4 @@
 import type { IpcOutput } from '@shared/ipc/contract'
-import { PRESET_VOICES } from '@shared/library'
 import {
   filterVoiceSamples,
   findVoiceSample,
@@ -29,13 +28,12 @@ export function buildVoicesView(list: VoicesList, filter: VoicesFilter): VoicesV
 export const sampleIdOf = (setting: string): string | undefined =>
   setting.startsWith('sample:') ? setting.slice(7) : undefined
 
-/** A voice setting as words: sample label, preset name, or the raw value when it is not known. */
+/** A voice setting as words: the sample's label, or the raw value when it is not known. */
 export function describeVoiceSetting(setting: string): string {
   if (!setting) return 'No voice'
   const sample = findVoiceSample(sampleIdOf(setting) ?? '')
   if (sample) return voiceSampleLabel(sample)
-  const preset = PRESET_VOICES.find((p) => p.id === setting)
-  return preset ? `Preset voice: ${preset.label}` : setting
+  return setting
 }
 
 /** The sample picker is usable once the pack is installed; otherwise it says what to do. */
@@ -47,12 +45,11 @@ export function pickerAvailability(
     : { canChoose: false, reason: 'Install the voice pack in Setup to choose a sample voice.' }
 }
 
-/** Selector options for places that offer presets: No voice, the presets, and the chosen sample if there is one. */
-export function presetAndSampleOptions(current: string): { value: string; label: string }[] {
+/** Selector options next to the sample picker: No voice, and the chosen sample if there is one. */
+export function voiceChoiceOptions(current: string): { value: string; label: string }[] {
   const sample = sampleIdOf(current) ? findVoiceSample(sampleIdOf(current) ?? '') : undefined
   return [
     { value: '', label: 'No voice' },
-    ...PRESET_VOICES.map((v) => ({ value: v.id, label: `${v.label} (${v.language})` })),
     ...(sample ? [{ value: current, label: voiceSampleLabel(sample) }] : []),
   ]
 }

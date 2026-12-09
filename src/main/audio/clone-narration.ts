@@ -37,7 +37,7 @@ export type CloneNarrationDeps = {
   run: Run
 }
 
-/** The same shape the preset voice returns, plus a report of which take was used. */
+/** A narration (file, length, sentence times), plus a report of which take was used. */
 export type CloneNarration = {
   file: string
   seconds: number

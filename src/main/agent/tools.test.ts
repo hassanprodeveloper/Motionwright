@@ -63,12 +63,12 @@ describe('tool host', () => {
 
   it('update_settings changes editable fields and saves them', async () => {
     const r = await host.call('update_settings', {
-      patch: { description: 'Launch teaser', voice: 'af_heart' },
+      patch: { description: 'Launch teaser', voice: 'sample:arlo' },
     })
     expect(r.ok).toBe(true)
     expect(await store.readSettings(id)).toMatchObject({
       description: 'Launch teaser',
-      voice: 'af_heart',
+      voice: 'sample:arlo',
     })
   })
 

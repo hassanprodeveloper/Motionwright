@@ -3,50 +3,11 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { Word } from '@shared/audio'
-import { splitSentences } from './sentences'
 import type { Transcriber } from './transcriber-port'
-import type { Voice } from './voice-port'
 import { encodeWav, readWav } from './wav'
 
-const SCRIPT = 'Welcome to the show. Today we talk about captions. Thanks for watching.'
 const temp = async (name: string): Promise<string> =>
   join(await mkdtemp(join(tmpdir(), 'mw-speech-')), name)
-
-/** The contract every Voice adapter must pass (ADR 0003). */
-export function runVoiceContract(name: string, make: () => Voice, voiceId = 'af_heart'): void {
-  describe(`Voice contract: ${name}`, () => {
-    const speak = async (text = SCRIPT, speed = 1) => {
-      const outFile = await temp('voice.wav')
-      return make().speak({ text, voiceId, speed, outFile })
-    }
-
-    it('writes a WAV whose length matches what it reports', async () => {
-      const r = await speak()
-      expect(r.seconds).toBeGreaterThan(1)
-      expect(readWav(await readFile(r.file)).seconds).toBeCloseTo(r.seconds, 0)
-    })
-
-    it('reports each sentence once, in order, inside the audio', async () => {
-      const r = await speak()
-      expect(r.sentences.map((s) => s.text)).toEqual(splitSentences(SCRIPT))
-      let before = -1
-      for (const s of r.sentences) {
-        expect(s.start).toBeGreaterThanOrEqual(before)
-        expect(s.end).toBeGreaterThan(s.start)
-        expect(s.end).toBeLessThanOrEqual(r.seconds + 0.01)
-        before = s.end
-      }
-    })
-
-    it('speaks faster at a higher speed', async () => {
-      expect((await speak(SCRIPT, 1.5)).seconds).toBeLessThan((await speak(SCRIPT, 1)).seconds)
-    })
-
-    it('rejects a script with nothing to say', async () => {
-      await expect(speak('   ')).rejects.toThrow()
-    })
-  })
-}
 
 /** The contract every Transcriber adapter must pass (ADR 0003). `makeAudio` writes a narration to transcribe. */
 export function runTranscriberContract(

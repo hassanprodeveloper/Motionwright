@@ -4,7 +4,7 @@ import { musicIdOf } from '@shared/library'
 import { prepareNarration, type NarrationInput } from './narration'
 import { narrationDeps } from './narration-deps'
 import { fitSpeed } from './refresh-fit'
-import { refreshSkipReason } from './voice-kind'
+import { noVoiceReason, refreshSkipReason } from './voice-kind'
 import { readMeta, textFromCaptions, writeMeta } from './refresh-source'
 import { remix } from './soundtrack'
 import type { AudioDeps } from './tools'
@@ -22,11 +22,11 @@ const seedOf = (id: string): number => Number.parseInt(id.slice(0, 8), 16)
 /**
  * Speaks a video's narration again with the delivery planner and rebuilds its soundtrack and caption files in the
  * working composition (spec 021). The scenes were timed to the old narration, so the new one is fitted to its length.
- * The audio folder is restored if anything fails. Needs the voice module and ffmpeg.
+ * The audio folder is restored if anything fails. Needs the voice pack, the voice engine and ffmpeg.
  */
 export async function refreshAudio(deps: AudioDeps, work: AudioWork): Promise<RefreshAudio> {
   const settings = await deps.store.readSettings(deps.id)
-  if (!settings.voice) return skip('No voiceover.')
+  if (!settings.voice) return skip(noVoiceReason(settings.removedVoice))
   const reason = await refreshSkipReason(settings.voice, deps.sample)
   if (reason) return skip(reason)
   const audioDir = join(deps.compositionDir(), 'audio')

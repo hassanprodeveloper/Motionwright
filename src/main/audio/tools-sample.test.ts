@@ -63,7 +63,6 @@ async function setup(
     store: generations,
     compositionDir: () => composition,
     library: createLibraryStore({ root: join(dir, 'lib'), trashRoot: join(dir, 'trash') }),
-    voice: async () => undefined, // no preset module: sample voices must not need it
     transcriber: async () =>
       createFakeTranscriber('welcome to the show today we talk about captions'),
     music: createFakeMusic(),

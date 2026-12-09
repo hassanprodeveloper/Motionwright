@@ -1,8 +1,7 @@
 import { dirname } from 'node:path'
-import { createKokoroVoice, createWhisperTranscriber } from './sidecar'
+import { createWhisperTranscriber } from './sidecar'
 import type { Exec } from './sidecar'
 import type { Transcriber } from './transcriber-port'
-import type { Voice } from './voice-port'
 
 type Deps = {
   /** Executable path of an installed, existing module, or undefined. */
@@ -20,14 +19,6 @@ export function createSpeech(deps: Deps) {
   }
   const common = { python: () => deps.installed('speech-runtime'), exec: deps.exec }
   return {
-    voice: async (): Promise<Voice | undefined> =>
-      (await deps.installed('speech-runtime')) && (await deps.installed('kokoro-voices'))
-        ? createKokoroVoice({
-            ...common,
-            script: await deps.script(),
-            modelDir: modelDir('kokoro-voices'),
-          })
-        : undefined,
     transcriber: async (): Promise<Transcriber | undefined> =>
       (await deps.installed('speech-runtime')) && (await deps.installed('whisper-small-en'))
         ? createWhisperTranscriber({

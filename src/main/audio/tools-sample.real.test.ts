@@ -64,7 +64,6 @@ real('make_voiceover with a sample voice and the real engine', () => {
         store: generations,
         compositionDir: () => createVersionStore(generations.folder).compositionDir(id),
         library: createLibraryStore({ root: join(dir, 'lib'), trashRoot: join(dir, 'trash') }),
-        voice: async () => undefined,
         transcriber: async () =>
           createFakeTranscriber('welcome back to the show today we look at three ideas'),
         music: createFakeMusic(),

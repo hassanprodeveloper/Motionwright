@@ -53,10 +53,10 @@ export function createSampleSpeaker(deps: Deps): SampleSpeaker {
     if (!findVoiceSample(sampleId))
       return 'That sample voice is not available any more. Choose another voice.'
     if (!(await isPackInstalled(deps.toolsDir)))
-      return 'The voice pack is not installed, so sample voices cannot speak. Tell the user to install the voice pack on the Setup page, or to choose a preset voice or a narration recording.'
+      return 'The voice pack is not installed, so sample voices cannot speak. Tell the user to install the voice pack on the Setup page, or to choose a narration recording.'
     const status = await deps.port.status()
     if (!status.installed)
-      return `The voice engine is not installed (${gigabytes(VOICE_ENGINE_SIZE_BYTES)}), so sample voices cannot speak. Tell the user to install the voice engine on the Setup page, or to choose a preset voice or a narration recording.`
+      return `The voice engine is not installed (${gigabytes(VOICE_ENGINE_SIZE_BYTES)}), so sample voices cannot speak. Tell the user to install the voice engine on the Setup page, or to choose a narration recording.`
     return status.healthy
       ? undefined
       : `The voice engine is installed but not working (${status.reason}). Tell the user to repair it on the Setup page.`

@@ -29,7 +29,7 @@ const kit: BrandKit = {
     text: '#1c1917',
   },
   fonts: { heading: { family: 'Poppins' }, body: { family: 'Lora' } },
-  voice: { id: 'af_heart', speed: 1 },
+  voice: { id: 'sample:arlo', speed: 1 },
   id: crypto.randomUUID(),
   logo: null,
   createdAt: 'a',
@@ -72,7 +72,7 @@ async function source(destination: DestinationId): Promise<string> {
   await generations.writeSettings(g.id, {
     ...(await generations.readSettings(g.id)),
     style: 'clean-motion',
-    voice: 'af_heart',
+    voice: 'sample:arlo',
     captions: true,
     music: 'generated',
     brandKitId: kit.id,
@@ -103,7 +103,7 @@ describe('Reel to YouTube', () => {
     expect(context).toMatch(/Pace: fast/)
     expect(context).toMatch(/Made for Instagram Reel: 1080x1920/)
     expect(context).toContain('Style: clean-motion')
-    expect(context).toContain('Voice: af_heart')
+    expect(context).toContain('Voice: sample:arlo')
     expect(context).toMatch(/Destination preset: YouTube/)
   })
 })

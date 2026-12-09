@@ -4,7 +4,6 @@ import type { LibraryStore } from '../library/store'
 import { alignScript, anchorToSentences, sentencesFromWords, wordsFromSentences } from './align'
 import type { Transcriber } from './transcriber-port'
 import type { SampleOutcome } from './sample-speaker'
-import type { Voice } from './voice-port'
 
 export type Narration = { file: string; seconds: number; sentences: Sentence[]; words: Word[] }
 /** What the agent wrote: lines for the ear (preferred) or a plain script. */
@@ -19,7 +18,6 @@ export type NarrationResult =
 
 export type NarrationDeps = {
   library: LibraryStore
-  voice: () => Promise<Voice | undefined>
   transcriber: () => Promise<Transcriber | undefined>
   /** Absolute path for the generated narration. */
   narrationFile: string
@@ -44,7 +42,7 @@ async function timed(spoken: Spoken, transcriber: Transcriber | undefined): Prom
   return { file: spoken.file, seconds: spoken.seconds, sentences: spoken.sentences, words }
 }
 
-/** Makes (preset voice) or finds (recording) the narration, with word times for captions. */
+/** Makes (sample voice) or finds (recording) the narration, with word times for captions. */
 export async function prepareNarration(
   setting: string,
   input: NarrationInput,
@@ -59,23 +57,12 @@ export async function prepareNarration(
       ? { ok: true, narration: await timed(made.spoken, transcriber) }
       : { ok: false, error: made.error }
   }
-  if (choice.kind === 'preset') {
-    const voice = await deps.voice()
-    if (!voice)
-      return {
-        ok: false,
-        error:
-          'The voice module is not installed, so preset voices cannot speak. Tell the user to install it on the Setup page, or to pick "No voiceover" or a narration recording.',
-      }
-    const spoken = await voice.speak({
-      text: input.lines?.map((l) => l.text).join(' ') ?? input.script ?? '',
-      ...(input.lines ? { lines: input.lines } : {}),
-      voiceId: choice.id,
-      speed: input.speed ?? 1,
-      outFile: deps.narrationFile,
-    })
-    return { ok: true, narration: await timed(spoken, transcriber) }
-  }
+  if (choice.kind === 'removed')
+    return {
+      ok: false,
+      error:
+        'That voice is no longer available. Ask the user to choose a sample voice or a narration recording.',
+    }
   const entry = await deps.library.get('voices', choice.id)
   if (!entry) return { ok: false, error: 'That narration recording is no longer in the library.' }
   let words = entry.transcript ?? []

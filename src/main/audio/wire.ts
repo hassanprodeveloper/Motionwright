@@ -1,6 +1,5 @@
 import { join } from 'node:path'
 import { app } from 'electron'
-import { PRESET_VOICES } from '@shared/library'
 import { presetFor } from '../presets/of-generation'
 import type { AudioWiring } from '../chat/types'
 import type { GenerationStore } from '../generations/store'
@@ -12,11 +11,9 @@ import type { SampleSpeaker } from './sample-speaker'
 import { createSynthMusic } from './synth-music'
 import { createAudioTools } from './tools'
 import type { Transcriber } from './transcriber-port'
-import type { Voice } from './voice-port'
 
-/** What the speech modules provide; each is undefined until its module is installed and healthy. */
+/** What the speech modules provide; undefined until the module is installed and healthy. */
 export type Speech = {
-  voice: () => Promise<Voice | undefined>
   transcriber: () => Promise<Transcriber | undefined>
 }
 
@@ -32,7 +29,6 @@ export function createRealAudio(deps: {
   const ffmpeg = (): Promise<string | undefined> => installedFfmpeg(toolsDir)
   return {
     choices: async () => ({
-      presets: (await deps.speech.voice()) ? [...PRESET_VOICES] : [],
       samples: await installedSamples(toolsDir),
       recordings: await deps.library.list('voices'),
       tracks: await deps.library.list('music'),
@@ -43,7 +39,6 @@ export function createRealAudio(deps: {
         store: deps.generations,
         compositionDir: () => deps.versions.compositionDir(id),
         library: deps.library,
-        voice: deps.speech.voice,
         transcriber: deps.speech.transcriber,
         music: createSynthMusic(),
         ffmpeg,

@@ -9,7 +9,6 @@ export function narrationDeps(deps: AudioDeps, work: AudioWork): NarrationDeps {
   const { sample } = deps
   return {
     library: deps.library,
-    voice: deps.voice,
     transcriber: deps.transcriber,
     narrationFile: work.path('narration.wav'),
     sample: sample

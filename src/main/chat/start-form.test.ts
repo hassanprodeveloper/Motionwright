@@ -38,15 +38,6 @@ const entry = (id: string, name: string) => ({
   source: 'upload' as const,
 })
 const choices = {
-  presets: [
-    {
-      id: 'af_heart',
-      label: 'Heart',
-      language: 'English (US)',
-      license: 'Apache-2.0',
-      commercialUse: true,
-    },
-  ],
   samples: [],
   recordings: [entry(A, 'Mine')],
   tracks: [entry(A, 'Loop')],
@@ -58,20 +49,20 @@ const field = (name: string, c = choices) => {
 }
 
 describe('start form sound choices', () => {
-  it('lists No voiceover, presets and recordings; None, Generated music and tracks', () => {
+  it('lists No voiceover and recordings; None, Generated music and tracks', () => {
     const voice = field('voice')
     if (voice?.kind !== 'select') throw new Error('no voice select')
-    expect(voice.options.map((o) => o.value)).toEqual(['', 'af_heart', `rec:${A}`])
+    expect(voice.options.map((o) => o.value)).toEqual(['', `rec:${A}`])
     const music = field('music')
     if (music?.kind !== 'select') throw new Error('no music select')
     expect(music.options.map((o) => o.value)).toEqual(['', 'generated', `track:${A}`])
   })
 
   it('still offers No voiceover and generated music with nothing installed (never a dead end)', () => {
-    const voice = field('voice', { presets: [], samples: [], recordings: [], tracks: [] })
+    const voice = field('voice', { samples: [], recordings: [], tracks: [] })
     if (voice?.kind !== 'select') throw new Error('no voice select')
     expect(voice.options.map((o) => o.value)).toEqual([''])
-    const music = field('music', { presets: [], samples: [], recordings: [], tracks: [] })
+    const music = field('music', { samples: [], recordings: [], tracks: [] })
     if (music?.kind !== 'select') throw new Error('no music select')
     expect(music.options.map((o) => o.value)).toEqual(['', 'generated'])
   })
@@ -95,14 +86,16 @@ describe('start form sound settings', () => {
       choices,
     )
     expect(bad).toMatchObject({ voice: null, music: null, captions: false })
+    const old = settingsFromStartForm(current, { voice: 'af_heart', captions: true }, choices)
+    expect(old).toMatchObject({ voice: null, captions: false })
   })
 
   it('turns captions on only with a voice and when the toggle is on', () => {
     expect(
-      settingsFromStartForm(current, { voice: 'af_heart', captions: true }, choices).captions,
+      settingsFromStartForm(current, { voice: `rec:${A}`, captions: true }, choices).captions,
     ).toBe(true)
     expect(
-      settingsFromStartForm(current, { voice: 'af_heart', captions: false }, choices).captions,
+      settingsFromStartForm(current, { voice: `rec:${A}`, captions: false }, choices).captions,
     ).toBe(false)
     expect(settingsFromStartForm(current, { voice: '', captions: true }, choices).captions).toBe(
       false,

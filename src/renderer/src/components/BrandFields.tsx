@@ -4,7 +4,7 @@ import { TextArea } from '@astryxdesign/core/TextArea'
 import { TextInput } from '@astryxdesign/core/TextInput'
 import { colorFields } from '../lib/brand-view'
 import type { KitDraft } from '../lib/brand-view'
-import { presetAndSampleOptions } from '../lib/voices-view'
+import { voiceChoiceOptions } from '../lib/voices-view'
 import { ColorField } from './ColorField'
 import { VoiceSamplePicker } from './VoiceSamplePicker'
 
@@ -49,7 +49,7 @@ export function BrandFields({ draft, styles, onChange }: Props) {
       />
       <Selector
         label="Voice"
-        options={presetAndSampleOptions(draft.voiceId)}
+        options={voiceChoiceOptions(draft.voiceId)}
         value={draft.voiceId}
         onChange={(voiceId) => onChange({ voiceId: voiceId ?? '' })}
       />

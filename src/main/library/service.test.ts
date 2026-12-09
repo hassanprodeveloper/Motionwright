@@ -8,7 +8,7 @@ import { createLibraryStore } from './store'
 let dir: string
 let used: { voice: string | null; music: string | null }[]
 
-async function setup(presetsReady = true) {
+async function setup() {
   const store = createLibraryStore({ root: join(dir, 'lib'), trashRoot: join(dir, 'trash') })
   const source = join(dir, 'a.mp3')
   await writeFile(source, 'x')
@@ -18,7 +18,6 @@ async function setup(presetsReady = true) {
     store,
     importer: { run: async () => entry },
     settingsInUse: async () => used,
-    presetsReady: async () => presetsReady,
   })
   return { service, entry, track }
 }
@@ -29,14 +28,11 @@ beforeEach(async () => {
 })
 
 describe('library service', () => {
-  it('lists entries and offers presets only when the voice module is ready', async () => {
-    const ready = await setup(true)
-    const view = await ready.service.list('voices')
+  it('lists the entries of one library and no presets', async () => {
+    const { service } = await setup()
+    const view = await service.list('voices')
     expect(view.entries).toHaveLength(1)
-    expect(view.presets.length).toBeGreaterThan(0)
-    expect((await ready.service.list('music')).presets).toEqual([])
-    const missing = await setup(false)
-    expect((await missing.service.list('voices')).presets).toEqual([])
+    expect('presets' in view).toBe(false)
   })
 
   it('counts the generations that use an entry', async () => {

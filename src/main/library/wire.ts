@@ -36,7 +36,6 @@ export function createRealLibraryStore(): LibraryStore {
 export function createRealLibrary(deps: {
   store: LibraryStore
   generations: GenerationStore
-  presetsReady: () => Promise<boolean>
 }): LibraryService {
   const { store } = deps
   const state = createStateStore(join(app.getPath('userData'), 'tools'))
@@ -58,5 +57,5 @@ export function createRealLibrary(deps: {
   })
   const settingsInUse = async () =>
     Promise.all((await deps.generations.list()).map((g) => deps.generations.readSettings(g.id)))
-  return createLibraryService({ store, importer, settingsInUse, presetsReady: deps.presetsReady })
+  return createLibraryService({ store, importer, settingsInUse })
 }

@@ -1,4 +1,3 @@
-import { PRESET_VOICES } from '@shared/library'
 import type { LibraryEntry, LibraryName, LibraryView } from '@shared/library'
 import type { createImporter } from './import'
 import type { LibraryStore } from './store'
@@ -8,8 +7,6 @@ type Deps = {
   importer: Pick<ReturnType<typeof createImporter>, 'run'>
   /** Voice and music settings of every generation, to warn before delete. */
   settingsInUse: () => Promise<{ voice: string | null; music: string | null }[]>
-  /** True when the Kokoro modules are installed and healthy. */
-  presetsReady: () => Promise<boolean>
 }
 
 export type LibraryService = ReturnType<typeof createLibraryService>
@@ -18,11 +15,10 @@ const settingKey = (library: LibraryName, id: string): string =>
   library === 'voices' ? `rec:${id}` : `track:${id}`
 
 /** What the renderer can do with the two libraries; every call is validated by the IPC contract. */
-export function createLibraryService({ store, importer, settingsInUse, presetsReady }: Deps) {
+export function createLibraryService({ store, importer, settingsInUse }: Deps) {
   return {
     list: async (library: LibraryName): Promise<LibraryView> => ({
       entries: await store.list(library),
-      presets: library === 'voices' && (await presetsReady()) ? [...PRESET_VOICES] : [],
     }),
     import: (library: LibraryName): Promise<LibraryEntry | null> => importer.run(library),
     rename: (library: LibraryName, id: string, name: string): Promise<LibraryEntry> =>

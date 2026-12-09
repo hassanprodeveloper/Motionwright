@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest'
 import type { LibraryEntry } from '@shared/library'
-import { PRESET_VOICES } from '@shared/library'
 import { findVoiceSample, VOICE_SAMPLES } from '@shared/voice-samples'
 import {
   describeChoices,
@@ -24,7 +23,6 @@ const entry = (id: string, name: string): LibraryEntry => ({
 const A = '3f2b8c1e-5d6a-4b7c-9e8f-0a1b2c3d4e5f'
 const B = '4f2b8c1e-5d6a-4b7c-9e8f-0a1b2c3d4e5f'
 const full: AudioChoices = {
-  presets: [...PRESET_VOICES],
   samples: VOICE_SAMPLES.slice(0, 2),
   recordings: [entry(A, 'My voice')],
   tracks: [entry(B, 'Loop')],
@@ -39,10 +37,11 @@ describe('voice and music options', () => {
     ])
   })
 
-  it('lists presets, then narration recordings, then tracks', () => {
+  it('lists samples, then narration recordings, then tracks', () => {
     const voices = voiceOptions(full).map((o) => o.value)
     expect(voices[0]).toBe('')
-    expect(voices).toContain('af_heart')
+    expect(voices).toContain('sample:arlo')
+    expect(voices).not.toContain('af_heart')
     expect(voices.at(-1)).toBe(`rec:${A}`)
     expect(voiceOptions(full).at(-1)?.label).toBe('My voice (narration recording)')
     expect(musicOptions(full).map((o) => o.value)).toEqual(['', 'generated', `track:${B}`])
@@ -52,7 +51,7 @@ describe('voice and music options', () => {
 describe('sample voices', () => {
   const arlo = findVoiceSample('arlo')
   if (!arlo) throw new Error('catalogue lacks arlo')
-  it('lists samples with a clear label, between presets and recordings', () => {
+  it('lists samples with a clear label, before the recordings', () => {
     const opts = voiceOptions(full)
     const i = opts.findIndex((o) => o.value === `sample:${arlo.id}`)
     expect(opts[i]?.label).toBe(`Voice sample: ${arlo.name} (${arlo.style}, ${arlo.useCase})`)
@@ -74,7 +73,7 @@ describe('sample voices', () => {
 describe('validation', () => {
   it('accepts null, catalog ids and library ids, rejects anything else', () => {
     expect(isValidVoice(full, null)).toBe(true)
-    expect(isValidVoice(full, 'af_heart')).toBe(true)
+    expect(isValidVoice(full, 'af_heart')).toBe(false)
     expect(isValidVoice(full, `rec:${A}`)).toBe(true)
     expect(isValidVoice(full, `rec:${B}`)).toBe(false)
     expect(isValidVoice(full, 'zz_nobody')).toBe(false)
@@ -91,12 +90,13 @@ describe('describeChoices and displayName', () => {
     expect(text).toMatch(/No voiceover/)
     expect(text).toMatch(/generated/)
     expect(describeChoices(full)).toContain(`rec:${A}`)
-    expect(describeChoices(full)).toContain('af_heart')
+    expect(describeChoices(full)).not.toContain('af_heart')
+    expect(describeChoices(full)).not.toMatch(/preset/i)
   })
 
   it('resolves display names for snapshots', () => {
     expect(displayName(full, 'voice', `rec:${A}`)).toBe('My voice')
-    expect(displayName(full, 'voice', 'af_heart')).toBe('Heart')
+    expect(displayName(full, 'voice', 'af_heart')).toBeUndefined()
     expect(displayName(full, 'music', 'generated')).toBe('Generated music')
     expect(displayName(full, 'music', `track:${B}`)).toBe('Loop')
     expect(displayName(full, 'music', null)).toBeUndefined()

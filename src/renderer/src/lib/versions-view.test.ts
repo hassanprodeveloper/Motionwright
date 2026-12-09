@@ -98,18 +98,18 @@ describe('settingsRows: sound', () => {
   const s = GenerationSettings.parse({
     kind: 'video',
     destination: 'youtube-short',
-    voice: 'af_heart',
+    voice: 'sample:arlo',
     music: 'generated',
     captions: true,
   })
   it('shows the saved display names instead of ids, and captions', () => {
-    const rows = settingsRows(s, { voice: 'Heart', music: 'Generated music' })
-    expect(rows).toContainEqual({ label: 'Voice', value: 'Heart', isLocked: false })
+    const rows = settingsRows(s, { voice: 'Arlo', music: 'Generated music' })
+    expect(rows).toContainEqual({ label: 'Voice', value: 'Arlo', isLocked: false })
     expect(rows).toContainEqual({ label: 'Music', value: 'Generated music', isLocked: false })
     expect(rows).toContainEqual({ label: 'Captions', value: 'On', isLocked: false })
   })
   it('falls back to the id for versions made before names were saved', () => {
-    expect(settingsRows(s)).toContainEqual({ label: 'Voice', value: 'af_heart', isLocked: false })
+    expect(settingsRows(s)).toContainEqual({ label: 'Voice', value: 'sample:arlo', isLocked: false })
   })
 })
 

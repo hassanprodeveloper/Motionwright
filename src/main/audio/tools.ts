@@ -14,7 +14,6 @@ import type { SampleSpeaker } from './sample-speaker'
 import { refreshAudio, type RefreshAudio } from './refresh'
 import { writeMeta } from './refresh-source'
 import type { Transcriber } from './transcriber-port'
-import type { Voice } from './voice-port'
 import { remix, sec } from './soundtrack'
 import { createAudioWork } from './work'
 
@@ -23,7 +22,6 @@ export type AudioDeps = {
   store: Pick<GenerationStore, 'readSettings' | 'folder'>
   compositionDir: () => string
   library: LibraryStore
-  voice: () => Promise<Voice | undefined>
   transcriber: () => Promise<Transcriber | undefined>
   music: Music
   ffmpeg: () => Promise<string | undefined>
@@ -52,7 +50,11 @@ export function createAudioTools(deps: AudioDeps): AudioTools {
   const work = createAudioWork(join(deps.store.folder(deps.id), 'audio-work'))
 
   async function voiceover(input: NarrationInput): Promise<ToolResult> {
-    const setting = (await deps.store.readSettings(deps.id)).voice
+    const { voice: setting, removedVoice } = await deps.store.readSettings(deps.id)
+    if (!setting && removedVoice)
+      return fail(
+        'The voice chosen before is no longer available (the old preset voices were removed). Ask the user to choose a sample voice or a narration recording, set it with update_settings, then call this again.',
+      )
     if (!setting)
       return fail(
         'No voice is set. Ask the user to choose a voice (or open the voices panel), set it with update_settings, then call this again.',
