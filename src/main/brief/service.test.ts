@@ -46,6 +46,10 @@ describe('brief service', () => {
     expect(saved[0]?.name).toBe('My Video design.md')
     expect(saved[0]?.text).toContain('motionwright: 1')
   })
+  it('saves the text the user edited instead of the built brief when it is given', async () => {
+    expect(await make().save(id, 'my edited text')).toBe(true)
+    expect(saved[0]?.text).toBe('my edited text')
+  })
   it('validates with a summary, and says which part failed when invalid', () => {
     const svc = make()
     const good = svc.validate(renderBrief(sample))

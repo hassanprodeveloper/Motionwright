@@ -8,7 +8,8 @@ import { buildBriefFor } from './state'
 export type BriefService = {
   build: (id: string) => Promise<string>
   /** Opens the save dialog; false when the user cancels. */
-  save: (id: string) => Promise<boolean>
+  /** `markdown` is the text the user edited in the dialog; without it the brief is built again. */
+  save: (id: string, markdown?: string) => Promise<boolean>
   validate: (markdown: string) => BriefCheck
   /** Parses or throws an Error that says which part failed. Nothing is changed. */
   check: (markdown: string) => DesignBrief
@@ -42,10 +43,13 @@ export function createBriefService(d: Deps): BriefService {
   }
   return {
     build: (id) => buildBriefFor(d.store, id, d.appVersion),
-    save: async (id) => {
+    save: async (id, markdown) => {
       const title = (await d.store.get(id))?.title ?? 'Design'
       const safe = title.replace(/[\\/:*?"<>|]/g, ' ').trim() || 'Design'
-      return d.saveText(`${safe} design.md`, await buildBriefFor(d.store, id, d.appVersion))
+      return d.saveText(
+        `${safe} design.md`,
+        markdown ?? (await buildBriefFor(d.store, id, d.appVersion)),
+      )
     },
     validate: (markdown) => {
       const r = parseBrief(markdown)
