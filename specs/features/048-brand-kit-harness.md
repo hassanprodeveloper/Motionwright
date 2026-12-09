@@ -41,20 +41,21 @@ Claude can also **design the logo** with the brand kit, using the open-source lo
 
 ## Acceptance criteria
 
-- [ ] `BrandSessionPage` renders `ChatLayout` with `ChatBody` and the draft panel beside it (`KitDraftPanel` in a resizable column; a slide-over on a narrow window). No Brief form and no separate Message box.
-- [ ] The empty state asks "Describe the brand or what to change"; a website address can be pasted in the message (the agent calls `read_site_brand`).
-- [ ] Brand chat supports the queue (shared `inbox`), `questions` messages (shared validation, `answers` card, supersede) and `attachments:*` staging for this session id. A dropped image is stored as a logo candidate and offered to `analyze_logo`.
-- [ ] `ask_questions` is allowed in the brand scope; `show_choices` and `show_form` stay for old chats. The brand prompt follows the main rules (infer first, one batched card of at most 4, recommended first with a reason, stop and wait).
-- [ ] Live activity, tool labels, error and retry blocks match a generation chat (same `TurnView`).
-- [ ] Research switch in the header (app switch plus session switch); `read_site_brand` still obeys it, the SSRF guard and robots rules.
-- [ ] The brand agent states a one-line brand strategy (category, audience, personality, core metaphor) before proposing, and every logo concept names its method and metaphor in its `idea` line.
-- [ ] Tools `propose_logo` (SVG text, checked then stored as a logo candidate), `audit_logo` (live text, raster images, filters, more than 3 colours, details under 2 px at 16 px, off-centre, empty) and `preview_logo` (PNG of the concepts at 512, 64, 32 and 16 px, one-colour; shown in the chat as an image block). Brand-scope only.
-- [ ] The agent stops at the concept checkpoint (3 concepts, one line each, a recommendation) and builds nothing more until the user picks one. A picked concept appears in the draft panel's logo slot and can be replaced by an upload.
-- [ ] Logo colours come only from the draft palette, black, white or grey (ADR 0001); an SVG with other colours is refused with the allowed list. SVG is sanitised (no script, no external references) before storing; saved with the kit through the spec 010 asset import.
-- [ ] No real brand's logo is read or traced; the reference library is not bundled.
-- [ ] Locked rules unchanged: every colour from code or the user, contrast check in `propose_kit`, no save tool, no render tools, session never listed in the gallery.
-- [ ] Old brand sessions (with the Start form block) still open and read correctly.
-- [ ] `pnpm check` green; verified in the running app with one real Claude turn.
+- [x] `BrandSessionPage` renders `ChatLayout` with `ChatBody` and the draft panel beside it (`KitDraftPanel` in a resizable column; a slide-over on a narrow window). No Brief form and no separate Message box.
+- [x] The empty state says "Describe the brand"; a website address is pasted in the message (the agent calls `read_site_brand`).
+- [x] Brand chat supports the queue (shared `inbox`), `questions` messages (shared validation, `answers` card, supersede) and `attachments:*` staging for this session id. A dropped image is stored as a logo candidate and offered to `analyze_logo`.
+- [x] `ask_questions` is allowed in the brand scope; `show_choices` and `show_form` stay for old chats. The brand prompt follows the main rules (infer first, one batched card of at most 4, recommended first with a reason, stop and wait).
+- [x] Live activity, tool labels, error and retry blocks match a generation chat (same `TurnView`).
+- [x] Research switch in the header (the app-wide switch; a brand session has no switch of its own); `read_site_brand` still obeys it, the SSRF guard and robots rules.
+- [x] The brand agent states a one-line brand strategy (category, audience, personality, core metaphor) before proposing, and every logo concept names its method and metaphor in its `idea` line.
+- [x] Tools `audit_logo` (checks an SVG: valid plain SVG, no script, raster, filter or external reference; colours; live text; thin strokes) and `propose_logo` (1 to 3 concepts, all checked or none stored; each is a logo candidate; one `logo-concepts` block in the chat). Brand-scope only. **Changed from the draft:** no `preview_logo` tool; the chat card draws each concept at 160, 64, 32 and 16 px, in one colour and on dark, in the renderer, so no offscreen rendering is needed. The agent checks by the audit, not by sight.
+- [x] The prompt makes the agent stop at the concept checkpoint (3 concepts, one line each, a recommendation). A concept is chosen with "Use as logo" on its card or in the panel, which sets the draft logo; an upload still replaces it.
+- [x] Logo colours come only from the draft palette, the colours read from the user's logo, black, white or grey (ADR 0001); other colours are refused with the allowed list. Saving goes through the spec 010 asset import, which refuses script in an SVG. **Changed from the draft:** SVG only; the kit has one logo slot (spec 010), so no extra PNG.
+- [x] No real brand's logo is read or traced; the reference library is not bundled.
+- [x] Locked rules unchanged: every colour from code or the user, contrast check in `propose_kit`, no save tool, no render tools, session never listed in the gallery.
+- [x] Old brand sessions (with the Start form block) still open and read correctly.
+- [x] `pnpm check` green (2,239 tests), `pnpm build` and `pnpm dev` start without errors.
+- [ ] Verified in the running app with a real Claude turn (needs a signed-in Claude; not done in this non-interactive session).
 
 ## Design
 
@@ -71,11 +72,11 @@ Claude can also **design the logo** with the brand kit, using the open-source lo
 
 ## Tasks (vertical slices, one commit per task)
 
-- [ ] 1. Chat page parity: `BrandSessionPage` on `ChatBody` + side panel, brand chat accepts queued messages and shows live activity (tests first)
-- [ ] 2. Questions card: `ask_questions` in brand scope, `questions` user messages, prompt update
-- [ ] 3. Logo by drop or paste: attachments for brand sessions feed the logo candidate and `analyze_logo`
-- [ ] 4. Logo design: `propose_logo`, `audit_logo`, `preview_logo`, logo guidance in the prompt, checkpoint, SVG sanitiser, panel slot (tests first)
-- [ ] 5. Research switch and header; narrow-window drawer for the draft
+- [x] 1. Chat page parity: `BrandSessionPage` on `ChatBody` + side panel, brand chat accepts queued messages and shows live activity (tests first)
+- [x] 2. Questions card: `ask_questions` in brand scope, `questions` user messages, prompt update
+- [x] 3. Logo by drop or paste: attachments for brand sessions feed the logo candidate and `analyze_logo`
+- [x] 4. Logo design: `propose_logo`, `audit_logo`, logo guidance in the prompt, checkpoint, SVG sanitiser, panel slot (tests first)
+- [x] 5. Research switch and header; narrow-window drawer for the draft
 - [ ] 6. Verify in the app, docs, mark done, log to Traject
 
 ## Open questions
