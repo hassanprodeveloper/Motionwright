@@ -9,6 +9,7 @@ import { listStyles } from '../knowledge'
 import { createBasicsTools } from './tools-basics'
 import { createAttachmentTools } from './tools-attachments'
 import type { AttachmentService } from '../attachments/service'
+import { askQuestions } from './tools-questions'
 import type { BrandWiring } from '../brand/port'
 import { appendDesignNote } from '../brief/notes'
 import { describeChoices, emptyChoices, isValidMusic, isValidVoice } from '../library/choices'
@@ -123,6 +124,8 @@ export function createToolHost({
           await emit({ type: 'choices', id: newId(), prompt, options, allowMultiple })
           return ok('Choices shown. Wait for the user to answer.')
         }
+        case 'ask_questions':
+          return askQuestions({ id, store, emit }, agentTools.ask_questions.parse(raw))
         case 'show_plan': {
           const { title, summary, steps } = agentTools.show_plan.parse(raw)
           await emit({ type: 'plan', id: newId(), title, summary, steps })

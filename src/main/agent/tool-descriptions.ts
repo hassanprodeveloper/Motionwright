@@ -5,7 +5,9 @@ export const TOOL_DESCRIPTIONS: Record<ToolName, string> = {
   show_form:
     'Show the user a short form (text, textarea, select, toggle fields) when you need several answers at once. Fields may carry a defaultValue you found; add a `note` with the source. A form never blocks: the user may type the answer in the message box instead.',
   show_choices:
-    'Show the user a set of options to pick from (at least two). Use it for a decision with a few clear answers. Then wait.',
+    'Brand kit session only: show a set of options to pick from (at least two). Then wait.',
+  ask_questions:
+    'Ask the user 1 to 4 independent questions in ONE card (batch them; ask only what you cannot infer or fetch). Each question has a short `header` (12 characters at most), the `question`, and 2 to 4 options. Put your best option FIRST with recommended=true and a short `reason`; give only one recommended option per question. The user can always type their own answer, so never add an "Other" option yourself. Use multiSelect only when several answers can be true. A card never blocks: the user may type an answer in the message box instead. It refuses while another questions card is open. Use show_form instead when you need many free-text fields at once (brand colours, fonts, tone).',
   show_plan:
     'Show the user the plan for the output: a title, a short summary and the steps or scenes. The user approves it or asks for changes. Use it once your questions are answered.',
   open_panel:

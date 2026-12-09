@@ -7,6 +7,7 @@ import { HexColor } from './brand'
 import { NOTE_LINE_MAX } from './design-brief'
 import { ChapterInput } from './platform'
 import { QUERY_MAX, QUERY_MIN } from './research'
+import { AskQuestionsInput } from './questions'
 
 /** Brand basics the agent can prefill or apply. Every value is optional; unknown stays absent (spec 024). */
 export const BrandBasicsValues = z.object({
@@ -36,6 +37,8 @@ export const agentTools = {
     options: z.array(z.object({ id: z.string().min(1), label: z.string() })).min(2),
     allowMultiple: z.boolean().default(false),
   }),
+  /** Pick-style questions with recommended options, one card (spec 027). */
+  ask_questions: AskQuestionsInput,
   show_plan: z.object({
     title: z.string(),
     summary: z.string(),
@@ -79,6 +82,8 @@ export const TOOL_NAMES = Object.keys(agentTools) as ToolName[]
 
 export type ToolScope = 'generation' | 'brand-kit'
 const BRAND_ONLY: readonly ToolName[] = ['analyze_logo', 'propose_kit']
+/** Only the brand kit session still uses these (spec 027): a generation asks with ask_questions. */
+const SESSION_ONLY: readonly ToolName[] = ['show_choices']
 /** In a brand kit session the agent has only these (spec 012); a generation never sees the logo and kit tools (it has read_site_brand and apply_brand, spec 024). */
 const BRAND_SCOPE: readonly ToolName[] = [
   'show_form',
@@ -88,5 +93,7 @@ const BRAND_SCOPE: readonly ToolName[] = [
   ...BRAND_ONLY,
 ]
 export const toolsForScope = (scope: ToolScope): ToolName[] =>
-  scope === 'brand-kit' ? [...BRAND_SCOPE] : TOOL_NAMES.filter((n) => !BRAND_ONLY.includes(n))
+  scope === 'brand-kit'
+    ? [...BRAND_SCOPE]
+    : TOOL_NAMES.filter((n) => !BRAND_ONLY.includes(n) && !SESSION_ONLY.includes(n))
 export type ToolInput<T extends ToolName> = z.infer<(typeof agentTools)[T]>
