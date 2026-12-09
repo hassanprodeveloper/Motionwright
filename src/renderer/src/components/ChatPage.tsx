@@ -16,7 +16,7 @@ import { useGenerationResearch } from '../lib/use-research'
 import { useVersions } from '../lib/use-versions'
 import { versionRows, versionsKey } from '../lib/versions-view'
 import { ApplyBriefChip } from './ApplyBriefChip'
-import { BlockView } from './blocks/BlockView'
+import { ChatTranscript } from './ChatTranscript'
 import { CopyDesignButton } from './CopyDesignButton'
 import { LibrarySheet } from './LibrarySheet'
 import { helpNote } from '../lib/platform-view'
@@ -24,10 +24,6 @@ import { useYoutubeHelp } from '../lib/use-platform'
 import { ResearchSwitch } from './ResearchSwitch'
 import { VersionDrawer } from './VersionDrawer'
 import { PageHeader } from './PageHeader'
-import { GeneratingState } from './states/GeneratingState'
-import { EmptyState } from './states/EmptyState'
-import { ErrorState } from './states/ErrorState'
-import { LoadingState } from './states/LoadingState'
 
 type Props = {
   id: string
@@ -86,42 +82,13 @@ export function ChatPage({ id, onBack, onNavigate }: Props) {
           </>
         }
       />
-      <Stack gap={3}>
-        {chat.openError && (
-          <ErrorState
-            title="Could not open this chat"
-            message={chat.openError}
-            onRetry={() => void chat.reopen()}
-          />
-        )}
-        {!chat.isOpened && !chat.openError && <LoadingState rows={3} />}
-        {chat.isOpened && chat.blocks.length === 0 && chat.status !== 'thinking' && (
-          <EmptyState
-            title="Describe what you want to make"
-            description="Write a message below. Claude will plan it with you, then build it."
-            isCompact
-          />
-        )}
-        {chat.blocks.map((b) => (
-          <BlockView
-            key={b.id}
-            block={b}
-            generationId={id}
-            currentVersionId={currentId}
-            send={(m) => void chat.send(m)}
-            retry={chat.retry}
-            cancelRender={chat.cancelRender}
-            retryRender={chat.retryRender}
-            onTurnOffResearch={() => void research.set(false)}
-            onNavigate={(target) =>
-              target === 'brand-kit' ? onNavigate(target) : setSheet(target)
-            }
-          />
-        ))}
-        {chat.status === 'thinking' && (
-          <GeneratingState label="Claude is working on it…" detail="You can cancel at any time." />
-        )}
-      </Stack>
+      <ChatTranscript
+        id={id}
+        chat={chat}
+        currentVersionId={currentId}
+        onTurnOffResearch={() => void research.set(false)}
+        onNavigate={(target) => (target === 'brand-kit' ? onNavigate(target) : setSheet(target))}
+      />
       <Stack gap={2}>
         <TextArea label="Message" value={draft} onChange={setDraft} rows={2} />
         {looksLikeBrief(draft) && (

@@ -1,7 +1,6 @@
 import { useState } from 'react'
 import { Badge } from '@astryxdesign/core/Badge'
 import { Button } from '@astryxdesign/core/Button'
-import { Grid } from '@astryxdesign/core/Grid'
 import { Stack } from '@astryxdesign/core/Stack'
 import { Text } from '@astryxdesign/core/Text'
 import type { BrandKit } from '@shared/brand'
@@ -12,14 +11,12 @@ import { useGallery } from '../lib/use-gallery'
 import { useGenerations } from '../lib/use-generations'
 import { ColorStrip } from './BrandVisuals'
 import { CollectionDeleteHost } from './CollectionDeleteHost'
+import { CollectionItems } from './CollectionItems'
 import { CollectionDialog } from './CollectionDialog'
-import { GalleryCard } from './GalleryCard'
 import { GalleryDetailHost } from './GalleryDetailHost'
 import { MoveToCollectionDialog } from './MoveToCollectionDialog'
 import { StartDialog } from './StartDialog'
 import { PageHeader } from './PageHeader'
-import { DataState } from './states/DataState'
-import { screenState } from '../lib/screen-state'
 
 type Props = {
   id: string
@@ -82,40 +79,13 @@ export function CollectionPage({ id, api, kits, onBack, onOpenChat }: Props) {
           </>
         }
       />
-      <DataState
-        state={screenState({
-          isLoaded: gallery.isLoaded,
-          error: gallery.error,
-          count: items.length,
-        })}
-        error={gallery.error}
-        onRetry={() => void gallery.retry()}
-        empty={{
-          title: 'Nothing here yet',
-          description: 'Start the first item of this collection.',
-          actions: (
-            <Button
-              label="New in this collection"
-              variant="primary"
-              onClick={() => setDialog('start')}
-            />
-          ),
-        }}
-      >
-        <Grid columns={{ minWidth: 280, repeat: 'fill' }} gap={4}>
-          {items.map((item) => (
-            <Stack key={item.id} gap={2}>
-              <GalleryCard item={item} onOpen={() => setOpenId(item.id)} />
-              <Button
-                label="Move to collection"
-                variant="ghost"
-                size="sm"
-                onClick={() => setMovingId(item.id)}
-              />
-            </Stack>
-          ))}
-        </Grid>
-      </DataState>
+      <CollectionItems
+        gallery={gallery}
+        items={items}
+        onNew={() => setDialog('start')}
+        onOpen={setOpenId}
+        onMove={setMovingId}
+      />
       {dialog === 'edit' && (
         <CollectionDialog
           initial={collection}
