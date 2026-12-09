@@ -229,3 +229,13 @@ Each entry: what was decided, why, and how to change it. Owner reviews and may o
 - The only limit data is the `rate_limit_event` line in `--output-format stream-json --verbose` output: 5-hour and 7-day windows with `utilization` (0 to 1) and `resetsAt`. The app now keeps the latest one in memory (not on disk) and shows it in the bottom status bar.
 - Before the first chat message of a session there is nothing to show; the bar says "Limits not available until your first chat message". The refresh button re-runs the status check only. Spending a prompt to read limits was rejected (costs quota). Reading the CLI's credential files or private usage endpoints is excluded by ADR 0004.
 - Home (spec 020): only the Home page changes to the wireframe dashboard. The wireframe's top bar search field and grouped sidebar are not built (owner directive: navigation stays as is; the app also has no search feature).
+
+## Slice 21 (natural voiceover; needs owner confirmation)
+
+- **Cause of "reads a script":** one fixed speed, one fixed 0.25 s gap, long written-style sentences sent whole to Kokoro, and an agent prompt that did not ask for spoken style. Baseline F0 SD 3.71 semitones, pause SD 0.07 s, rate CV 0.12 (docs/research/021).
+- **Engine kept: Kokoro.** No PyTorch wheel exists for macOS Intel, the heavy expressive models are 3 to 20 GB, Chatterbox is retired, F5 weights are non-commercial, NeuTTS has a non-OSI licence. A better engine can be added later behind the same `Voice` port. None of them was run here.
+- **Agent now writes `lines`** (text, delivery, pause) in spoken style; `make_voiceover` still accepts a plain `script`. The delivery planner (pace per line and delivery, clause splitting, varied pauses, contractions) is code, pure and tested.
+- **Refresh voiceover** creates a NEW version (never overwrites, even when the latest was a draft; a final is re-rendered only if the video was already final). It runs without the agent, so it applies the deterministic layer only: rhythm improves, pitch does not.
+- **Narration text is now saved** in `composition/audio/voiceover.json`; older videos recover it from captions or a transcript.
+- Ran it on this machine: 1 video re-voiced (v2), 3 skipped (no voiceover). I first ran it on the live folder, saw a 0.45 s late caption, restored that one generation from a backup copy and re-ran after fixing it, so only one v2 exists.
+- No new dependency; nothing downloaded.
