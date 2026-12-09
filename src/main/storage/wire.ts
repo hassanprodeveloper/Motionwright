@@ -3,6 +3,7 @@ import { app, BrowserWindow, dialog } from 'electron'
 import { sendEvent } from '../claude/wire'
 import type { ChatService } from '../chat/types'
 import type { GenerationStore } from '../generations/store'
+import type { MediaStore } from '../library/media-store'
 import type { LibraryStore } from '../library/store'
 import type { VersionStore } from '../versions/store'
 import { createStorageService } from './service'
@@ -27,6 +28,7 @@ export function createRealStorage(deps: {
   versions: VersionStore
   chat: ChatService
   library: LibraryStore
+  media: MediaStore
 }): StorageService {
   const root = app.getPath('userData')
   return createStorageService({
@@ -48,7 +50,10 @@ export function createRealStorage(deps: {
           await deps.generations.appendChat(id, { op: 'patch', id: b.id, patch: { removed } })
     },
     restoreGeneration: async (folder) => void (await deps.generations.restoreFromTrash(folder)),
-    restoreLibrary: async (library, folder) => void (await deps.library.restore(library, folder)),
+    restoreLibrary: async (library, folder) =>
+      void (await (library === 'media'
+        ? deps.media.restore(folder)
+        : deps.library.restore(library, folder))),
     dialog: zipDialog,
     appVersion: app.getVersion(),
     emit: (progress) => sendEvent('storage:exportProgress', progress),

@@ -11,7 +11,7 @@ export type TrashActions = {
   isBusy: (generationId: string) => boolean
   /** `GenerationStore.restoreFromTrash`: takes the trash folder name. */
   restoreGeneration: (folder: string) => Promise<void>
-  restoreLibrary: (library: 'voices' | 'music', folder: string) => Promise<void>
+  restoreLibrary: (library: 'voices' | 'music' | 'media', folder: string) => Promise<void>
   /** After version folders came back: make the highest one current again and unmark its chat results. */
   versionsRestored: (generationId: string, versions: string[]) => Promise<void>
 }

@@ -30,7 +30,7 @@ export type StorageDeps = {
   /** Marks the chat results of these versions as removed (true) or back (false). */
   markRemoved: (generationId: string, versionIds: string[], removed: boolean) => Promise<void>
   restoreGeneration: (folder: string) => Promise<void>
-  restoreLibrary: (library: 'voices' | 'music', folder: string) => Promise<void>
+  restoreLibrary: (library: 'voices' | 'music' | 'media', folder: string) => Promise<void>
   dialog: () => Promise<string | undefined>
   appVersion: string
   emit: (progress: ExportProgress) => void

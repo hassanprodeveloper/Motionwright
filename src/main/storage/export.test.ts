@@ -27,6 +27,9 @@ beforeEach(async () => {
   await put('data/generations/g1/versions/v1/output.mp4', 5000)
   await put('data/generations/g1/.trash/stamp/v2/output.mp4', 100)
   await put('data/generations/g1/.render/job/a.mp4', 100)
+  await put('data/generations/g1/attachments/a1.png', 300)
+  await put('data/generations/g1/attachments/a1.json', '{}')
+  await put('data/libraries/media/e1/image.png', 300)
   await put('data/libraries/voices/index.json', '{"entries":[]}')
   await put('data/brand-kits/k1/kit.json', '{}')
   await put('data/trash/old/generation.json', '{}')
@@ -53,8 +56,11 @@ posix('export', () => {
     expect(await exporter(target).run()).toEqual({ saved: true })
     expect(await names(target)).toEqual([
       'data/brand-kits/k1/kit.json',
+      'data/generations/g1/attachments/a1.json',
+      'data/generations/g1/attachments/a1.png',
       'data/generations/g1/generation.json',
       'data/generations/g1/versions/v1/output.mp4',
+      'data/libraries/media/e1/image.png',
       'data/libraries/voices/index.json',
       'motionwright-export.json',
       'settings.json',
@@ -72,7 +78,7 @@ posix('export', () => {
       appVersion: '9.9.9',
       exportedAt: '2026-12-10T00:00:00.000Z',
       generations: 1,
-      files: 5,
+      files: 8,
     })
   })
 
@@ -80,7 +86,7 @@ posix('export', () => {
     await exporter(join(out, 'p.zip')).run()
     expect(events[0]).toMatchObject({ stage: 'counting' })
     expect(events.some((e) => e.stage === 'writing' && e.doneFiles > 0)).toBe(true)
-    expect(events.at(-1)).toEqual({ stage: 'done', doneFiles: 5, totalFiles: 5 })
+    expect(events.at(-1)).toEqual({ stage: 'done', doneFiles: 8, totalFiles: 8 })
   })
 
   it('writes ZIP64 entries when forced (the large-file path)', async () => {

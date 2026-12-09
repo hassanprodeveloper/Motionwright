@@ -19,6 +19,7 @@ import { Settings } from '../settings'
 import { ExportProgress } from '../storage'
 import { attachmentsContract } from './contract-attachments'
 import { collectionsContract } from './contract-collections'
+import { mediaContract } from './contract-media'
 import { storageContract } from './contract-storage'
 import { voiceoverContract } from './contract-voiceover'
 import { Version, VersionDetail, VersionId } from '../version'
@@ -135,6 +136,7 @@ export const ipcContract = {
   ...briefContract,
   ...collectionsContract,
   ...attachmentsContract,
+  ...mediaContract,
   ...diagnosticsContract,
 } as const
 

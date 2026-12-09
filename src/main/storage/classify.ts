@@ -30,6 +30,8 @@ export function classify(
   if (!generation) return 'other'
   const area = segments[3]
   if (area === '.trash') return 'trash'
+  // Images the user sent are the generation's own content: counted with outputs, never auto-cleaned (spec 026).
+  if (area === 'attachments') return 'outputs'
   if (area && WORK.has(area)) return 'working'
   if (area === 'versions' && segments[4]) {
     if (segments[5] === 'thumb.jpg') return 'working'

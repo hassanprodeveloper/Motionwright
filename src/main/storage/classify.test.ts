@@ -25,6 +25,12 @@ describe('classify', () => {
     expect(cat('data/generations/g1/.trash/2026-01-01/v2/output.mp4')).toBe('trash')
   })
 
+  it('counts sent images as the generation outputs and the media library as libraries', () => {
+    expect(cat('data/generations/g1/attachments/a.png')).toBe('outputs')
+    expect(cat('data/generations/g1/attachments/a.thumb.jpg')).toBe('outputs')
+    expect(cat('data/libraries/media/e1/image.png')).toBe('libraries')
+  })
+
   it('counts libraries and modules', () => {
     expect(cat('data/libraries/voices/index.json')).toBe('libraries')
     expect(cat('data/libraries/music/e1/song.mp3')).toBe('libraries')

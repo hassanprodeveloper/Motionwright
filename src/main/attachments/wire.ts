@@ -6,7 +6,7 @@ import type { AttachmentService, MediaSource } from './service'
 import { createAttachmentStore } from './store'
 
 /** The native open dialog is shown here in main, over the focused window (the renderer never touches files). */
-const pickFiles = async (): Promise<string[]> => {
+export const pickImageFiles = async (): Promise<string[]> => {
   const options = {
     properties: ['openFile' as const, 'multiSelections' as const],
     filters: [{ name: 'Images', extensions: ['png', 'jpg', 'jpeg', 'webp', 'gif'] }],
@@ -31,7 +31,7 @@ export function createRealAttachments(deps: {
       (await deps.generations.readChat(id)).some(
         (b) => b.type === 'text' && b.attachments?.some((r) => r.id === attachmentId),
       ),
-    pickFiles,
+    pickFiles: pickImageFiles,
     media: deps.media,
   })
 }

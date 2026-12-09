@@ -5,7 +5,7 @@ export type TrashName = {
   deletedAt: Date
   /** Generation, library entry or brand kit id. */
   id: string
-  library?: 'voices' | 'music'
+  library?: 'voices' | 'music' | 'media'
 }
 
 const UUID = '[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}'
@@ -27,13 +27,13 @@ export function parseTrashName(name: string): TrashName | undefined {
     const deletedAt = stampToDate(generation[2])
     return deletedAt ? { kind: 'generation', deletedAt, id: generation[1] } : undefined
   }
-  const library = new RegExp(`^library-(voices|music)-(${UUID})-(\\d+)$`, 'i').exec(name)
+  const library = new RegExp(`^library-(voices|music|media)-(${UUID})-(\\d+)$`, 'i').exec(name)
   if (library?.[1] && library[2] && library[3])
     return {
       kind: 'library',
       deletedAt: new Date(Number(library[3])),
       id: library[2],
-      library: library[1] === 'music' ? 'music' : 'voices',
+      library: library[1] === 'music' ? 'music' : library[1] === 'media' ? 'media' : 'voices',
     }
   const brand = new RegExp(`^brand-(${UUID})-(\\d+)$`, 'i').exec(name)
   if (brand?.[1] && brand[2])

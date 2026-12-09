@@ -21,6 +21,10 @@ describe('trash names', () => {
       library: 'voices',
     })
     expect(parseTrashName(`library-music-${g}-1764584430456`)).toMatchObject({ library: 'music' })
+    expect(parseTrashName(`library-media-${g}-1764584430456`)).toMatchObject({
+      kind: 'library',
+      library: 'media',
+    })
   })
 
   it('reads a trashed brand kit', () => {

@@ -1,6 +1,8 @@
 import { existsSync } from 'node:fs'
 import { join } from 'node:path'
 import { app, BrowserWindow } from 'electron'
+import { createRealAttachments } from './attachments/wire'
+import { createRealMedia, createRealMediaStore } from './library/media-wire'
 import { createBrandWiring } from './brand/attach'
 import { createRealBrief } from './brief/wire'
 import { createRealBrand, createRealBrandStore } from './brand/wire'
@@ -43,6 +45,7 @@ void app.whenReady().then(async () => {
   let anyBusy: () => Promise<boolean> = async () => false
   const { modules, machine } = createRealModules(() => anyBusy())
   const libraryStore = createRealLibraryStore()
+  const mediaStore = createRealMediaStore()
   const brandStore = createRealBrandStore()
   const collectionStore = createRealCollectionStore()
   const speech = createRealSpeech()
@@ -63,6 +66,11 @@ void app.whenReady().then(async () => {
     (generations) => createRealResearch({ generations, settings: store, claude }),
     createPlatformWiring({ settings: store, brain: bundledBrain() }),
     async (id) => (await collectionStore.get(id))?.name,
+    (generations) =>
+      createRealAttachments({
+        generations,
+        media: { read: (id) => mediaStore.read(id) },
+      }),
   )
   const gallery = createRealGallery({
     generations,
@@ -85,7 +93,13 @@ void app.whenReady().then(async () => {
     generationChat,
   })
   anyBusy = async () => (await generations.list()).some((g) => chat.isBusy(g.id))
-  const storage = createRealStorage({ generations, versions, chat, library: libraryStore })
+  const storage = createRealStorage({
+    generations,
+    versions,
+    chat,
+    library: libraryStore,
+    media: mediaStore,
+  })
   void storage.start()
   const briefs = createRealBrief({ generations, library: libraryStore, chat })
   const collections = createRealCollections({
@@ -106,6 +120,7 @@ void app.whenReady().then(async () => {
       generations,
       chat,
       attachments,
+      media: createRealMedia({ store: mediaStore, generations }),
       versions,
       gallery,
       library,

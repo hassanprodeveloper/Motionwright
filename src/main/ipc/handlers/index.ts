@@ -9,6 +9,7 @@ import type { DiagnosticsService } from '../../diagnostics/service'
 import type { GalleryService } from '../../gallery/service'
 import type { GenerationStore } from '../../generations/store'
 import type { ClaudeService } from '../../claude/service'
+import type { MediaService } from '../../library/media-service'
 import type { LibraryService } from '../../library/service'
 import type { ModuleService } from '../../modules/service'
 import type { SettingsStore } from '../../settings/store'
@@ -28,6 +29,7 @@ import { diagnosticsHandlers } from './diagnostics'
 import { galleryHandlers } from './gallery'
 import { generationHandlers } from './generations'
 import { libraryHandlers } from './library'
+import { mediaHandlers } from './media'
 import { moduleHandlers } from './modules'
 import { platformHandlers } from './platform'
 import { presetHandlers } from './presets'
@@ -39,6 +41,7 @@ import { voiceoverHandlers } from './voiceover'
 
 type Services = {
   attachments: AttachmentService
+  media: MediaService
   claude: ClaudeService
   store: SettingsStore
   modules: ModuleService
@@ -64,6 +67,7 @@ type Services = {
 /** Compose per-domain handler groups here. TypeScript errors if a contract channel is missing. */
 export const createHandlers = ({
   attachments,
+  media,
   claude,
   store,
   modules,
@@ -94,6 +98,7 @@ export const createHandlers = ({
   ...versionHandlers(versions, chat),
   ...galleryHandlers(gallery),
   ...libraryHandlers(library),
+  ...mediaHandlers(media),
   ...brandHandlers(brand),
   ...brandSessionHandlers(brandSession),
   ...briefHandlers(briefs),
