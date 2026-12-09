@@ -125,3 +125,10 @@ export function summaryRows(b: Card): SummaryRow[] {
     return a ? [{ label: q.header, value: answerText(q, a) }] : []
   })
 }
+
+/** The open questions card, if any: it is asked in the dock instead of the prompt box. */
+export function pendingQuestions(blocks: readonly MessageBlock[]): Card | undefined {
+  return blocks.findLast(
+    (b): b is Card => b.type === 'questions' && questionsStatus(b) === 'pending',
+  )
+}

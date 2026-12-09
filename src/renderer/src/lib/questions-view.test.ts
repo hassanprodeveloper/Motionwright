@@ -7,6 +7,7 @@ import {
   back,
   initialState,
   keyAction,
+  pendingQuestions,
   pickOption,
   questionsStatus,
   setOther,
@@ -168,5 +169,15 @@ describe('skip', () => {
     const skipped = skip(qs, initialState()).state
     const picked = pickOption(qs, { ...skipped, step: 0 }, 0, 'b').state
     expect(answersOf(qs, picked)[0]).toEqual({ questionId: 'q1', optionIds: ['b'] })
+  })
+})
+
+describe('pendingQuestions', () => {
+  const card = (extra: object): MessageBlock =>
+    ({ type: 'questions', id: 'x', questions: qs, ...extra }) as MessageBlock
+  it('finds the open card and ignores answered or superseded ones', () => {
+    expect(pendingQuestions([card({ answers: [] })])).toBeUndefined()
+    expect(pendingQuestions([card({ superseded: true })])).toBeUndefined()
+    expect(pendingQuestions([card({})])?.id).toBe('x')
   })
 })

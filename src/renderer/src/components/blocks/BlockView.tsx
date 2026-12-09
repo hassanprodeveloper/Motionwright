@@ -55,12 +55,7 @@ export function BlockView({
         />
       )
     case 'questions':
-      return (
-        <QuestionsBlock
-          block={block}
-          onSubmit={(answers) => send({ kind: 'questions', questionsId: block.id, answers })}
-        />
-      )
+      return <QuestionsBlock block={block} />
     case 'plan':
       return (
         <PlanBlock
