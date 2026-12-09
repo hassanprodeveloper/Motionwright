@@ -166,6 +166,10 @@ _Avoid_: setup wizard, installer
 The area of the app that shows what space each kind of data uses (outputs, version history, assets, caches, models) and lets the user clean it up, including clearing old versions for selected generations or for all. Everything the user can create can also be edited and deleted.
 _Avoid_: disk manager, cache
 
+**Voiceover job**:
+A voiceover made in the background by the app (spec 047): one line at a time, one job at a time across the app, with live progress in the chat, the Activity page and the "N running" pill. Finished lines are kept, so a stopped or repeated job continues instead of starting over. When it ends the app gives the agent one follow-up message with the real sentence times.
+_Avoid_: voice task, TTS request
+
 ## Deferred terms
 
 These are named so they are not reused for something else. They are not in v1.
