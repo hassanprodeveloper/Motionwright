@@ -4,8 +4,8 @@ import type { IncomingMessage, Server } from 'node:http'
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js'
 import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/streamableHttp.js'
 import { z } from 'zod'
-import { TOOL_NAMES, agentTools } from '@shared/agent-tools'
-import type { ToolName } from '@shared/agent-tools'
+import { agentTools, toolsForScope } from '@shared/agent-tools'
+import type { ToolName, ToolScope } from '@shared/agent-tools'
 import type { ToolHost } from './port'
 import { TOOL_DESCRIPTIONS } from './tool-descriptions'
 
@@ -13,7 +13,10 @@ export const MCP_SERVER_NAME = 'motionwright'
 
 export type McpBridge = {
   /** Registers a turn's tool host; returns the turn's URL and a function that removes it. */
-  register: (host: ToolHost) => { url: string; token: string; unregister: () => void }
+  register: (
+    host: ToolHost,
+    scope?: ToolScope,
+  ) => { url: string; token: string; unregister: () => void }
   close: () => Promise<void>
 }
 
@@ -39,9 +42,9 @@ const readBody = async (req: IncomingMessage): Promise<unknown> => {
   return text ? JSON.parse(text) : undefined
 }
 
-function buildServer(host: ToolHost): McpServer {
+export function buildServer(host: ToolHost, scope: ToolScope = 'generation'): McpServer {
   const server = new McpServer({ name: MCP_SERVER_NAME, version: '1.0.0' })
-  for (const name of TOOL_NAMES)
+  for (const name of toolsForScope(scope))
     server.registerTool(
       name,
       { description: TOOL_DESCRIPTIONS[name], inputSchema: shapeOf(name) },
@@ -61,7 +64,7 @@ function buildServer(host: ToolHost): McpServer {
  * needs a random token per turn, and each turn's URL routes to that turn's tool host.
  */
 export async function createMcpBridge(): Promise<McpBridge> {
-  const turns = new Map<string, { host: ToolHost; token: string }>()
+  const turns = new Map<string, { host: ToolHost; token: string; scope: ToolScope }>()
   const http: Server = createServer((req, res) => {
     void (async () => {
       const turnId = /^\/mcp\/([\w-]+)$/.exec(req.url ?? '')?.[1]
@@ -70,7 +73,7 @@ export async function createMcpBridge(): Promise<McpBridge> {
         res.writeHead(turn ? 401 : 404).end()
         return
       }
-      const server = buildServer(turn.host)
+      const server = buildServer(turn.host, turn.scope)
       const transport = new StreamableHTTPServerTransport({
         sessionIdGenerator: undefined,
         enableJsonResponse: true,
@@ -89,10 +92,10 @@ export async function createMcpBridge(): Promise<McpBridge> {
   const port = typeof address === 'object' && address ? address.port : 0
 
   return {
-    register: (host) => {
+    register: (host, scope = 'generation') => {
       const turnId = randomUUID()
       const token = randomBytes(24).toString('hex')
-      turns.set(turnId, { host, token })
+      turns.set(turnId, { host, token, scope })
       return {
         url: `http://127.0.0.1:${port}/mcp/${turnId}`,
         token,

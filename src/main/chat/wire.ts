@@ -56,5 +56,5 @@ export async function createRealChat(
     isReady: async () => (await claude.getStatus()).state === 'ready',
     emit: (event) => sendEvent('chat:event', event),
   })
-  return { generations, chat, versions, research }
+  return { generations, chat, versions, research, agent }
 }

@@ -32,6 +32,7 @@ Specs are the source of truth. Code follows the spec, never the reverse.
 | 009 | Images, sliders and PDF posts | done |
 | 010 | Brand kits                    | done     |
 | 011 | Web research                  | done     |
+| 012 | AI-assisted brand kit         | done     |
 | 013 | Destination presets           | done     |
 | 016 | Storage and data control      | done     |
 

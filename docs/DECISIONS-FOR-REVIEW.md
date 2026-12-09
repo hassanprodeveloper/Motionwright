@@ -167,3 +167,17 @@ Each entry: what was decided, why, and how to change it. Owner reviews and may o
 - Clear history for "all" is refused while any generation is busy (names it). Module removal waits while any generation is busy (no finer per-module tracking).
 - Cache cleanup treats a generation as finished when its current version is final; it then clears `audio-work/`.
 - Real app (CDP 9340, separate user-data dir, seeded data): usage matched `du`; clear history, undo delete, version-set restore, module remove and reinstall (ffprobe) all run through the UI/IPC. The native save dialog could not be driven in this environment: export was run against the same seeded folder with the real exporter code and a fake dialog (`unzip -t` clean); the real dialog path is unit-tested only. Low-disk banner is unit-tested only (disk had 231 GB free).
+
+## Slice 12 outcome (needs owner confirmation)
+
+- node-vibrant 4.0.4 and css-tree 3.2.1 were run inside the real Electron 45.6.1 main process and work; no fallback. Added `@types/css-tree` 3.2.0 as a devDependency (lockfile changed for it too). WCAG formula checked against https://www.w3.org/TR/WCAG21/#dfn-relative-luminance (threshold 0.04045). Facts: `docs/research/012-ai-brand-kit-facts.md`.
+- A router (`chat/scoped.ts`) sends session ids to the brand chat instead of refactoring generation chat onto a `SessionStore` port; the generation chat is untouched. Small additive edits: `foldChat` export in `generations/store.ts`, `chat/log.ts` takes a `Pick` of the store. Brand chat log is `chat.ndjson`, not `chat.json`.
+- Brand prompt lives in `agent/brand-kit-prompt.ts` (not `system-prompt.ts`); `toolsForScope` in `shared/agent-tools.ts`; MCP server and CLI take a scope.
+- Channels use the lowercase domain `brandsession:` (contract regex) and there is a ninth channel `edit` (hand edits in the panel).
+- `DraftSource` gained `neutral` for white, black and greys computed by code. The latest site read replaces earlier site cues.
+- The session page reuses `useChat` and `BlockView` and is routed from the Brands page; `ChatPage` and `Shell` are not edited.
+- `guarded-get.ts` added under `research/` (CSS and image fetch through the spec 011 guard).
+- Logo raster: the media scheme cannot be loaded in CORS mode, so `uploadLogo` also returns a `data:` URL and the renderer rasterises that (found in the real app, fixed).
+- Real app with the real Claude CLI (2.1.339): kit from a description, from an SVG logo (colours taken from the logo, saved with the logo), from getbootstrap.com (site colours and fonts, notice shown), Improve with AI session, PNG and WebP upload, Discard; none shown in generations. Bootstrap's page lists mostly sample colours; the agent flagged that. Agent chose its own name ("My Bakery") despite being told "Logo Test": minor.
+- Flaky under load, pass alone: `modules/service.test.ts`, `claude/status.test.ts`.
+- Process slip: I briefly ran the app on the shared scratchpad `ud` data dir (created and removed my own kit there) and overwrote the shared `cdp.mjs`; later work used a separate `ud012` dir.

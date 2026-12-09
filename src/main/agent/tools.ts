@@ -138,6 +138,10 @@ export function createToolHost({
         case 'search_web':
         case 'fetch_page':
           return research ? research.call(name, raw) : fail('Web research is not available.')
+        case 'analyze_logo':
+        case 'read_site_brand':
+        case 'propose_kit':
+          return fail('That tool exists only while making a brand kit.')
       }
     },
   }

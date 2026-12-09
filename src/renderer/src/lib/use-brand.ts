@@ -82,6 +82,7 @@ export function useBrand() {
     kits,
     styles,
     isLoaded,
+    reload,
     create,
     update,
     duplicate,
