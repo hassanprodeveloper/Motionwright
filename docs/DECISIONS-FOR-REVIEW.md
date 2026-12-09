@@ -290,3 +290,8 @@ Each entry: what was decided, why, and how to change it. Owner reviews and may o
 - A first message creates the generation and queues the message with `chat:send`. `chat:send` resolves only when the turn ends, so the landing does not wait for it and opens the chat straight away; a failed send is swallowed there (the chat shows the turn state).
 - Verified with one real Claude turn (a YouTube Short generation was created and stopped); that generation remains in your data.
 - Unselected cards use `variant="muted"`, which is nearly the page colour in the dark theme: they look flat until selected (selected is orange). Not verified: light theme.
+
+## Slice 32: Setup polish (incident-console style)
+
+- Only `StatusDot` and `MetadataList` were borrowed; no queue or activity list was invented. The old coloured state badge became a dot plus state text; "Optional" stays a badge.
+- Verified in the real app with all tools ready. Not verified visually: missing, broken, downloading and installing states (covered by unit tests of the mapping only) and the light theme.
