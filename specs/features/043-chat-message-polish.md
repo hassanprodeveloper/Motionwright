@@ -1,5 +1,5 @@
 ---
-id: 038
+id: 043
 title: Chat message polish (ai-chat template, part A)
 status: in-progress # draft | approved | in-progress | done
 ---
@@ -33,7 +33,7 @@ Astryx page template `ai-chat` (`pnpm exec astryx template ai-chat <path>`, MIT,
 
 ## Out of scope
 
-Layout and composer (spec 039), card restyle and side panel (spec 040).
+Layout and composer (spec 044), card restyle and side panel (spec 045).
 
 ## Tasks
 
