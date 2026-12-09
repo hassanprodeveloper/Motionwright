@@ -222,3 +222,10 @@ Each entry: what was decided, why, and how to change it. Owner reviews and may o
 - **Diagnostics:** `diagnostics:copy` and a Settings card; redaction (home path, tokens, generation titles) is unit-tested. Free text elsewhere in an error line cannot be recognised, so the UI shows the text to read before posting. Not driven in the running app.
 - **Docs:** README, CONTRIBUTING, bug template, `docs/RELEASE-CHECKLIST.md` (legal-review items, unverified facts, repository settings, owner steps) replace the planned LEGAL-REVIEW and RELEASING files. Two glossary additions.
 - **Owner items:** confirm licence and copyright holder; legal review list (ffmpeg and speech runtime GPL downloads, sharp-libvips LGPL, Chromium module licences, Claude terms, brand and fonts); decide Forge vs electron-builder; first package on each OS; repository settings; signing accounts.
+
+## Slice 19 finding: what the Claude CLI exposes about limits (needs owner confirmation)
+
+- Checked 2026-12-09 against the real CLI (signed in, Max plan). `claude auth status` gives `subscriptionType` and `planTier`; `claude --help` has no usage or limits command.
+- The only limit data is the `rate_limit_event` line in `--output-format stream-json --verbose` output: 5-hour and 7-day windows with `utilization` (0 to 1) and `resetsAt`. The app now keeps the latest one in memory (not on disk) and shows it in the bottom status bar.
+- Before the first chat message of a session there is nothing to show; the bar says "Limits not available until your first chat message". The refresh button re-runs the status check only. Spending a prompt to read limits was rejected (costs quota). Reading the CLI's credential files or private usage endpoints is excluded by ADR 0004.
+- Home top bar: the wireframe has a search field. The app has no search feature, so it is omitted (spec 020). Owner: decide whether a search slice is wanted.

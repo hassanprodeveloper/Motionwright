@@ -39,6 +39,8 @@ Specs are the source of truth. Code follows the spec, never the reverse.
 | 016 | Storage and data control      | done     |
 | 017 | Platform assistants           | done     |
 | 018 | Release preparation           | done     |
+| 019 | App shell polish              | in-progress |
+| 020 | Home dashboard                | in-progress |
 
 ## Skills mapped to the workflow (Matt Pocock, in `.claude/skills/`)
 
