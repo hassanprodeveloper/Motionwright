@@ -1,0 +1,3252 @@
+:root {
+  /* Colors */
+  --color-default: #444;
+  --color-white: #fff;
+  --color-grey-lightest: #e6e8ea;
+  --color-grey-lighter: #caccce;
+  --color-grey-light: #999;
+  --color-grey: #666;
+  --color-grey-dark: #333;
+  --color-blue: #3776ab;
+  --color-blue-dark: #1e415e;
+  --color-blue-medium: #2b5b84;
+  --color-yellow: #ffd343;
+  --color-green: #82b043;
+  --color-purple: #a06ba7;
+  --color-red: #b55863;
+  /* Typography */
+  --font-size-base: 16px;
+  --line-height-base: 28px;
+  --border-radius-default: 6px;
+  --transition-duration: 0.3s;
+}
+
+/* Define constants for the application and to configure the blueprint framework. */
+/* ===== Compass Imports ===== */
+/* DO NOT include Blueprint here. We are using Susy for the grid, and if Blueprint is here, it will mess things up */
+/* @import "compass/css3/columns" */
+/* @import "compass/css3/hyphenation"; */
+/* Needed for the link-colors() function */
+/* Needed for the horizontal-list() function */
+/* When remembering whether or not there's a hyphen in white-space is too hard */
+/* Use pie-clearfix when there is no width set ont the element to avoid edge cases */
+/* Use to calculate color legibility: http://compass-style.org/reference/compass/utilities/color/contrast/ */
+/* Other interesting functions: 
+	@import "compass/utilities/color/contrast";
+		detailed here: http://compass-style.org/reference/compass/utilities/color/contrast/
+		Used to pass two colors into a get out the most readable color. 
+		Good for situations where we dont want to create a new color, 
+		but be sure that colors from variables are always going to be readable
+*/
+/* ! ===== Grid ===== */
+/*
+ * Susy: Un-obtrusive grids for designers
+ * By: Eric A. Meyer and OddBird
+ * Site: susy.oddbird.net
+ * 
+ * Would like to remove the dependence on Susy by using a simpler grid structure : J. Hogue
+ */
+/* Settings  - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+ * Susy & Compass use HTML hacks to support IE 6 and 7. You can turn that on or off. 
+ * We are using Susy 1.0. Update your GEM file by deleting the old and downloading the new. 
+ */
+/* ! ===== Variables ===== */
+/* Colors */
+/* Confusing, but in some cases, this can be set to a dark color */
+/* Python blue */
+/* Python yellow */
+/* Also used for error messages */
+/* Set a generic border color here to keep them consistent */
+/* Typography */
+/* True here means that all computed values will be in EMs */
+/* Allows the adjust-font-size-to and lines-for-font-size mixins to round to the nearest half line height to avoid large spacing between lines. */
+/* Useful to set this here, but don't echo it anywhere. Used in calculations */
+/* Useful to set this here, but don't echo it anywhere. Used in calculations */
+/* Calculate the font-size-adjust of Flux:
+ * http://www.cs.tut.fi/~jkorpela/x-height.html
+ * Or, in this case, we did it by hand by comparing Flux to Arial, side by side. 
+ * We then adjusted it further visually, as Flux is more condensed and therefore line-length changes pretty dramatically. 
+ */
+/* 
+	Compass will convert the font sizes from px to em and fit it into the vertical rhythm automatically with the necessary margin 
+	A neat trick, for sure. More on using the vertical rhythm properties and mixins: http://compass-style.org/reference/compass/typography/vertical_rhythm/
+	
+	Note: The line height is relative to the constant $base-line-height. 
+	The number you specify for the leader, trailer and leading will be multiplied by the constant, then converted to its relative value in ems. 
+	Don’t worry about nested elements etc, Compass will do the maths for you :)
+*/
+/* Defaults */
+/* Positive is down */
+/*
+ * Functional mixins – Items we would like to keep consistent from project to project
+ */
+/* Turn numbers with units into unitless numbers: https://github.com/nex3/sass/issues/533 */
+/* NOTE: Neither of these work on units with decimal points. */
+/* Easy little function to do the math of pixel to EM conversion for us. Needs a base-font-size set in _base.scss */
+/* Shorthand for a set of useful text/line-height resizing functions. easier to remember... */
+/* 
+ * Font-size-adjust: the problem and a solution
+ * Not widely supported, can't use this yet */
+/* Since we can't use the above, let's create our own way to do it. */
+/* Quickly apply border styles to elements */
+/* Talk of depreciating the Compass mixin, so we pull it in here and make small adjustments */
+/* Namespace the box-sizing mixin so we can add support (a polyfill?) for IE7 */
+/* Vertical and Horizontal gradient mixins to make things easier. */
+/* 
+ * Set all the up-and-coming input text types here for easier reference 
+ * Does not include types that are not meant to be displayed full width, such as: 
+        type=number, type=range, type=date, type=color
+ * Usage: @include input-text-types() { @content }
+ */
+/* 
+ * Cross browser @keyframe definition set 
+ * Compass doesn't have one yet, so we namespace this so as not to conflict with a future release
+ */
+/* 
+ * Cross browser animation definition set 
+ * Compass doesn't have one yet, so we namespace this so as not to conflict with a future release
+ * 
+ * $timing: linear | ease | ease-in | ease-out | ease-in-out
+ * $delay: seconds before animation starts
+ * $count: how many times the animation will loop
+ * $direction: normal | alternate (Play even-numbered iterations of the animation in the forward direction and odd-numbered iterations in the reverse direction.)
+ * $fill-mode: none | forwards | backwards | both
+ *      forwards (The animation’s final keyframe continues to apply after the final iteration of the animation completes)
+ *      backwards (The animation’s initial keyframe is applied as soon as the animation style is applied to an element. 
+ *      This only affects animations that have a nonzero value for -webkit-animation-delay)
+ *      both (The animation’s initial keyframe is applied as soon as the animation style is applied to an element, 
+ *      and the animation’s final keyframe continues to apply after the final iteration of the animation completes. 
+ *      The initial keyframe only affects animations that have a nonzero value for -webkit-animation-delay)
+ */
+/* 
+ * Cross browser method to apply word-breaking and hyphenation (where supported) 
+ * Should be able to use the built-in Compass method, hyphenation(), but the library won't load right now
+ */
+/* Keep this in all mix-in files if you can. Useful stuff */
+/* Manage our preferred reset as a Mix-in instead of relying on Compass or Blueprint */
+/* HTML5 Boilerplate Non-semantic helper classes */
+/* Add in the HTML5 Boilerplate rules for print (generic). Modify as needed. */
+/* ! ===== LOCAL EXTENDABLE STYLES ===== 
+ *
+ * "Local" mixins can be used with the @extend operative. 
+ * If the rule name has a % in front of it, it will not be output as part of the file, only if called with @extend
+ * Unfortunately, the @extend operative does not work inside a media query or mix-in
+ */
+/* Color Spaces: use for consistency */
+.psf-widget, .python-needs-you-widget, .main-header, .site-base {
+  background-color: #2b5b84;
+  background-image: -webkit-gradient(linear, 50% 0%, 50% 100%, color-stop(10%, #1e415e), color-stop(90%, #2b5b84));
+  background-image: -webkit-linear-gradient(#1e415e 10%, #2b5b84 90%);
+  background-image: -moz-linear-gradient(#1e415e 10%, #2b5b84 90%);
+  background-image: -o-linear-gradient(#1e415e 10%, #2b5b84 90%);
+  background-image: linear-gradient(#1e415e 10%, #2b5b84 90%);
+  -webkit-box-shadow: inset 0 0 50px rgba(0, 0, 0, 0.03), inset 0 0 20px rgba(0, 0, 0, 0.03);
+  -moz-box-shadow: inset 0 0 50px rgba(0, 0, 0, 0.03), inset 0 0 20px rgba(0, 0, 0, 0.03);
+  box-shadow: inset 0 0 50px rgba(0, 0, 0, 0.03), inset 0 0 20px rgba(0, 0, 0, 0.03); }
+
+.psf-widget, .python-needs-you-widget {
+  margin-bottom: 0.5em;
+  padding: 1.25em; }
+  .psf-widget:after, .python-needs-you-widget:after {
+    content: "";
+    display: table;
+    clear: both; }
+
+.most-recent-events .more-by-location, .user-profile-controls div.section-links ul li, .more-by-location {
+  background-color: #d8dbde;
+  background-image: -webkit-gradient(linear, 50% 0%, 50% 100%, color-stop(10%, #e6e8ea), color-stop(90%, #d8dbde));
+  background-image: -webkit-linear-gradient(#e6e8ea 10%, #d8dbde 90%);
+  background-image: -moz-linear-gradient(#e6e8ea 10%, #d8dbde 90%);
+  background-image: -o-linear-gradient(#e6e8ea 10%, #d8dbde 90%);
+  background-image: linear-gradient(#e6e8ea 10%, #d8dbde 90%);
+  -webkit-box-shadow: inset 0 0 10px rgba(0, 0, 0, 0.01);
+  -moz-box-shadow: inset 0 0 10px rgba(0, 0, 0, 0.01);
+  box-shadow: inset 0 0 10px rgba(0, 0, 0, 0.01); }
+
+.most-recent-events .more-by-location, .user-profile-controls div.section-links ul li {
+  border: 1px solid #caccce;
+  margin-bottom: 0.5em;
+  padding: 1.25em; }
+  .most-recent-events .more-by-location:after, .user-profile-controls div.section-links ul li:after {
+    content: "";
+    display: table;
+    clear: both; }
+
+.single-event-date {
+  background-color: #ffdd6c;
+  background-image: -webkit-gradient(linear, 50% 0%, 50% 100%, color-stop(10%, #ffe89f), color-stop(90%, #ffdd6c));
+  background-image: -webkit-linear-gradient(#ffe89f 10%, #ffdd6c 90%);
+  background-image: -moz-linear-gradient(#ffe89f 10%, #ffdd6c 90%);
+  background-image: -o-linear-gradient(#ffe89f 10%, #ffdd6c 90%);
+  background-image: linear-gradient(#ffe89f 10%, #ffdd6c 90%);
+  -webkit-box-shadow: inset 0 0 10px rgba(0, 0, 0, 0.05);
+  -moz-box-shadow: inset 0 0 10px rgba(0, 0, 0, 0.05);
+  box-shadow: inset 0 0 10px rgba(0, 0, 0, 0.05); }
+
+.single-event-date {
+  border: 1px solid #ffcc24;
+  margin-bottom: 0.5em;
+  padding: 1.25em; }
+  .single-event-date:after {
+    content: "";
+    display: table;
+    clear: both; }
+
+/* Buttons */
+.psf-widget .button, .python-needs-you-widget .button, .donate-button, .header-banner .button, .header-banner a.button, .user-profile-controls div.section span, a.delete, form.deletion-form button[type="submit"], button[type=submit], .search-button, #dive-into-python .flex-control-paging a, .text form button, .text form input[type=submit],
+.sidebar-widget form button,
+.sidebar-widget form input[type=submit], #update-sponsorship-assets .btn, input[type=submit], input[type=reset], button, a.button, .button {
+  cursor: pointer;
+  color: #4d4d4d !important;
+  font-weight: normal;
+  margin-bottom: 0.4375em;
+  padding: 0.4em 0.75em 0.35em;
+  text-align: left;
+  white-space: nowrap;
+  text-shadow: 1px 1px 1px rgba(255, 255, 255, 0.3);
+  background-color: #cccccc;
+  background-image: -webkit-gradient(linear, 50% 0%, 50% 100%, color-stop(10%, #d9d9d9), color-stop(90%, #cccccc));
+  background-image: -webkit-linear-gradient(#d9d9d9 10%, #cccccc 90%);
+  background-image: -moz-linear-gradient(#d9d9d9 10%, #cccccc 90%);
+  background-image: -o-linear-gradient(#d9d9d9 10%, #cccccc 90%);
+  background-image: linear-gradient(#d9d9d9 10%, #cccccc 90%);
+  border-top: 1px solid #caccce;
+  border-right: 1px solid #caccce;
+  border-bottom: 1px solid #999999;
+  border-left: 1px solid #caccce;
+  -webkit-border-radius: 6px;
+  -moz-border-radius: 6px;
+  -ms-border-radius: 6px;
+  -o-border-radius: 6px;
+  border-radius: 6px;
+  -webkit-box-shadow: 1px 1px 1px rgba(0, 0, 0, 0.05), inset 0 0 5px rgba(255, 255, 255, 0.5);
+  -moz-box-shadow: 1px 1px 1px rgba(0, 0, 0, 0.05), inset 0 0 5px rgba(255, 255, 255, 0.5);
+  box-shadow: 1px 1px 1px rgba(0, 0, 0, 0.05), inset 0 0 5px rgba(255, 255, 255, 0.5); }
+  .donate-button:hover, .user-profile-controls div.section span:hover, a.delete:hover, form.deletion-form button[type="submit"]:hover, .search-button:hover, #dive-into-python .flex-control-paging a:hover, .text form button:hover, .text form input[type=submit]:hover,
+  .sidebar-widget form button:hover,
+  .sidebar-widget form input[type=submit]:hover, #update-sponsorship-assets .btn:hover, input[type=submit]:hover, input[type=reset]:hover, button:hover, .button:hover, .donate-button:focus, .user-profile-controls div.section span:focus, a.delete:focus, form.deletion-form button[type="submit"]:focus, .search-button:focus, #dive-into-python .flex-control-paging a:focus, .text form button:focus, .text form input[type=submit]:focus,
+  .sidebar-widget form button:focus,
+  .sidebar-widget form input[type=submit]:focus, #update-sponsorship-assets .btn:focus, input[type=submit]:focus, input[type=reset]:focus, button:focus, .button:focus, .donate-button:active, .user-profile-controls div.section span:active, a.delete:active, form.deletion-form button[type="submit"]:active, .search-button:active, #dive-into-python .flex-control-paging a:active, .text form button:active, .text form input[type=submit]:active,
+  .sidebar-widget form button:active,
+  .sidebar-widget form input[type=submit]:active, #update-sponsorship-assets .btn:active, input[type=submit]:active, input[type=reset]:active, button:active, .button:active {
+    color: #1a1a1a !important;
+    background-color: #d9d9d9;
+    background-image: -webkit-gradient(linear, 50% 0%, 50% 100%, color-stop(10%, #e6e6e6), color-stop(90%, #d9d9d9));
+    background-image: -webkit-linear-gradient(#e6e6e6 10%, #d9d9d9 90%);
+    background-image: -moz-linear-gradient(#e6e6e6 10%, #d9d9d9 90%);
+    background-image: -o-linear-gradient(#e6e6e6 10%, #d9d9d9 90%);
+    background-image: linear-gradient(#e6e6e6 10%, #d9d9d9 90%); }
+
+.psf-widget .button, .python-needs-you-widget .button, .donate-button, .header-banner .button, .header-banner a.button, .user-profile-controls div.section span {
+  background-color: #ffd343;
+  background-image: -webkit-gradient(linear, 50% 0%, 50% 100%, color-stop(10%, #ffdf76), color-stop(90%, #ffd343));
+  background-image: -webkit-linear-gradient(#ffdf76 10%, #ffd343 90%);
+  background-image: -moz-linear-gradient(#ffdf76 10%, #ffd343 90%);
+  background-image: -o-linear-gradient(#ffdf76 10%, #ffd343 90%);
+  background-image: linear-gradient(#ffdf76 10%, #ffd343 90%);
+  border-top: 1px solid #dca900;
+  border-right: 1px solid #dca900;
+  border-bottom: 1px solid #dca900;
+  border-left: 1px solid #dca900; }
+  .psf-widget .button:hover, .python-needs-you-widget .button:hover, .donate-button:hover, .header-banner .button:hover, .user-profile-controls div.section span:hover, .psf-widget .button:active, .python-needs-you-widget .button:active, .donate-button:active, .header-banner .button:active, .user-profile-controls div.section span:active {
+    background-color: inherit;
+    background-color: #ffd343;
+    background-image: -webkit-gradient(linear, 50% 0%, 50% 100%, color-stop(10%, #ffeba9), color-stop(90%, #ffd343));
+    background-image: -webkit-linear-gradient(#ffeba9 10%, #ffd343 90%);
+    background-image: -moz-linear-gradient(#ffeba9 10%, #ffd343 90%);
+    background-image: -o-linear-gradient(#ffeba9 10%, #ffd343 90%);
+    background-image: linear-gradient(#ffeba9 10%, #ffd343 90%); }
+
+a.delete, form.deletion-form button[type="submit"] {
+  background-color: #b55863;
+  background-image: -webkit-gradient(linear, 50% 0%, 50% 100%, color-stop(10%, #c57b84), color-stop(90%, #b55863));
+  background-image: -webkit-linear-gradient(#c57b84 10%, #b55863 90%);
+  background-image: -moz-linear-gradient(#c57b84 10%, #b55863 90%);
+  background-image: -o-linear-gradient(#c57b84 10%, #b55863 90%);
+  background-image: linear-gradient(#c57b84 10%, #b55863 90%);
+  border-top: 1px solid #74333b;
+  border-right: 1px solid #74333b;
+  border-bottom: 1px solid #74333b;
+  border-left: 1px solid #74333b;
+  color: white !important; }
+  a.delete:hover, form.deletion-form button[type="submit"]:hover, a.delete:active, form.deletion-form button[type="submit"]:active {
+    background-color: inherit;
+    color: white !important;
+    background-color: #b55863;
+    background-image: -webkit-gradient(linear, 50% 0%, 50% 100%, color-stop(10%, #d49fa5), color-stop(90%, #b55863));
+    background-image: -webkit-linear-gradient(#d49fa5 10%, #b55863 90%);
+    background-image: -moz-linear-gradient(#d49fa5 10%, #b55863 90%);
+    background-image: -o-linear-gradient(#d49fa5 10%, #b55863 90%);
+    background-image: linear-gradient(#d49fa5 10%, #b55863 90%); }
+
+button[type=submit], .search-button, #dive-into-python .flex-control-paging a, .text form button, .text form input[type=submit],
+.sidebar-widget form button,
+.sidebar-widget form input[type=submit], #update-sponsorship-assets .btn {
+  color: #e6e8ea !important;
+  text-shadow: none;
+  background-color: #2b5b84;
+  background-image: -webkit-gradient(linear, 50% 0%, 50% 100%, color-stop(10%, #3776ab), color-stop(90%, #2b5b84));
+  background-image: -webkit-linear-gradient(#3776ab 10%, #2b5b84 90%);
+  background-image: -moz-linear-gradient(#3776ab 10%, #2b5b84 90%);
+  background-image: -o-linear-gradient(#3776ab 10%, #2b5b84 90%);
+  background-image: linear-gradient(#3776ab 10%, #2b5b84 90%);
+  border-top: 1px solid #3d83be;
+  border-right: 1px solid #3776ab;
+  border-bottom: 1px solid #3776ab;
+  border-left: 1px solid #3d83be;
+  -webkit-box-shadow: inset 0 0 5px rgba(55, 118, 171, 0.2);
+  -moz-box-shadow: inset 0 0 5px rgba(55, 118, 171, 0.2);
+  box-shadow: inset 0 0 5px rgba(55, 118, 171, 0.2); }
+  button[type=submit]:hover, .search-button:hover, #dive-into-python .flex-control-paging a:hover, .text form button:hover, .text form input[type=submit]:hover,
+  .sidebar-widget form button:hover,
+  .sidebar-widget form input[type=submit]:hover, #update-sponsorship-assets .btn:hover, button[type=submit]:active, .search-button:active, #dive-into-python .flex-control-paging a:active, .text form button:active, .text form input[type=submit]:active,
+  .sidebar-widget form button:active,
+  .sidebar-widget form input[type=submit]:active, #update-sponsorship-assets .btn:active {
+    background: inherit;
+    color: #f2f4f6 !important;
+    background-color: #244e71;
+    background-image: -webkit-gradient(linear, 50% 0%, 50% 100%, color-stop(10%, #316998), color-stop(90%, #244e71));
+    background-image: -webkit-linear-gradient(#316998 10%, #244e71 90%);
+    background-image: -moz-linear-gradient(#316998 10%, #244e71 90%);
+    background-image: -o-linear-gradient(#316998 10%, #244e71 90%);
+    background-image: linear-gradient(#316998 10%, #244e71 90%); }
+
+.header-banner a:not(.button), .header-banner a:not(.readmore), .text a:not(.button),
+.sidebar-widget a:not(.button), .active-user-list a {
+  border-bottom: 1px solid #ffdf76;
+  text-decoration: none; }
+  .header-banner a:hover:not(.button), .header-banner a:hover:not(.readmore), .text a:hover:not(.button),
+  .sidebar-widget a:hover:not(.button), .active-user-list a:hover, .header-banner a:focus:not(.button), .header-banner a:focus:not(.readmore), .text a:focus:not(.button),
+  .sidebar-widget a:focus:not(.button), .active-user-list a:focus {
+    border-bottom-color: #ffd343; }
+
+/* Other elements */
+.blog-widget li, .event-widget li, .most-recent-posts li {
+  border-top: 1px solid #caccce;
+  padding-left: 4em;
+  padding-top: 0.4375em;
+  padding-bottom: 0.4375em;
+  position: relative; }
+  .blog-widget li time, .event-widget li time, .most-recent-posts li time {
+    position: absolute;
+    top: 50%;
+    left: 0;
+    margin-top: -0.75em; }
+
+.pagination a {
+  /* Used in the pagination UL anchors, and in the Previous Next pattern */
+  display: block;
+  color: #999999;
+  padding: 0.5em 0.75em 0.4em;
+  border: 1px solid #caccce;
+  background-color: transparent; }
+
+form:after, .header-banner:after, .success-stories-widget .quote-from:after {
+  content: "";
+  display: table;
+  clear: both; }
+
+/* ! ===== Mixins ===== */
+/* An element than can force a line break, to be used inside certain breakpoints on lines of text or bwteen elements */
+/* A pointer mix-in. Something to help make little triangles easy. Apply to a :before or :after element */
+/* Apply to individual elements when we want to force line breaks. */
+/* Base styles for a navigation mixin */
+/* Base styles for a navigation with dropdowns mixin */
+/* A two-tier, stacked version of the main navigation -- DESKTOP ONLY */
+/* A single row of main navigation -- DESKTOP ONLY */
+/* ! Slideshows - - - */
+/*<div id="homepage-slideshow" class="flex-slideshow home-slideshow">
+    <div class="flex-viewport" style="overflow: hidden; position: relative; "> // Dynamically added
+        <ul class="slides">
+            <li class="slide-container slide-0 flex-active-slide">
+                <figure>
+                    <div class="frame-wrapper">
+                        <img src="/media/slides/websize_library_Zack_Altschuler.jpg" alt="Slide #3 Library">
+                    </div>
+                    <figcaption class="caption-wrapper">
+                        <p>Library. Student Photographer: Zack Athschuler</p>
+                    </figcaption>
+                </figure>
+            </li>
+        </ul>
+    </div> // Dynamically added wrapper
+</div>*/
+/* ! ===== Larger than Medium size, as determined by the site ===== */
+/* ! ===== Largest desktop size ===== */
+/*
+ * jQuery FlexSlider v2.0
+ * http://www.woothemes.com/flexslider/
+ *
+ * Copyright 2012 WooThemes
+ * Free to use under the GPLv2 license.
+ * http://www.gnu.org/licenses/gpl-2.0.html
+ *
+ * Contributing author: Tyler Smith (@mbmufffin)
+ */
+/* Browser Resets 
+.flex-container a:active,
+.flexslider a:active,
+.flex-container a:focus,
+.flexslider a:focus  {outline: none;}
+.slides,
+.flex-control-nav,
+.flex-direction-nav {margin: 0; padding: 0; list-style: none;} */
+                                                                               /* FlexSlider Necessary Styles 
+.flexslider {margin: 0; padding: 0;}
+.flexslider .slides > li {display: none; -webkit-backface-visibility: hidden;} /* Hide the slides before the JS is loaded. Avoids image jumping 
+.flexslider .slides img {width: 100%; display: block;}
+.flex-pauseplay span {text-transform: capitalize;} */
+/* Clearfix for the .slides element
+.slides:after {content: "."; display: block; clear: both; visibility: hidden; line-height: 0; height: 0;}
+html[xmlns] .slides { display: block; } 
+* html .slides { height: 1%; }*/
+/* No JavaScript Fallback */
+/* If you are not using another script, such as Modernizr, make sure you include js that eliminates this class on page load
+.no-js .slides > li:first-child { display: block; } */
+/* FlexSlider Default Theme
+.flexslider { margin: 0 0 60px; background: $white; border: 4px solid $white; position: relative; -webkit-border-radius: 4px; -moz-border-radius: 4px; -o-border-radius: 4px; border-radius: 4px; box-shadow: 0 1px 4px rgba(0,0,0,.2); -webkit-box-shadow: 0 1px 4px rgba(0,0,0,.2); -moz-box-shadow: 0 1px 4px rgba(0,0,0,.2); -o-box-shadow: 0 1px 4px rgba(0,0,0,.2); zoom: 1;}
+.flex-viewport {max-height: 2000px; -webkit-transition: all 1s ease; -moz-transition: all 1s ease; transition: all 1s ease;}
+.loading .flex-viewport {max-height: 300px;}
+.flexslider .slides {zoom: 1;}
+.carousel li {margin-right: 5px} */
+/* Direction Nav
+.flex-direction-nav {*height: 0;}
+.flex-direction-nav a {width: 30px; height: 30px; margin: -20px 0 0; display: block; background: url(../img/bg_direction_nav.png) no-repeat 0 0; position: absolute; top: 50%; z-index: 10; cursor: pointer; text-indent: -9999px; opacity: 0; -webkit-transition: all .3s ease;}
+.flex-direction-nav .flex-next {background-position: 100% 0; right: -36px; }
+.flex-direction-nav .flex-prev {left: -36px;}
+.flexslider:hover .flex-next {opacity: 0.8; right: 5px;}
+.flexslider:hover .flex-prev {opacity: 0.8; left: 5px;}
+.flexslider:hover .flex-next:hover, .flexslider:hover .flex-prev:hover {opacity: 1;}
+.flex-direction-nav .flex-disabled {opacity: .3!important; filter:alpha(opacity=30); cursor: default;} */
+/* Control Nav
+.flex-control-nav {width: 100%; text-align: center;}
+.flex-control-nav li {margin: 0 6px; display: inline-block; zoom: 1; *display: inline;}
+.flex-control-paging li a {width: 11px; height: 11px; display: block; background: #666; background: rgba(0,0,0,0.5); cursor: pointer; text-indent: -9999px; -webkit-border-radius: 20px; -moz-border-radius: 20px; -o-border-radius: 20px; border-radius: 20px; box-shadow: inset 0 0 3px rgba(0,0,0,0.3);}
+.flex-control-paging li a:hover { background: #333; background: rgba(0,0,0,0.7); }
+.flex-control-paging li a.flex-active { background: #000; background: rgba(0,0,0,0.9); cursor: default; }
+
+.flex-control-thumbs {margin: 5px 0 0; position: static; overflow: hidden;}
+.flex-control-thumbs li {width: 25%; float: left; margin: 0;}
+.flex-control-thumbs img {width: 100%; display: block; opacity: .7; cursor: pointer;}
+.flex-control-thumbs img:hover {opacity: 1;}
+.flex-control-thumbs .flex-active {opacity: 1; cursor: default;}
+
+@media screen and (max-width: 860px) {
+  .flex-direction-nav .flex-prev {opacity: 1; left: 0;}
+  .flex-direction-nav .flex-next {opacity: 1; right: 0;}
+} */
+html, body, div, span, object, iframe,
+h1, h2, h3, h4, h5, h6, p, blockquote, pre,
+abbr, address, cite, code, del, dfn, em, img, ins, kbd, q, samp,
+small, strong, sub, sup, var, b, i, dl, dt, dd, ol, ul, li,
+fieldset, form, label, legend,
+table, caption, tbody, tfoot, thead, tr, th, td,
+article, aside, canvas, details, figcaption, figure,
+footer, header, hgroup, menu, nav, section, summary,
+time, mark, audio, video {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  font-size: 100%;
+  font: inherit;
+  vertical-align: baseline; }
+
+article, aside, details, figcaption, figure, footer, header, hgroup, menu, nav, section, form {
+  display: block; }
+
+blockquote {
+  quotes: none; }
+
+blockquote:before, blockquote:after {
+  content: "";
+  content: none; }
+
+q {
+  display: inline; }
+
+q:before {
+  content: "“"; }
+
+q:after {
+  content: "”"; }
+
+q q:before {
+  content: "‘"; }
+
+q q:after {
+  content: "’"; }
+
+ins {
+  background-color: #dddddd;
+  color: #222222;
+  text-decoration: none; }
+
+mark {
+  display: inline-block;
+  padding: 0 0.25em;
+  margin: 0 -0.125em;
+  background-color: #ffb;
+  /* light yellow */ }
+
+s, strike, del {
+  text-decoration: line-through; }
+
+abbr[title], dfn[title] {
+  /* border-bottom: 1px dotted; */
+  cursor: help; }
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  border-spacing: 0; }
+
+th, td {
+  text-align: left;
+  vertical-align: top; }
+
+hr {
+  display: block;
+  height: 1px;
+  border: 0;
+  border-top: 1px solid #caccce;
+  margin: 1.75em 0;
+  padding: 0; }
+
+input, button, select {
+  display: inline-block;
+  vertical-align: middle;
+  cursor: text; }
+
+html {
+  font-size: 100%;
+  -webkit-text-size-adjust: 100%;
+  -ms-text-size-adjust: 100%;
+  overflow-y: scroll;
+  -webkit-font-smoothing: antialiased;
+  margin: 0; }
+
+body {
+  text-rendering: optimizeSpeed; }
+
+select, input, textarea, button {
+  font: 99%;
+  -webkit-font-smoothing: antialiased;
+  margin: 0; }
+
+h1, h2, h3, h4, h5, h6 {
+  font-weight: normal; }
+
+/* Minimal base styles */
+ul, ol {
+  margin-left: 1.5em; }
+
+ul {
+  list-style: square; }
+
+ol {
+  list-style: decimal; }
+
+ol ol {
+  list-style: upper-alpha; }
+
+ol ol ol {
+  list-style: lower-roman; }
+
+ol ol ol ol {
+  list-style: lower-alpha; }
+
+nav ul, menu ul, .menu, form ul, .errorlist, .text form label + ul,
+.sidebar-widget form label + ul, .tabs {
+  margin-left: 0;
+  list-style: none;
+  list-style-image: none; }
+
+small {
+  font-size: 85%; }
+
+b, strong, th {
+  font-weight: 700; }
+
+i, em, cite {
+  font-style: italic; }
+
+sub, sup {
+  font-size: 75%;
+  line-height: 0;
+  position: relative; }
+
+sup {
+  top: -0.5em; }
+
+sub {
+  bottom: -0.25em; }
+
+pre, code, kbd, samp, var {
+  font-family: Consolas, "Lucida Console", "Liberation Mono", "DejaVu Sans Mono", "Bitstream Vera Sans Mono", "Courier New", monospace, sans-serif; }
+
+pre {
+  /* Get spaces to display for PRE tags but dont let long lines break out of containers */
+  white-space: pre-wrap;
+  white-space: -moz-pre-wrap !important;
+  /* 1999+ Mozilla */
+  white-space: -pre-wrap;
+  /* Opera 4 thru 6 */
+  white-space: -o-pre-wrap;
+  /* Opera 7 and up */
+  word-wrap: break-word;
+  /* IE 5.5+ and up */ }
+
+code {
+  color: #0d870d; }
+
+var {
+  font-style: italic; }
+
+textarea {
+  overflow: auto;
+  vertical-align: top;
+  resize: vertical; }
+
+input[type="radio"] {
+  vertical-align: text-bottom; }
+
+input[type="checkbox"] {
+  vertical-align: baseline; }
+
+button, input[type="button"], input[type="reset"], input[type="submit"] {
+  cursor: pointer;
+  -webkit-appearance: button;
+  -moz-appearance: button; }
+
+button[disabled], input[disabled] {
+  cursor: default; }
+
+input[type="checkbox"], input[type="radio"] {
+  padding: 0; }
+
+input[type="search"] {
+  -webkit-appearance: textfield; }
+
+input[type="search"]::-webkit-search-decoration, input[type="search"]::-webkit-search-cancel-button {
+  -webkit-appearance: none; }
+
+.no-boxshadow input:invalid, .no-boxshadow textarea:invalid {
+  background-color: #f0dddd; }
+
+/* Aural rulesets */
+abbr.initialism {
+  speak: spell-out; }
+
+abbr.truncation {
+  speak: normal; }
+
+/*
+ * Main CSS styles for linear content. Design for Mobile first!
+ *
+ * Use attribute selectors when it makes sense:
+ * [class*=wrapper] means any class that is exactly "wrapper". Not as useful as these:
+ * See http://24ways.org/2012/a-harder-working-class/
+ * [class*=pod] means any class containing the expression "pod"
+ * [href^=http] means any href that starts with "http"
+ * [href$=pdf] means any href that ends in "pdf"
+ */
+/*
+ * KNOWN Bugs and rendering issues
+ *
+ * When italic is used, in Android browsers (newer), they render in the italic font AND are additionally obliqued/skewed. Might be an OS thing, I've seen this happen with other sites as well.
+ *
+ * Can we figure out a way to get rid of ALL uses of !important?
+ *
+ * Search for "This is a mess and dumb" and fix that issue
+ *
+ * Get rid of the need for Susy to do column calculations. Use the .col-row negative margins, .column right and left padding technique instead. Removes the need for .last as well.
+ * DRAWBACK: relies heavily on border-sizing: border-box which may be a headache in old IE.
+ */
+/* ===== GLOBAL TYPOGRAPHIC & ELEMENT STYLES ===== */
+html {
+  background-color: #2b5b84;
+  font: normal 100%/1.625 SourceSansProRegular, Arial, sans-serif; }
+
+body {
+  color: #444444;
+  background-color: white;
+  /* Label the body with our media query parameters. Then check with JS to coordinate @media changes */ }
+  body:after {
+    content: 'small';
+    display: none; }
+
+body, input, textarea, select, button {
+  color: #444444;
+  font: normal 100%/1.625 SourceSansProRegular, Arial, sans-serif; }
+
+* {
+  -webkit-box-sizing: border-box;
+  -moz-box-sizing: border-box;
+  box-sizing: border-box; }
+
+a, a:active, a:visited, a:hover, a:visited:hover {
+  color: #3776ab;
+  text-decoration: none; }
+
+table tr td a, table tr td a:active, table tr td a:visited, table tr td a:hover, table tr td a:visited:hover {
+  color: #3571a3; }
+
+a:hover, a:focus {
+  color: #1e2933; }
+
+/*modernizr*/
+.touch a[href^="tel:"] {
+  border-bottom: 1px dotted #444444; }
+
+a img {
+  display: block;
+  margin: 0 auto; }
+
+/* Set the highlight colors. These selection declarations have to be separate */
+::-moz-selection {
+  background: #3776ab;
+  color: #fff;
+  text-shadow: none; }
+
+::selection {
+  background: #3776ab;
+  color: #fff;
+  text-shadow: none; }
+
+a:link {
+  -webkit-tap-highlight-color: #1e2933; }
+
+img, embed, object, video {
+  max-width: 100%; }
+
+.giga {
+  font-size: 2.5em; }
+  .fontface .giga {
+    font-size: 2.875em; }
+    .fontface .giga span:before {
+      font-size: 0.875em; }
+
+.mega {
+  font-size: 2.25em; }
+  .fontface .mega {
+    font-size: 2.5875em; }
+    .fontface .mega span:before {
+      font-size: 0.875em; }
+
+.kilo {
+  font-size: 2em; }
+  .fontface .kilo {
+    font-size: 2.3em; }
+    .fontface .kilo span:before {
+      font-size: 0.875em; }
+
+h1, .alpha {
+  color: #3776ab;
+  font-family: SourceSansProBold, Arial, sans-serif;
+  line-height: 1em;
+  font-size: 1.75em;
+  margin-bottom: 0.4375em; }
+
+h2, .beta {
+  color: #222222;
+  font-family: SourceSansProRegular, Arial, sans-serif;
+  font-size: 1.5em;
+  margin-top: 1.3125em;
+  margin-bottom: 0.32813em; }
+
+h3, .chi {
+  color: #222222;
+  font-size: 1.3125em;
+  margin-top: 1.75em;
+  margin-bottom: 0.4375em; }
+
+h4, .delta {
+  color: #222222;
+  font-family: SourceSansProBold, Arial, sans-serif;
+  font-size: 1.125em;
+  margin-top: 1.3125em;
+  margin-bottom: 0.4375em; }
+
+h5, .epsilon {
+  color: #222222;
+  font-family: SourceSansProBold, Arial, sans-serif;
+  text-transform: uppercase;
+  letter-spacing: 0.0625em;
+  margin-top: 1.75em; }
+
+h6, .gamma {
+  color: #222222;
+  font-family: SourceSansProBold, Arial, sans-serif;
+  margin-top: 1.75em; }
+
+blockquote {
+  position: relative;
+  font: italic 1.125em Georgia, serif;
+  line-height: 2;
+  padding-top: 1.3125em;
+  padding-bottom: 1.3125em;
+  border-top: 3px solid #ffeba9;
+  border-bottom: 3px solid #ffeba9;
+  margin-bottom: 1.3125em;
+    /*&:before, &:after {
+        color: $grey-lighter;
+        font-style: normal;
+        font-size: 4em;
+        position: absolute;
+    }
+
+    &:before {
+        content: "“";
+        top: -0.25em;
+        left: 0;
+    }*/ }
+  blockquote footer {
+    font: normal 0.77778em SourceSansProRegular, Arial, sans-serif; }
+  blockquote em {
+    font-style: normal; }
+
+dl {
+  border-top: 1px solid #e6e8ea; }
+  dl dt {
+    font-family: SourceSansProBold, Arial, sans-serif;
+    border-bottom: 1px solid #e6e8ea; }
+  dl dd {
+    padding-left: 1.5em;
+    border-bottom: 1px solid #caccce; }
+
+/* ! ===== Form elements ===== */
+.errorlist {
+  color: #b55863;
+  margin-bottom: 0; }
+  .errorlist + label {
+    margin-top: 0; }
+
+.error-message {
+  color: #b55863; }
+
+label {
+  display: block;
+  color: #999999;
+  font-weight: bold;
+  margin-top: 0.875em;
+  margin-top: 0.21875em; }
+  label.active {
+    color: #3776ab; }
+
+input, textarea {
+  width: 100%;
+  padding: 0.65em;
+  border: 1px solid #caccce;
+  -webkit-border-radius: 6px;
+  -moz-border-radius: 6px;
+  -ms-border-radius: 6px;
+  -o-border-radius: 6px;
+  border-radius: 6px; }
+
+input, textarea, select {
+  margin-bottom: 0.875em; }
+
+input[type=checkbox], input[type=radio] {
+  width: auto;
+  border: none;
+  margin-right: 0.25em; }
+
+input[type=radio] {
+  margin-bottom: 0.25em; }
+
+input {
+  /*modernizr*/ }
+  .no-touch input:focus {
+    -webkit-box-shadow: 0px 0px 10px rgba(0, 0, 0, 0.2);
+    -moz-box-shadow: 0px 0px 10px rgba(0, 0, 0, 0.2);
+    box-shadow: 0px 0px 10px rgba(0, 0, 0, 0.2); }
+  input[required=required] {
+    border-color: #b55863; }
+  input[required=required]:focus {
+    -webkit-box-shadow: 0px 0px 10px rgba(255, 0, 0, 0.5);
+    -moz-box-shadow: 0px 0px 10px rgba(255, 0, 0, 0.5);
+    box-shadow: 0px 0px 10px rgba(255, 0, 0, 0.5); }
+
+::-webkit-input-placeholder {
+  color: #999999;
+  font-style: italic; }
+
+input:-moz-placeholder {
+  color: #999999;
+  font-style: italic; }
+
+/* Not a mistake... I repeat a.button and .button so I do not need to add !important to the color declaration */
+input[type=submit], input[type=reset], button, a.button, .button {
+  display: block; }
+
+input[type=reset], button.secondaryAction[type=submit] {
+  background-color: #999999;
+  background-image: -webkit-gradient(linear, 50% 0%, 50% 100%, color-stop(10%, #b3b3b3), color-stop(90%, #999999));
+  background-image: -webkit-linear-gradient(#b3b3b3 10%, #999999 90%);
+  background-image: -moz-linear-gradient(#b3b3b3 10%, #999999 90%);
+  background-image: -o-linear-gradient(#b3b3b3 10%, #999999 90%);
+  background-image: linear-gradient(#b3b3b3 10%, #999999 90%);
+  border-top: 1px solid #caccce;
+  border-right: 1px solid #999999;
+  border-bottom: 1px solid gray;
+  border-left: 1px solid #999999; }
+  input[type=reset]:hover, input[type=reset]:focus, input[type=reset]:active, button.secondaryAction[type=submit]:hover, button.secondaryAction[type=submit]:focus, button.secondaryAction[type=submit]:active {
+    color: white;
+    background-color: #b3b3b3;
+    background-image: -webkit-gradient(linear, 50% 0%, 50% 100%, color-stop(10%, #999999), color-stop(90%, #b3b3b3));
+    background-image: -webkit-linear-gradient(#999999 10%, #b3b3b3 90%);
+    background-image: -moz-linear-gradient(#999999 10%, #b3b3b3 90%);
+    background-image: -o-linear-gradient(#999999 10%, #b3b3b3 90%);
+    background-image: linear-gradient(#999999 10%, #b3b3b3 90%); }
+
+/* Reset for a special case */
+input[type=image] {
+  width: auto; }
+
+b, strong {
+  font-family: SourceSansProBold, Arial, sans-serif; }
+
+i, em {
+  font-family: SourceSansProItalic, Arial, sans-serif; }
+
+abbr, dfn {
+  border-bottom: 1px dotted #3776ab; }
+
+/* ! ===== Simple Column Structure – Need to roll this out more widely ===== */
+.col-row {
+  margin: -1em;
+  overflow: hidden; }
+
+.column, .not-column {
+  padding-left: 1em;
+  padding-right: 1em; }
+
+.column {
+  padding-bottom: 1.75em; }
+
+/* Because of em-nesting, if you adjust the $colpad above, you will need to adjust these values as well */
+h1.not-column {
+  padding-left: 0.57143em;
+  padding-right: 0.57143em; }
+
+h2.not-column {
+  padding-left: 0.66667em;
+  padding-right: 0.66667em; }
+
+/* ! ===== HELPFUL CLASSES ===== */
+/* A useful class that helps control how lines might break. Use carefully and always test. */
+.pre {
+  white-space: nowrap; }
+
+/* Our own little class for progressive text. Yes, it is a Monty Python reference */
+.say-no-more {
+  display: none;
+  visibility: hidden; }
+
+/* Styling for a series of angle brackets... >>> */
+.prompt, .readmore:before, .give-me-more a:before {
+  font-family: Flux-Regular, SourceSansProRegular, Arial, sans-serif;
+  font-size: 120%;
+  letter-spacing: -0.0625em; }
+
+/* Used on "Read More" or "More" links (duh)  */
+.readmore, .give-me-more a {
+  white-space: nowrap; }
+  .readmore:before, .give-me-more a:before {
+    content: ">>>";
+    margin-right: 0.25em; }
+
+.larger {
+  font-size: 120%; }
+
+.indent {
+  padding-left: 2em; }
+
+/* ! ===== MAJOR PAGE ELEMENTS ===== */
+.top-bar a:hover, .top-bar a:focus, .python .top-bar .python-meta a, .psf .top-bar .psf-meta a, .docs .top-bar .docs-meta a, .pypi .top-bar .pypi-meta a, .jobs .top-bar .jobs-meta a, .shop .top-bar .shop-meta a {
+  color: white;
+  background-color: #1f2a32;
+  background-image: -webkit-gradient(linear, 50% 0%, 50% 100%, color-stop(10%, #13191e), color-stop(90%, #1f2a32));
+  background-image: -webkit-linear-gradient(#13191e 10%, #1f2a32 90%);
+  background-image: -moz-linear-gradient(#13191e 10%, #1f2a32 90%);
+  background-image: -o-linear-gradient(#13191e 10%, #1f2a32 90%);
+  background-image: linear-gradient(#13191e 10%, #1f2a32 90%); }
+  .top-bar a:hover:before, .top-bar a:focus:before, .python .top-bar .python-meta a:before, .psf .top-bar .psf-meta a:before, .docs .top-bar .docs-meta a:before, .pypi .top-bar .pypi-meta a:before, .jobs .top-bar .jobs-meta a:before, .shop .top-bar .shop-meta a:before {
+    left: 50%; }
+
+.top-bar {
+  color: #bbb;
+  background-color: #1e2933;
+  border-bottom: 1px solid #1f3b47; }
+  .top-bar a {
+    position: relative;
+    display: block;
+    color: #999999;
+    background: transparent;
+    text-align: center;
+    padding: 0.5em 0.75em 0.4em;
+    font-size: 1em;
+    line-height: 1.75em;
+    /* no fallback for .no-generatedcontent. This is a progressive enhancement */ }
+    .top-bar a:before {
+      position: absolute;
+      content: "";
+      width: 0;
+      height: 0;
+      border-color: transparent;
+      border-style: solid;
+      border-width: 0.5em;
+      border-right-color: transparent;
+      border-bottom-color: transparent;
+      border-left-color: transparent;
+      top: 0;
+      left: -9999px;
+      margin-left: -0.25em; }
+  .top-bar li {
+    border-top: 3px solid #3776ab; }
+  .top-bar .python-meta, .top-bar .python-meta a:before {
+    border-top-color: #3776ab; }
+  .top-bar .psf-meta, .top-bar .psf-meta a:before {
+    border-top-color: #78797a; }
+  .top-bar .docs-meta, .top-bar .docs-meta a:before {
+    border-top-color: #ffd343; }
+  .top-bar .pypi-meta, .top-bar .pypi-meta a:before {
+    border-top-color: #82b043; }
+  .top-bar .jobs-meta, .top-bar .jobs-meta a:before {
+    border-top-color: #a06ba7; }
+  .top-bar .shop-meta, .top-bar .shop-meta a:before {
+    border-top-color: #b55863; }
+
+.meta-navigation {
+  text-align: center;
+  /*ul*/ }
+  .meta-navigation .menu, .meta-navigation form ul, form .meta-navigation ul, .meta-navigation .errorlist, .meta-navigation .text form label + ul, .text form .meta-navigation label + ul,
+  .meta-navigation .sidebar-widget form label + ul,
+  .sidebar-widget form .meta-navigation label + ul {
+    margin-bottom: 0; }
+  .meta-navigation .say-no-more {
+    display: inline;
+    visibility: visible; }
+  .meta-navigation .jump-link {
+    background-color: #11171d; }
+
+/* Used in both the main-header and the header-banner */
+.main-header {
+  border-top: 1px solid #191919;
+  border-bottom: 1px solid #444444; }
+  .main-header .container {
+    text-align: center;
+    padding: 0.75em 1em; }
+
+.site-headline {
+  color: white;
+  margin: 0.15em auto 0.2em; }
+  .site-headline a {
+    display: block;
+    margin: 0 auto; }
+    .site-headline a .python-logo {
+      width: 217.5px;
+      height: 61.5px; }
+    .site-headline a .psf-logo {
+      width: 250.5px;
+      height: 61.5px; }
+
+.options-bar-container {
+  float: none; }
+
+.donate-button {
+  display: block;
+  text-align: center;
+  position: relative;
+  top: 0;
+  margin: 1em 0.7em; }
+
+.options-bar {
+  width: 100%;
+  color: #bbbbbb;
+  margin-bottom: 1.3125em;
+  border-top: 1px solid #2d3e4d;
+  border-bottom: 1px solid #070a0c;
+  background-color: #1e2933;
+  line-height: 1em;
+  -webkit-border-radius: 6px;
+  -moz-border-radius: 6px;
+  -ms-border-radius: 6px;
+  -o-border-radius: 6px;
+  border-radius: 6px; }
+  .options-bar form {
+    padding: 0.35em 0.2em 0.3em; }
+  .options-bar .breaker {
+    display: block;
+    width: 100%;
+    height: 1px;
+    font-size: 1px;
+    line-height: 1px;
+    border-top: 1px solid #070a0c;
+    border-bottom: 1px solid #2d3e4d; }
+  .options-bar .subnav {
+    display: none; }
+
+#site-map-link,
+.jump-to-menu,
+.search-the-site,
+.icon-search,
+.icon-search:before,
+input#s,
+.adjust-font-size,
+.winkwink-nudgenudge,
+.account-signin {
+  display: -moz-inline-stack;
+  display: inline-block;
+  vertical-align: middle; }
+
+.touch .search-the-site,
+.winkwink-nudgenudge,
+.account-signin {
+  border-left: 1px solid #2d3e4d; }
+
+.touch #site-map-link,
+.jump-to-menu,
+.adjust-font-size,
+.winkwink-nudgenudge {
+  border-right: 1px solid #070a0c; }
+
+#site-map-link {
+  color: #bbbbbb; }
+  #site-map-link:hover, #site-map-link:focus {
+    color: white; }
+  .no-touch #site-map-link {
+    display: none; }
+
+.menu-icon {
+  display: inline-block;
+  font-size: 1.25em;
+  margin: -0.125em -0.125em 0 0; }
+
+/*form*/
+.search-the-site {
+  text-align: left;
+  padding: 0.35em 0.2em 0.3em; }
+  .search-the-site .icon-search:before {
+    font-size: 1.75em;
+    margin: 0 0.125em 0 0.25em; }
+  .search-the-site .no-touch {
+    border-left: 0; }
+
+/*input*/
+.search-field {
+  width: 4.5em;
+  margin-bottom: 0;
+  color: #bbbbbb;
+  background-color: transparent;
+  border: none;
+  margin: 0.125em 0;
+  padding: 0.4em 0 0.3em;
+  -webkit-border-radius: 0px;
+  -moz-border-radius: 0px;
+  -ms-border-radius: 0px;
+  -o-border-radius: 0px;
+  border-radius: 0px; }
+  .search-field::-webkit-input-placeholder {
+    color: #bbbbbb;
+    font-style: normal; }
+  .search-field:-moz-placeholder {
+    color: #bbbbbb;
+    font-style: normal; }
+  .search-field:focus {
+    background-color: white;
+    color: #444444;
+    padding: 0.4em 0.5em 0.3em;
+    /* removed this line because it was making the height fluctuate on focus:
+    @include pe-border( $color-top: darken( $darkerblue, 12% ), $color-bottom: lighten( $darkerblue, 8% ) ); */ }
+  .search-field:blur {
+    color: #bbbbbb; }
+
+.search-button {
+  margin-right: 0.2em;
+  margin-bottom: 0;
+  text-shadow: none;
+  /* Small screens (phones) have their own form controls */ }
+  .touch .search-button {
+    display: none; }
+
+.no-touch .adjust-font-size {
+  display: none; }
+
+.adjust-font-size,
+.winkwink-nudgenudge,
+.account-signin {
+  text-align: center;
+  overflow: visible;
+  /*ul*/
+  /*li*/
+  /*li*/
+  /*ul*/
+    /*.close-subnav {
+        @include pe-border( $color-bottom: $grey-light );
+
+        .close-text { padding: 0.9em 3.25em 0.8em 1em; }
+    }*/ }
+  .adjust-font-size .menu, .adjust-font-size form ul, form .adjust-font-size ul, .adjust-font-size .errorlist, .adjust-font-size .text form label + ul, .text form .adjust-font-size label + ul,
+  .adjust-font-size .sidebar-widget form label + ul,
+  .sidebar-widget form .adjust-font-size label + ul,
+  .winkwink-nudgenudge .menu,
+  .winkwink-nudgenudge form ul,
+  form .winkwink-nudgenudge ul,
+  .winkwink-nudgenudge .errorlist,
+  .winkwink-nudgenudge .text form label + ul,
+  .text form .winkwink-nudgenudge label + ul,
+  .winkwink-nudgenudge .sidebar-widget form label + ul,
+  .sidebar-widget form .winkwink-nudgenudge label + ul,
+  .account-signin .menu,
+  .account-signin form ul,
+  form .account-signin ul,
+  .account-signin .errorlist,
+  .account-signin .text form label + ul,
+  .text form .account-signin label + ul,
+  .account-signin .sidebar-widget form label + ul,
+  .sidebar-widget form .account-signin label + ul {
+    margin-bottom: 0; }
+  .adjust-font-size .tier-1, .adjust-font-size .tier-2,
+  .winkwink-nudgenudge .tier-1,
+  .winkwink-nudgenudge .tier-2,
+  .account-signin .tier-1,
+  .account-signin .tier-2 {
+    /* We do this more explictly (the descendant selector) to avoid also styling links in the Supernav content */ }
+    .adjust-font-size .tier-1 > a, .adjust-font-size .tier-2 > a,
+    .winkwink-nudgenudge .tier-1 > a,
+    .winkwink-nudgenudge .tier-2 > a,
+    .account-signin .tier-1 > a,
+    .account-signin .tier-2 > a {
+      display: block;
+      padding: 0.5em 1.5em 0.4em 1em;
+      position: relative; }
+  .adjust-font-size .tier-1,
+  .winkwink-nudgenudge .tier-1,
+  .account-signin .tier-1 {
+    display: block;
+    width: 100%; }
+    .adjust-font-size .tier-1 > a,
+    .winkwink-nudgenudge .tier-1 > a,
+    .account-signin .tier-1 > a {
+      text-align: center; }
+  .adjust-font-size .tier-2 > a,
+  .winkwink-nudgenudge .tier-2 > a,
+  .account-signin .tier-2 > a {
+    text-align: left; }
+  .adjust-font-size .menu:after, .adjust-font-size form ul:after, form .adjust-font-size ul:after, .adjust-font-size .errorlist:after,
+  .winkwink-nudgenudge .menu:after,
+  .winkwink-nudgenudge form ul:after,
+  form .winkwink-nudgenudge ul:after,
+  .winkwink-nudgenudge .errorlist:after,
+  .account-signin .menu:after,
+  .account-signin form ul:after,
+  form .account-signin ul:after,
+  .account-signin .errorlist:after {
+    content: "";
+    display: table;
+    clear: both; }
+  .adjust-font-size .tier-1,
+  .winkwink-nudgenudge .tier-1,
+  .account-signin .tier-1 {
+    position: relative; }
+  .adjust-font-size .subnav,
+  .winkwink-nudgenudge .subnav,
+  .account-signin .subnav {
+    position: absolute;
+    z-index: 100;
+    text-align: left;
+    /*modernizr*/
+    /*modernizr*/ }
+    .no-touch .adjust-font-size .subnav, .no-touch
+    .winkwink-nudgenudge .subnav, .no-touch
+    .account-signin .subnav {
+      min-width: 100%;
+      display: none;
+      -webkit-transition: all 0s ease;
+      -moz-transition: all 0s ease;
+      -o-transition: all 0s ease;
+      transition: all 0s ease; }
+    .touch .adjust-font-size .subnav, .touch
+    .winkwink-nudgenudge .subnav, .touch
+    .account-signin .subnav {
+      top: 120%;
+      display: none;
+      opacity: 0;
+      -webkit-transition: opacity 0.25s ease-in-out;
+      -moz-transition: opacity 0.25s ease-in-out;
+      -o-transition: opacity 0.25s ease-in-out;
+      transition: opacity 0.25s ease-in-out;
+      -webkit-box-shadow: 0 0.25em 0.75em rgba(0, 0, 0, 0.6);
+      -moz-box-shadow: 0 0.25em 0.75em rgba(0, 0, 0, 0.6);
+      box-shadow: 0 0.25em 0.75em rgba(0, 0, 0, 0.6); }
+      .touch .adjust-font-size .subnav:before, .touch
+      .winkwink-nudgenudge .subnav:before, .touch
+      .account-signin .subnav:before {
+        position: absolute;
+        content: "";
+        width: 0;
+        height: 0;
+        border-color: transparent;
+        border-style: solid;
+        border-width: 0.75em;
+        top: -1.45em;
+        display: block; }
+  .no-touch .adjust-font-size .element-1:hover .subnav, .no-touch .adjust-font-size .element-1:focus .subnav, .no-touch .adjust-font-size .element-2:hover .subnav, .no-touch .adjust-font-size .element-2:focus .subnav, .no-touch .adjust-font-size .element-3:hover .subnav, .no-touch .adjust-font-size .element-3:focus .subnav, .no-touch .adjust-font-size .element-4:hover .subnav, .no-touch .adjust-font-size .element-4:focus .subnav, .no-touch
+  .winkwink-nudgenudge .element-1:hover .subnav, .no-touch
+  .winkwink-nudgenudge .element-1:focus .subnav, .no-touch
+  .winkwink-nudgenudge .element-2:hover .subnav, .no-touch
+  .winkwink-nudgenudge .element-2:focus .subnav, .no-touch
+  .winkwink-nudgenudge .element-3:hover .subnav, .no-touch
+  .winkwink-nudgenudge .element-3:focus .subnav, .no-touch
+  .winkwink-nudgenudge .element-4:hover .subnav, .no-touch
+  .winkwink-nudgenudge .element-4:focus .subnav, .no-touch
+  .account-signin .element-1:hover .subnav, .no-touch
+  .account-signin .element-1:focus .subnav, .no-touch
+  .account-signin .element-2:hover .subnav, .no-touch
+  .account-signin .element-2:focus .subnav, .no-touch
+  .account-signin .element-3:hover .subnav, .no-touch
+  .account-signin .element-3:focus .subnav, .no-touch
+  .account-signin .element-4:hover .subnav, .no-touch
+  .account-signin .element-4:focus .subnav {
+    left: 0;
+    display: initial;
+    -webkit-transition-delay: 0.25s;
+    -moz-transition-delay: 0.25s;
+    -o-transition-delay: 0.25s;
+    transition-delay: 0.25s; }
+  .no-touch .adjust-font-size .element-5:hover .subnav, .no-touch .adjust-font-size .element-5:focus .subnav, .no-touch .adjust-font-size .element-6:hover .subnav, .no-touch .adjust-font-size .element-6:focus .subnav, .no-touch .adjust-font-size .element-7:hover .subnav, .no-touch .adjust-font-size .element-7:focus .subnav, .no-touch .adjust-font-size .element-8:hover .subnav, .no-touch .adjust-font-size .element-8:focus .subnav, .no-touch .adjust-font-size .last:hover .subnav, .no-touch .adjust-font-size .last:focus .subnav, .no-touch
+  .winkwink-nudgenudge .element-5:hover .subnav, .no-touch
+  .winkwink-nudgenudge .element-5:focus .subnav, .no-touch
+  .winkwink-nudgenudge .element-6:hover .subnav, .no-touch
+  .winkwink-nudgenudge .element-6:focus .subnav, .no-touch
+  .winkwink-nudgenudge .element-7:hover .subnav, .no-touch
+  .winkwink-nudgenudge .element-7:focus .subnav, .no-touch
+  .winkwink-nudgenudge .element-8:hover .subnav, .no-touch
+  .winkwink-nudgenudge .element-8:focus .subnav, .no-touch
+  .winkwink-nudgenudge .last:hover .subnav, .no-touch
+  .winkwink-nudgenudge .last:focus .subnav, .no-touch
+  .account-signin .element-5:hover .subnav, .no-touch
+  .account-signin .element-5:focus .subnav, .no-touch
+  .account-signin .element-6:hover .subnav, .no-touch
+  .account-signin .element-6:focus .subnav, .no-touch
+  .account-signin .element-7:hover .subnav, .no-touch
+  .account-signin .element-7:focus .subnav, .no-touch
+  .account-signin .element-8:hover .subnav, .no-touch
+  .account-signin .element-8:focus .subnav, .no-touch
+  .account-signin .last:hover .subnav, .no-touch
+  .account-signin .last:focus .subnav {
+    right: 0;
+    display: initial;
+    -webkit-transition-delay: 0.25s;
+    -moz-transition-delay: 0.25s;
+    -o-transition-delay: 0.25s;
+    transition-delay: 0.25s; }
+  .touch .adjust-font-size .element-1, .touch .adjust-font-size .element-2, .touch .adjust-font-size .element-3, .touch .adjust-font-size .element-4, .touch
+  .winkwink-nudgenudge .element-1, .touch
+  .winkwink-nudgenudge .element-2, .touch
+  .winkwink-nudgenudge .element-3, .touch
+  .winkwink-nudgenudge .element-4, .touch
+  .account-signin .element-1, .touch
+  .account-signin .element-2, .touch
+  .account-signin .element-3, .touch
+  .account-signin .element-4 {
+    /* Position the pointer element */ }
+    .touch .adjust-font-size .element-1:hover .subnav, .touch .adjust-font-size .element-1 .subnav.touched, .touch .adjust-font-size .element-2:hover .subnav, .touch .adjust-font-size .element-2 .subnav.touched, .touch .adjust-font-size .element-3:hover .subnav, .touch .adjust-font-size .element-3 .subnav.touched, .touch .adjust-font-size .element-4:hover .subnav, .touch .adjust-font-size .element-4 .subnav.touched, .touch
+    .winkwink-nudgenudge .element-1:hover .subnav, .touch
+    .winkwink-nudgenudge .element-1 .subnav.touched, .touch
+    .winkwink-nudgenudge .element-2:hover .subnav, .touch
+    .winkwink-nudgenudge .element-2 .subnav.touched, .touch
+    .winkwink-nudgenudge .element-3:hover .subnav, .touch
+    .winkwink-nudgenudge .element-3 .subnav.touched, .touch
+    .winkwink-nudgenudge .element-4:hover .subnav, .touch
+    .winkwink-nudgenudge .element-4 .subnav.touched, .touch
+    .account-signin .element-1:hover .subnav, .touch
+    .account-signin .element-1 .subnav.touched, .touch
+    .account-signin .element-2:hover .subnav, .touch
+    .account-signin .element-2 .subnav.touched, .touch
+    .account-signin .element-3:hover .subnav, .touch
+    .account-signin .element-3 .subnav.touched, .touch
+    .account-signin .element-4:hover .subnav, .touch
+    .account-signin .element-4 .subnav.touched {
+      display: block;
+      opacity: 1;
+      left: 0; }
+    .touch .adjust-font-size .element-1 .subnav:before, .touch .adjust-font-size .element-2 .subnav:before, .touch .adjust-font-size .element-3 .subnav:before, .touch .adjust-font-size .element-4 .subnav:before, .touch
+    .winkwink-nudgenudge .element-1 .subnav:before, .touch
+    .winkwink-nudgenudge .element-2 .subnav:before, .touch
+    .winkwink-nudgenudge .element-3 .subnav:before, .touch
+    .winkwink-nudgenudge .element-4 .subnav:before, .touch
+    .account-signin .element-1 .subnav:before, .touch
+    .account-signin .element-2 .subnav:before, .touch
+    .account-signin .element-3 .subnav:before, .touch
+    .account-signin .element-4 .subnav:before {
+      left: 1.5em; }
+  .touch .adjust-font-size .element-5, .touch .adjust-font-size .element-6, .touch .adjust-font-size .element-7, .touch .adjust-font-size .element-8, .touch .adjust-font-size .last, .touch
+  .winkwink-nudgenudge .element-5, .touch
+  .winkwink-nudgenudge .element-6, .touch
+  .winkwink-nudgenudge .element-7, .touch
+  .winkwink-nudgenudge .element-8, .touch
+  .winkwink-nudgenudge .last, .touch
+  .account-signin .element-5, .touch
+  .account-signin .element-6, .touch
+  .account-signin .element-7, .touch
+  .account-signin .element-8, .touch
+  .account-signin .last {
+    /* Position the pointer element */ }
+    .touch .adjust-font-size .element-5:hover .subnav, .touch .adjust-font-size .element-5 .subnav.touched, .touch .adjust-font-size .element-6:hover .subnav, .touch .adjust-font-size .element-6 .subnav.touched, .touch .adjust-font-size .element-7:hover .subnav, .touch .adjust-font-size .element-7 .subnav.touched, .touch .adjust-font-size .element-8:hover .subnav, .touch .adjust-font-size .element-8 .subnav.touched, .touch .adjust-font-size .last:hover .subnav, .touch .adjust-font-size .last .subnav.touched, .touch
+    .winkwink-nudgenudge .element-5:hover .subnav, .touch
+    .winkwink-nudgenudge .element-5 .subnav.touched, .touch
+    .winkwink-nudgenudge .element-6:hover .subnav, .touch
+    .winkwink-nudgenudge .element-6 .subnav.touched, .touch
+    .winkwink-nudgenudge .element-7:hover .subnav, .touch
+    .winkwink-nudgenudge .element-7 .subnav.touched, .touch
+    .winkwink-nudgenudge .element-8:hover .subnav, .touch
+    .winkwink-nudgenudge .element-8 .subnav.touched, .touch
+    .winkwink-nudgenudge .last:hover .subnav, .touch
+    .winkwink-nudgenudge .last .subnav.touched, .touch
+    .account-signin .element-5:hover .subnav, .touch
+    .account-signin .element-5 .subnav.touched, .touch
+    .account-signin .element-6:hover .subnav, .touch
+    .account-signin .element-6 .subnav.touched, .touch
+    .account-signin .element-7:hover .subnav, .touch
+    .account-signin .element-7 .subnav.touched, .touch
+    .account-signin .element-8:hover .subnav, .touch
+    .account-signin .element-8 .subnav.touched, .touch
+    .account-signin .last:hover .subnav, .touch
+    .account-signin .last .subnav.touched {
+      display: block;
+      opacity: 1;
+      right: 0; }
+    .touch .adjust-font-size .element-5 .subnav:before, .touch .adjust-font-size .element-6 .subnav:before, .touch .adjust-font-size .element-7 .subnav:before, .touch .adjust-font-size .element-8 .subnav:before, .touch .adjust-font-size .last .subnav:before, .touch
+    .winkwink-nudgenudge .element-5 .subnav:before, .touch
+    .winkwink-nudgenudge .element-6 .subnav:before, .touch
+    .winkwink-nudgenudge .element-7 .subnav:before, .touch
+    .winkwink-nudgenudge .element-8 .subnav:before, .touch
+    .winkwink-nudgenudge .last .subnav:before, .touch
+    .account-signin .element-5 .subnav:before, .touch
+    .account-signin .element-6 .subnav:before, .touch
+    .account-signin .element-7 .subnav:before, .touch
+    .account-signin .element-8 .subnav:before, .touch
+    .account-signin .last .subnav:before {
+      left: auto;
+      right: 1.5em; }
+  .adjust-font-size .tier-2,
+  .winkwink-nudgenudge .tier-2,
+  .account-signin .tier-2 {
+    display: block;
+    min-width: 100%; }
+    .adjust-font-size .tier-2 a,
+    .winkwink-nudgenudge .tier-2 a,
+    .account-signin .tier-2 a {
+      white-space: nowrap; }
+  .adjust-font-size a,
+  .winkwink-nudgenudge a,
+  .account-signin a {
+    color: #bbbbbb;
+    background-color: transparent; }
+  .adjust-font-size .tier-1,
+  .winkwink-nudgenudge .tier-1,
+  .account-signin .tier-1 {
+    float: none; }
+    .adjust-font-size .tier-1:hover > a,
+    .winkwink-nudgenudge .tier-1:hover > a,
+    .account-signin .tier-1:hover > a {
+      color: #555;
+      background-color: #caccce; }
+  .adjust-font-size .subnav,
+  .winkwink-nudgenudge .subnav,
+  .account-signin .subnav {
+    background-color: #caccce;
+    /*modernizr*/ }
+    .adjust-font-size .subnav a,
+    .winkwink-nudgenudge .subnav a,
+    .account-signin .subnav a {
+      color: #555; }
+      .adjust-font-size .subnav a:hover, .adjust-font-size .subnav a:focus,
+      .winkwink-nudgenudge .subnav a:hover,
+      .winkwink-nudgenudge .subnav a:focus,
+      .account-signin .subnav a:hover,
+      .account-signin .subnav a:focus {
+        color: #e6e8ea;
+        background-color: #999999; }
+      .touch .adjust-font-size .subnav a .tier-2, .touch
+      .winkwink-nudgenudge .subnav a .tier-2, .touch
+      .account-signin .subnav a .tier-2 {
+        padding-top: 0.75em;
+        padding-bottom: 0.6em; }
+    .adjust-font-size .subnav .text-reset,
+    .winkwink-nudgenudge .subnav .text-reset,
+    .account-signin .subnav .text-reset {
+      color: #888; }
+    .touch .adjust-font-size .subnav, .touch
+    .winkwink-nudgenudge .subnav, .touch
+    .account-signin .subnav {
+      top: 135%;
+      border: 3px solid #666666; }
+      .touch .adjust-font-size .subnav:before, .touch
+      .winkwink-nudgenudge .subnav:before, .touch
+      .account-signin .subnav:before {
+        top: -1.6em;
+        border-color: transparent transparent #666666 transparent; }
+  .adjust-font-size :hover .subnav,
+  .winkwink-nudgenudge :hover .subnav,
+  .account-signin :hover .subnav {
+    display: block; }
+
+.account-signin {
+  display: none; }
+
+.account-signin-authenticated {
+  display: inline-block; }
+
+.psf .account-signin, .jobs .account-signin {
+  display: inline-block; }
+
+#site-map-link,
+.adjust-font-size .tier-1 > a,
+.winkwink-nudgenudge .tier-1 > a,
+.account-signin .tier-1 > a {
+  padding: 1em 1em 0.875em; }
+
+/* ! ===== Main navigation – In _layout.scss and _mixins.scss, as we don't display it here ===== */
+.main-navigation {
+  display: none;
+  margin-bottom: 1px; }
+
+/* ! ===== Header banner, present on most landing pages ===== */
+.header-banner {
+  clear: both;
+  margin: 0 1em;
+  position: relative; }
+  .header-banner img {
+    display: block;
+    margin: 0 auto; }
+  .header-banner p {
+    color: #e6e8ea; }
+  .header-banner a:not(.button), .header-banner a:not(.readmore) {
+    color: #ffd343; }
+    .header-banner a:not(.button):hover, .header-banner a:not(.button):focus, .header-banner a:not(.readmore):hover, .header-banner a:not(.readmore):focus {
+      color: #fff; }
+
+/* Interactive Shell and default Slideshow */
+.home .slideshow {
+  margin: 0 auto;
+  max-width: 61.25em;
+  background: #1e2933;
+  -webkit-box-shadow: inset 0 0 30px rgba(0, 0, 0, 0.6);
+  -moz-box-shadow: inset 0 0 30px rgba(0, 0, 0, 0.6);
+  box-shadow: inset 0 0 30px rgba(0, 0, 0, 0.6); }
+
+.slide-code,
+.slide-copy {
+  text-align: left; }
+
+.slide-code {
+  overflow: auto;
+  padding: 1.25em 1.5em; }
+  .slide-code code {
+    display: inline-block;
+    color: #0d870d; }
+    .slide-code code .k, .slide-code code .ow {
+      color: #6ab825;
+      font-weight: bold; }
+    .slide-code code .nb {
+      color: #24909d; }
+    .slide-code code .nf {
+      color: #447fcf; }
+    .slide-code code .s1, .slide-code code .s2, .slide-code code .sa, .slide-code code .si {
+      color: #ed9d13; }
+    .slide-code code .mi {
+      color: #3677a9; }
+    .slide-code code .o {
+      color: #999999; }
+    .slide-code code .c1 {
+      color: #999999;
+      font-style: italic; }
+    .slide-code code .go {
+      color: #dddddd; }
+    .slide-code code .gp {
+      color: #c65d09;
+      font-weight: bold; }
+
+.js .launch-shell, .no-js .launch-shell {
+  display: none; }
+
+.slide-copy {
+  background: #1c3b56;
+  padding: 1.25em 2.5em; }
+  .slide-copy h1 {
+    color: #ffd343;
+    font-size: 1.3125em;
+    font-family: SourceSansProBold, Arial, sans-serif; }
+
+/* Avoid IDs if you can. In this case, these styles are intended to be very specific */
+#dive-into-python .flex-control-paging {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  padding: 0 0 1em;
+  margin-left: 0;
+  width: 50%;
+  max-width: 30.75em; }
+  #dive-into-python .flex-control-paging a {
+    opacity: 0.7; }
+    #dive-into-python .flex-control-paging a:hover, #dive-into-python .flex-control-paging a:focus {
+      opacity: 1; }
+  #dive-into-python .flex-control-paging .flex-active {
+    color: #ffd343 !important;
+    opacity: 1; }
+
+.introduction {
+  color: #caccce;
+  font-size: 1.25em;
+  text-align: left;
+  padding: 0.25em 0.5em;
+  margin-top: 0.875em;
+  margin-bottom: 0.875em; }
+  .introduction p {
+    line-height: 1.4em;
+    margin-bottom: 0; }
+  .introduction a, .introduction a:link, .introduction a:visited {
+    color: #ffd343;
+    text-decoration: underline; }
+    .introduction a:hover, .introduction a:focus, .introduction a:link:hover, .introduction a:link:focus, .introduction a:visited:hover, .introduction a:visited:focus {
+      color: white; }
+  .introduction .breaker {
+    display: none; }
+
+.about-banner,
+.download-for-current-os,
+.documentation-banner,
+.latest-blog-post,
+.featured-event,
+.jobs-intro {
+  text-align: left; }
+
+/*h1*/
+.call-to-action {
+  color: #ffd343;
+  font-size: 1.125em;
+  line-height: 1.25em;
+  margin-top: 0.4375em;
+  margin-bottom: 0.4375em; }
+  .call-to-action a {
+    color: #ffd343;
+    border-bottom: 2px dotted #3776ab;
+    line-height: 1.35em; }
+    .call-to-action a:hover, .call-to-action a:focus {
+      color: #e6e8ea; }
+
+.content-wrapper {
+  padding: 0;
+  background-color: #f9f9f9;
+  background-image: -webkit-gradient(linear, 50% 0%, 50% 100%, color-stop(10%, #fcfcfc), color-stop(90%, #f9f9f9));
+  background-image: -webkit-linear-gradient(#fcfcfc 10%, #f9f9f9 90%);
+  background-image: -moz-linear-gradient(#fcfcfc 10%, #f9f9f9 90%);
+  background-image: -o-linear-gradient(#fcfcfc 10%, #f9f9f9 90%);
+  background-image: linear-gradient(#fcfcfc 10%, #f9f9f9 90%); }
+  .content-wrapper .container {
+    padding: 0.25em; }
+
+/* ! ===== Main Content ===== */
+.main-content {
+  padding-bottom: 1.75em; }
+  .main-content > article {
+    margin-top: 1.3125em;
+    padding-bottom: 1.75em; }
+
+.page-title {
+  color: #666666;
+  word-spacing: 0.15em;
+  font-size: 2em; }
+  .fontface .page-title {
+    font-size: 2.3em; }
+    .fontface .page-title span:before {
+      font-size: 0.875em; }
+
+.event-form .page-title {
+  margin-top: 0 !important; }
+
+/* For when we dont need to extra size buyt do want the margin */
+.default-title {
+  word-spacing: 0.15em; }
+
+.text {
+  font-size: 1em; }
+  .text .giga,
+  .text .mega,
+  .text .kilo {
+    color: #3776ab; }
+
+.sidebar-widget {
+  padding-bottom: 1.3125em; }
+
+/* Want to test/debug vertical rhythm?
+ * http://compass-style.org/reference/compass/layout/grid_background/
+ * Set $show-baseline-grid-backgrounds to true;
+ *
+ * To tweak the base font size and line height according to the width of the reading container, try this calculator:
+ * http://www.pearsonified.com/typography/
+ */
+/* ! Default body text styles for more comfortable reading */
+.text,
+.sidebar-widget {
+  /* Its not great to define headers in more than one place... fix this later please */
+  /* blockquotes should contain <p> tags, so remove it from this list when you fix blockquote markup sitewide */
+  /* Hyphenate specific container elements */
+  /* This is a mess and dumb. Figure out a better way */
+  /* I've seen lots of cases where <pre> does not have a <code> inside of it, so we plan for both cases. */ }
+  .text h1,
+  .sidebar-widget h1 {
+    margin-top: 1em;
+    margin-bottom: 0.25em; }
+  .text .default-title, .text .page-title,
+  .sidebar-widget .default-title,
+  .sidebar-widget .page-title {
+    margin-top: 1.3125em;
+    margin-bottom: 0.875em; }
+  .text p, .text pre, .text ul, .text ol, .text dl, .text blockquote, .text address, .text form, .text table, .text figure,
+  .sidebar-widget p,
+  .sidebar-widget pre,
+  .sidebar-widget ul,
+  .sidebar-widget ol,
+  .sidebar-widget dl,
+  .sidebar-widget blockquote,
+  .sidebar-widget address,
+  .sidebar-widget form,
+  .sidebar-widget table,
+  .sidebar-widget figure {
+    margin-bottom: 1.3125em;
+    line-height: 1.875; }
+  .text p, .text dd, .text blockquote, .text address,
+  .sidebar-widget p,
+  .sidebar-widget dd,
+  .sidebar-widget blockquote,
+  .sidebar-widget address {
+    /*  -ms-word-break: break-all; AWFUL! Surprise... breaks words arbitrarily, not according to hyphenation tables. IE8 */
+    /*   word-break: break-all; Used when we need to break long strings (URLs) in small containers. Use with care. */
+    /*   word-break: break-word; Non standard for older webkit. Hyphenation tables aren't great, so don't use. */
+    -webkit-hyphens: auto;
+    -moz-hyphens: auto;
+    -ms-hyphens: auto;
+    -o-hyphens: auto;
+    hyphens: auto;
+    /* Don't hypenate certain elements... its bad form */ }
+    .text p tt, .text p var, .text p code, .text p kbd, .text p abbr, .text p acronym, .text dd tt, .text dd var, .text dd code, .text dd kbd, .text dd abbr, .text dd acronym, .text blockquote tt, .text blockquote var, .text blockquote code, .text blockquote kbd, .text blockquote abbr, .text blockquote acronym, .text address tt, .text address var, .text address code, .text address kbd, .text address abbr, .text address acronym,
+    .sidebar-widget p tt,
+    .sidebar-widget p var,
+    .sidebar-widget p code,
+    .sidebar-widget p kbd,
+    .sidebar-widget p abbr,
+    .sidebar-widget p acronym,
+    .sidebar-widget dd tt,
+    .sidebar-widget dd var,
+    .sidebar-widget dd code,
+    .sidebar-widget dd kbd,
+    .sidebar-widget dd abbr,
+    .sidebar-widget dd acronym,
+    .sidebar-widget blockquote tt,
+    .sidebar-widget blockquote var,
+    .sidebar-widget blockquote code,
+    .sidebar-widget blockquote kbd,
+    .sidebar-widget blockquote abbr,
+    .sidebar-widget blockquote acronym,
+    .sidebar-widget address tt,
+    .sidebar-widget address var,
+    .sidebar-widget address code,
+    .sidebar-widget address kbd,
+    .sidebar-widget address abbr,
+    .sidebar-widget address acronym {
+      -webkit-hyphens: none;
+      -moz-hyphens: none;
+      -ms-hyphens: none;
+      -o-hyphens: none;
+      hyphens: none; }
+  .text li > ul,
+  .text li > ol,
+  .sidebar-widget li > ul,
+  .sidebar-widget li > ol {
+    margin-bottom: 0; }
+  .text li,
+  .sidebar-widget li {
+    line-height: 1.65em;
+    margin: 0.2625em 0; }
+  .text blockquote,
+  .sidebar-widget blockquote {
+    padding-left: 3em;
+    padding-right: 1em; }
+  .text form,
+  .sidebar-widget form {
+    line-height: 1.625em;
+    margin-bottom: 1.3125em;
+    /* Remove bullets from ULs in forms when containing radios or checkboxes */ }
+    .text form button, .text form input[type=submit],
+    .sidebar-widget form button,
+    .sidebar-widget form input[type=submit] {
+      font-size: 1.125em;
+      padding: 0.4em 1em 0.35em; }
+  .text a:not(.button),
+  .sidebar-widget a:not(.button) {
+    display: inline;
+    /* Decided not to use this, the style was too obtrusive
+    &.external:before, &[rel='external']:before {
+        content: '\21f1'; // An external link unicode icon, looks like a box with arrow pointing up to left from bottom right.
+        display: inline-block;
+        font-weight: bold;
+        color: $grey-light;
+        margin-right: 0.5em;
+    } */ }
+  .text nav a, .text .menu a, .text form ul a, form .text ul a, .text .errorlist a, .text input[type=submit], .text input[type=reset], .text input[type=button], .text button, .text .prompt, .text .readmore:before, .text .give-me-more a:before, .give-me-more .text a:before,
+  .text nav a:hover, .text .menu a:hover, .text form ul a:hover, form .text ul a:hover, .text .errorlist a:hover, .text input[type=submit]:hover, .text input[type=reset]:hover, .text input[type=button]:hover, .text .prompt:hover, .text .readmore:hover:before, .text .give-me-more a:hover:before, .give-me-more .text a:hover:before,
+  .text nav a:focus, .text .menu a:focus, .text form ul a:focus, form .text ul a:focus, .text .errorlist a:focus, .text input[type=submit]:focus, .text input[type=reset]:focus, .text input[type=button]:focus, .text .prompt:focus, .text .readmore:focus:before, .text .give-me-more a:focus:before, .give-me-more .text a:focus:before,
+  .sidebar-widget nav a,
+  .sidebar-widget .menu a,
+  .sidebar-widget form ul a,
+  form .sidebar-widget ul a,
+  .sidebar-widget .errorlist a,
+  .sidebar-widget input[type=submit],
+  .sidebar-widget input[type=reset],
+  .sidebar-widget input[type=button],
+  .sidebar-widget button,
+  .sidebar-widget .prompt,
+  .sidebar-widget .readmore:before,
+  .sidebar-widget .give-me-more a:before,
+  .give-me-more .sidebar-widget a:before,
+  .sidebar-widget nav a:hover,
+  .sidebar-widget .menu a:hover,
+  .sidebar-widget form ul a:hover,
+  form .sidebar-widget ul a:hover,
+  .sidebar-widget .errorlist a:hover,
+  .sidebar-widget input[type=submit]:hover,
+  .sidebar-widget input[type=reset]:hover,
+  .sidebar-widget input[type=button]:hover,
+  .sidebar-widget .prompt:hover,
+  .sidebar-widget .readmore:hover:before,
+  .sidebar-widget .give-me-more a:hover:before,
+  .give-me-more .sidebar-widget a:hover:before,
+  .sidebar-widget nav a:focus,
+  .sidebar-widget .menu a:focus,
+  .sidebar-widget form ul a:focus,
+  form .sidebar-widget ul a:focus,
+  .sidebar-widget .errorlist a:focus,
+  .sidebar-widget input[type=submit]:focus,
+  .sidebar-widget input[type=reset]:focus,
+  .sidebar-widget input[type=button]:focus,
+  .sidebar-widget .prompt:focus,
+  .sidebar-widget .readmore:focus:before,
+  .sidebar-widget .give-me-more a:focus:before,
+  .give-me-more .sidebar-widget a:focus:before {
+    border-bottom: 0; }
+  .text figcaption,
+  .sidebar-widget figcaption {
+    font-style: italic;
+    font-size: 0.875em; }
+  .text abbr[title],
+  .text dfn[title],
+  .sidebar-widget abbr[title],
+  .sidebar-widget dfn[title] {
+    border-bottom: 1px dotted #3776ab; }
+  .text abbr[title],
+  .sidebar-widget abbr[title] {
+    font-size: 0.875em;
+    text-transform: uppercase;
+    letter-spacing: 0.125em; }
+  .text var,
+  .sidebar-widget var {
+    color: #222222;
+    font-size: 104%;
+    font-weight: 700; }
+  .text code, .text kbd, .text samp,
+  .sidebar-widget code,
+  .sidebar-widget kbd,
+  .sidebar-widget samp {
+    display: inline-block; }
+  .text code, .text samp,
+  .sidebar-widget code,
+  .sidebar-widget samp {
+    border: 0; }
+  .text samp,
+  .sidebar-widget samp {
+    border-bottom: 1px solid #caccce;
+    background-color: #e6e8ea;
+    padding: 0.125em 0.375em 0;
+    margin: 0 0.25em; }
+  .text kbd,
+  .sidebar-widget kbd {
+    padding: 0.125em 0.375em 0;
+    margin: 0 -0.0625em;
+    background: #e6e8ea;
+    background: rgba(230, 232, 234, 0.5);
+    -webkit-box-shadow: 0 0 0.5em rgba(0, 0, 0, 0.1) inset;
+    -moz-box-shadow: 0 0 0.5em rgba(0, 0, 0, 0.1) inset;
+    box-shadow: 0 0 0.5em rgba(0, 0, 0, 0.1) inset;
+    -webkit-border-radius: 6px;
+    -moz-border-radius: 6px;
+    -ms-border-radius: 6px;
+    -o-border-radius: 6px;
+    border-radius: 6px; }
+  .text pre,
+  .sidebar-widget pre {
+    padding: 0.5em;
+    border-left: 5px solid #0d870d;
+    background: #e6e8ea;
+    -webkit-box-shadow: 0 0 0.5em rgba(0, 0, 0, 0.1) inset;
+    -moz-box-shadow: 0 0 0.5em rgba(0, 0, 0, 0.1) inset;
+    box-shadow: 0 0 0.5em rgba(0, 0, 0, 0.1) inset; }
+  .text pre code,
+  .sidebar-widget pre code {
+    display: block;
+    padding: 0;
+    margin: 0;
+    -webkit-box-shadow: 0;
+    -moz-box-shadow: 0;
+    box-shadow: 0;
+    -webkit-border-radius: 0;
+    -moz-border-radius: 0;
+    -ms-border-radius: 0;
+    -o-border-radius: 0;
+    border-radius: 0; }
+  .text s, .text strike, .text del,
+  .sidebar-widget s,
+  .sidebar-widget strike,
+  .sidebar-widget del {
+    color: #999999; }
+
+/* Prettier tables if authors use the correct elements */
+table caption {
+  caption-side: top;
+  color: #444444;
+  font-size: 1.125em;
+  text-align: left;
+  margin-bottom: 1.75em; }
+table thead, table tfoot {
+  border-bottom: 1px solid #dddddd; }
+table tr {
+  background-color: #f6f6f6; }
+  table tr th {
+    background-color: #f0f0f0; }
+table tr:nth-of-type(even), table tr.even {
+  background-color: #f0f0f0; }
+table th, table td {
+  padding: 0.25em 0.5em 0.2em;
+  border-left: 2px solid white; }
+  table th:first-child, table td:first-child {
+    border-left: none; }
+table tfoot {
+  border-top: 1px solid #dddddd; }
+table .checksum {
+  font-size: 0.85em; }
+  table .checksum .checksum-half {
+    display: inline-block; }
+
+.row-title {
+  border-top: 5px solid #d4dbe1;
+  padding: 0.75em 1em 0.5em; }
+
+/* ! ===== Widget Styles ===== */
+.small-widget, .download-list-widget, .active-release-list-widget, .most-recent-events, .triple-widget, .most-recent-posts,
+.medium-widget,
+.sidebar-widget {
+  border-top: 5px solid #e6e8ea;
+  padding: 1.25em; }
+  .small-widget h4, .download-list-widget h4, .active-release-list-widget h4, .most-recent-events h4, .triple-widget h4, .most-recent-posts h4,
+  .medium-widget h4,
+  .sidebar-widget h4 {
+    border-top: 1px solid #e6e8ea;
+    margin-top: 1.75em;
+    padding-top: 0.5em; }
+  .small-widget p, .download-list-widget p, .active-release-list-widget p, .most-recent-events p, .triple-widget p, .most-recent-posts p,
+  .medium-widget p,
+  .sidebar-widget p, .small-widget ul, .download-list-widget ul, .active-release-list-widget ul, .most-recent-events ul, .triple-widget ul, .most-recent-posts ul,
+  .medium-widget ul,
+  .sidebar-widget ul {
+    margin-bottom: 0.875em; }
+    .small-widget p:last-child, .download-list-widget p:last-child, .active-release-list-widget p:last-child, .most-recent-events p:last-child, .triple-widget p:last-child, .most-recent-posts p:last-child,
+    .medium-widget p:last-child,
+    .sidebar-widget p:last-child, .small-widget ul:last-child, .download-list-widget ul:last-child, .active-release-list-widget ul:last-child, .most-recent-events ul:last-child, .triple-widget ul:last-child, .most-recent-posts ul:last-child,
+    .medium-widget ul:last-child,
+    .sidebar-widget ul:last-child {
+      margin-bottom: 0; }
+  .small-widget li > a, .download-list-widget li > a, .active-release-list-widget li > a, .most-recent-events li > a, .triple-widget li > a, .most-recent-posts li > a,
+  .medium-widget li > a,
+  .sidebar-widget li > a {
+    display: inline-block; }
+
+.widget-title,
+.listing-company {
+  color: #444444;
+  line-height: 1.25em;
+  margin: 0 0 0.1em;
+  font-family: Flux-Regular, SourceSansProRegular, Arial, sans-serif;
+  font-size: 1.3125em; }
+  .fontface .widget-title, .fontface
+  .listing-company {
+    font-size: 1.50938em; }
+    .fontface .widget-title span:before, .fontface
+    .listing-company span:before {
+      font-size: 0.875em; }
+  .widget-title .prompt, .widget-title .readmore:before, .widget-title .give-me-more a:before, .give-me-more .widget-title a:before,
+  .listing-company .prompt,
+  .listing-company .readmore:before,
+  .listing-company .give-me-more a:before,
+  .give-me-more .listing-company a:before {
+    display: none;
+    /* show this at first breakpoint */ }
+  .widget-title > span,
+  .listing-company > span {
+    margin-right: 0.25em; }
+  .widget-title > span:before,
+  .listing-company > span:before {
+    color: #999999; }
+
+/* ! ===== Section Specific Widget Colorways ===== */
+.python .small-widget, .python .download-list-widget, .python .active-release-list-widget, .python .most-recent-events, .python .triple-widget, .python .most-recent-posts, .python
+.medium-widget, .python
+.sidebar-widget {
+  border-top: 4px solid #75a8d3; }
+.psf-home .small-widget, .psf-home .download-list-widget, .psf-home .active-release-list-widget, .psf-home .most-recent-events, .psf-home .triple-widget, .psf-home .most-recent-posts, .psf-home
+.medium-widget, .psf-home
+.sidebar-widget {
+  border-top: 5px solid #caccce; }
+.docs .small-widget, .docs .download-list-widget, .docs .active-release-list-widget, .docs .most-recent-events, .docs .triple-widget, .docs .most-recent-posts, .docs
+.medium-widget, .docs
+.sidebar-widget {
+  border-top: 5px solid #ffd343; }
+.pypl .small-widget, .pypl .download-list-widget, .pypl .active-release-list-widget, .pypl .most-recent-events, .pypl .triple-widget, .pypl .most-recent-posts, .pypl
+.medium-widget, .pypl
+.sidebar-widget {
+  border-top: 5px solid #82b043; }
+.jobs .small-widget, .jobs .download-list-widget, .jobs .active-release-list-widget, .jobs .most-recent-events, .jobs .triple-widget, .jobs .most-recent-posts, .jobs
+.medium-widget, .jobs
+.sidebar-widget {
+  border-top: 5px solid #c9abcd; }
+.shop .small-widget, .shop .download-list-widget, .shop .active-release-list-widget, .shop .most-recent-events, .shop .triple-widget, .shop .most-recent-posts, .shop
+.medium-widget, .shop
+.sidebar-widget {
+  border-top: 5px solid #b55863; }
+
+/* ! ===== Section Specific Widget Icon Colorways ===== */
+.python .widget-title > span:before,
+.python .listing-company > span:before {
+  color: #3776ab; }
+
+.psf .widget-title > span:before,
+.psf .listing-company > span:before {
+  color: #78797a; }
+
+.docs .widget-title > span:before,
+.docs .listing-company > span:before {
+  color: #ffd343; }
+
+.pypl .widget-title > span:before,
+.pypl .listing-company > span:before {
+  color: #82b043; }
+
+.jobs .widget-title > span:before,
+.jobs .listing-company > span:before {
+  color: #a06ba7; }
+
+.shop .widget-title > span:before,
+.shop .listing-company > span:before {
+  color: #b55863; }
+
+/* ! ===== Specific Widget Styles ===== */
+.download-widget p:last-child a {
+  white-space: nowrap; }
+
+.featured-downloads-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.5em;
+  justify-content: center;
+  margin-bottom: 2em; }
+
+.featured-download-box {
+  background-color: #f2f4f6;
+  border: 1px solid #caccce;
+  border-radius: 5px;
+  display: flex;
+  flex: 1 1 300px;
+  flex-direction: column;
+  min-width: 250px;
+  max-width: 400px;
+  padding: 1.25em; }
+  .featured-download-box h3 {
+    margin-top: 0; }
+  .featured-download-box .button {
+    background-color: #ffd343;
+    background-image: -webkit-gradient(linear, 50% 0%, 50% 100%, color-stop(10%, #ffdf76), color-stop(90%, #ffd343));
+    background-image: -webkit-linear-gradient(#ffdf76 10%, #ffd343 90%);
+    background-image: -moz-linear-gradient(#ffdf76 10%, #ffd343 90%);
+    background-image: -o-linear-gradient(#ffdf76 10%, #ffd343 90%);
+    background-image: linear-gradient(#ffdf76 10%, #ffd343 90%);
+    border: 1px solid #dca900;
+    white-space: normal; }
+    .featured-download-box .button:hover, .featured-download-box .button:active {
+      background-color: inherit;
+      background-color: #ffd343;
+      background-image: -webkit-gradient(linear, 50% 0%, 50% 100%, color-stop(10%, #ffeba9), color-stop(90%, #ffd343));
+      background-image: -webkit-linear-gradient(#ffeba9 10%, #ffd343 90%);
+      background-image: -moz-linear-gradient(#ffeba9 10%, #ffd343 90%);
+      background-image: -o-linear-gradient(#ffeba9 10%, #ffd343 90%);
+      background-image: linear-gradient(#ffeba9 10%, #ffd343 90%); }
+  .featured-download-box .download-buttons {
+    margin-bottom: 0;
+    text-align: center; }
+
+.time-posted {
+  display: block;
+  font-size: 0.875em;
+  font-style: italic;
+  margin-bottom: 0.75em; }
+
+.blog-name {
+  display: block;
+  font-family: SourceSansProBold, Arial, sans-serif;
+  letter-spacing: 0.01em; }
+
+.success-stories-widget blockquote {
+  color: #666666;
+  background-color: #ffe58f;
+  padding: 0.7em 1em 0.875em;
+  margin-bottom: 0.4375em;
+  font-size: 1em;
+  line-height: 1.75em;
+  background-color: #ffdf76;
+  background-image: -webkit-gradient(linear, 50% 0%, 50% 100%, color-stop(10%, #ffe58f), color-stop(90%, #ffdf76));
+  background-image: -webkit-linear-gradient(#ffe58f 10%, #ffdf76 90%);
+  background-image: -moz-linear-gradient(#ffe58f 10%, #ffdf76 90%);
+  background-image: -o-linear-gradient(#ffe58f 10%, #ffdf76 90%);
+  background-image: linear-gradient(#ffe58f 10%, #ffdf76 90%);
+  -webkit-border-radius: 6px;
+  -moz-border-radius: 6px;
+  -ms-border-radius: 6px;
+  -o-border-radius: 6px;
+  border-radius: 6px; }
+  .success-stories-widget blockquote:after {
+    position: absolute;
+    content: "";
+    width: 0;
+    height: 0;
+    border-color: transparent;
+    border-style: solid;
+    border-width: 1.5em;
+    left: 20%;
+    bottom: -2.875em;
+    border-top-color: #ffdf76; }
+  .success-stories-widget blockquote a {
+    color: #666666; }
+    .success-stories-widget blockquote a:hover, .success-stories-widget blockquote a:focus, .success-stories-widget blockquote a:active {
+      color: #3776ab; }
+.success-stories-widget .quote-from td {
+  padding: 0.5em;
+  vertical-align: middle; }
+.success-stories-widget .quote-from img {
+  max-height: 5em; }
+.success-stories-widget .quote-from p {
+  font-size: 0.875em; }
+
+/*.statistics-widget {
+    padding-left: 0.75em;
+
+    .stat {
+        background: lighten($blue, 50%);
+        padding: 0.7em 1em 0.875em;
+        border: 1px solid lighten($blue, 40%);
+        @include border-radius;
+        @include vertical-gradient( lighten($blue, 50%) , lighten($blue, 45%) );
+    }
+
+    .number {
+        color: $grey;
+        font-size: px2em( 42px );
+        line-height: 1em;
+        margin-top: 0;
+        margin-bottom: 0.05em;
+        text-align: center;
+    }
+    .explanation {
+        font-family: $default-font-italic;
+        font-size: px2em( 18px );
+        line-height: 1.2em;
+        margin-bottom: 0;
+        text-align: center;
+    }
+}*/
+.applications-widget {
+  padding-left: 0.75em; }
+  .applications-widget ul {
+    border-top: 1px solid #caccce; }
+  .applications-widget li {
+    padding: 0.5em 0 0.4em;
+    border-bottom: 1px solid #caccce; }
+
+.shrubbery {
+  position: relative; }
+  .shrubbery .give-me-more {
+    color: #caccce;
+    display: none;
+    position: absolute;
+    top: 0.25em;
+    right: 0.25em; }
+    .shrubbery .give-me-more a {
+      color: #999999; }
+      .shrubbery .give-me-more a:hover, .shrubbery .give-me-more a:active {
+        color: #666666; }
+
+/* ! ===== PSF Board Meeting Minutes ===== */
+.draft-preview {
+  color: #b55863;
+  font-family: SourceSansProBold, Arial, sans-serif; }
+
+/* ! ===== Success Stories landing page ===== */
+.featured-success-story {
+  padding: 1.3125em 0;
+  background: center -230px no-repeat url("../img/success-glow2.8a25c357ade6.png?1694722768") transparent;
+  /*blockquote*/ }
+  .featured-success-story img {
+    padding: 10px 30px; }
+  .featured-success-story .success-quote {
+    color: #ffd343;
+    font-size: 1.625em;
+    line-height: 1.5;
+    position: static;
+    text-shadow: 0 0 4px rgba(0, 0, 0, 0.5); }
+    .featured-success-story .success-quote:before, .featured-success-story .success-quote:after {
+      color: #4f90c6;
+      font-style: normal;
+      font-size: 2em;
+      line-height: 0;
+      vertical-align: text-bottom;
+      position: static; }
+    .featured-success-story .success-quote:before {
+      content: "“";
+      top: auto;
+      left: auto;
+      margin-left: -0.2em; }
+    .featured-success-story .success-quote:after {
+      content: "”";
+      bottom: auto;
+      right: auto;
+      margin-right: -0.2em; }
+
+a.activity-feed {
+  border-bottom: none;
+  font-size: 0.75em; }
+  a.activity-feed span {
+    margin-right: 0.25em; }
+
+p.quote-by {
+  color: #e6e8ea;
+  margin-bottom: 0; }
+
+p.quote-by-organization {
+  color: #e6e8ea; }
+
+.newest-success-stories {
+  padding-top: 1.3125em; }
+  .newest-success-stories .widget-title {
+    position: relative; }
+
+/* Success Stories inner pages */
+/*<figure class="story-header" role="banner">
+    <img src="http://www.python.org/files/success/rackspace/datacenter-web.jpg" alt="Python is Rackspace's CORE Technology">
+</figure>
+<h1>{{ story.name }}</h1>
+<p class="company-byline"><a href="{{ story.get_company_url }}">{{ story.get_company_name }}</a></p>*/
+.story-header {
+  background-color: #f2f4f6;
+  margin: -1.3em 0 0;
+  overflow: hidden;
+  max-height: 24em;
+  border-bottom: 3px solid #ffd343; }
+  .story-header img {
+    display: block;
+    margin: 0 auto;
+    min-width: 100%; }
+
+/* ! ===== Blog landing page ===== */
+/*h2*/
+.welcome-message {
+  font-family: SourceSansProRegular, Arial, sans-serif;
+  /* style like an h4 */
+  font-size: 1.125em;
+  color: #ffc710;
+  margin-top: 0em;
+  margin-bottom: 0.875em; }
+  .fontface .welcome-message {
+    font-size: 1.125em; }
+
+.latest-blog-post .date-posted, .latest-blog-post .event-date, .featured-event .date-posted, .featured-event .event-date {
+  color: #a8a8a8; }
+.latest-blog-post p.excerpt, .featured-event p.excerpt {
+  max-width: none; }
+.latest-blog-post .readmore, .featured-event .readmore {
+  color: #ffd343; }
+  .latest-blog-post .readmore:hover, .latest-blog-post .readmore:focus, .featured-event .readmore:hover, .featured-event .readmore:focus {
+    color: white; }
+
+.most-recent-posts li h3 {
+  font-size: 1.125em;
+  line-height: 1.4em;
+  margin: 0; }
+
+/* ! ===== Events landing page ===== */
+/*h3*/
+.just-missed {
+  color: #3776ab;
+  margin-top: 1.3125em; }
+
+.list-recent-events, .list-recent-posts {
+  border-top: 1px solid #dddddd; }
+  .list-recent-events li, .list-recent-posts li {
+    position: relative;
+    border-bottom: 1px solid #dddddd;
+    padding: 0 0 0.75em; }
+    .list-recent-events li .date-start,
+    .list-recent-events li .date-end,
+    .list-recent-events li .single-date,
+    .list-recent-events li .time-start,
+    .list-recent-events li .time-end,
+    .list-recent-events li .year, .list-recent-posts li .date-start,
+    .list-recent-posts li .date-end,
+    .list-recent-posts li .single-date,
+    .list-recent-posts li .time-start,
+    .list-recent-posts li .time-end,
+    .list-recent-posts li .year {
+      position: relative;
+      top: 0; }
+  .list-recent-events .event-title, .list-recent-posts .event-title {
+    font-size: 1.25em;
+    line-height: 1.3em;
+    margin-top: 0.4375em; }
+
+/* Event single page */
+.single-event-date {
+  /* resets as this is an H3 element and it behaves differently */
+  margin-top: 0.75em;
+  margin-bottom: 1.25em;
+  padding: 0.5em 0.75em; }
+
+.event-description {
+  padding: 1.3125em 0; }
+
+.more-by-location {
+  margin-bottom: 0; }
+
+/* ! ===== Community landing page ===== */
+.community-success-stories blockquote {
+  padding: 0;
+  color: #666666;
+  line-height: 1.5; }
+  .community-success-stories blockquote:before {
+    content: ''; }
+
+.python-weekly {
+  background-color: #f2f4f6;
+  -webkit-border-radius: 0 0 8px 8px;
+  -moz-border-radius: 0 0 8px 8px;
+  -ms-border-radius: 0 0 8px 8px;
+  -o-border-radius: 0 0 8px 8px;
+  border-radius: 0 0 8px 8px;
+  padding: 0.75em 1em; }
+
+/*ul*/
+.twitter-stream li {
+  background-color: #f2f4f6;
+  line-height: 1.3;
+  padding: 0.5em;
+  margin-bottom: 0.25em; }
+  .twitter-stream li .view-on-twitter {
+    font-family: SourceSansProBold, Arial, sans-serif;
+    font-size: 0.85714em; }
+
+.twitteruser {
+  font-family: SourceSansProBold, Arial, sans-serif; }
+
+.twittermention {
+  color: #3776ab; }
+
+.mapped-events {
+  border-top: 3px solid #e6e8ea; }
+  .mapped-events .medium-widget {
+    border-top: 0; }
+
+.tag-wrapper {
+  display: block;
+  /*a*/ }
+  .tag-wrapper .tag {
+    white-space: nowrap;
+    color: #666666;
+    font-size: 0.875em;
+    vertical-align: baseline;
+    padding: 0.2em 0.4em 0.1em;
+    background-color: #e6e8ea;
+    border-top: 1px solid #f2f4f6;
+    border-bottom: 1px solid #caccce; }
+    .tag-wrapper .tag:hover, .tag-wrapper .tag:focus {
+      color: #444444;
+      background-color: #d0d4d7;
+      border-top: 1px solid #dae0e5;
+      border-bottom: 1px solid #b5b8ba; }
+
+.git-avatar, .git-repo {
+  display: inline-block;
+  vertical-align: bottom; }
+
+.git-avatar {
+  margin-right: 0.5em; }
+
+.git-repo {
+  padding-bottom: 0.25em; }
+
+/* ! ===== Stylized lists of items, used on Downloads and others ===== */
+.list-row-headings {
+  font-family: SourceSansProBold, Arial, sans-serif;
+  padding: 0.5em 0.5em 0.4em 0.75em;
+  margin-right: 1.25em; }
+
+.list-row-container {
+  border: 1px solid #caccce; }
+  .list-row-container li {
+    padding: 0.5em 0.5em 0.4em 0.75em;
+    margin-right: 0; }
+    .list-row-container li:nth-child(odd) {
+      background-color: #f2f4f6; }
+
+/* ! ===== Pagination ===== */
+/* <ul class="pagination menu">
+    <li class="previous"><a class="disabled" href="#">Prev</a></li>
+    <li><a class="active" href="#">01</a></li>
+    <li><a href="#">02</a></li>
+    <li><a href="#">…</a></li>
+    <li class="next"><a href="#">Next</a></li>
+</ul> */
+.pagination,
+.previous-next {
+  display: block;
+  width: 100%;
+  text-align: center;
+  padding-top: 1.3125em; }
+
+.pagination li {
+  line-height: 2;
+  display: -moz-inline-stack;
+  display: inline-block;
+  vertical-align: baseline; }
+.pagination a:hover, .pagination a:focus {
+  color: #333333;
+  background-color: #ffd343; }
+.pagination a.active {
+  color: #e6e8ea;
+  background-color: #3776ab; }
+.pagination a.disabled, .pagination a.disabled:hover, .pagination a.disabled:focus {
+  color: #caccce;
+  background-color: transparent; }
+.pagination .previous a, .pagination .next a,
+.pagination .previous a:hover,
+.pagination .next a:hover,
+.pagination .previous a:focus,
+.pagination .next a:focus {
+  border: 0; }
+
+/* ! ===== Previous / Next display pattern ===== */
+/* <p class="previous-next">
+    <a class="prev-button disabled" href="#">
+        <span class="prev-button-text"><span class="icon-arrow-left"><span>&larr;</span></span> Previous</span>
+        <span class="prevnext-description">
+            <span class="company-name"></span> in <span class="company-location"></span>
+        </span>
+    </a>
+    <a class="next-button" href="#">
+        <span class="next-button-text">Next <span class="icon-arrow-right"><span>&rarr;</span></span></span>
+        <span class="prevnext-description">
+            <span class="company-name">INE Inc.</span> in <span class="company-location">Seattle, WA, USA</span>
+        </span>
+    </a>
+</p>*/
+.previous-next {
+  /* Special rules for specific templates */ }
+  .previous-next .prev-button,
+  .previous-next .next-button {
+    display: block;
+    padding: 0.5em 0.75em 0.4em;
+    margin-bottom: 0.875em; }
+    .previous-next .prev-button:not(.disabled):hover, .previous-next .prev-button:not(.disabled):focus,
+    .previous-next .next-button:not(.disabled):hover,
+    .previous-next .next-button:not(.disabled):focus {
+      color: #333333;
+      background-color: #ffd343; }
+  .previous-next .prev-button-text,
+  .previous-next .next-button-text {
+    display: block;
+    border-bottom: 1px solid #caccce;
+    padding-bottom: 0.5em; }
+  .previous-next .prevnext-description {
+    display: block;
+    padding-top: 0.5em; }
+  .previous-next .disabled .prev-button-text,
+  .previous-next .disabled .next-button-text {
+    color: #caccce;
+    border-bottom: 0; }
+  .previous-next .icon-arrow-right,
+  .previous-next .icon-arrow-left {
+    vertical-align: bottom; }
+  .single-event .previous-next {
+    margin-top: 1.3125em;
+    border-top: 1px solid #caccce; }
+
+/* ! ===== Downloads templates ===== */
+.release-number,
+.release-date,
+.release-download,
+.release-enhancements {
+  display: block; }
+
+.release-number {
+  font-family: SourceSansProBold, Arial, sans-serif; }
+
+.release-version,
+.release-status,
+.release-start,
+.release-end,
+.release-pep {
+  display: block; }
+
+.release-version {
+  font-family: SourceSansProBold, Arial, sans-serif; }
+
+.active-release-list-widget .list-row-headings,
+.active-release-list-widget .list-row-container li {
+  font-size: 0.875em; }
+.active-release-list-widget .list-row-container {
+  margin-bottom: 0.5em; }
+.active-release-list-widget .release-cycle-chart img {
+  display: block;
+  margin: 0 auto;
+  width: 80%; }
+  @media screen and (max-width: 860px) {
+    .active-release-list-widget .release-cycle-chart img {
+      width: 100%; } }
+
+.download-list-widget {
+  /*modernizr*/ }
+  .download-list-widget .list-row-headings,
+  .download-list-widget .list-row-container li {
+    font-size: 0.875em; }
+  .download-list-widget .list-row-container {
+    margin-bottom: 0.5em; }
+  .no-touch .download-list-widget .list-row-container {
+    height: 16.75em;
+    overflow-y: scroll; }
+
+/* ! ===== Blue Widgets ===== */
+.psf-widget, .python-needs-you-widget {
+  /*p*/ }
+  .main-content .psf-widget a:not(.button), .main-content .python-needs-you-widget a:not(.button) {
+    color: #ffd343; }
+    .main-content .psf-widget a:not(.button):hover, .main-content .psf-widget a:not(.button):focus, .main-content .python-needs-you-widget a:not(.button):hover, .main-content .python-needs-you-widget a:not(.button):focus {
+      color: #fff1c2; }
+  .psf-widget .widget-title, .psf-widget .readmore, .psf-widget .readmore:before, .python-needs-you-widget .widget-title, .python-needs-you-widget .readmore, .python-needs-you-widget .readmore:before {
+    color: #ffd343; }
+    .psf-widget .widget-title:hover, .psf-widget .widget-title:focus, .psf-widget .readmore:hover, .psf-widget .readmore:focus, .psf-widget .readmore:before:hover, .psf-widget .readmore:before:focus, .python-needs-you-widget .widget-title:hover, .python-needs-you-widget .widget-title:focus, .python-needs-you-widget .readmore:hover, .python-needs-you-widget .readmore:focus, .python-needs-you-widget .readmore:before:hover, .python-needs-you-widget .readmore:before:focus {
+      color: #fff; }
+  .psf-widget p, .python-needs-you-widget p {
+    color: #caccce; }
+  .psf-widget .click-these, .python-needs-you-widget .click-these {
+    margin-bottom: 0; }
+
+/* ! ===== Feedback messages and Alert levels ===== */
+/* <div class="user-feedback level-low">
+        <p role="alert">Can’t find what you’re looking for? <a href="#">Try our comprehensive Help section</a></p>
+    </div>*/
+.user-feedback {
+  padding: 0.75em 1em 0.65em;
+  margin-bottom: 1.3125em;
+  -webkit-border-radius: 6px;
+  -moz-border-radius: 6px;
+  -ms-border-radius: 6px;
+  -o-border-radius: 6px;
+  border-radius: 6px; }
+  .user-feedback p {
+    margin-bottom: 0; }
+  .user-feedback a {
+    text-decoration: underline; }
+    .user-feedback a:hover, .user-feedback a:focus {
+      color: #222222; }
+
+/* A helpful tip */
+.level-general {
+  background-color: #e9f1f8;
+  border: 1px solid #c2d9ec; }
+
+/* A slight warning before completing a task */
+.level-notice {
+  background-color: #fff7dc;
+  border: 2px solid #ffd343; }
+  .level-notice span {
+    color: #765a00;
+    font-weight: bold; }
+
+/* Something went wrong */
+.level-error {
+  background-color: #ecd4d7;
+  border: 2px solid #b55863; }
+  .level-error span {
+    color: #853b44;
+    font-weight: bold; }
+  .level-error a {
+    color: #2b5b84; }
+    .level-error a:hover, .level-error a:focus {
+      color: #1e415e; }
+
+/* Yeah! It worked correctly */
+.level-success {
+  background-color: #d6e7bf;
+  border: 2px solid #82b043; }
+  .level-success span {
+    color: #82b043;
+    margin-right: 0.5em; }
+
+/* ! ===== SIDEBAR syles ===== */
+/*<aside class="main-sidebar | right-sidebar | left-sidebar">*/
+.left-sidebar .sidebar-widget {
+  margin-bottom: 0.875em; }
+
+.jobs-form p {
+  padding: 0 0.3125em; }
+.jobs-form .required {
+  background-color: #f8f0f1;
+  padding-top: 0.625em; }
+
+.list-recent-jobs li {
+  padding: 0.875em 0.5em; }
+
+/*h2*/
+.listing-company .listing-new {
+  display: inline-block;
+  color: white;
+  background-color: #b55863;
+  font-size: 0.58333em;
+  text-transform: uppercase;
+  letter-spacing: 0.0625em;
+  padding: 0.45em 0.5em 0;
+  margin-right: 0.25em; }
+.listing-company .listing-removed {
+  display: inline-block;
+  color: white;
+  background-color: #666666;
+  font-size: 0.58333em;
+  text-transform: uppercase;
+  letter-spacing: 0.0625em;
+  padding: 0.45em 0.5em 0;
+  margin-right: 0.25em; }
+.listing-company .listing-location a {
+  color: #999999; }
+  .listing-company .listing-location a:hover, .listing-company .listing-location a:focus {
+    color: #3776ab; }
+
+.listing-company-category, .listing-job-type, .listing-posted {
+  clear: both;
+  display: block; }
+
+/* ! ===== Jobs single page template ===== */
+.listing-company .company-name {
+  font-size: 125%; }
+
+.job-post-meta {
+  clear: both;
+  border: 1px solid #caccce;
+  padding: 0.875em 0.5em;
+  overflow: hidden; }
+  .job-post-meta span {
+    display: block; }
+  .job-post-meta .listing-actions {
+    border-top: 1px solid #caccce;
+    clear: both;
+    padding-top: 1.25em;
+    text-align: right; }
+
+.job-tags {
+  margin-bottom: 0; }
+
+/* ! ===== Inner pages ===== */
+.breadcrumbs {
+  padding: 0.5em 0;
+  border-bottom: 1px solid #caccce; }
+  .breadcrumbs li {
+    display: -moz-inline-stack;
+    display: inline-block;
+    vertical-align: baseline; }
+  .breadcrumbs .prompt, .breadcrumbs .readmore:before, .breadcrumbs .give-me-more a:before, .give-me-more .breadcrumbs a:before {
+    margin-left: 0.5em; }
+
+.section-navigation {
+  border-top: 3px solid #75a8d3;
+  background-color: #e1ecf5;
+  padding: 0.875em 0.75em 0.875em; }
+  .section-navigation h2:first-child {
+    margin-top: 0.65625em; }
+  .section-navigation h3:first-child {
+    margin-top: 0.65625em; }
+
+.section-nav a {
+  display: block;
+  padding: 0.3em 0 0.2em; }
+
+.psf-sidebar-widget {
+  color: #f2f4f6;
+  background-color: #3776ab;
+  background-image: -webkit-gradient(linear, 50% 0%, 50% 100%, color-stop(10%, #2b5b84), color-stop(90%, #3776ab));
+  background-image: -webkit-linear-gradient(#2b5b84 10%, #3776ab 90%);
+  background-image: -moz-linear-gradient(#2b5b84 10%, #3776ab 90%);
+  background-image: -o-linear-gradient(#2b5b84 10%, #3776ab 90%);
+  background-image: linear-gradient(#2b5b84 10%, #3776ab 90%); }
+  .psf-sidebar-widget .widget-title {
+    color: #ffd343;
+    margin-top: 0.4375em; }
+    .psf-sidebar-widget .widget-title a {
+      color: #ffd343; }
+      .psf-sidebar-widget .widget-title a:hover, .psf-sidebar-widget .widget-title a:focus {
+        color: white; }
+
+/* ! ===== User profile pages and sign up forms ===== */
+.user-profile-controls {
+  margin-bottom: 2em; }
+  .user-profile-controls .menu, .user-profile-controls form ul, form .user-profile-controls ul, .user-profile-controls .errorlist, .user-profile-controls .text form label + ul, .text form .user-profile-controls label + ul,
+  .user-profile-controls .sidebar-widget form label + ul,
+  .sidebar-widget form .user-profile-controls label + ul {
+    display: flex;
+    width: 100%; }
+  .user-profile-controls div.section {
+    padding: 0.25em 1em; }
+    .user-profile-controls div.section:hover .section-links {
+      display: inline; }
+  .user-profile-controls div.single-link span > a {
+    color: #4d4d4d !important; }
+  .user-profile-controls div.section-links {
+    display: none; }
+    .user-profile-controls div.section-links ul {
+      margin-left: 0;
+      list-style: none;
+      padding-top: 0.15em; }
+      .user-profile-controls div.section-links ul li {
+        margin-bottom: 0;
+        padding: 0.25em 0.25em; }
+        .user-profile-controls div.section-links ul li:hover {
+          background-color: #bcc2c7;
+          background-image: -webkit-gradient(linear, 50% 0%, 50% 100%, color-stop(10%, #e6e8ea), color-stop(90%, #bcc2c7));
+          background-image: -webkit-linear-gradient(#e6e8ea 10%, #bcc2c7 90%);
+          background-image: -moz-linear-gradient(#e6e8ea 10%, #bcc2c7 90%);
+          background-image: -o-linear-gradient(#e6e8ea 10%, #bcc2c7 90%);
+          background-image: linear-gradient(#e6e8ea 10%, #bcc2c7 90%); }
+  .user-profile-controls + .return-link {
+    margin-top: -1.3125em; }
+
+.return-link {
+  padding-bottom: 2.1875em; }
+
+.active-user-list .user-name, .active-user-list .user-location, .active-user-list .user-psfmember-status {
+  display: inline-block;
+  vertical-align: top; }
+.active-user-list .user-name {
+  width: 25%; }
+.active-user-list .user-location {
+  width: 40%; }
+.active-user-list .user-psfmember-status {
+  width: 25%; }
+
+.profile-label {
+  color: #999999; }
+
+.psf-codeofconduct {
+  font-size: 0.875em;
+  padding: 0.5em 1em;
+  margin-bottom: 1em;
+  background-color: white;
+  -webkit-box-shadow: 0.25em 0.25em 0.75em rgba(0, 0, 0, 0.15);
+  -moz-box-shadow: 0.25em 0.25em 0.75em rgba(0, 0, 0, 0.15);
+  box-shadow: 0.25em 0.25em 0.75em rgba(0, 0, 0, 0.15); }
+
+/*p*/
+.horizontal-menu {
+  padding-bottom: 1.3125em; }
+  .horizontal-menu ul, .horizontal-menu ol {
+    list-style: none;
+    margin-left: 0; }
+  .horizontal-menu li {
+    margin-right: 1em;
+    display: -moz-inline-stack;
+    display: inline-block;
+    vertical-align: baseline; }
+
+/* ! ===== FOOTER elements ===== */
+.main-footer .jump-link, .sitemap a, .footer-links a {
+  display: block;
+  text-align: center;
+  padding: 0.5em 0.75em 0.4em; }
+
+.main-footer {
+  clear: both;
+  color: #666666;
+  background-color: #e6e8ea;
+  border-top: 1px solid #d8dbde; }
+  .main-footer .container {
+    padding: 0 0.75em 0.75em; }
+  .main-footer a {
+    color: #666666; }
+    .main-footer a:hover, .main-footer a:focus {
+      color: #444444; }
+  .main-footer .jump-link {
+    background-color: #e0e3e5; }
+  .main-footer a.jump-link {
+    margin: 0.75em 0;
+    border-top: 1px solid #e6e8ea;
+    border-bottom: 1px solid #dbdee1; }
+    .main-footer a.jump-link:hover, .main-footer a.jump-link:focus {
+      background-color: #dbdee1;
+      border-top: 1px solid #e0e3e5;
+      border-bottom: 1px solid #d5d9dc; }
+
+.sitemap {
+  padding-bottom: 0.5em; }
+  .sitemap .tier-1 {
+    margin-bottom: 1.3125em; }
+    .sitemap .tier-1 > a {
+      color: #3776ab;
+      padding: 0.4em 0.5em 0.3em;
+      font-family: Flux-Bold, SourceSansProBold, Arial, sans-serif;
+      font-size: 1.25em;
+      margin-top: 0.875em;
+      margin-bottom: 0em; }
+      .sitemap .tier-1 > a:hover, .sitemap .tier-1 > a:focus {
+        color: #222222; }
+  .sitemap .subnav {
+    font-size: 1em;
+    margin-bottom: 0;
+    border-top: 1px solid #d5d6d8;
+    border-bottom: 1px solid #f7f7f8; }
+    .sitemap .subnav li {
+      border-top: 1px solid #f7f7f8;
+      border-bottom: 1px solid #d5d6d8; }
+    .sitemap .subnav a:hover, .sitemap .subnav a:focus {
+      background-color: #ecedef; }
+
+.site-base {
+  border-top: 1px solid #111; }
+  .site-base .container {
+    padding: 1em; }
+
+.footer-links {
+  margin-bottom: 0.5em; }
+  .footer-links a {
+    color: #89b4d9;
+    font-family: Flux-Bold, SourceSansProBold, Arial, sans-serif;
+    font-size: 1.125em; }
+    .fontface .footer-links a {
+      font-size: 1.29375em; }
+      .fontface .footer-links a span:before {
+        font-size: 0.875em; }
+    .footer-links a:hover, .footer-links a:focus {
+      color: #fff7dc;
+      text-shadow: 0 0 5px rgba(255, 211, 67, 0.2); }
+
+.copyright {
+  clear: both;
+  color: #75a8d3;
+  font-size: 0.75em;
+  text-align: center;
+  margin-bottom: 0; }
+  .copyright a {
+    border-bottom: 1px dotted #4f90c6;
+    color: #75a8d3; }
+    .copyright a:hover, .copyright a:focus {
+      color: white;
+      text-decoration: none; }
+
+#python-status-indicator {
+  border-radius: 99px;
+  display: inline-block;
+  height: 12px;
+  width: 12px; }
+
+.python-status-indicator-none {
+  background-color: #008000; }
+
+.python-status-indicator-minor {
+  background-color: #ffff00; }
+
+.python-status-indicator-major {
+  background-color: #ffa500; }
+
+.python-status-indicator-critical {
+  background-color: #ff0000; }
+
+.python-status-indicator-default {
+  background-color: #808080; }
+
+div.note {
+  background-color: #eee;
+  border: 1px solid #ccc;
+  padding: 0.3125em 0.625em;
+  margin-bottom: 1.5625em; }
+  div.note > p {
+    margin-bottom: 0; }
+
+p.admonition-title {
+  font-weight: bold; }
+
+p.admonition-title:after {
+  content: ":"; }
+
+div.warning, form.deletion-form {
+  background-color: #ffe4e4;
+  border: 1px solid #f66;
+  padding: 0.3125em 0.625em;
+  margin-bottom: 1.5625em; }
+  div.warning > p, form.deletion-form > p {
+    margin-bottom: 0; }
+
+form.deletion-form {
+  border-radius: 0.625em;
+  padding: 0.9375em; }
+  form.deletion-form button[type="submit"] {
+    margin-top: 0.625em; }
+  form.deletion-form label {
+    color: #b55863; }
+
+div.sidebar {
+  margin: 0 0 0.5em 1em;
+  border: 1px solid #ddb;
+  padding: 0.4375em 0.4375em 0 0.4375em;
+  background-color: #ffe;
+  width: 40%;
+  float: right; }
+  div.sidebar > p.sidebar-title {
+    font-size: 1em;
+    font-weight: bold;
+    margin-top: 0; }
+  div.sidebar > p {
+    font-size: 0.9375em;
+    margin-top: 0.625em;
+    margin-bottom: 0; }
+
+img.align-right {
+  float: right;
+  margin-left: 1.25em; }
+
+span.highlighted {
+  background-color: yellow; }
+
+/* ! ===== Slideshow requirements ===== */
+.flex-slideshow {
+  /* Resets for when slideshows are inside the .text */ }
+  .text .flex-slideshow ul, .text .flex-slideshow ol {
+    margin-bottom: 0; }
+  .generatedcontent .text .flex-slideshow ul li:before {
+    content: '';
+    display: none; }
+
+/* body */
+.loading .flex-slideshow {
+  opacity: 0;
+  /* don't use the opacity() function here. We don't want to apply a filter for old browsers */ }
+
+.flex-slideshow {
+  position: relative;
+  /*ul*/
+  /*li*/
+  /*li*/ }
+  .flex-slideshow .slides:after {
+    content: "";
+    display: table;
+    clear: both; }
+  .flex-slideshow .slides > li {
+    display: none;
+    -webkit-backface-visibility: hidden;
+    /* Hide the slides before the JS is loaded. Avoids image jumping */ }
+  * html .flex-slideshow .slides {
+    height: 1%; }
+  .no-js .flex-slideshow .slides > li:first-child {
+    display: block; }
+  .flex-slideshow .slide-container {
+    position: relative; }
+  .flex-slideshow .frame-wrapper {
+    margin-bottom: 0.75em; }
+  .flex-slideshow .caption-wrapper h2 {
+    margin-top: 0; }
+  .flex-slideshow .caption-wrapper p {
+    min-height: 1.75em; }
+
+/* // Dynamically added elements for paging/controls
+<ol class="flex-control-nav flex-control-paging">
+    <li>
+        <a class="flex-active">1</a>
+    </li>
+</ol>*/
+.flex-control-nav li, .flex-direction-nav li {
+  display: inline-block; }
+.flex-control-nav a, .flex-direction-nav a {
+  cursor: pointer;
+  display: block; }
+
+.flex-control-nav {
+  text-align: center;
+  padding: 0 2.5em; }
+  .flex-control-nav a {
+    font-size: 1em;
+    line-height: 1em;
+    color: #888;
+    margin-left: 0.5em; }
+    .flex-control-nav a:hover, .flex-control-nav a:focus {
+      color: #444444;
+      background-color: #ccc;
+      border-color: #bbb; }
+    .text .flex-control-nav a {
+      text-decoration: none; }
+  .flex-control-nav .flex-active {
+    color: #666666;
+    background-color: white; }
+  .touch .flex-control-nav a {
+    /* Larger touch target */
+    padding: 0.5em 0.75em; }
+
+/*<ul class="flex-direction-nav">
+    <li>
+        <a class="flex-prev" href="#">&lt;</a>
+    </li>
+    <li>
+        <a class="flex-next" href="#">&gt;</a>
+    </li>
+</ul>*/
+.flex-direction-nav {
+  height: 0; }
+  .touch .flex-direction-nav {
+    display: none; }
+  .flex-direction-nav .flex-prev, .flex-direction-nav .flex-next {
+    position: absolute;
+    bottom: -0.25em;
+    font-size: 1.25em;
+    font-weight: bold;
+    line-height: 1em;
+    color: #999999; }
+    .flex-direction-nav .flex-prev:hover, .flex-direction-nav .flex-prev:focus, .flex-direction-nav .flex-next:hover, .flex-direction-nav .flex-next:focus {
+      opacity: 1; }
+    .text .flex-direction-nav .flex-prev, .text .flex-direction-nav .flex-next {
+      text-decoration: none; }
+  .flex-direction-nav .flex-prev {
+    left: 0; }
+  .flex-direction-nav .flex-next {
+    right: 0; }
+  .home-slideshow .flex-direction-nav .flex-prev, .home-slideshow .flex-direction-nav .flex-next {
+    top: 33%;
+    bottom: auto;
+    opacity: 0.7; }
+    .home-slideshow .flex-direction-nav .flex-prev:hover, .home-slideshow .flex-direction-nav .flex-prev:focus, .home-slideshow .flex-direction-nav .flex-next:hover, .home-slideshow .flex-direction-nav .flex-next:focus {
+      opacity: 1; }
+  .home-slideshow .flex-direction-nav .flex-prev {
+    left: 0.75em; }
+  .home-slideshow .flex-direction-nav .flex-next {
+    right: 0.75em; }
+  .home-slideshow .flex-direction-nav .flex-prev:hover, .home-slideshow .flex-direction-nav .flex-next:hover {
+    background-color: #e6e8ea; }
+
+@media print {
+  .flex-control-nav,
+  .flex-direction-nav,
+  .flex-control-paging {
+    display: none; } }
+/* ! ==== No JS warning message... more of a suggestion, really ==== */
+#nojs {
+  padding: 0.75em 0.75em 0.65em;
+  text-align: center;
+  background-color: #c33; }
+  #nojs p {
+    color: #e6e6e6;
+    font-weight: bold;
+    margin: 0; }
+  #nojs a {
+    color: #e6e6e6;
+    text-decoration: underline; }
+    #nojs a:hover, #nojs a:focus {
+      color: #fff;
+      text-decoration: none; }
+
+.js #nojs {
+  display: none; }
+
+/* For image replacement */
+.ir {
+  display: block;
+  text-indent: -9999px;
+  overflow: hidden;
+  background-repeat: no-repeat;
+  text-align: left;
+  direction: ltr; }
+
+/* Hide for both screenreaders and browsers. */
+.hidden {
+  display: none;
+  visibility: hidden; }
+
+/* Hide only visually, but have it available for screenreaders: by Jon Neal. */
+.screen-reader-text {
+  border: 0;
+  clip: rect(0 0 0 0);
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  padding: 0;
+  position: absolute;
+  width: 1px; }
+
+/* Extends the .screen-reader-text class to allow the element to be focusable when navigated to via the keyboard: drupal.org/node/897638 */
+.screen-reader-text.focusable:active,
+.screen-reader-text.focusable:focus {
+  clip: auto;
+  height: auto;
+  margin: 0;
+  overflow: visible;
+  position: static;
+  width: auto; }
+
+/* Hide visually and from screenreaders, but maintain layout */
+.invisible {
+  visibility: hidden; }
+
+/* Need to hide from Screenreaders, but not from others? Use aria-hidden="true" on the element itself */
+@media print {
+  *, *:before, *:after {
+    background: transparent !important;
+    color: #000 !important;
+    /* Black prints faster: h5bp.com/s */
+    box-shadow: none !important;
+    text-shadow: none !important; }
+
+  body {
+    font-size: 10pt;
+    line-height: 1.67; }
+
+  a, a:visited {
+    text-decoration: underline !important; }
+
+  *[role="main"] a[href]:after {
+    content: " (" attr(href) ")";
+    font-size: 75%; }
+
+  *[role="main"] abbr[title]:after {
+    content: " (" attr(title) ")";
+    font-size: 75%; }
+
+  .ir a:after, a[href^="javascript:"]:after, a[href^="#"]:after {
+    content: ""; }
+
+  pre, blockquote {
+    border: 1px solid #999;
+    page-break-inside: avoid; }
+
+  thead {
+    display: table-header-group;
+    /* h5bp.com/t */ }
+
+  tr, img {
+    page-break-inside: avoid; }
+
+  img {
+    max-width: 100% !important; }
+
+  @page {
+    margin: 0.5cm; }
+
+  p, h2, h3 {
+    orphans: 3;
+    widows: 3; }
+
+  h1, h2, h3 {
+    page-break-after: avoid; }
+
+  /* Hide parts of the layout that overcomplicate paged output */
+  .do-not-print,
+  .screen-reader-text,
+  .invisible,
+  .jump-to-menu,
+  .jump-link,
+  #site-map-link {
+    display: none; }
+
+  .say-no-more {
+    display: inline;
+    visibility: visible; }
+
+  .blog-widget li,
+  .event-widget li {
+    padding-left: 6em; }
+
+  .site-headline a {
+    display: block;
+    /* Forces an image to be printed as if it were inline, not a background image */ }
+    .site-headline a .python-logo, .site-headline a .psf-logo {
+      display: none; }
+    .python .site-headline a:before {
+      width: 290px;
+      height: 82px;
+      content: url("../img/python-logo_print.7ec0f3c85735.png?1694722768"); }
+    .psf .site-headline a:before {
+      width: 334px;
+      height: 82px;
+      content: url("../img/psf-logo_print.33d5612b06d3.png?1694722768"); } }
+/*
+ * When we want to review the markup for W3 and similar errors, turn some of these on
+ * Uses :not selectors a bunch, so only modern browsers will support them
+ */
+/* ! ===== ICONS ===== */
+/* Look inside _fonts.scss for most of the code. We declare this here so we can adjust as needed for specific elements. */
+.icon-megaphone, .icon-python-alt, .icon-pypi, .icon-news, .icon-moderate, .icon-mercurial, .icon-jobs, .icon-help, .icon-download, .icon-documentation, .icon-community, .icon-code, .icon-close, .icon-calendar, .icon-beginner, .icon-advanced, .icon-sitemap, .icon-search, .icon-search-alt, .icon-python, .icon-github, .icon-get-started, .icon-feed, .icon-facebook, .icon-email, .icon-arrow-up, .icon-arrow-right, .icon-arrow-left, .icon-arrow-down, .errorlist:before, .icon-freenode, .icon-alert, .icon-versions, .icon-twitter, .icon-thumbs-up, .icon-thumbs-down, .icon-text-resize, .icon-success-stories, .icon-statistics, .icon-stack-overflow, .icon-mastodon {
+  font-family: 'Pythonicon';
+  speak: none;
+  font-style: normal;
+  font-weight: normal;
+  font-variant: normal;
+  text-transform: none;
+  line-height: 1;
+  margin-right: 0.5em;
+  /* Better Font Rendering =========== */
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  /* Hide a unicode fallback character when we supply it by default.
+   * In fonts.scss, we hide the icon and show the fallback when other conditions are not met
+   */ }
+  .icon-megaphone span, .icon-python-alt span, .icon-pypi span, .icon-news span, .icon-moderate span, .icon-mercurial span, .icon-jobs span, .icon-help span, .icon-download span, .icon-documentation span, .icon-community span, .icon-code span, .icon-close span, .icon-calendar span, .icon-beginner span, .icon-advanced span, .icon-sitemap span, .icon-search span, .icon-search-alt span, .icon-python span, .icon-github span, .icon-get-started span, .icon-feed span, .icon-facebook span, .icon-email span, .icon-arrow-up span, .icon-arrow-right span, .icon-arrow-left span, .icon-arrow-down span, .icon-freenode span, .icon-alert span, .icon-versions span, .icon-twitter span, .icon-thumbs-up span, .icon-thumbs-down span, .icon-text-resize span, .icon-success-stories span, .icon-statistics span, .icon-stack-overflow span, .icon-mastodon span {
+    display: none; }
+
+.fa {
+  speak: none;
+  font-style: normal;
+  font-weight: normal;
+  font-variant: normal;
+  text-transform: none;
+  line-height: 1;
+  margin-right: 0.5em;
+  /* Better Font Rendering =========== */
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  /* Hide a unicode fallback character when we supply it by default.
+   * In fonts.scss, we hide the icon and show the fallback when other conditions are not met
+   */ }
+  .fa span {
+    display: none; }
+
+/* Keep this at the bottom since it will create a huge set of data */
+/* 
+ * Would have liked to use Compass' built-in font-face mixin with the inline-font-files() helper, but it seems to be BROKEN in older versions!
+ * Be sure to upgrade to at least 0.12.1 to have this work properly. 
+ * in Terminal, gem install compass --version '= 0.12.1'
+ */
+@font-face {
+  font-family: 'Pythonicon';
+  src: url("../fonts/Pythonicon.9bc9afc9bccf.eot"); }
+
+@font-face {
+  font-family: 'Pythonicon';
+  src: url(data:application/x-font-woff;charset=utf-8;base64,d09GRgABAAAAADDwAAsAAAAAMKQAAQAAAAAAAAAAAAAAAAAAAAAAAAAAAABPUy8yAAABCAAAAGAAAABgDxIGHmNtYXAAAAFoAAAAfAAAAHzPws1/Z2FzcAAAAeQAAAAIAAAACAAAABBnbHlmAAAB7AAAK7AAACuwaXN8NWhlYWQAAC2cAAAANgAAADYmDfxCaGhlYQAALdQAAAAkAAAAJAfDA+tobXR4AAAt+AAAALAAAACwpgv/6WxvY2EAAC6oAAAAWgAAAFrZ8NA+bWF4cAAALwQAAAAgAAAAIAA7AbRuYW1lAAAvJAAAAaoAAAGqCGFOHXBvc3QAADDQAAAAIAAAACAAAwAAAAMD9AGQAAUAAAKZAswAAACPApkCzAAAAesAMwEJAAAAAAAAAAAAAAAAAAAAARAAAAAAAAAAAAAAAAAAAAAAQAAA6QADwP/AAEADwABAAAAAAQAAAAAAAAAAAAAAIAAAAAAAAwAAAAMAAAAcAAEAAwAAABwAAwABAAAAHAAEAGAAAAAUABAAAwAEAAEAIAA/AFjmBuYM5ifpAP/9//8AAAAAACAAPwBY5gDmCeYO6QD//f//AAH/4//F/60aBhoEGgMXKwADAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAABAAH//wAPAAEAAP/AAAADwAACAAA3OQEAAAAAAQAA/8AAAAPAAAIAADc5AQAAAAABAAD/wAAAA8AAAgAANzkBAAAAAAMAAP+rBAADwAAfACMAVwAAASEiBw4BBwYVERQXHgEXFjMhMjc+ATc2NRE0Jy4BJyYDIzUzEw4BBw4BBw4BFSM1NDY3PgE3PgE3PgE1NCYnLgEjIgYHDgEHJz4BNz4BMzIWFx4BFRQGBwMF/fY0LS5EFBQUFEQuLTQCCjQtLkQUFBQURC4t6Lm5nAstIhgdBwYGsgUFBg8KCi4kExIHCAcXEBAcCwsOA7UFJCAfYUIzUiAqKwsLA6sUFEQuLjT99zQuLUUUExMURS0uNAIJNC4uRBQU/H+9ASoSLRsTHgsMMhImFyUODhoMCyodEBwNDRQHBwcLCwsmHBcyUB8eHxUWHE0wFCYTAAL//v+tA/4DwAAfACwAAAEhIgcOAQcGFREUFx4BFxYzITI3PgE3NjURNCcuAScmEwcnByc3JzcXNxcHFwMC/fc0Li1FFBMTFEUtLjQCCTQuLkQUFBQURC4uBJuhoJugoJugoZugoAOtFBRELi00/fY0LS5EFBQUFEQuLTQCCjQtLkQUFP1fm6Cgm6Cgm6Cgm6CgAAAFAAD/wAQAA8AAKgBOAGMAbQCRAAABNCcuAScmJzgBMSMwBw4BBwYHDgEVFBYXFhceARcWMTMwNDEyNz4BNzY1AyImJy4BJy4BNTQ2Nz4BNz4BMzIWFx4BFx4BFRQGBw4BBw4BATQ2Nw4BIyoBMQcVFzAyMzIWFy4BFycTHgE/AT4BJwEiJicuAScuATU0Njc+ATc+ATMyFhceARceARUUBgcOAQcOAQQACgsjGBgbUyIjfldYaQYICAZpWFd+IyJTGxgYIwsKnwcOBAkSCBISEhIIEgkEDgcHDgQJEggRExMRCBIJBA79lAUGJEImMxE3NxEzJkIkBgV0gFIDFgx2DAkHAXYDBQIDBwMHBwcHAwcDAgUDAwUBBAcDBwcHBwMHBAEFAhNLQkNjHRwBGBhBIyIWIlEuL1EiFSMiQhgYAR0dY0JCTP7KCwQLIBUud0JCdy4UIQoFCwsFCiEULndCQncuFSALBAsBNidLIwUFX1hfBQUjS64Y/r8NCwUwBBcMAUIFAQQNCBEuGhkuEggMBAIEBAIEDAgSLhkaLhEIDQQBBQAEAAD/wAPjA8AAIwAvAFAAXAAAAS4BIyIGBw4BHQEzFSEiBgcOARceATsBNTQ2OwEyNj0BNCYnByImNTQ2MzIWFRQGBS4BKwEVFAYrASIGHQEUFhceATc+AT0BIzUhMjY3NiYnATIWFRQGIyImNTQ2Am0fPx4fORpMK+7+uTRTDhABEQ0+M1JYPe4xRkcw4RMaGhMSGhoCRQ02NFlZPO4wRkcvOXJDLUrtAWQ0MRITARL+jhMaGhMSGhoDnwUEBQQOOzNbHj08RGdHNERsO1lHMuMwRAiaGhMTGhoTExrlM0VpPllIMeMwOw4QAxMNOTNbHkM2OHJI/joaExMaGhMTGgAAAAf//v+tA/4DwAAfADIANgBJAE0AUQBVAAABISIHDgEHBhURFBceARcWMyEyNz4BNzY1ETQnLgEnJhMUBw4BBwYjISInLgEnJj0BIRU1ITUhNSE1NDc+ATc2MyEyFx4BFxYdASUhNSEBIRUhESEVIQMC/fc0Li1FFBMTFEUtLjQCCTQuLkQUFBQURC4uiBARNiMkJf4KJSMjNxERA338gwN9/IMREDcjIyYB9iUkIzYREP3CAQX++wEF/vsBBf77AQUDrRQURC4tNP32NC0uRBQUFBRELi00Ago0LS5EFBT9AiUjJDYREBARNiQjJUJCgP0+PCQjIzcRERERNyMjJDxhPv7CPv8APQAAAAAIAAD/rgP+A8AAHgA5AD4AQwBIAE0AUgBXAAABERQGMTA1NBA1NDUFERQXHgEXFjMhMjc+ATc2NREHAzAGIzAjKgEHIiMiJy4BJyY1NDU2NDU0MSERAzUhFSEFIRUhNREhFSE1NSEVITUVIRUhNSU1IREhA75A/IIUFEQuLTQCBzQuLkQUFEB/JSNERK1RURsiIyM4EhIBAv09/YQCfP2EATv+xQJ7/YUBO/7FATv+xQJ8/vwBBALt/cJHOnV1ATGTlD4B/PwzLi5EFBQUFEQuLjMCRQH9GxgBERE2IyIkJHJy9GBg/JwC9TB+f0JC/oFBQf9CQn5BQQL8/sAAAAAABQAA/8ADtwPAABwAJQA0AEMAUAAAASIHDgEHBhUUFx4BFxYzMjc+ATc2NTQnLgEnJiMBJz4BNxcOAQcTIiY1NDY/ARceARUUBiMRIgYHJz4BMzIWFwcuASMFLgEnNxYXHgEXFhcHAfxbUVF4IyIiI3hRUVtcUVB4IyMjI3hRUFz+qBYRQi0iKEcd9Sc4HxgqLhUbOCgRIxAnLWg5GzQZVBw7IAFDGFg5VTEqKj8UFAScA2gjI3hRUFxbUVF4IyIiI3hRUVtcUFF4IyP+mhc5YSSADSsd/qw4KBwuDMbKDCwaKDgBuQMDjhwgBwfLCwrZPF0dzRQgIFMyMjdBAAAAAAYAAP+rBAIDwAAPACAALQBeAGwAeQAAATIWFREUBiMhIiY1ETQ2MyUhIgYVERQWMyEyNjURNCYjATUjFSMRMxUzNTMRIxciJjU0NjcnNDY3LgE1NDYzMhYXHgEzMjY3Fw4BIx4BFRQGByIGFRQWHwEeARUUBiM3Jw4BFRQWMzI2NTQmJwMiBhUUFjMyNjU0JiMDVxIZGRL9VxEZGRECqf1XRmVlRgKpR2RkR/5Pd0FBd0FB9DlDIxUdFAwUFzovDBEHCBILDBYGCQMRBwQGNjAQEQUGQCYrQzgYKRccIiEhIRUUGxUbGxUUHRsWAyoZEf1XEhkZEgKpERmBZUb9V0dlZUcCqUZl/VXOzgHRy8v+L5xCMSYxCSAQGwYPLR8wPgMCAwMHBTQDBQgbEC1AAQkJBAkCFg02Ky4+pwwCIh0ZKSYWFSEFARUjGhojIxoaIwAAAAADAAD/rAQBA8AAGQBDAFgAAAEFFRQGIyImPQElIiYxERQWMyEyNjURMAYjESM1NCYnLgErASIGBw4BHQEjIgYdARQWMwUVFBYzMjY9ASUyNj0BNCYjJTQ2Nz4BOwEyFhceARUcARUjPAE1A4P+3T4hIj3+3DNKSjMDBTRKSjTCEhIRMRqDGjASEhLAM0pKMwFTHBQTHAFTNEpKNP3+CAcGFxGDEhYGBwj9AQQyHiEwMCEeMkD+5jRKSjQBGkABqEMb

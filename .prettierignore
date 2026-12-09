@@ -4,3 +4,4 @@ dist
 release
 pnpm-lock.yaml
 src/astryx-themes.ts
+src/main/brand-session/fixtures
