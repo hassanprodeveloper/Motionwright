@@ -10,9 +10,9 @@
     "node": ">=22"
   },
   "scripts": {
-    "dev": "electron-vite dev",
+    "dev": "node scripts/brand-dev-electron.mjs && electron-vite dev",
     "build": "electron-vite build",
-    "preview": "electron-vite preview",
+    "preview": "node scripts/brand-dev-electron.mjs && electron-vite preview",
     "typecheck": "tsc --noEmit -p tsconfig.node.json && tsc --noEmit -p tsconfig.web.json",
     "lint": "eslint .",
     "format": "prettier --write .",
