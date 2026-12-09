@@ -9,8 +9,7 @@ import { ProgressBlock } from './ProgressBlock'
 import { QuestionsBlock } from './QuestionsBlock'
 import { ResearchBlock } from './ResearchBlock'
 import { ResultBlock } from './ResultBlock'
-import { ThinkingBlock } from './ThinkingBlock'
-import { ToolBlock } from './ToolBlock'
+import { StepCalls } from './StepCalls'
 
 export type BlockHandlers = {
   generationId: string
@@ -38,7 +37,7 @@ export function BlockView({
 }: Props) {
   switch (block.type) {
     case 'text':
-      return null // drawn by ChatRow as a bubble
+      return null // drawn by TurnView as a bubble
     case 'form':
       return (
         <FormBlock
@@ -87,9 +86,8 @@ export function BlockView({
         <ResearchBlock block={block} generationId={generationId} onTurnOff={onTurnOffResearch} />
       )
     case 'thinking':
-      return <ThinkingBlock block={block} />
     case 'tool-call':
-      return <ToolBlock block={block} />
+      return <StepCalls steps={[block]} generationId={generationId} />
     case 'turn':
       return null // read by the turn row ("Worked for")
     case 'version-note':

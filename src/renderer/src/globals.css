@@ -70,24 +70,6 @@ body,
   display: grid;
   gap: var(--spacing-2);
 }
-.mw-turn {
-  display: grid;
-  gap: var(--spacing-2);
-}
-.mw-turn-extras {
-  padding-inline-start: 3rem;
-}
-.mw-actions {
-  display: flex;
-  align-items: center;
-  gap: var(--spacing-2);
-  opacity: 0;
-  transition: opacity 120ms;
-}
-.mw-turn:hover .mw-actions,
-.mw-actions:focus-within {
-  opacity: 1;
-}
 .mw-created {
   display: flex;
   align-items: center;
@@ -97,13 +79,6 @@ body,
   border-radius: var(--radius-element);
   width: fit-content;
   max-width: 100%;
-}
-.mw-user-row {
-  display: flex;
-  justify-content: flex-start;
-}
-.mw-user-row > * {
-  max-width: 80%;
 }
 .mw-chat-body .astryx-chat-message-list > div {
   width: 100%;

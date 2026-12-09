@@ -1,69 +1,61 @@
-import { useState } from 'react'
-import type { ReactNode } from 'react'
-import { Button } from '@astryxdesign/core/Button'
-import { Icon } from '@astryxdesign/core/Icon'
+import { Collapsible } from '@astryxdesign/core/Collapsible'
 import { Spinner } from '@astryxdesign/core/Spinner'
 import { Text } from '@astryxdesign/core/Text'
-import type { MessageBlock } from '@shared/blocks'
 import type { Activity, TurnClock } from '@shared/blocks-stream'
 import { activityLine } from '../lib/activity-view'
 import { formatElapsed, liveStart, workedLabel } from '../lib/turn-view'
 import type { Turn } from '../lib/turn-view'
 import { useNow } from '../lib/use-now'
+import { StepCalls } from './blocks/StepCalls'
 
 type Props = {
   turn: Turn
+  generationId: string
   clock?: TurnClock
   activity?: Activity
-  /** Draws one step (thinking, tool or research) the way the transcript does. */
-  renderStep: (block: MessageBlock) => ReactNode
 }
 
-const list = {
-  display: 'grid',
-  gap: 'var(--spacing-2)',
-  paddingInlineStart: 'var(--spacing-3)',
-  borderInlineStart: '2px solid var(--color-border)',
-  minWidth: 0,
-} as const
-
-/** While Claude works: what it is doing now, the time so far, and the steps taken. */
-function LiveActivity({ turn, clock, activity, renderStep }: Props) {
+/** While Claude works: what it is doing now, the time so far, and the steps taken (the template's tool-call group). */
+function LiveActivity({ turn, clock, activity, generationId }: Props) {
   const now = useNow(1000)
   const start = liveStart(turn, clock)
   return (
-    <div style={{ display: 'grid', gap: 'var(--spacing-2)', minWidth: 0 }} role="status">
+    <div style={{ display: 'grid', gap: 'var(--spacing-1)', minWidth: 0 }} role="status">
       <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--spacing-2)' }}>
         <Spinner size="sm" aria-label="Working" />
-        <Text weight="semibold">{activityLine([...turn.steps, ...turn.rest], activity)}</Text>
+        <Text type="supporting" weight="medium">
+          {activityLine([...turn.steps, ...turn.rest], activity)}
+        </Text>
         {start !== undefined && (
-          <Text type="supporting" size="sm">
+          <Text type="supporting" color="secondary">
             {formatElapsed(now - start)}
           </Text>
         )}
       </div>
-      {turn.steps.length > 0 && <div style={list}>{turn.steps.map(renderStep)}</div>}
+      <StepCalls steps={turn.steps} generationId={generationId} defaultIsExpanded />
     </div>
   )
 }
 
 /** After the turn: one collapsed row, "Worked for 59s", that opens to the steps. */
-function WorkedRow({ turn, renderStep }: Props) {
-  const [isOpen, setOpen] = useState(false)
+function WorkedRow({ turn, generationId }: Props) {
   return (
-    <div style={{ display: 'grid', gap: 'var(--spacing-2)', minWidth: 0 }}>
-      <div>
-        <Button
-          variant="ghost"
-          size="sm"
-          label={workedLabel(turn)}
-          aria-expanded={isOpen}
-          icon={<Icon icon={isOpen ? 'chevronDown' : 'chevronRight'} />}
-          onClick={() => setOpen((o) => !o)}
-        />
-      </div>
-      {isOpen && <div style={list}>{turn.steps.map(renderStep)}</div>}
-    </div>
+    <Collapsible
+      defaultIsOpen={false}
+      chevronPosition="start"
+      trigger={
+        <Text type="supporting" weight="medium" color="secondary">
+          {workedLabel(turn)}
+        </Text>
+      }
+    >
+      <StepCalls
+        steps={turn.steps}
+        generationId={generationId}
+        isExpanded
+        label={`${turn.steps.length} ${turn.steps.length === 1 ? 'step' : 'steps'}`}
+      />
+    </Collapsible>
   )
 }
 

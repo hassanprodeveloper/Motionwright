@@ -5,12 +5,11 @@ import { attachmentViews } from '../lib/attach-view'
 import { settleBlocks, userMessageNote } from '../lib/chat-view'
 import type { useChat } from '../lib/use-chat'
 import { turnRows } from '../lib/turn-view'
-import { BlockView } from './blocks/BlockView'
 import type { BlockHandlers } from './blocks/BlockView'
 import type { AttachmentView } from './AttachmentThumbs'
-import { ChatRow } from './ChatRow'
 import { ImageLightbox } from './ImageLightbox'
 import { TurnView } from './TurnView'
+import { UserRow } from './UserRow'
 import { EmptyState } from './states/EmptyState'
 import { ErrorState } from './states/ErrorState'
 import { LoadingState } from './states/LoadingState'
@@ -76,20 +75,18 @@ export function ChatTranscript({
           <ChatMessageList isStreaming={isWorking}>
             {rows.map((row) =>
               row.kind === 'user' ? (
-                <ChatRow
+                <UserRow
                   key={row.block.id}
-                  block={row.block}
-                  isRunStart
-                  note={userMessageNote(blocks, row.index, chat.status)}
+                  text={row.block.type === 'text' ? row.block.text : ''}
+                  at={row.block.at}
+                  isSent={userMessageNote(blocks, row.index, chat.status) !== undefined}
                   attachments={
                     row.block.type === 'text'
                       ? attachmentViews(id, row.block.attachments)
                       : undefined
                   }
                   onOpenAttachment={setOpened}
-                >
-                  <BlockView block={row.block} {...handlers} />
-                </ChatRow>
+                />
               ) : (
                 <TurnView
                   key={`turn-${row.turn.startIndex}`}
