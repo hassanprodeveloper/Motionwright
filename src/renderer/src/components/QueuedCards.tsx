@@ -38,6 +38,7 @@ export function QueuedCards({ generationId, items, onEdit, onCancel, onSendNow }
             </Text>
             {item.attachments && (
               <AttachmentThumbs
+                align="start"
                 attachments={attachmentViews(generationId, item.attachments)}
                 maxShown={2}
                 size="2rem"
