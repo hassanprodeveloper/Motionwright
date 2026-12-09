@@ -1,16 +1,15 @@
 import type { ReactNode } from 'react'
-import { Badge } from '@astryxdesign/core/Badge'
 import { Card } from '@astryxdesign/core/Card'
-import { Heading } from '@astryxdesign/core/Heading'
-import { Stack } from '@astryxdesign/core/Stack'
+import { Stack, StackItem } from '@astryxdesign/core/Stack'
+import { StatusDot } from '@astryxdesign/core/StatusDot'
 import { Text } from '@astryxdesign/core/Text'
 import type { SummaryRow } from '../../lib/chat-view'
 
-type BadgeVariant = 'neutral' | 'success' | 'warning' | 'error' | 'info'
-type Status = { label: string; variant?: BadgeVariant }
+type Variant = 'neutral' | 'success' | 'warning' | 'error' | 'info'
+type Status = { label: string; variant?: Variant }
 
 type ShellProps = {
-  /** Small label above the title: the kind of card ("Brief", "Plan"). */
+  /** The kind of card ("Brief", "Plan"): the supporting line under the title, as on the template's artifact card. */
   eyebrow?: string
   title?: string
   status?: Status
@@ -21,7 +20,32 @@ type ShellProps = {
   actions?: ReactNode
 }
 
-/** The one frame every in-chat card uses: eyebrow, title, status badge, grouped body, inline actions. */
+const DOT = {
+  neutral: 'neutral',
+  success: 'success',
+  warning: 'warning',
+  error: 'error',
+  info: 'accent',
+} as const
+
+/** The status of a card: the template's dot and a supporting label. */
+function StatusLabel({ status }: { status: Status }) {
+  return (
+    <Stack direction="horizontal" gap={1.5} vAlign="center">
+      <StatusDot variant={DOT[status.variant ?? 'neutral']} label={status.label} />
+      <Text type="supporting" color="secondary">
+        {status.label}
+      </Text>
+    </Stack>
+  )
+}
+
+const CARD = { default: 'muted', muted: 'transparent', red: 'red' } as const
+
+/**
+ * The one frame every in-chat card uses, in the template's artifact-card language: a muted card,
+ * a semibold label with the card kind under it, the status at the end, a grouped body, inline actions.
+ */
 export function CardShell({
   eyebrow,
   title,
@@ -31,20 +55,27 @@ export function CardShell({
   children,
   actions,
 }: ShellProps) {
+  const hasHeader = eyebrow || title || status
   return (
-    <Card variant={tone} padding={isCompact ? 3 : undefined}>
+    <Card variant={CARD[tone]} padding={isCompact ? 3 : 4}>
       <Stack gap={3}>
-        <Stack direction="horizontal" gap={2} vAlign="start" hAlign="between">
-          <Stack gap={1}>
-            {eyebrow && (
-              <Text type="supporting" size="sm">
-                {eyebrow}
-              </Text>
-            )}
-            {title && <Heading level={4}>{title}</Heading>}
+        {hasHeader && (
+          <Stack direction="horizontal" gap={3} vAlign="start">
+            <StackItem size="fill">
+              <Stack gap={0}>
+                <Text type="label" weight="semibold">
+                  {title ?? eyebrow}
+                </Text>
+                {title && eyebrow && (
+                  <Text type="supporting" color="secondary">
+                    {eyebrow}
+                  </Text>
+                )}
+              </Stack>
+            </StackItem>
+            {status && <StatusLabel status={status} />}
           </Stack>
-          {status && <Badge label={status.label} variant={status.variant ?? 'neutral'} />}
-        </Stack>
+        )}
         {children}
         {actions && (
           <Stack direction="horizontal" gap={2} wrap="wrap">
@@ -73,7 +104,9 @@ export function SummaryCard({ eyebrow, title, status, rows = [] }: SummaryProps)
         >
           {rows.map((r) => (
             <div key={r.label} style={{ display: 'contents' }}>
-              <Text type="supporting">{r.label}</Text>
+              <Text type="supporting" color="secondary">
+                {r.label}
+              </Text>
               <div style={{ overflowWrap: 'anywhere' }}>
                 <Text>{r.value}</Text>
               </div>
