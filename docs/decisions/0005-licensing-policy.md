@@ -1,6 +1,6 @@
 # 0005. Licensing policy for bundled and borrowed code
 
-Status: Accepted · Date: 2026-12-08 · Amended by 0015 (ffmpeg), 0017 (speech runtime)
+Status: Accepted · Date: 2026-12-08 · Amended by 0015 (ffmpeg), 0017 (speech runtime), 0019 (app licence)
 
 ## Context
 
@@ -17,7 +17,7 @@ The app is open source and will be downloaded and used by many people. Several c
    - Remotion: special company license. Not a dependency; Hyperframes covers the need.
 5. Cloud-dependent repos are skipped, because they conflict with local-first (0002). Example: vox-director, which needs a paid cloud API.
 6. Voice-cloning models need a license and weights check before adoption. F5-TTS code is MIT but its pretrained weights may be non-commercial (unverified).
-7. The app's own license must be compatible with everything it bundles. The leading choice is MIT or Apache-2.0. This is decided before the first public release.
+7. The app's own license must be compatible with everything it bundles. The leading choice is MIT or Apache-2.0. Decided in 0019: Apache-2.0.
 8. Reference videos from third-party brands (for example in OpenDesign's motion-template library) are not bundled.
 9. Anything we borrow is credited in a `NOTICE` file.
 
