@@ -1,7 +1,7 @@
 ---
 id: 024
 title: Harness behaviour (optional forms, prefill, steer and stop)
-status: approved # draft | approved | in-progress | done
+status: done # draft | approved | in-progress | done
 ---
 
 ## Goal
@@ -26,22 +26,28 @@ Real transcript (generation 0c0f838b, data dir `motionwright/data/generations`):
 
 ## Policies
 
-- **Forms and choices are optional and never block.** A text message with open forms or choices marks them `superseded` and tells the agent which ones and what fields they had.
-- **Interrupt vs queue.** Text while the agent is only thinking, talking or researching: abort the turn and start a new one with the message (session resumed). Text while a render or export runs: save it now, run it as the next turn after the work ends (never kill a render for a chat line). Several waiting messages become one turn.
-- **Stop** cancels the turn and the render, drops waiting messages, and goes idle; nothing half-written stays in the chat.
-- **Infer first.** `ask_brand_basics` takes `defaults` (only values with evidence: user text, site cues, or neutrals), `note` (sources, confidence). `apply_brand` applies brand basics without any form. `read_site_brand` works in a generation for an address the user wrote or a search returned. A code host (github.com and similar) describes the host, not the project: the tool says so.
+- **Forms and choices are optional and never block.** A typed message marks open forms and choices `superseded` (patch event) and tells the agent which ones and their fields.
+- **Send mode.** `chat:send` takes `mode`: `queue` (default) or `interrupt`. While the agent works, a queued message shows in the queue (events `queue`: queued, dequeued, cancelled, with the whole queue) and runs as the next turn when the current one ends; it becomes a transcript line only when delivered; the user can take it back (`chat:cancelQueued`). `interrupt` stops the running agent turn (and its draft render) and runs the message at once with the session resumed. During a stand-alone render (final export, voiceover refresh) `interrupt` falls back to queue: a chat line never kills a final export. Waiting messages are read together as one turn. Answers to blocks (forms, plans, choices) are refused while busy, as before.
+- **Stop** cancels the turn and its render, drops waiting messages (reported as cancelled), closes every open streaming block, marks running tool calls failed, writes a `turn` block with state `stopped`, and goes idle.
+- **Streaming.** Partial text, thinking and tool calls stream into blocks (shapes in `src/shared/blocks-stream.ts`); every block carries `at`; `status` events carry `activity` and the turn clock; a saved `turn` block records start, end and outcome.
+- **Infer first.** `ask_brand_basics` takes `defaults` (only values with evidence: user text, site cues, or neutrals) and a `note`. `apply_brand` applies brand basics without any form. `read_site_brand` works in a generation for an address the user wrote or a search returned. A code host (github.com and similar) describes the host, not the app: the tool says so.
 - **No re-asking.** `ask_brand_basics` refuses when a kit is attached; with a form already open it replaces it only when it brings defaults.
+
+## Decision: keep our own CLI spawn, not the Agent SDK
+
+Checked on CLI 2.1.339 with real runs (samples in `024-samples/`): `--include-partial-messages`, a kept-open stdin with a second `user` line and the `control_request` interrupt all work with the ADR 0011 flags. The Agent SDK (used by Orca) would spawn the same CLI, add a dependency and a second place for the isolation flags, and gain nothing we need. We keep `claude-cli.ts` plus a small parser. Not adopted yet: keeping stdin open for mid-turn injection and a soft `interrupt` (the process is killed on Stop; the session resumes by id, which was verified end to end).
 
 ## Acceptance criteria
 
-- [ ] Form block supports `defaultValue` (text, textarea), `note`, `superseded`; choices support `superseded` (additive, old chats still parse).
-- [ ] `ask_brand_basics` accepts validated `defaults` and `note`; invented colours or fonts are refused.
-- [ ] `apply_brand` attaches validated values; refused values name what is allowed.
-- [ ] `read_site_brand` is in the generation scope, gated, and warns for code hosts.
-- [ ] Free text supersedes open forms and choices (patch event) and the agent prompt lists what was superseded.
-- [ ] Text during a turn interrupts or queues per the policy; Stop clears the queue; tests with the fake agent.
-- [ ] Locked fields and ADR 0011 tool restrictions unchanged.
-- [ ] `pnpm check` green; one real smoke run recorded.
+- [x] Form block supports `defaultValue` (text, textarea), `note`, `superseded`; choices support `superseded` (additive, old chats still parse).
+- [x] `ask_brand_basics` accepts validated `defaults` and `note`; invented colours or fonts are refused.
+- [x] `apply_brand` attaches validated values; refused values name what is allowed.
+- [x] `read_site_brand` is in the generation scope, gated, and warns for code hosts.
+- [x] Free text supersedes open forms and choices (patch event) and the agent prompt lists what was superseded.
+- [x] Text during a turn queues (default) or interrupts per the policy; Stop clears the queue; tests with the fake agent.
+- [x] Partial text, thinking, tool calls, turn clock and block timestamps stream to the chat; Stop and failures close open blocks; parser tested on a real sample.
+- [x] Locked fields and ADR 0011 tool restrictions unchanged.
+- [x] `pnpm check` green; one real smoke run recorded (see DECISIONS-FOR-REVIEW).
 
 ## Design
 
@@ -55,9 +61,10 @@ Real transcript (generation 0c0f838b, data dir `motionwright/data/generations`):
 
 ## Tasks
 
-- [ ] shared schemas
-- [ ] prefill, evidence gate, apply_brand
-- [ ] site brand tool in generation
-- [ ] supersede on free text
-- [ ] steer, queue, stop
-- [ ] prompt and docs
+- [x] shared schemas
+- [x] prefill, evidence gate, apply_brand
+- [x] site brand tool in generation
+- [x] supersede on free text
+- [x] queue, interrupt, stop
+- [x] streaming and timeline
+- [x] prompt and docs
