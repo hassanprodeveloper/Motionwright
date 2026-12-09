@@ -11,6 +11,8 @@ export type TakeChoice = {
   /** Every take failed a check: the least bad one was used. */
   degraded: boolean
   reasons: TakeFailure[]
+  /** What each take failed, in the order given. */
+  failures: TakeFailure[][]
 }
 
 /** Plain-language reason for each failure, for the take report. */
@@ -70,6 +72,12 @@ export function chooseTake(text: string, takes: TakeAudio[]): TakeChoice {
         Math.abs(a.v.speech - mid) - Math.abs(b.v.speech - mid),
     )
   const best = order[0]
-  if (!best) return { index: 0, degraded: true, reasons: ['empty'] }
-  return { index: best.index, degraded: best.v.failures.length > 0, reasons: best.v.failures }
+  const failures = verdicts.map((v) => v.failures)
+  if (!best) return { index: 0, degraded: true, reasons: ['empty'], failures }
+  return {
+    index: best.index,
+    degraded: best.v.failures.length > 0,
+    reasons: best.v.failures,
+    failures,
+  }
 }

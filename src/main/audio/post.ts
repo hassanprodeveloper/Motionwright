@@ -13,6 +13,12 @@ export class PostError extends Error {
   }
 }
 
+export const missingFfmpeg = (): PostError =>
+  new PostError(
+    'FfmpegMissing',
+    'The render tools are not installed, so the voice cannot be cleaned up. Set them up first.',
+  )
+
 /** Every processed line has this rate and one channel, so lines join without conversion. */
 export const POST_RATE = 44100
 
@@ -77,11 +83,7 @@ export async function postProcessLine(o: {
   output: string
   delivery?: Delivery | undefined
 }): Promise<void> {
-  if (!o.ffmpeg)
-    throw new PostError(
-      'FfmpegMissing',
-      'The render tools are not installed, so the voice cannot be cleaned up. Set them up first.',
-    )
+  if (!o.ffmpeg) throw missingFfmpeg()
   try {
     await o.run(o.ffmpeg, buildPostArgs({ ...o, speed: deliverySpeed(o.delivery) }))
   } catch (cause) {
