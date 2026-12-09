@@ -1,4 +1,5 @@
 import type { DestinationPreset } from '@shared/presets/schema'
+import { briefBlock } from '../brief/wrap'
 import { destinationBlock } from '../presets/context'
 import type { Canvas } from '@shared/canvas'
 import type { Generation, GenerationSettings } from '@shared/generation'
@@ -39,12 +40,14 @@ type Input = {
   researchOn?: boolean
   /** The last search texts of this generation, newest first, so the agent does not repeat them. */
   recentQueries?: readonly string[]
+  /** The generation's applied design brief as Markdown (spec 014). It is cut first when the context is full. */
+  designBrief?: string
 }
 
 /** Compact summary of the state files, built by code and sent on every turn so the agent never forgets feedback. */
 export function buildContext(input: Input): string {
   const { generation, settings, brief, decisions, canvas, versions = [] } = input
-  const head = [
+  const base = [
     `Generation: ${generation.title}`,
     `Kind: ${settings.kind} (locked)`,
     `Destination: ${settings.destination} (locked)`,
@@ -85,6 +88,13 @@ export function buildContext(input: Input): string {
     ...(brief.trim() ? ['Brief:', brief.trim()] : []),
     ...(decisions.length ? ['Decisions:', ...decisions.map((d) => `- ${d}`)] : []),
   ].join('\n')
+  const reserve = Math.min(
+    1500,
+    input.feedback.reduce((n, f) => n + f.length + 3, 0),
+  )
+  const head = input.designBrief
+    ? `${base}\n${briefBlock(input.designBrief, CAP - base.length - reserve - 200)}`
+    : base
   const budget = CAP - head.length - 'User feedback (newest last):\n'.length
   const kept: string[] = []
   let used = 0

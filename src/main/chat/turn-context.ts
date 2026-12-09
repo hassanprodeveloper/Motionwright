@@ -2,6 +2,7 @@ import type { Generation } from '@shared/generation'
 import { describeChoices, displayName, emptyChoices } from '../library/choices'
 import type { AudioChoices } from '../library/choices'
 import { readPreset } from '../presets/snapshot'
+import { readAppliedBrief } from '../brief/apply'
 import { brandBlock } from '../brand/context'
 import { readSnapshot } from '../brand/snapshot'
 import { buildContext } from '../generations/context'
@@ -32,6 +33,7 @@ export async function turnContext(
     styleGuide: settings.style ? styleGuide(settings.style) : undefined,
     brand: brand ? brandBlock(brand) : undefined,
     brief: await store.readBrief(id),
+    designBrief: await readAppliedBrief(store.folder(id)),
     decisions: await store.readDecisions(id),
     feedback: await store.readFeedback(id),
     audioNames: {

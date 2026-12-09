@@ -43,7 +43,10 @@ export type GenerationStore = {
 }
 
 const lines = (text: string): string[] =>
-  text.split('\n').filter((l) => l.startsWith('- ')).map((l) => l.slice(2))
+  text
+    .split('\n')
+    .filter((l) => l.startsWith('- '))
+    .map((l) => l.slice(2))
 
 /** Per-generation state files (ADR 0011): the agent's memory lives here, not only in the CLI session. */
 export function createGenerationStore(
