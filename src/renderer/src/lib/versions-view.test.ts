@@ -9,6 +9,7 @@ import {
   versionsKey,
   playableFile,
   selectedVersion,
+  panelSubtitle,
 } from './versions-view'
 
 const v = (n: number, stage: Version['stage'], request?: string): Version => ({
@@ -118,5 +119,14 @@ describe('selectedVersion', () => {
     expect(selectedVersion(list)?.id).toBe('v3')
     expect(selectedVersion(list, 'gone')?.id).toBe('v3')
     expect(selectedVersion([])).toBeUndefined()
+  })
+})
+
+describe('panelSubtitle', () => {
+  it('names the kind and when the shown version was made', () => {
+    expect(panelSubtitle('Video', list[1])).toMatch(/^Video · Updated .*2026/)
+  })
+  it('says nothing was made yet without a version', () => {
+    expect(panelSubtitle('Video', undefined)).toBe('Video · Nothing made yet')
   })
 })

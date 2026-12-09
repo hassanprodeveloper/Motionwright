@@ -86,3 +86,7 @@ export const selectedVersion = (
   versions: readonly Version[],
   pickedId?: string,
 ): Version | undefined => versions.find((v) => v.id === pickedId) ?? versions[0]
+
+/** The panel header's second line, as the template's "Document · Updated just now". */
+export const panelSubtitle = (kind: string, version: Version | undefined): string =>
+  version ? `${kind} · Updated ${formatTime(version.createdAt)}` : `${kind} · Nothing made yet`

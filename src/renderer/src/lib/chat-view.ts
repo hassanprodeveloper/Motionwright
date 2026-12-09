@@ -78,17 +78,21 @@ export const initialValues = (fields: readonly FormField[]): FormValues =>
     }),
   )
 
-/** A user message the agent has not answered yet is shown as sent while Claude works. */
+/**
+ * The status line under a user message, as in the template: only the newest one has it. "sent" while
+ * Claude works and has not answered yet, "delivered" once it has (or when nothing is running).
+ */
 export function userMessageNote(
   blocks: readonly MessageBlock[],
   index: number,
   status: ChatStatus,
-): string | undefined {
+): 'sent' | 'delivered' | undefined {
   const b = blocks[index]
-  if (status !== 'thinking' || b?.type !== 'text' || b.role !== 'user') return undefined
-  return blocks.slice(index + 1).some((x) => !(x.type === 'text' && x.role === 'user'))
-    ? undefined
-    : 'Sent'
+  if (b?.type !== 'text' || b.role !== 'user') return undefined
+  const rest = blocks.slice(index + 1)
+  if (rest.some((x) => x.type === 'text' && x.role === 'user')) return undefined
+  const isAnswered = rest.some((x) => !(x.type === 'text' && x.role === 'user'))
+  return status === 'thinking' && !isAnswered ? 'sent' : 'delivered'
 }
 
 /**
