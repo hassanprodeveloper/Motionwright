@@ -1,15 +1,14 @@
 import { useState } from 'react'
 import { Badge } from '@astryxdesign/core/Badge'
+import { useMediaQuery } from '@astryxdesign/core/hooks'
 import { Button } from '@astryxdesign/core/Button'
-import { Divider } from '@astryxdesign/core/Divider'
 import { List } from '@astryxdesign/core/List'
 import { Stack } from '@astryxdesign/core/Stack'
 import { Text } from '@astryxdesign/core/Text'
 import { canvasOf } from '@shared/canvas'
 import type { GalleryItem } from '@shared/gallery'
-import { DESTINATIONS } from '@shared/generation'
 import { previewBanner } from '../lib/gallery-view'
-import { kindLabel } from '../lib/start-view'
+import { useDetailFacts } from '../lib/use-detail-facts'
 import { useVersions } from '../lib/use-versions'
 import { previewOf } from '../lib/version-media'
 import { rollbackPrompt, versionRows } from '../lib/versions-view'
@@ -18,7 +17,7 @@ import { CopyDesignButton } from './CopyDesignButton'
 import { GalleryActions } from './GalleryActions'
 import { PreviewBanner } from './PreviewBanner'
 import { RollbackDialog } from './RollbackDialog'
-import { VersionDetail } from './VersionDetail'
+import { DetailRail } from './DetailRail'
 import { VersionRow } from './VersionRow'
 import { PageHeader } from './PageHeader'
 
@@ -54,7 +53,8 @@ export function GalleryDetail({
   const banner = selected ? previewBanner(versions.versions, selected.id) : undefined
   const prompt = selected ? rollbackPrompt(versions.versions, selected.id) : undefined
   const canvas = canvasOf(item.destination)
-  const destination = DESTINATIONS.find((d) => d.id === item.destination)?.label
+  const isStacked = useMediaQuery('(max-width: 1024px)')
+  const facts = useDetailFacts(item, selected, versions.detail)
 
   return (
     <Stack gap={4}>
@@ -62,8 +62,7 @@ export function GalleryDetail({
         title={item.title}
         meta={
           <>
-            <Badge label={kindLabel(item.kind)} />
-            {destination && <Badge label={destination} />}
+            {item.stage === 'draft' && <Badge label="Draft" variant="warning" />}
             {item.collectionName && <Badge label={`In ${item.collectionName}`} />}
           </>
         }
@@ -72,51 +71,61 @@ export function GalleryDetail({
             <Button label="Back" variant="ghost" onClick={onBack} />
             {onMove && <Button label="Move to collection" onClick={onMove} />}
             <CopyDesignButton generationId={item.id} />
+            <GalleryActions
+              item={item}
+              versionId={selected?.id}
+              onRename={onRename}
+              onExport={onExport}
+              onDelete={onDelete}
+            />
             <Button label="Continue in chat" variant="primary" onClick={onContinue} />
           </>
         }
       />
-      <GalleryActions
-        item={item}
-        versionId={selected?.id}
-        onRename={onRename}
-        onExport={onExport}
-        onDelete={onDelete}
-      />
       {!selected && <Text type="supporting">Nothing made yet. Continue in chat to make one.</Text>}
       {selected && (
-        <Stack gap={3}>
-          {banner && (
-            <PreviewBanner
-              text={banner.text}
-              onBackToCurrent={() => setPicked(undefined)}
-              onRollBack={() => setAsking(true)}
-            />
-          )}
-          <ResultMedia
-            key={selected.id}
-            generationId={item.id}
-            {...previewOf(selected)}
-            title={`Version ${selected.id}`}
-            aspectRatio={`${canvas.width} / ${canvas.height}`}
-          />
-          <List hasDividers>
-            {rows.map((r) => (
-              <VersionRow
-                key={r.id}
-                row={r}
-                isSelected={r.id === selected.id}
-                onSelect={() => setPicked(r.id)}
+        <div
+          style={{
+            display: 'grid',
+            gap: 'var(--spacing-6)',
+            alignItems: 'start',
+            gridTemplateColumns: isStacked ? 'minmax(0, 1fr)' : 'minmax(0, 1fr) 20rem',
+          }}
+        >
+          <Stack gap={3}>
+            {banner && (
+              <PreviewBanner
+                text={banner.text}
+                onBackToCurrent={() => setPicked(undefined)}
+                onRollBack={() => setAsking(true)}
               />
-            ))}
-          </List>
-          <Divider />
-          <VersionDetail
+            )}
+            <ResultMedia
+              key={selected.id}
+              generationId={item.id}
+              {...previewOf(selected)}
+              title={`Version ${selected.id}`}
+              aspectRatio={`${canvas.width} / ${canvas.height}`}
+            />
+            <Text weight="medium">Versions</Text>
+            <List hasDividers>
+              {rows.map((r) => (
+                <VersionRow
+                  key={r.id}
+                  row={r}
+                  isSelected={r.id === selected.id}
+                  onSelect={() => setPicked(r.id)}
+                />
+              ))}
+            </List>
+          </Stack>
+          <DetailRail
+            facts={facts}
             versionId={selected.id}
             stamp={`${selected.stage}${selected.outputFile ?? ''}`}
             load={versions.detail}
           />
-        </Stack>
+        </div>
       )}
       <RollbackDialog
         prompt={isAsking ? prompt : undefined}

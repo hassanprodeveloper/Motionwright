@@ -55,7 +55,18 @@ describe('storage service', () => {
     expect(usage).toMatchObject({ freeBytes: 5000, unreadable: 0 })
     expect(usage.categories).toMatchObject({ outputs: 300, history: 100, working: 50, trash: 20 })
     expect(usage.modules).toEqual([{ id: 'ffmpeg', bytes: 1000 }])
-    expect(usage.generations).toEqual([{ id: g1, title: 'Teaser', outputs: 300, history: 100 }])
+    expect(usage.generations).toEqual([
+      {
+        id: g1,
+        title: 'Teaser',
+        outputs: 300,
+        history: 100,
+        versions: [
+          { id: 'v1', bytes: 100 },
+          { id: 'v2', bytes: 300 },
+        ],
+      },
+    ])
   })
 
   it('measures again when asked for fresh numbers', async () => {

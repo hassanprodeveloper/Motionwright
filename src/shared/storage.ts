@@ -19,7 +19,14 @@ export const StorageUsage = z.object({
   /** Space of each module folder under `tools/`. */
   modules: z.array(z.object({ id: z.string(), bytes: Bytes })),
   generations: z.array(
-    z.object({ id: z.string(), title: z.string(), outputs: Bytes, history: Bytes }),
+    z.object({
+      id: z.string(),
+      title: z.string(),
+      outputs: Bytes,
+      history: Bytes,
+      /** Space of each version folder (without its thumbnail), in no fixed order. */
+      versions: z.array(z.object({ id: z.string(), bytes: Bytes })).optional(),
+    }),
   ),
   freeBytes: Bytes,
   /** Folders that could not be read; shown, never an error. */

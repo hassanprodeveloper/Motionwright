@@ -1,6 +1,5 @@
 import { useState } from 'react'
 import { Button } from '@astryxdesign/core/Button'
-import { Stack } from '@astryxdesign/core/Stack'
 import { useToast } from '@astryxdesign/core/Toast'
 import type { GalleryItem } from '@shared/gallery'
 import { DeleteDialog } from './DeleteDialog'
@@ -15,7 +14,7 @@ type Props = {
   onDelete: () => Promise<void>
 }
 
-/** Rename, Export and Delete for one generation, each with its own dialog or notice. */
+/** Rename, Export and Delete buttons for one generation (placed in the page header), each with its own dialog or notice. */
 export function GalleryActions({ item, versionId, onRename, onExport, onDelete }: Props) {
   const [dialog, setDialog] = useState<'rename' | 'delete' | null>(null)
   const toast = useToast()
@@ -30,7 +29,7 @@ export function GalleryActions({ item, versionId, onRename, onExport, onDelete }
   }
 
   return (
-    <Stack direction="horizontal" gap={2}>
+    <>
       <Button label="Rename" onClick={() => setDialog('rename')} />
       <Button label="Export" isDisabled={!item.currentVersionId} onClick={() => void exportIt()} />
       <Button label="Delete" variant="destructive" onClick={() => setDialog('delete')} />
@@ -53,6 +52,6 @@ export function GalleryActions({ item, versionId, onRename, onExport, onDelete }
           close()
         }}
       />
-    </Stack>
+    </>
   )
 }

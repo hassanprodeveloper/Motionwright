@@ -5,6 +5,8 @@ import {
   deletePrompt,
   filterByKind,
   kindsWithItems,
+  searchItems,
+  sortItems,
   previewBanner,
   statusTag,
   thumbnailUrl,
@@ -98,5 +100,35 @@ describe('titleProblem', () => {
   it('explains an empty or long title', () => {
     expect(titleProblem('   ')).toMatch(/name/i)
     expect(titleProblem('x'.repeat(81))).toMatch(/80/)
+  })
+})
+
+describe('search and sort', () => {
+  const a = item({ id: 'a', title: 'Zebra launch', createdAt: '2026-01-02T00:00:00.000Z' })
+  const b = item({
+    id: 'b',
+    title: 'apple teaser',
+    createdAt: '2026-01-03T00:00:00.000Z',
+    collectionName: 'Spring',
+  })
+  const c = item({ id: 'c', title: 'Mango', createdAt: '2026-01-01T00:00:00.000Z' })
+  const all = [a, b, c]
+
+  it('keeps everything for an empty or blank query', () => {
+    expect(searchItems(all, '')).toEqual(all)
+    expect(searchItems(all, '   ')).toEqual(all)
+  })
+  it('matches the title, the collection and the destination, ignoring case', () => {
+    expect(searchItems(all, 'ZEBRA').map((i) => i.id)).toEqual(['a'])
+    expect(searchItems(all, 'spring').map((i) => i.id)).toEqual(['b'])
+    expect(searchItems(all, 'short').length).toBe(3)
+    expect(searchItems(all, 'nothing like this')).toEqual([])
+  })
+  it('sorts newest first, oldest first, A-Z and Z-A without changing the input', () => {
+    expect(sortItems(all, 'newest').map((i) => i.id)).toEqual(['b', 'a', 'c'])
+    expect(sortItems(all, 'oldest').map((i) => i.id)).toEqual(['c', 'a', 'b'])
+    expect(sortItems(all, 'az').map((i) => i.id)).toEqual(['b', 'c', 'a'])
+    expect(sortItems(all, 'za').map((i) => i.id)).toEqual(['a', 'c', 'b'])
+    expect(all.map((i) => i.id)).toEqual(['a', 'b', 'c'])
   })
 })

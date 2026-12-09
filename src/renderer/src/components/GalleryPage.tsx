@@ -1,17 +1,17 @@
 import { useState } from 'react'
 import { Button } from '@astryxdesign/core/Button'
 import { Grid } from '@astryxdesign/core/Grid'
-import { Selector } from '@astryxdesign/core/Selector'
 import { Stack } from '@astryxdesign/core/Stack'
-import { ToggleButton } from '@astryxdesign/core/ToggleButton'
 import type { Kind } from '@shared/generation'
 import { DESTINATIONS } from '@shared/generation'
 import { collectionFilterOptions, filterByCollection } from '../lib/collection-view'
-import { filterByKind, kindsWithItems } from '../lib/gallery-view'
-import { kindLabel } from '../lib/start-view'
+import { filterByKind, kindsWithItems, searchItems, sortItems } from '../lib/gallery-view'
+import type { GallerySort } from '../lib/gallery-view'
 import { useCollections } from '../lib/use-collections'
 import { useGallery } from '../lib/use-gallery'
 import { useGenerations } from '../lib/use-generations'
+import { GalleryToolbar } from './GalleryToolbar'
+import { EmptyState } from './states/EmptyState'
 import { GalleryCard } from './GalleryCard'
 import { GalleryDetailHost } from './GalleryDetailHost'
 import { MoveToCollectionDialog } from './MoveToCollectionDialog'
@@ -25,6 +25,8 @@ export function GalleryPage({ onOpenChat }: { onOpenChat: (id: string) => void }
   const gallery = useGallery()
   const { create } = useGenerations()
   const collections = useCollections()
+  const [query, setQuery] = useState('')
+  const [sort, setSort] = useState<GallerySort>('newest')
   const [kind, setKind] = useState<Kind | 'all'>('all')
   const [collectionFilter, setCollectionFilter] = useState('all')
   const [isStarting, setStarting] = useState(false)
@@ -32,7 +34,15 @@ export function GalleryPage({ onOpenChat }: { onOpenChat: (id: string) => void }
   const [openId, setOpenId] = useState<string | null>(null)
   const kinds = kindsWithItems(gallery.items)
   const collectionOptions = collectionFilterOptions(gallery.items)
-  const shown = filterByCollection(filterByKind(gallery.items, kind), collectionFilter)
+  const shown = sortItems(
+    searchItems(filterByCollection(filterByKind(gallery.items, kind), collectionFilter), query),
+    sort,
+  )
+  const clearFilters = () => {
+    setQuery('')
+    setKind('all')
+    setCollectionFilter('all')
+  }
   const opened = gallery.items.find((i) => i.id === openId)
 
   if (opened)
@@ -83,33 +93,23 @@ export function GalleryPage({ onOpenChat }: { onOpenChat: (id: string) => void }
           ),
         }}
       >
-        {kinds.length > 0 && (
-          <Stack direction="horizontal" gap={2}>
-            <ToggleButton
-              label="All"
-              isPressed={kind === 'all'}
-              onPressedChange={() => setKind('all')}
-            />
-            {kinds.map((k) => (
-              <ToggleButton
-                key={k}
-                label={kindLabel(k)}
-                isPressed={kind === k}
-                onPressedChange={() => setKind(k)}
-              />
-            ))}
-          </Stack>
-        )}
-        {collectionOptions.length > 0 && (
-          <Selector
-            label="Collection"
-            options={[
-              { value: 'all', label: 'All items' },
-              { value: 'none', label: 'One-offs (no collection)' },
-              ...collectionOptions.map((o) => ({ value: o.id, label: o.name })),
-            ]}
-            value={collectionFilter}
-            onChange={(v) => setCollectionFilter(v ?? 'all')}
+        <GalleryToolbar
+          query={query}
+          onQuery={setQuery}
+          kinds={kinds}
+          kind={kind}
+          onKind={setKind}
+          collections={collectionOptions}
+          collection={collectionFilter}
+          onCollection={setCollectionFilter}
+          sort={sort}
+          onSort={setSort}
+        />
+        {shown.length === 0 && (
+          <EmptyState
+            title="No matches"
+            description="Nothing in the Gallery fits this search and these filters."
+            actions={<Button label="Clear search and filters" onClick={clearFilters} />}
           />
         )}
         <Grid columns={{ minWidth: 280, repeat: 'fill' }} gap={4}>
