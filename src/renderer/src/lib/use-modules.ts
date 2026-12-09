@@ -24,6 +24,8 @@ export function useModules() {
     machine,
     install: (id: string) => void invoke('modules:install', { id }).then(apply),
     repair: (id: string) => void invoke('modules:repair', { id }).then(apply),
+    /** Deletes the module's files; rejects when it is built in or a job runs. */
+    remove: (id: string) => invoke('modules:remove', { id }).then(apply),
     cancel: (id: string) => void invoke('modules:cancel', { id }),
     recheckAll: () => void invoke('modules:recheckAll').then(setModules),
     installRequired: async () => {

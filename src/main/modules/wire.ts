@@ -13,7 +13,7 @@ import { createStateStore } from './state'
 const Gpu = z.object({ gpuDevice: z.array(z.object({ deviceString: z.string().optional() })) })
 
 /** Real-process wiring of the module service and machine detection. */
-export function createRealModules() {
+export function createRealModules(inUse?: () => Promise<boolean>) {
   const toolsDir = join(app.getPath('userData'), 'tools')
   const machine = () =>
     detectMachine({
@@ -44,6 +44,7 @@ export function createRealModules() {
       args: [join(app.getAppPath(), 'node_modules', packageName, bin)],
     }),
     onChange: (view) => sendEvent('modules:changed', view),
+    inUse,
   })
   return { modules, machine }
 }

@@ -9,6 +9,8 @@ import { GalleryItem, RenameInput, TrashId } from '../gallery'
 import { EntryName, LibraryEntry, LibraryName, LibraryRef, LibraryView } from '../library'
 import { MachineInfo, ModuleView } from '../modules'
 import { Settings } from '../settings'
+import { ExportProgress } from '../storage'
+import { storageContract } from './contract-storage'
 import { Version, VersionDetail, VersionId } from '../version'
 
 /**
@@ -125,6 +127,9 @@ export const ipcContract = {
   'modules:cancel': { input: z.object({ id: z.string() }), output: z.void() },
   'modules:repair': { input: z.object({ id: z.string() }), output: ModuleView },
   'modules:recheckAll': { input: z.void(), output: z.array(ModuleView) },
+  /** Deletes a downloaded module's files; refused for bundled modules and while a job runs. */
+  'modules:remove': { input: z.object({ id: z.string() }), output: ModuleView },
+  ...storageContract,
 } as const
 
 /** Events pushed from main to the renderer. Naming: `<domain>:<event>`. */
@@ -132,6 +137,7 @@ export const ipcEvents = {
   'claude:statusChanged': ClaudeStatus,
   'modules:changed': ModuleView,
   'chat:event': ChatEvent,
+  'storage:exportProgress': ExportProgress,
 } as const
 
 export type IpcEvent = keyof typeof ipcEvents

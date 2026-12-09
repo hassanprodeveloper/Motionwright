@@ -1,7 +1,7 @@
 ---
 id: 016
 title: Storage and data control
-status: draft # draft | approved | in-progress | done
+status: done # draft | approved | in-progress | done
 ---
 
 ## Goal
@@ -32,16 +32,16 @@ ADR 0009: a Storage screen shows space by type; intermediates are cleaned automa
 
 ## Acceptance criteria
 
-- [ ] **Accounting:** `storage:usage` returns bytes per category: `outputs` (files of each generation's current version), `history` (every older version), `working` (`work/`, `audio-work/`, render temp folders, thumbnails), `libraries`, `trash` (both trashes), `modules` (per module, from `tools/`), `other` (everything else under the data folder), plus `freeBytes` and a per-generation breakdown (id, title, outputs, history). A pure classifier maps a relative path to a category (tested for every folder in the layout and for an unknown path). Symlinks are not followed and counted once. A missing folder is zero, an unreadable one is skipped and counted as `unreadable` (shown), never an error.
-- [ ] **Cache cleanup:** `storage:clearCaches` removes `working` files that are safe to rebuild (thumbnails, leftover render temp folders, `audio-work` intermediates of generations with a final soundtrack). It never touches current version files, a running render or a busy generation (checked through the same busy check roll back uses). It reports bytes freed. A dry run returns the same number without deleting (tested with a fake file system).
-- [ ] **Clear history:** `storage:clearHistory {ids | 'all', dryRun}` permanently deletes every version except the current one for the chosen generations (architecture: "permanently on clear history"; the per-generation version trash is emptied too). The current version, its number and its `snapshot` stay; the next version still takes the next number after the highest remaining one (tested). Refuses a generation while a turn or render runs, and says which. The dry run returns bytes per generation and in total.
-- [ ] **Preview before confirm:** the UI always runs the dry run first and shows "Frees 1.4 GB from 12 generations"; the confirm button names the same amount. A second confirmation is not used; the dialog says "cannot be undone".
-- [ ] **Trash:** `storage:trashList` lists both trashes in one list (kind: generation, version set, library entry; name, deletedAt, size, expiresAt). `storage:trashRestore {trashId}` puts an item back (generation and library entries reuse the existing restore, version sets are restored only when no newer version took the number, otherwise the item is shown as "cannot restore" with the reason). `storage:trashEmpty {trashId?}` deletes one item or all permanently, with the freed size shown first. Items older than 14 days are deleted by a sweep at app start and when the Storage page opens (tested with an injected clock). Existing undo toasts keep working unchanged.
-- [ ] **Modules:** `modules:remove {id}` deletes the module's folder under `tools/` and its `state.json` entry, and the module shows as "missing" with its size and an Install button (the existing install, resumable). It refuses while that module is in use by a running job, and refuses `required` bundled modules (Hyperframes). The page lists each module with installed size and "Remove" or "Install". Removing the speech runtime tells the user narration stops working until reinstalled (text from the manifest purpose).
-- [ ] **Export:** `storage:export` asks main to open a save dialog and writes one `.zip` of `data/` (generations, libraries, brand kits when present) plus `settings.json`. It excludes `data/trash`, every `.trash`, render temp folders and downloaded modules (they can be downloaded again). Progress events, cancel, and a partly written file is deleted on cancel or failure. Files over 4 GB work (ZIP64). A manifest `motionwright-export.json` inside the zip records the app version, date and counts. The renderer never touches files or dialogs.
-- [ ] **Low disk:** when free space on the data volume is under 5 GB the Storage page and the Home page show a warning with a link to Storage; under 1 GB the Storage page says so in an error style. Checked at start and when Storage opens; no polling. Numbers are constants in one file.
-- [ ] **Automatic cleanup:** a successful final render already removes intermediates (spec 008); this slice adds the same cleanup for render temp folders older than one day at start (tested with an injected clock).
-- [ ] **Tests and manual run:** all tests use a fake file system or a temp folder, an injected clock and a fake dialog. Manual run in the real app: make three generations with several versions, open Storage, compare sizes with `du`, clear history for one, undo a delete, remove and reinstall the browser module, export and open the zip.
+- [x] **Accounting:** `storage:usage` returns bytes per category: `outputs` (files of each generation's current version), `history` (every older version), `working` (`work/`, `audio-work/`, render temp folders, thumbnails), `libraries`, `trash` (both trashes), `modules` (per module, from `tools/`), `other` (everything else under the data folder), plus `freeBytes` and a per-generation breakdown (id, title, outputs, history). A pure classifier maps a relative path to a category (tested for every folder in the layout and for an unknown path). Symlinks are not followed and counted once. A missing folder is zero, an unreadable one is skipped and counted as `unreadable` (shown), never an error.
+- [x] **Cache cleanup:** `storage:clearCaches` removes `working` files that are safe to rebuild (thumbnails, leftover render temp folders, `audio-work` intermediates of generations with a final soundtrack). It never touches current version files, a running render or a busy generation (checked through the same busy check roll back uses). It reports bytes freed. A dry run returns the same number without deleting (tested with a fake file system).
+- [x] **Clear history:** `storage:clearHistory {ids | 'all', dryRun}` permanently deletes every version except the current one for the chosen generations (architecture: "permanently on clear history"; the per-generation version trash is emptied too). The current version, its number and its `snapshot` stay; the next version still takes the next number after the highest remaining one (tested). Refuses a generation while a turn or render runs, and says which. The dry run returns bytes per generation and in total.
+- [x] **Preview before confirm:** the UI always runs the dry run first and shows "Frees 1.4 GB from 12 generations"; the confirm button names the same amount. A second confirmation is not used; the dialog says "cannot be undone".
+- [x] **Trash:** `storage:trashList` lists both trashes in one list (kind: generation, version set, library entry; name, deletedAt, size, expiresAt). `storage:trashRestore {trashId}` puts an item back (generation and library entries reuse the existing restore, version sets are restored only when no newer version took the number, otherwise the item is shown as "cannot restore" with the reason). `storage:trashEmpty {trashId?}` deletes one item or all permanently, with the freed size shown first. Items older than 14 days are deleted by a sweep at app start and when the Storage page opens (tested with an injected clock). Existing undo toasts keep working unchanged.
+- [x] **Modules:** `modules:remove {id}` deletes the module's folder under `tools/` and its `state.json` entry, and the module shows as "missing" with its size and an Install button (the existing install, resumable). It refuses while that module is in use by a running job, and refuses `required` bundled modules (Hyperframes). The page lists each module with installed size and "Remove" or "Install". Removing the speech runtime tells the user narration stops working until reinstalled (text from the manifest purpose).
+- [x] **Export:** `storage:export` asks main to open a save dialog and writes one `.zip` of `data/` (generations, libraries, brand kits when present) plus `settings.json`. It excludes `data/trash`, every `.trash`, render temp folders and downloaded modules (they can be downloaded again). Progress events, cancel, and a partly written file is deleted on cancel or failure. Files over 4 GB work (ZIP64). A manifest `motionwright-export.json` inside the zip records the app version, date and counts. The renderer never touches files or dialogs.
+- [x] **Low disk:** when free space on the data volume is under 5 GB the Storage page and the Home page show a warning with a link to Storage; under 1 GB the Storage page says so in an error style. Checked at start and when Storage opens; no polling. Numbers are constants in one file.
+- [x] **Automatic cleanup:** a successful final render already removes intermediates (spec 008); this slice adds the same cleanup for render temp folders older than one day at start (tested with an injected clock).
+- [x] **Tests and manual run:** all tests use a fake file system or a temp folder, an injected clock and a fake dialog. Manual run in the real app: make three generations with several versions, open Storage, compare sizes with `du`, clear history for one, undo a delete, remove and reinstall the browser module, export and open the zip.
 
 ## Design
 
@@ -85,24 +85,24 @@ Moving the data folder to another place (see Decisions), importing an export bac
 
 Each task is tests first, then code, one Conventional Commit, `pnpm check` green.
 
-- [ ] Docs: add `yazl` to `docs/THIRD-PARTY.md`; amend ADR 0009 note "export done, move deferred" (decision doc)
-- [ ] Schemas: `StorageCategory`, `StorageUsage`, `TrashItem`, `ClearPreview`, channels and event in the contract + schema tests
-- [ ] Path classifier (`classify.ts`) over the real layout + tests
-- [ ] Usage walker with injected fs, symlinks, unreadable folders, per-generation breakdown + tests
-- [ ] `storage:usage` handler, in-memory 60 s cache, free space + tests
-- [ ] Cache cleanup with dry run and busy refusal + tests
-- [ ] Version store: delete all but the current version, numbering kept + tests (including the 006/005 rollback numbering rule)
-- [ ] Clear history for selected and all with preview and busy refusal + tests
-- [ ] Unified trash list with sizes and expiry, injected clock + tests
-- [ ] Trash restore (version sets conflict rule) and empty + tests
-- [ ] Expiry sweep at start and stale render temp cleanup + tests
-- [ ] `modules:remove` (files plus state, refuse required or in use) and reinstall path + tests
-- [ ] Export: yazl writer, exclusions, ZIP64 path via a synthetic large-file test hook, progress, cancel, cleanup, fake dialog + tests
-- [ ] Handlers `storage:*` and wiring + tests
-- [ ] `storage-view` and `use-storage` (pure logic first) + tests
-- [ ] `StoragePage`: usage bar, per-generation table, cache and trash cards, low-disk banner (also on Home)
-- [ ] `ClearHistoryDialog` and trash/restore/empty UI; module remove and install UI; export button and progress
-- [ ] Manual run in the real app (see criteria); mark spec done
+- [x] Docs: add `yazl` to `docs/THIRD-PARTY.md`; amend ADR 0009 note "export done, move deferred" (decision doc)
+- [x] Schemas: `StorageCategory`, `StorageUsage`, `TrashItem`, `ClearPreview`, channels and event in the contract + schema tests
+- [x] Path classifier (`classify.ts`) over the real layout + tests
+- [x] Usage walker with injected fs, symlinks, unreadable folders, per-generation breakdown + tests
+- [x] `storage:usage` handler, in-memory 60 s cache, free space + tests
+- [x] Cache cleanup with dry run and busy refusal + tests
+- [x] Version store: delete all but the current version, numbering kept + tests (including the 006/005 rollback numbering rule)
+- [x] Clear history for selected and all with preview and busy refusal + tests
+- [x] Unified trash list with sizes and expiry, injected clock + tests
+- [x] Trash restore (version sets conflict rule) and empty + tests
+- [x] Expiry sweep at start and stale render temp cleanup + tests
+- [x] `modules:remove` (files plus state, refuse required or in use) and reinstall path + tests
+- [x] Export: yazl writer, exclusions, ZIP64 path via a synthetic large-file test hook, progress, cancel, cleanup, fake dialog + tests
+- [x] Handlers `storage:*` and wiring + tests
+- [x] `storage-view` and `use-storage` (pure logic first) + tests
+- [x] `StoragePage`: usage bar, per-generation table, cache and trash cards, low-disk banner (also on Home)
+- [x] `ClearHistoryDialog` and trash/restore/empty UI; module remove and install UI; export button and progress
+- [x] Manual run in the real app (see criteria); mark spec done
 
 ## Decisions taken (for owner review)
 

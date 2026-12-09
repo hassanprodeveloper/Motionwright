@@ -4,6 +4,8 @@ import type { Checks } from '@shared/checks'
 import { GenerationSettings } from '@shared/generation'
 import { Version } from '@shared/version'
 import type { AudioNames, VersionDetail } from '@shared/version'
+import { adoptVersion } from './adopt'
+import { clearVersionHistory } from './clear-history'
 import { readDetail } from './detail'
 import { saveStillVersion } from './save-still'
 import type { SaveStillInput } from './save-still'
@@ -45,6 +47,16 @@ export type VersionStore = {
    * settings come back from `to`. Kind and destination never change. Returns the removed ids, newest first.
    */
   rollback: (input: { generationId: string; to: string }) => Promise<string[]>
+  /**
+   * Permanently deletes every version except the current one and empties the version trash. The next
+   * version still takes the number after the highest remaining one. Returns the removed ids, newest first.
+   */
+  clearHistory: (generationId: string) => Promise<string[]>
+  /**
+   * Makes the current (highest) version's composition, brief and editable settings the working copy again,
+   * for example after trashed versions came back. Does nothing when there is no version.
+   */
+  adoptCurrent: (generationId: string) => Promise<void>
 }
 
 const oneLine = (text: string): string => text.replace(/\s+/g, ' ').trim().slice(0, 200)
@@ -147,6 +159,15 @@ export function createVersionStore(folder: (generationId: string) => string): Ve
         },
         input,
       ),
+    clearHistory: async (g) =>
+      clearVersionHistory(
+        folder(g),
+        (await list(g)).map((v) => v.id),
+      ),
+    adoptCurrent: async (g) => {
+      const latest = await current(g)
+      if (latest) await adoptVersion(folder(g), dir(g, latest.id))
+    },
     rollback: async ({ generationId: g, to }) => {
       const all = await list(g)
       const target = all.find((v) => v.id === to)

@@ -7,6 +7,7 @@ import type { ClaudeService } from '../../claude/service'
 import type { LibraryService } from '../../library/service'
 import type { ModuleService } from '../../modules/service'
 import type { SettingsStore } from '../../settings/store'
+import type { StorageService } from '../../storage/service'
 import type { VersionStore } from '../../versions/store'
 import type { IpcHandlers } from '../register'
 import { appHandlers } from './app'
@@ -20,6 +21,7 @@ import { moduleHandlers } from './modules'
 import { presetHandlers } from './presets'
 import { renderHandlers } from './render'
 import { researchHandlers } from './research'
+import { storageHandlers } from './storage'
 import { versionHandlers } from './versions'
 
 type Services = {
@@ -36,6 +38,7 @@ type Services = {
   brand: BrandService
   /** Opens a saved research source in the browser (spec 011). */
   openSource: (id: string, url: string) => Promise<void>
+  storage: StorageService
 }
 
 /** Compose per-domain handler groups here. TypeScript errors if a contract channel is missing. */
@@ -52,6 +55,7 @@ export const createHandlers = ({
   library,
   brand,
   openSource,
+  storage,
 }: Services): IpcHandlers => ({
   ...appHandlers,
   ...claudeHandlers(claude, store, openTerminal),
@@ -65,4 +69,6 @@ export const createHandlers = ({
   ...brandHandlers(brand),
   ...researchHandlers({ settings: store, generations, openSource }),
   ...presetHandlers(generations),
+
+  ...storageHandlers(storage),
 })

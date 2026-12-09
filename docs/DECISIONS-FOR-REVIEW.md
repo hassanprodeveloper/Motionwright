@@ -152,3 +152,18 @@ Each entry: what was decided, why, and how to change it. Owner reviews and may o
 - `presets:get` takes an optional `generationId` to return the snapshot (the overlay uses it). Number questions render as short text fields (no number field in the form block). `MAX_VIDEO_SECONDS`, `MAX_SLIDES`, `MAX_PDF_PAGES` removed; prompts point at the "Destination preset" block.
 - Instagram help page still renders no text (re-fetched 2026-12-09): Reel in-app limits and all safe areas remain UNVERIFIED. Owner: read help.instagram.com/1038071743007909 in a browser.
 - Real app (real Claude CLI, CDP 9339, separate user-data dir): Instagram Reel exported 1080x1920 h264 30 fps 10 s (ffprobe); Instagram carousel exported three 1080x1350 PNG slides; hook answer reached the agent via brief; overlay aligned after a fix. Not driven in the real app: other seven destinations, a deliberately too-long composition (unit-tested with fakes).
+
+## Slice 16 (storage and data control)
+
+- Spec 016 decisions 1-11 stand (14-day trash, clear history is permanent, export only, zip via yazl, thresholds 5 GB and 1 GB).
+- Added `@types/yazl` 3.3.1 (dev) because yazl ships no types. `pnpm-lock.yaml` changed only for yazl and its types.
+
+## Slice 16 outcome (needs owner confirmation)
+
+- Extra IPC: `storage:exportCancel` (cancel needs a channel) and `storage:usage` takes optional `fresh` (the 60 s cache is skipped when the page opens, because a module installed seconds ago would otherwise show 0 B). Trash ids are `t:<folder>` (global trash) or `v:<generation>:<stamp>` (rolled back versions). Brand kits in the trash are listed and restorable too.
+- Library delete now writes `entry.json` into the trashed folder so the entry can come back (`LibraryStore.restore`). Entries deleted before this change cannot be restored.
+- Restoring a version set also re-adopts the highest version's composition, brief and settings (`VersionStore.adoptCurrent`), and un-marks its chat results. This duplicates the copy step of roll back (left as is to keep tested code untouched).
+- "Frees X" in clear history counts the whole version folders including thumbnails; the table's "history" column counts thumbnails under "working files", so the two can differ by the thumbnail size.
+- Clear history for "all" is refused while any generation is busy (names it). Module removal waits while any generation is busy (no finer per-module tracking).
+- Cache cleanup treats a generation as finished when its current version is final; it then clears `audio-work/`.
+- Real app (CDP 9340, separate user-data dir, seeded data): usage matched `du`; clear history, undo delete, version-set restore, module remove and reinstall (ffprobe) all run through the UI/IPC. The native save dialog could not be driven in this environment: export was run against the same seeded folder with the real exporter code and a fake dialog (`unzip -t` clean); the real dialog path is unit-tested only. Low-disk banner is unit-tested only (disk had 231 GB free).
