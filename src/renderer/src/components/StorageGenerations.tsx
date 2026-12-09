@@ -4,17 +4,31 @@ import { Heading } from '@astryxdesign/core/Heading'
 import { Stack } from '@astryxdesign/core/Stack'
 import { Text } from '@astryxdesign/core/Text'
 import type { StorageUsage } from '@shared/storage'
-import { formatSize } from '../lib/storage-view'
-import { EmptyState } from './states/EmptyState'
+import { StorageTree } from './StorageTree'
 
 type Props = {
   generations: StorageUsage['generations']
   onClear: (ids: string[] | 'all') => void
+  /** Bulk actions on the selected videos (each opens its own confirmation or runs at once). */
+  onTrash: (ids: string[]) => void
+  onExport: (ids: string[]) => void
+  onRevoice: (ids: string[]) => void
+  /** Ids of videos that can be re-voiced; the button is off when none of the selected is. */
+  revoiceable: ReadonlySet<string>
+  isRevoicing: boolean
 }
 
-/** Space per generation, with "Clear history" that keeps the current version. */
-export function StorageGenerations({ generations, onClear }: Props) {
-  const withHistory = generations.filter((g) => g.history > 0)
+/** Space per video and per version, with bulk actions on the selected videos. */
+export function StorageGenerations({
+  generations,
+  onClear,
+  onTrash,
+  onExport,
+  onRevoice,
+  revoiceable,
+  isRevoicing,
+}: Props) {
+  const withHistory = generations.filter((g) => (g.history ?? 0) > 0)
   return (
     <Card>
       <Stack gap={3}>
@@ -27,31 +41,39 @@ export function StorageGenerations({ generations, onClear }: Props) {
           />
         </Stack>
         <Text type="supporting">
-          Clearing history keeps each current version and deletes the older ones.
+          Open a video to see its versions. Select videos to clear history, re-voice, export or move
+          them to the trash.
         </Text>
-        {generations.length === 0 && (
-          <EmptyState
-            title="No videos yet"
-            description="Space used by your generations appears here."
-            isCompact
-          />
-        )}
-        {generations.map((g) => (
-          <Stack key={g.id} direction="horizontal" gap={3}>
-            <Stack gap={1}>
-              <Text weight="semibold">{g.title}</Text>
-              <Text type="supporting">
-                Current {formatSize(g.outputs)} · history {formatSize(g.history)}
-              </Text>
+        <StorageTree
+          generations={generations}
+          actions={(ids, clear) => (
+            <Stack direction="horizontal" gap={2} wrap="wrap">
+              <Button label="Clear history" size="sm" onClick={() => onClear(ids)} />
+              <Button
+                label="Re-voice"
+                size="sm"
+                isDisabled={isRevoicing || !ids.some((id) => revoiceable.has(id))}
+                onClick={() => onRevoice(ids.filter((id) => revoiceable.has(id)))}
+              />
+              <Button
+                label="Export"
+                size="sm"
+                onClick={() => {
+                  onExport(ids)
+                }}
+              />
+              <Button
+                label="Move to trash"
+                size="sm"
+                variant="destructive"
+                onClick={() => {
+                  onTrash(ids)
+                  clear()
+                }}
+              />
             </Stack>
-            <Button
-              label="Clear history"
-              size="sm"
-              isDisabled={g.history === 0}
-              onClick={() => onClear([g.id])}
-            />
-          </Stack>
-        ))}
+          )}
+        />
       </Stack>
     </Card>
   )

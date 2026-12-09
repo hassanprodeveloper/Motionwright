@@ -6,8 +6,12 @@ import { Stack } from '@astryxdesign/core/Stack'
 import { Text } from '@astryxdesign/core/Text'
 import type { ModuleView } from '@shared/modules'
 import { formatSize, freesLabel } from '../lib/storage-view'
+import { bulkSummary, treeRows } from '../lib/storage-tree-view'
+import { trashAsk } from '../lib/storage-bulk-view'
+import { invoke } from '../lib/ipc'
 import { useModules } from '../lib/use-modules'
 import { useStorage } from '../lib/use-storage'
+import { useVoiceover } from '../lib/use-voiceover'
 import { ClearHistoryDialog } from './ClearHistoryDialog'
 import type { FreeSpaceAsk } from './ClearHistoryDialog'
 import { ExportCard } from './ExportCard'
@@ -25,6 +29,7 @@ import { LoadingState } from './states/LoadingState'
 export function StoragePage() {
   const storage = useStorage()
   const mods = useModules()
+  const voice = useVoiceover()
   const [ask, setAsk] = useState<FreeSpaceAsk | null>(null)
   const { usage } = storage
   const frees = (bytes: number) => `Free ${formatSize(bytes)}`
@@ -59,6 +64,18 @@ export function StoragePage() {
       run: () => storage.empty(id),
     })
   }
+  const trashVideos = (ids: string[]) => {
+    const { count, bytes } = bulkSummary(treeRows(usage?.generations ?? []), new Set(ids))
+    setAsk(
+      trashAsk(count, bytes, async () => {
+        for (const id of ids) await invoke('gallery:delete', { id })
+        await storage.reload()
+      }),
+    )
+  }
+  const exportVideos = async (ids: string[]) => {
+    for (const id of ids) await invoke('gallery:export', { id }).catch(() => undefined)
+  }
   const removeModule = (m: ModuleView) =>
     setAsk({
       title: `Remove ${m.name}`,
@@ -86,8 +103,13 @@ export function StoragePage() {
           <StorageGenerations
             generations={usage.generations}
             onClear={(ids) => void clearHistory(ids)}
+            onTrash={trashVideos}
+            onExport={(ids) => void exportVideos(ids)}
+            onRevoice={(ids) => void voice.run(ids)}
+            revoiceable={new Set(voice.videos.filter((x) => x.eligible).map((x) => x.id))}
+            isRevoicing={voice.isRunning}
           />
-          <VoiceoverPanel />
+          <VoiceoverPanel v={voice} />
           <Card>
             <Stack gap={2}>
               <Heading level={2}>Working files</Heading>
