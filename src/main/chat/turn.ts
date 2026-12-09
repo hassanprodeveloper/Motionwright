@@ -9,7 +9,10 @@ import type { AudioChoices } from '../library/choices'
 
 type Log = ReturnType<typeof createChatLog>
 
-type TurnDeps = Pick<Deps, 'store' | 'versions' | 'agent' | 'isReady' | 'brand' | 'research'> & {
+type TurnDeps = Pick<
+  Deps,
+  'store' | 'versions' | 'agent' | 'isReady' | 'brand' | 'research' | 'platform'
+> & {
   choices: () => Promise<AudioChoices>
   builder: ReturnType<typeof createBuilder>
   log: Pick<Log, 'add' | 'patch' | 'status'>
@@ -23,7 +26,7 @@ export function createTurnRunner(d: TurnDeps) {
   const { store, versions, agent, builder, running, lastPrompt } = d
   const { add, patch, status } = d.log
   const choices = d.choices
-  const { brand, research, isReady, isPlanApproved } = d
+  const { brand, research, platform, isReady, isPlanApproved } = d
   async function runTurn(
     id: string,
     prompt: string,
@@ -53,6 +56,7 @@ export function createTurnRunner(d: TurnDeps) {
           enabled: await research.isEnabled(id),
           recentQueries: await research.recentQueries(id),
         },
+        await platform?.guidance(generation.destination),
       )
       const tools = createToolHost({
         generationId: id,
@@ -61,6 +65,7 @@ export function createTurnRunner(d: TurnDeps) {
         build: builder.session(id, () => isPlanApproved(id), request),
         audioChoices: choices,
         brand,
+        platform: platform?.tools(generation.destination),
         research: research?.tools(id, {
           add: (b) => add(id, b),
           patch: (blockId, p) => patch(id, blockId, p),

@@ -16,6 +16,8 @@ import { createRealAudio } from './audio/wire'
 import { createRealLibrary, createRealLibraryStore } from './library/wire'
 import { createRealModules } from './modules/wire'
 import { createRealRenderer } from './render/wire'
+import { bundledBrain } from './platform'
+import { createPlatformWiring } from './platform/wiring'
 import { createRealResearch } from './research/wire'
 import { createSettingsStore } from './settings/store'
 import { createRealStillExporter } from './still/wire'
@@ -52,6 +54,7 @@ void app.whenReady().then(async () => {
     createRealStillExporter(),
     (generations) => createBrandWiring({ store: brandStore, generations }),
     (generations) => createRealResearch({ generations, settings: store, claude }),
+    createPlatformWiring({ settings: store, brain: bundledBrain() }),
   )
   const gallery = createRealGallery({ generations, versions, chat: generationChat })
   const library = createRealLibrary({

@@ -21,6 +21,8 @@ import { ApplyBriefChip } from './ApplyBriefChip'
 import { BlockView } from './blocks/BlockView'
 import { CopyDesignButton } from './CopyDesignButton'
 import { LibrarySheet } from './LibrarySheet'
+import { helpNote } from '../lib/platform-view'
+import { useYoutubeHelp } from '../lib/use-platform'
 import { ResearchSwitch } from './ResearchSwitch'
 import { VersionDrawer } from './VersionDrawer'
 
@@ -37,6 +39,7 @@ export function ChatPage({ id, onBack, onNavigate }: Props) {
   const [isDrawerOpen, setDrawerOpen] = useState(false)
   const [sheet, setSheet] = useState<LibraryName | undefined>()
   const research = useGenerationResearch(id)
+  const youtubeHelp = useYoutubeHelp()
   const versions = useVersions(id, versionsKey(chat.blocks))
   const currentId = versionRows(versions.versions)[0]?.id
   useEffect(() => {
@@ -59,6 +62,9 @@ export function ChatPage({ id, onBack, onNavigate }: Props) {
         <Heading level={2}>{generation?.title ?? ''}</Heading>
         {generation && <Badge label={kindLabel(generation.kind)} />}
         {destination && <Badge label={destination.label} />}
+        {helpNote(generation?.destination, youtubeHelp.isOn) && (
+          <Badge label={helpNote(generation?.destination, youtubeHelp.isOn) ?? ''} />
+        )}
         <ResearchSwitch
           app={research.app}
           generation={research.generation}

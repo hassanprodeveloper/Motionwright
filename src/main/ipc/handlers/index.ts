@@ -22,6 +22,7 @@ import { galleryHandlers } from './gallery'
 import { generationHandlers } from './generations'
 import { libraryHandlers } from './library'
 import { moduleHandlers } from './modules'
+import { platformHandlers } from './platform'
 import { presetHandlers } from './presets'
 import { renderHandlers } from './render'
 import { researchHandlers } from './research'
@@ -79,6 +80,7 @@ export const createHandlers = ({
   ...briefHandlers(briefs),
   ...researchHandlers({ settings: store, generations, openSource }),
   ...presetHandlers(generations),
+  ...platformHandlers({ settings: store }),
 
   ...storageHandlers(storage),
 })

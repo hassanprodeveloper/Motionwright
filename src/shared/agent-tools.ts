@@ -4,6 +4,7 @@ import { Mood } from './audio'
 import { EditableSettings } from './generation'
 import { brandSessionTools } from './brand-session'
 import { NOTE_LINE_MAX } from './design-brief'
+import { ChapterInput } from './platform'
 import { QUERY_MAX, QUERY_MIN } from './research'
 
 /**
@@ -41,6 +42,12 @@ export const agentTools = {
   fetch_page: z.object({ url: z.string().trim().min(1) }),
   ...brandSessionTools,
   note_design: z.object({ text: z.string().trim().min(1).max(NOTE_LINE_MAX) }),
+  check_platform_metadata: z.object({
+    title: z.string().optional(),
+    description: z.string().optional(),
+    chapters: z.array(ChapterInput).optional(),
+    videoSeconds: z.number().positive().optional(),
+  }),
 } as const
 
 export type ToolName = keyof typeof agentTools

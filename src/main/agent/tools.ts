@@ -24,6 +24,8 @@ type Deps = {
   brand?: BrandWiring
   /** Handles search_web and fetch_page (spec 011). Without it they say research is unavailable. */
   research?: Pick<ToolHost, 'call'>
+  /** Handles check_platform_metadata for this generation's destination (spec 017). */
+  platform?: Pick<ToolHost, 'call'>
 }
 
 const LOCKED = ['kind', 'destination']
@@ -40,6 +42,7 @@ export function createToolHost({
   audioChoices,
   brand,
   research,
+  platform,
 }: Deps): ToolHost {
   const newId = (): string => randomUUID()
   return {
@@ -90,25 +93,13 @@ export function createToolHost({
           return ok('Form shown. Wait for the user to submit it.')
         }
         case 'show_choices': {
-          const i = agentTools.show_choices.parse(raw)
-          await emit({
-            type: 'choices',
-            id: newId(),
-            prompt: i.prompt,
-            options: i.options,
-            allowMultiple: i.allowMultiple,
-          })
+          const { prompt, options, allowMultiple } = agentTools.show_choices.parse(raw)
+          await emit({ type: 'choices', id: newId(), prompt, options, allowMultiple })
           return ok('Choices shown. Wait for the user to answer.')
         }
         case 'show_plan': {
-          const i = agentTools.show_plan.parse(raw)
-          await emit({
-            type: 'plan',
-            id: newId(),
-            title: i.title,
-            summary: i.summary,
-            steps: i.steps,
-          })
+          const { title, summary, steps } = agentTools.show_plan.parse(raw)
+          await emit({ type: 'plan', id: newId(), title, summary, steps })
           return ok('Plan shown. Wait for the user to approve or ask for changes.')
         }
         case 'open_panel': {
@@ -142,6 +133,8 @@ export function createToolHost({
         case 'search_web':
         case 'fetch_page':
           return research ? research.call(name, raw) : fail('Web research is not available.')
+        case 'check_platform_metadata':
+          return platform ? platform.call(name, raw) : fail('Platform checks are not available.')
         case 'analyze_logo':
         case 'read_site_brand':
         case 'propose_kit':

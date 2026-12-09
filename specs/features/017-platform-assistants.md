@@ -1,7 +1,7 @@
 ---
 id: 017
 title: Platform assistants (YouTube)
-status: draft # draft | approved | in-progress | done
+status: done # draft | approved | in-progress | done
 ---
 
 ## Goal
@@ -35,15 +35,15 @@ Only these are stated by the app as YouTube rules. Everything else in the guide 
 
 ## Acceptance criteria
 
-- [ ] **Capability:** `PlatformBrain` port in `src/main/platform/brain-port.ts`: `guidance({destination}) -> {guide: string, facts: Fact[]} | null` (null for destinations without a pack) and `check({destination, title?, description?, chapters?}) -> Issue[]`. A Fake and one contract suite run against the Fake and the real `YoutubeBrain`. The agent never imports the adapter (architecture rule).
-- [ ] **Pack:** `resources/platforms/youtube/` holds `pack.json` (id, name, destinations `youtube-video` and `youtube-short`, licence `MIT`, source repo URL, pinned commit, per-file origin and licence), `guide.md` (capped at 3,500 characters, craft advice credited), `facts.json` (the six facts above with URL and fetch date). Loaded like style packs (`import.meta.glob`, Zod validated, a bad pack is skipped with a warning and never breaks the app; tested).
-- [ ] **Code checks** (`check`), pure and tested: title empty or over 100 characters; description over 5,000; chapters not starting at `00:00`, fewer than three, not ascending, or a chapter under 10 seconds (given the video length); title that duplicates the thumbnail text is NOT checked (unverified rule). Each issue is `{field, severity, message, source}` where `source` is the official URL.
-- [ ] **Agent tool** `check_platform_metadata {title?, description?, chapters?}` returns the issues for the generation's destination; it is a tool error for other destinations ("no checks for this destination"). Listed always, like `search_web` (spec 011 decision 5). Description in `tool-descriptions.ts`.
-- [ ] **Planning integration:** when the switch is on and the destination has a pack, `generations/context.ts` adds "Platform guidance" (the guide plus the facts, as text) to the context, and `system-prompt.ts` tells the agent: use the guidance while planning, offer 3 hook options and 3 title options for the user to pick, state YouTube limits only from the facts, never invent statistics, and never claim a title will perform. Prompt test asserts these lines. The text is data, not instructions: it is passed inside the same untrusted-text wrapper as style guides.
-- [ ] **Switch:** `settings.platforms.youtube.enabled` (default `true`) in `src/shared/settings.ts` with a migration-safe default (existing files without the key load). A toggle on the Settings page ("YouTube help"). When off the context omits the guidance, the tool returns an error saying it is off, and nothing else changes. The per-generation view shows a small note "YouTube help on/off" in the plan header.
-- [ ] **No network, no secrets:** the feature makes no request and reads no file outside the bundled pack (tested with a fake fetch that throws).
-- [ ] **Licensing review recorded:** the pinned commit's `LICENSE` text (MIT, "Copyright (c) 2026 Jake Schincariol") is copied into `resources/platforms/youtube/LICENSE-youtube-agent-skill`; each adapted file lists its origin path; `docs/THIRD-PARTY.md` and `NOTICE` (018) credit it; a test fails if `pack.json` lacks a licence or a source commit.
-- [ ] **Manual run:** start a YouTube video generation, see hook and title options in the plan, trigger an over-long title and see the tool error text reach the agent, turn the switch off and confirm the guidance is gone.
+- [x] **Capability:** `PlatformBrain` port in `src/main/platform/brain-port.ts`: `guidance({destination}) -> {guide: string, facts: Fact[]} | null` (null for destinations without a pack) and `check({destination, title?, description?, chapters?}) -> Issue[]`. A Fake and one contract suite run against the Fake and the real `YoutubeBrain`. The agent never imports the adapter (architecture rule).
+- [x] **Pack:** `resources/platforms/youtube/` holds `pack.json` (id, name, destinations `youtube-video` and `youtube-short`, licence `MIT`, source repo URL, pinned commit, per-file origin and licence), `guide.md` (capped at 3,500 characters, craft advice credited), `facts.json` (the six facts above with URL and fetch date). Loaded like style packs (`import.meta.glob`, Zod validated, a bad pack is skipped with a warning and never breaks the app; tested).
+- [x] **Code checks** (`check`), pure and tested: title empty or over 100 characters; description over 5,000; chapters not starting at `00:00`, fewer than three, not ascending, or a chapter under 10 seconds (given the video length); title that duplicates the thumbnail text is NOT checked (unverified rule). Each issue is `{field, severity, message, source}` where `source` is the official URL.
+- [x] **Agent tool** `check_platform_metadata {title?, description?, chapters?}` returns the issues for the generation's destination; it is a tool error for other destinations ("no checks for this destination"). Listed always, like `search_web` (spec 011 decision 5). Description in `tool-descriptions.ts`.
+- [x] **Planning integration:** when the switch is on and the destination has a pack, `generations/context.ts` adds "Platform guidance" (the guide plus the facts, as text) to the context, and `system-prompt.ts` tells the agent: use the guidance while planning, offer 3 hook options and 3 title options for the user to pick, state YouTube limits only from the facts, never invent statistics, and never claim a title will perform. Prompt test asserts these lines. The text is data, not instructions: it is passed inside the same untrusted-text wrapper as style guides.
+- [x] **Switch:** `settings.platforms.youtube.enabled` (default `true`) in `src/shared/settings.ts` with a migration-safe default (existing files without the key load). A toggle on the Settings page ("YouTube help"). When off the context omits the guidance, the tool returns an error saying it is off, and nothing else changes. The per-generation view shows a small note "YouTube help on/off" in the plan header.
+- [x] **No network, no secrets:** the feature makes no request and reads no file outside the bundled pack (tested with a fake fetch that throws).
+- [x] **Licensing review recorded:** the pinned commit's `LICENSE` text (MIT, "Copyright (c) 2026 Jake Schincariol") is copied into `resources/platforms/youtube/LICENSE-youtube-agent-skill`; each adapted file lists its origin path; `docs/THIRD-PARTY.md` and `NOTICE` (018) credit it; a test fails if `pack.json` lacks a licence or a source commit.
+- [x] **Manual run:** start a YouTube video generation, see hook and title options in the plan, trigger an over-long title and see the tool error text reach the agent, turn the switch off and confirm the guidance is gone.
 
 ## Design
 
@@ -83,18 +83,18 @@ Publishing or uploading to YouTube (no API, no OAuth), reading analytics or rete
 
 Each task is tests first, then code, one Conventional Commit, `pnpm check` green.
 
-- [ ] Facts file and pack schema: `PlatformPack`, `Fact`, `Issue` + tests; `facts.json` with the six official facts, URLs and dates
-- [ ] Pure checks (`title`, `description`, `chapters`) with official limits + tests
-- [ ] `PlatformBrain` port, Fake and contract suite + tests
-- [ ] Pack loader with bad-pack tolerance + tests
-- [ ] Write `guide.md`, `pack.json` and the licence file from the pinned commit; credit lines; pack-licence test
-- [ ] `YoutubeBrain` adapter passing the contract + tests (including the no-network test)
-- [ ] Settings key `platforms.youtube.enabled` with default and old-file test
-- [ ] Context injection and system prompt lines + prompt and context tests
-- [ ] Agent tool `check_platform_metadata` (schema, description, tool list, spawn-argument tests)
-- [ ] Settings toggle and plan header note
-- [ ] `docs/THIRD-PARTY.md` row, ADR 0005 note on the pinned commit and legal-review pointer (018)
-- [ ] Manual run in the real app; mark spec done
+- [x] Facts file and pack schema: `PlatformPack`, `Fact`, `Issue` + tests; `facts.json` with the six official facts, URLs and dates
+- [x] Pure checks (`title`, `description`, `chapters`) with official limits + tests
+- [x] `PlatformBrain` port, Fake and contract suite + tests
+- [x] Pack loader with bad-pack tolerance + tests
+- [x] Write `guide.md`, `pack.json` and the licence file from the pinned commit; credit lines; pack-licence test
+- [x] `YoutubeBrain` adapter passing the contract + tests (including the no-network test)
+- [x] Settings key `platforms.youtube.enabled` with default and old-file test
+- [x] Context injection and system prompt lines + prompt and context tests
+- [x] Agent tool `check_platform_metadata` (schema, description, tool list, spawn-argument tests)
+- [x] Settings toggle and plan header note
+- [x] `docs/THIRD-PARTY.md` row, ADR 0005 note on the pinned commit and legal-review pointer (018)
+- [x] Manual run in the real app; mark spec done
 
 ## Decisions taken (for owner review)
 

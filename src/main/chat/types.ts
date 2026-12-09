@@ -9,6 +9,7 @@ import type { GenerationStore } from '../generations/store'
 import type { DesignGuard } from '../guard/port'
 import type { RenderQueue } from '../render/queue'
 import type { StillQueue } from '../still/queue'
+import type { PlatformWiring } from '../platform/wiring'
 import type { ResearchWiring } from '../research/wiring'
 import type { VersionStore } from '../versions/store'
 
@@ -49,4 +50,6 @@ export type Deps = {
   brand?: BrandWiring
   /** Web research tools and state (spec 011). Absent in tests that do not need it. */
   research?: ResearchWiring
+  /** Platform guidance and checks (spec 017). Absent in tests that do not need it. */
+  platform?: PlatformWiring
 }

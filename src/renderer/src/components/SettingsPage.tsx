@@ -4,11 +4,14 @@ import { Stack } from '@astryxdesign/core/Stack'
 import { Switch } from '@astryxdesign/core/Switch'
 import { Text } from '@astryxdesign/core/Text'
 import { settingsPrivacyText } from '../lib/research-view'
+import { youtubeHelpText } from '../lib/platform-view'
+import { useYoutubeHelp } from '../lib/use-platform'
 import { useSettings } from '../lib/use-research'
 
 export function SettingsPage() {
   const { settings, setResearch } = useSettings()
   const isOn = settings?.research.enabled ?? true
+  const youtube = useYoutubeHelp()
   return (
     <Stack gap={4}>
       <Heading level={1}>Settings</Heading>
@@ -23,6 +26,18 @@ export function SettingsPage() {
           />
           <Text type="supporting">{settingsPrivacyText(isOn)}</Text>
           <Text type="supporting">The change applies to the next search, also in open chats.</Text>
+        </Stack>
+      </Card>
+      <Card>
+        <Stack gap={2}>
+          <Heading level={2}>YouTube help</Heading>
+          <Switch
+            label="YouTube help"
+            value={youtube.isOn}
+            isDisabled={!youtube.isReady}
+            changeAction={youtube.set}
+          />
+          <Text type="supporting">{youtubeHelpText(youtube.isOn)}</Text>
         </Stack>
       </Card>
     </Stack>
