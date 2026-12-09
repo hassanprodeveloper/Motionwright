@@ -97,7 +97,7 @@ Drag to reorder and manual order, nested collections, a generation in several co
 - [x] Delete with item choice, global trash, restore together, half-way failure + tests
 - [x] Brand usage provider and kit-delete clearing collections + tests (touches 010 code)
 - [x] `collections:*` handlers, create-input field, wiring + tests
-- [ ] UI: `lib/collection-view.ts` and `use-collections.ts` + tests
+- [x] UI: `lib/collection-view.ts` and `use-collections.ts` + tests
 - [ ] UI: nav item and Collections page with cards
 - [ ] UI: create and edit dialog (destination lock, brand select, brief preview)
 - [ ] UI: collection page grid and "New in this collection"; start dialog "Add to a collection"
