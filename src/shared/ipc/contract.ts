@@ -2,7 +2,7 @@ import { z } from 'zod'
 import { BrandAssetRef, BrandKit, BrandKitInput, BrandRef, BrandUsage } from '../brand'
 import { brandSessionContract } from './contract-brandsession'
 import { DestinationPreset } from '../presets/schema'
-import { ClaudeStatus } from '../claude'
+import { ClaudeStatus, ClaudeUsage } from '../claude'
 import { MessageBlock, UserMessage } from '../blocks'
 import { ChatEvent } from '../chat'
 import { BRIEF_MAX } from '../design-brief'
@@ -129,6 +129,7 @@ export const ipcContract = {
 /** Events pushed from main to the renderer. Naming: `<domain>:<event>`. */
 export const ipcEvents = {
   'claude:statusChanged': ClaudeStatus,
+  'claude:usageChanged': ClaudeUsage,
   'modules:changed': ModuleView,
   'chat:event': ChatEvent,
   'storage:exportProgress': ExportProgress,

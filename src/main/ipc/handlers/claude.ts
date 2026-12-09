@@ -11,6 +11,7 @@ export const claudeHandlers = (
   IpcHandlers,
   | 'claude:status'
   | 'claude:recheck'
+  | 'claude:usage'
   | 'claude:login'
   | 'claude:install'
   | 'claude:update'
@@ -20,6 +21,7 @@ export const claudeHandlers = (
 > => ({
   'claude:status': () => claude.getStatus(),
   'claude:recheck': () => claude.recheck(),
+  'claude:usage': () => claude.getUsage(),
   'claude:login': () => claude.login(),
   'claude:install': () => claude.install(),
   'claude:update': () => claude.update(),

@@ -1,4 +1,4 @@
-import type { ClaudeStatus } from '@shared/claude'
+import type { ClaudeStatus, ClaudeUsage, UsageWindow } from '@shared/claude'
 import { installerInvocation } from '@shared/claude-install'
 import type { SettingsStore } from '../settings/store'
 import type { Run } from './probe'
@@ -7,6 +7,10 @@ import { checkClaude } from './status'
 export type ClaudeService = {
   getStatus: () => Promise<ClaudeStatus>
   recheck: () => Promise<ClaudeStatus>
+  /** Latest limits the CLI reported in this session, or null before any chat turn. */
+  getUsage: () => ClaudeUsage | null
+  /** Called by the agent whenever the CLI reports limits. */
+  recordUsage: (windows: UsageWindow[]) => void
   login: () => Promise<ClaudeStatus>
   /** Runs Anthropic's official installer (no admin needed), then re-checks. */
   install: () => Promise<ClaudeStatus>
@@ -25,10 +29,12 @@ type Deps = {
   /** Existing CLI files to try, saved path first. */
   findCandidates: (savedPath?: string) => Promise<string[]>
   onChange: (status: ClaudeStatus) => void
+  onUsageChange?: (usage: ClaudeUsage) => void
 }
 
 export function createClaudeService(deps: Deps): ClaudeService {
   let current: ClaudeStatus | undefined
+  let usage: ClaudeUsage | null = null
 
   const recheck = async (): Promise<ClaudeStatus> => {
     const settings = await deps.store.load()
@@ -51,6 +57,11 @@ export function createClaudeService(deps: Deps): ClaudeService {
   return {
     getStatus: async () => current ?? recheck(),
     recheck,
+    getUsage: () => usage,
+    recordUsage: (windows) => {
+      usage = { windows, seenAt: new Date().toISOString() }
+      deps.onUsageChange?.(usage)
+    },
     login: async () => {
       const status = current ?? (await recheck())
       if (status.state === 'not-signed-in') await deps.loginRun(status.path, ['auth', 'login'])

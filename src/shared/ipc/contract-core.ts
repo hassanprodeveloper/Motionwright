@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { ClaudeStatus } from '../claude'
+import { ClaudeStatus, ClaudeUsage } from '../claude'
 import { Settings } from '../settings'
 
 /** App, Claude and settings channels, spread into the main contract. */
@@ -17,6 +17,7 @@ export const coreContract = {
   'claude:login': { input: z.void(), output: ClaudeStatus },
   'claude:install': { input: z.void(), output: ClaudeStatus },
   'claude:update': { input: z.void(), output: ClaudeStatus },
+  'claude:usage': { input: z.void(), output: ClaudeUsage.nullable() },
   'claude:openTerminal': { input: z.void(), output: z.void() },
   'claude:installCommand': { input: z.void(), output: z.string().nullable() },
   'settings:get': { input: z.void(), output: Settings },

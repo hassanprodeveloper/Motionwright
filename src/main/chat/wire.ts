@@ -35,6 +35,7 @@ export async function createRealChat(
   app.on('will-quit', () => void bridge.close())
   const agent = createClaudeCliAgent({
     bridge,
+    onLimits: (windows) => claude.recordUsage(windows),
     claudePath: async () => {
       const s = await claude.getStatus()
       return s.state === 'ready' ? s.path : undefined

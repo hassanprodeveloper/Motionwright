@@ -4,6 +4,7 @@ import { mkdtemp, rm, writeFile } from 'node:fs/promises'
 import { homedir, tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { createInterface } from 'node:readline'
+import type { UsageWindow } from '@shared/claude'
 import { childEnv } from '../claude/probe'
 import { buildArgv } from './claude-argv'
 import { parseStreamLine } from './claude-stream'
@@ -17,6 +18,8 @@ type Deps = {
   bridge: McpBridge
   /** Path of the user's `claude`, or undefined when it is not ready. */
   claudePath: () => Promise<string | undefined>
+  /** Called with the limit windows the CLI reports during a turn. */
+  onLimits?: (windows: UsageWindow[]) => void
 }
 
 const redact = (text: string): string =>
@@ -54,7 +57,7 @@ export function classifyFailure(message: string): Extract<AgentEvent, { type: 'e
 }
 
 /** The Agent capability on top of the user's own `claude` CLI (ADR 0004, 0011). */
-export function createClaudeCliAgent({ bridge, claudePath }: Deps): Agent {
+export function createClaudeCliAgent({ bridge, claudePath, onLimits }: Deps): Agent {
   return {
     async *runTurn(turn) {
       const bin = await claudePath()
@@ -121,6 +124,7 @@ export function createClaudeCliAgent({ bridge, claudePath }: Deps): Agent {
         for await (const line of lines) {
           const e = parseStreamLine(line)
           if (e?.kind === 'text') yield { type: 'text', text: e.text }
+          else if (e?.kind === 'limits') onLimits?.(e.windows)
           else if (e?.kind === 'result') result = e
         }
         const code = turn.signal.aborted ? null : await exited

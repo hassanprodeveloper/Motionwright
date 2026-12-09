@@ -31,6 +31,7 @@ export function createRealClaudeService(store: SettingsStore) {
         }),
       ),
     onChange: (status) => sendEvent('claude:statusChanged', status),
+    onUsageChange: (usage) => sendEvent('claude:usageChanged', usage),
   })
 }
 

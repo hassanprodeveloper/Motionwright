@@ -135,4 +135,31 @@ describe('claude service install and update', () => {
     expect((await service.update()).state).toBe('ready')
     expect(seen.some((a) => a[0] === 'update')).toBe(true)
   })
+
+  it('keeps the latest usage and tells the app when it changes', async () => {
+    const { service, usageChanged } = await setupUsage()
+    expect(service.getUsage()).toBeNull()
+    service.recordUsage([{ id: 'five_hour', utilization: 0.2, resetsAt: 10 }])
+    expect(service.getUsage()).toMatchObject({
+      windows: [{ id: 'five_hour', utilization: 0.2, resetsAt: 10 }],
+    })
+    expect(usageChanged).toHaveBeenCalledTimes(1)
+  })
 })
+
+async function setupUsage() {
+  const store = createSettingsStore(await mkdtemp(join(tmpdir(), 'mw-svc-')))
+  const usageChanged = vi.fn()
+  const run = answers(true)
+  const service = createClaudeService({
+    store,
+    run,
+    loginRun: run,
+    installRun: run,
+    platform: 'darwin',
+    findCandidates: async () => ['/fake/claude'],
+    onChange: vi.fn(),
+    onUsageChange: usageChanged,
+  })
+  return { service, usageChanged }
+}

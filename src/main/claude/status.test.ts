@@ -33,6 +33,24 @@ posix('checkClaude with a fake CLI', () => {
     expect(JSON.stringify(s)).not.toContain('me@x.io')
   })
 
+  it('keeps only the plan name from auth status', async () => {
+    const path = await fakeCli(
+      'claude',
+      `case "$1" in --version) echo "2.1.337";; auth) echo '{"loggedIn":true,"subscriptionType":"max","planTier":"max_5x","email":"me@x.io"}';; esac`,
+    )
+    const s = await checkClaude({ candidates: [path], run })
+    expect(s).toMatchObject({ state: 'ready', plan: 'Max 5x' })
+    expect(JSON.stringify(s)).not.toContain('me@x.io')
+  })
+
+  it('names the plan from the subscription type when there is no tier', async () => {
+    const path = await fakeCli(
+      'claude',
+      `case "$1" in --version) echo "2.1.337";; auth) echo '{"loggedIn":true,"subscriptionType":"pro"}';; esac`,
+    )
+    expect(await checkClaude({ candidates: [path], run })).toMatchObject({ plan: 'Pro' })
+  })
+
   it('is not-signed-in when loggedIn is false', async () => {
     const path = await fakeCli('claude', SIGNED_OUT)
     expect(await checkClaude({ candidates: [path], run })).toMatchObject({

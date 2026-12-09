@@ -59,4 +59,27 @@ describe('parseStreamLine', () => {
     expect(parseStreamLine('not json')).toBeUndefined()
     expect(parseStreamLine('')).toBeUndefined()
   })
+
+  it('reads the five-hour and seven-day windows of a rate limit event', () => {
+    const e = parseStreamLine(
+      line({
+        type: 'rate_limit_event',
+        rate_limit_info: {
+          status: 'allowed',
+          unifiedWindows: {
+            five_hour: { utilization: 0.01, resetsAt: 1796817000, status: 'allowed' },
+            seven_day: { utilization: 0.19, resetsAt: 1797249600, status: 'allowed' },
+            other: { utilization: 0.5, resetsAt: 1, status: 'allowed' },
+          },
+        },
+      }),
+    )
+    expect(e).toEqual({
+      kind: 'limits',
+      windows: [
+        { id: 'five_hour', utilization: 0.01, resetsAt: 1796817000 },
+        { id: 'seven_day', utilization: 0.19, resetsAt: 1797249600 },
+      ],
+    })
+  })
 })

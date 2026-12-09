@@ -11,7 +11,21 @@ export type CheckInput = {
   run: Run
 }
 
-const AuthStatus = z.object({ loggedIn: z.boolean() })
+const AuthStatus = z.object({
+  loggedIn: z.boolean(),
+  subscriptionType: z.string().optional(),
+  planTier: z.string().optional(),
+})
+const words = (text: string): string =>
+  text
+    .split('_')
+    .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
+    .join(' ')
+/** "max_5x" becomes "Max 5x". Only the plan name is kept, never the account. */
+const planName = (a: z.infer<typeof AuthStatus>): string | undefined => {
+  const raw = a.planTier || a.subscriptionType
+  return raw ? words(raw) : undefined
+}
 const VERSION = /^(\d+\.\d+\.\d+)/
 
 /** Finds a working CLI, then asks it (never its credential files) whether the user is signed in. */
@@ -35,7 +49,7 @@ export async function checkClaude(input: CheckInput): Promise<ClaudeStatus> {
     const parsed = AuthStatus.safeParse(safeJson(out))
     if (parsed.success)
       return parsed.data.loggedIn
-        ? { state: 'ready', version, path, checkedAt }
+        ? { state: 'ready', version, path, plan: planName(parsed.data), checkedAt }
         : { state: 'not-signed-in', version, path, checkedAt }
     if (!a.ok && a.reason === 'exit') return { state: 'not-signed-in', version, path, checkedAt }
     return {
