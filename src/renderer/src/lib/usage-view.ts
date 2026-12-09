@@ -55,8 +55,6 @@ export function statusBarView(
     plan: isUsable ? plan : null,
     limits,
     limitsNote:
-      isUsable && limits.length === 0
-        ? 'Limits not available until your first chat message'
-        : null,
+      isUsable && limits.length === 0 ? 'Limits not available until your first chat message' : null,
   }
 }

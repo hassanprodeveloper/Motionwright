@@ -1,31 +1,22 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback } from 'react'
 import type { BrandAssetRole, BrandKit, BrandKitInput } from '@shared/brand'
 import { invoke } from './ipc'
+import { useLoad } from './use-load'
+
+const loadAll = async () => ({
+  kits: await invoke('brand:list'),
+  styles: await invoke('brand:styles'),
+})
 
 type StyleOption = { id: string; name: string }
 
 /** Brand kits and their actions. Every action keeps the list in sync with main. */
 export function useBrand() {
-  const [kits, setKits] = useState<BrandKit[]>([])
-  const [styles, setStyles] = useState<StyleOption[]>([])
-  const [isLoaded, setLoaded] = useState(false)
-
-  const reload = useCallback(async () => {
-    setKits(await invoke('brand:list'))
-    setLoaded(true)
-  }, [])
-  useEffect(() => {
-    let isCurrent = true
-    void Promise.all([invoke('brand:list'), invoke('brand:styles')]).then(([list, packs]) => {
-      if (!isCurrent) return
-      setKits(list)
-      setStyles(packs)
-      setLoaded(true)
-    })
-    return () => {
-      isCurrent = false
-    }
-  }, [])
+  const { data, isLoaded, error, reload, retry } = useLoad<{
+    kits: BrandKit[]
+    styles: StyleOption[]
+  }>(loadAll, { kits: [], styles: [] })
+  const { kits, styles } = data
 
   const create = useCallback(
     async (input: BrandKitInput) => {
@@ -82,6 +73,8 @@ export function useBrand() {
     kits,
     styles,
     isLoaded,
+    error,
+    retry,
     reload,
     create,
     update,

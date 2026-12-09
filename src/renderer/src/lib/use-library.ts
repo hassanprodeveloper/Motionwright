@@ -1,28 +1,14 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback } from 'react'
 import type { LibraryName, LibraryView } from '@shared/library'
 import { invoke } from './ipc'
+import { useLoad } from './use-load'
 
 const empty: LibraryView = { entries: [], presets: [] }
 
 /** One library and its actions. Every action keeps the list in sync with main. */
 export function useLibrary(library: LibraryName) {
-  const [view, setView] = useState<LibraryView>(empty)
-  const [isLoaded, setLoaded] = useState(false)
-  const reload = useCallback(async () => {
-    setView(await invoke('library:list', { library }))
-    setLoaded(true)
-  }, [library])
-  useEffect(() => {
-    let isCurrent = true
-    void invoke('library:list', { library }).then((v) => {
-      if (!isCurrent) return
-      setView(v)
-      setLoaded(true)
-    })
-    return () => {
-      isCurrent = false
-    }
-  }, [library])
+  const load = useCallback(() => invoke('library:list', { library }), [library])
+  const { data: view, isLoaded, error, reload, retry } = useLoad<LibraryView>(load, empty)
 
   const importFile = useCallback(async () => {
     const entry = await invoke('library:import', { library })
@@ -51,5 +37,5 @@ export function useLibrary(library: LibraryName) {
     (id: string) => invoke('library:previewUrl', { library, id }),
     [library],
   )
-  return { ...view, isLoaded, importFile, rename, usage, remove, previewUrl }
+  return { ...view, isLoaded, error, retry, importFile, rename, usage, remove, previewUrl }
 }

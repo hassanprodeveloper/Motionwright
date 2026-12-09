@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import type { MachineInfo, ModuleView } from '@shared/modules'
 import { invoke, onEvent } from './ipc'
+import { errorMessage } from './screen-state'
 
 const upsert = (list: ModuleView[], next: ModuleView): ModuleView[] =>
   list.some((m) => m.id === next.id)
@@ -10,18 +11,34 @@ const upsert = (list: ModuleView[], next: ModuleView): ModuleView[] =>
 export function useModules() {
   const [modules, setModules] = useState<ModuleView[]>([])
   const [machine, setMachine] = useState<MachineInfo | null>(null)
+  const [isLoaded, setLoaded] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+
+  const load = useCallback(async () => {
+    try {
+      setModules(await invoke('modules:list'))
+      setMachine(await invoke('machine:info'))
+      setError(null)
+      setLoaded(true)
+    } catch (e) {
+      setError(errorMessage(e))
+    }
+  }, [])
 
   useEffect(() => {
-    void invoke('modules:list').then(setModules)
-    void invoke('machine:info').then(setMachine)
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    void load()
     return onEvent('modules:changed', (view) => setModules((list) => upsert(list, view)))
-  }, [])
+  }, [load])
 
   const apply = useCallback((view: ModuleView) => setModules((list) => upsert(list, view)), [])
 
   return {
     modules,
     machine,
+    isLoaded,
+    error,
+    retry: load,
     install: (id: string) => void invoke('modules:install', { id }).then(apply),
     repair: (id: string) => void invoke('modules:repair', { id }).then(apply),
     /** Deletes the module's files; rejects when it is built in or a job runs. */

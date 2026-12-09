@@ -1,32 +1,21 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useEffect, useState } from 'react'
 import type { ClearHistoryInput, ExportProgress, StorageUsage, TrashItem } from '@shared/storage'
 import { invoke, onEvent } from './ipc'
+import { useLoad } from './use-load'
 
 /** The trash list sweeps expired items first, so the usage that follows already reflects it. */
-const load = async (): Promise<[TrashItem[], StorageUsage]> => {
-  const items = await invoke('storage:trashList', {})
-  return [items, await invoke('storage:usage', { fresh: true })]
+const load = async (): Promise<{ trash: TrashItem[]; usage: StorageUsage | null }> => {
+  const trash = await invoke('storage:trashList', {})
+  return { trash, usage: await invoke('storage:usage', { fresh: true }) }
 }
 
 /** State and actions of the Storage page. Every action reloads the numbers afterwards. */
 export function useStorage() {
-  const [usage, setUsage] = useState<StorageUsage | null>(null)
-  const [trash, setTrash] = useState<TrashItem[]>([])
+  const { data, error, reload, retry } = useLoad(load, { trash: [], usage: null })
+  const { usage, trash } = data
   const [progress, setProgress] = useState<ExportProgress | null>(null)
 
-  const reload = useCallback(async () => {
-    const [items, used] = await load()
-    setTrash(items)
-    setUsage(used)
-  }, [])
-
-  useEffect(() => {
-    void load().then(([items, used]) => {
-      setTrash(items)
-      setUsage(used)
-    })
-    return onEvent('storage:exportProgress', setProgress)
-  }, [])
+  useEffect(() => onEvent('storage:exportProgress', setProgress), [])
 
   const then = async <T>(work: Promise<T>): Promise<T> => {
     try {
@@ -40,6 +29,8 @@ export function useStorage() {
     usage,
     trash,
     progress,
+    error,
+    retry,
     reload,
     previewCaches: () => invoke('storage:clearCaches', { dryRun: true }),
     clearCaches: () => then(invoke('storage:clearCaches', { dryRun: false })),

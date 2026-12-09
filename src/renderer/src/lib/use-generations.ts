@@ -1,12 +1,18 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback } from 'react'
 import type { DestinationId, Generation, Kind } from '@shared/generation'
 import { invoke } from './ipc'
+import { useLoad } from './use-load'
+
+const loadList = () => invoke('generations:list')
 
 export function useGenerations() {
-  const [generations, setGenerations] = useState<Generation[]>([])
-  useEffect(() => {
-    void invoke('generations:list').then(setGenerations)
-  }, [])
+  const {
+    data: generations,
+    setData: setGenerations,
+    isLoaded,
+    error,
+    retry,
+  } = useLoad<Generation[]>(loadList, [])
   const create = useCallback(
     async (
       kind: Kind,
@@ -25,7 +31,7 @@ export function useGenerations() {
       setGenerations((list) => [g, ...list])
       return g
     },
-    [],
+    [setGenerations],
   )
-  return { generations, create }
+  return { generations, isLoaded, error, retry, create }
 }

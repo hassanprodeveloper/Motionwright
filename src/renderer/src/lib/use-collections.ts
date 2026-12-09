@@ -1,27 +1,19 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback } from 'react'
 import type { CollectionInput, CollectionSummary, ItemsChoice } from '@shared/collection'
 import { invoke } from './ipc'
+import { useLoad } from './use-load'
+
+const loadList = () => invoke('collections:list')
 
 /** The collections list and its actions. Every action keeps the list in sync with main. */
 export function useCollections() {
-  const [collections, setCollections] = useState<CollectionSummary[]>([])
-  const [isLoaded, setLoaded] = useState(false)
-
-  const reload = useCallback(async () => {
-    setCollections(await invoke('collections:list'))
-    setLoaded(true)
-  }, [])
-  useEffect(() => {
-    let isCurrent = true
-    void invoke('collections:list').then((list) => {
-      if (!isCurrent) return
-      setCollections(list)
-      setLoaded(true)
-    })
-    return () => {
-      isCurrent = false
-    }
-  }, [])
+  const {
+    data: collections,
+    isLoaded,
+    error,
+    reload,
+    retry,
+  } = useLoad<CollectionSummary[]>(loadList, [])
 
   const create = useCallback(
     async (input: CollectionInput) => {
@@ -64,7 +56,7 @@ export function useCollections() {
     },
     [reload],
   )
-  return { collections, isLoaded, reload, create, update, remove, restore, move }
+  return { collections, isLoaded, error, retry, reload, create, update, remove, restore, move }
 }
 
 export type CollectionsApi = ReturnType<typeof useCollections>
