@@ -6,6 +6,8 @@ import { TextArea } from '@astryxdesign/core/TextArea'
 import { TextInput } from '@astryxdesign/core/TextInput'
 import type { FormField as FormFieldType } from '@shared/blocks'
 import { VoiceSamplePicker } from '../VoiceSamplePicker'
+import { optionPlayer } from '../../lib/option-preview'
+import { OptionPreviewButton } from './OptionPreviewButton'
 import { SwatchStrip } from './SwatchStrip'
 
 type Props = {
@@ -20,13 +22,20 @@ export function FormField({ field, value, onChange }: Props) {
     return <Switch label={field.label} value={value === true} onChange={onChange} />
   if (field.kind === 'select') {
     const swatches = new Map(field.options.map((o) => [o.value, o.swatch]))
-    const preview = (o: SelectorOptionData) => {
+    const preview = (o: SelectorOptionData, withPlay = false) => {
       const swatch = swatches.get(o.value)
+      const label = o.label ?? o.value
       return (
         <SelectorOption
-          label={o.label ?? o.value}
+          label={label}
           description={o.description}
-          endContent={swatch ? <SwatchStrip swatch={swatch} /> : undefined}
+          endContent={
+            swatch ? (
+              <SwatchStrip swatch={swatch} />
+            ) : withPlay ? (
+              <OptionPreviewButton value={o.value} label={label} />
+            ) : undefined
+          }
         />
       )
     }
@@ -40,11 +49,14 @@ export function FormField({ field, value, onChange }: Props) {
           label,
           description,
         }))}
-        renderOption={preview}
-        renderValue={preview}
+        renderOption={(o) => preview(o, field.name === 'voice' || field.name === 'music')}
+        renderValue={(o) => preview(o)}
         value={typeof value === 'string' ? value : null}
         hasClear
-        onChange={(v) => onChange(v ?? '')}
+        onChange={(v) => {
+          optionPlayer.stop()
+          onChange(v ?? '')
+        }}
       />
     )
     return hasSamples ? (
