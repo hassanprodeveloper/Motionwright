@@ -52,3 +52,38 @@ No blockers to release for functionality. Fix before shipping: the CSP font-src 
 - `docs/THIRD-PARTY.md`: electron-builder row added (tables regenerated with `node scripts/notices.mjs`).
 - `docs/HANDOFF.md`: personal absolute path removed. Remaining `/Users/` hits are test fixtures and a spec description.
 - Over-length files split with behaviour unchanged: `versions/store.ts` (save-draft, rollback), `generations/store.ts` (chat-entries, notes), `modules/service.ts` (types), `chat/service.ts` (open), `shared/ipc/contract.ts` (contract-core). All are now under 150 lines.
+
+## Post-template verification
+
+Branch `hassanprodeveloper/Development` after the merge of specs 019-045. Independent run in the real app: `electron-vite dev` with `--remote-debugging-port=9650` and a scratch `--user-data-dir` (a copy of the real data dir, which was not touched), driven over CDP at 1440x900 and 1000x500, dark and light. Screenshots: `shots16/` in the session scratchpad (61 files).
+
+### What was checked
+
+- First run (Claude ready gate), Home landing (destination select, typed first message, Start), Home dashboard (KPIs, Continue, Collections).
+- Gallery (search, sort, A to Z), Gallery detail, Collections (empty state and New collection dialog), Library (Voices, Music, Reference media empty and with three pasted images), Brand kits (list and editor), Storage (bars, tree expand, selection toolbar, trash, tools, export), Setup, Activity (list and inspector), Settings dialog (General, Claude, Storage and data, Tools, Diagnostics, About).
+- Modals at 1000x500: Start dialog, New collection and Settings keep the header and footer fixed and scroll the body.
+- Light theme: chat with the artifact panel, Home, Gallery, Storage, Settings.
+- One real Claude turn in a new scratch generation: first message from Home, thinking and tool rows with the live activity line, "Worked for 5s", a two-question stepper (the answer to the last question auto-continued the turn), a message queued mid-turn (Queued card, then sent after the turn), an image pasted into the composer and sent (Claude read it), streamed text, in-chat plan card. Artifact side panel on an existing generation: preview, versions, design brief, settings, files, close and reopen.
+
+### Defects found and fixed (4 commits)
+
+- Home: unselected destination cards used the `muted` variant, which has no surface in dark mode, so they looked like loose text. Now `default`.
+- Home: KPI, Continue and Collections grids used `repeat: 'fill'`, leaving an empty track at the right (KPI row ended at 1183px while Continue ran to 1416px). Now `fit`.
+- Gallery and Continue cards: the destination line repeated the title for untitled generations ("YouTube Short" twice), and Open buttons sat at different heights in a row. Added `cardSubtitle` (tested), badge row has a fixed minimum height.
+- Settings > Storage and data said "5 generations" while Home said 12. The Storage list only holds generations with a video, so the label is now "5 videos" (`videosLabel`, tested).
+- Chat: the thumbnail of an attached image sat at the right end of the bubble, not on its left edge.
+
+### Open (not fixed)
+
+- Activity page: the header and the list start 8px to the left of every other page title (full-bleed console layout from the template). Cosmetic.
+- Home: the landing composer and destinations are a centred 45rem column while the dashboard below is full width; deliberate in the template, but the left edges differ.
+- Gallery cards for untitled generations all read "YouTube Short" or "YouTube video"; nothing distinguishes them (needs auto-titles).
+- Preset voices in Library > Voices have no Play button (only the user's own recording does).
+- Console: 5 Astryx warnings "focus return: no element could take focus when a layer closed" after closing dialogs (library warning, no user effect). No errors, no uncaught exceptions, no IPC errors seen.
+- The app window vanished once between two CDP runs (process still alive, no page target). Not reproduced after a restart; cause not found.
+
+### Not verified
+
+- First-run states other than "Claude ready" (Claude missing, not signed in, tools missing or installing); no safe way to simulate them here.
+- Approve, draft render, final render and the rendered video inside the artifact panel for a new generation (no render was run); export, Re-voice and Clear history actions; Collections with items; a real drag-and-drop file drop (paste was used, the native file picker cannot be driven over CDP).
+- Window sizes below 1000x500, and macOS only (no Windows or Linux).
