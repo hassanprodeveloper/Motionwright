@@ -20,6 +20,8 @@ type Deps = {
   thumbnailer: Thumbnailer
   /** Things that depend on a generation (brand kits, collections). Nothing does yet. */
   dependentsOf: (id: string) => Promise<string[]>
+  /** The name of a collection, or undefined when it no longer exists (spec 015). */
+  collectionNameOf?: (collectionId: string) => Promise<string | undefined>
 }
 
 const mtime = (file: string): Promise<number | undefined> =>
@@ -34,6 +36,7 @@ export function createGalleryIndex({
   versions,
   thumbnailer,
   dependentsOf,
+  collectionNameOf,
 }: Deps): GalleryIndex {
   /** The thumbnail path of a version, made now when it is missing or older than the video. */
   async function thumbnailOf(g: Generation, v: Version): Promise<string | undefined> {
@@ -52,6 +55,7 @@ export function createGalleryIndex({
     const all = await versions.list(g.id)
     const current = all[0]
     const thumbnail = current ? await thumbnailOf(g, current) : undefined
+    const collectionName = g.collectionId ? await collectionNameOf?.(g.collectionId) : undefined
     return {
       id: g.id,
       title: g.title,
@@ -63,6 +67,7 @@ export function createGalleryIndex({
       versionCount: all.length,
       ...(thumbnail ? { thumbnail } : {}),
       dependents: await dependentsOf(g.id),
+      ...(g.collectionId && collectionName ? { collectionId: g.collectionId, collectionName } : {}),
     }
   }
 

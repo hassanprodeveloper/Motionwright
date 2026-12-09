@@ -12,6 +12,7 @@ import { EntryName, LibraryEntry, LibraryName, LibraryRef, LibraryView } from '.
 import { MachineInfo, ModuleView } from '../modules'
 import { Settings } from '../settings'
 import { ExportProgress } from '../storage'
+import { collectionsContract } from './contract-collections'
 import { storageContract } from './contract-storage'
 import { Version, VersionDetail, VersionId } from '../version'
 
@@ -147,6 +148,7 @@ export const ipcContract = {
   'modules:remove': { input: z.object({ id: z.string() }), output: ModuleView },
   ...brandSessionContract,
   ...storageContract,
+  ...collectionsContract,
 } as const
 
 /** Events pushed from main to the renderer. Naming: `<domain>:<event>`. */

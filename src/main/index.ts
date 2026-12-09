@@ -6,6 +6,7 @@ import { createRealBrief } from './brief/wire'
 import { createRealBrand, createRealBrandStore } from './brand/wire'
 import { createRealBrandSession } from './brand-session/wire'
 import { createRealChat } from './chat/wire'
+import { createRealCollections, createRealCollectionStore } from './collections/wire'
 import { createRealGallery } from './gallery/wire'
 import { createRealClaudeService, openTerminal } from './claude/wire'
 import { createHandlers } from './ipc/handlers'
@@ -37,6 +38,7 @@ void app.whenReady().then(async () => {
   const { modules, machine } = createRealModules(() => anyBusy())
   const libraryStore = createRealLibraryStore()
   const brandStore = createRealBrandStore()
+  const collectionStore = createRealCollectionStore()
   const speech = createRealSpeech()
   const {
     generations,
@@ -52,14 +54,20 @@ void app.whenReady().then(async () => {
     createRealStillExporter(),
     (generations) => createBrandWiring({ store: brandStore, generations }),
     (generations) => createRealResearch({ generations, settings: store, claude }),
+    async (id) => (await collectionStore.get(id))?.name,
   )
-  const gallery = createRealGallery({ generations, versions, chat: generationChat })
+  const gallery = createRealGallery({
+    generations,
+    versions,
+    chat: generationChat,
+    collectionNameOf: async (id) => (await collectionStore.get(id))?.name,
+  })
   const library = createRealLibrary({
     store: libraryStore,
     generations,
     presetsReady: async () => (await speech.voice()) !== undefined,
   })
-  const brand = createRealBrand({ store: brandStore, generations })
+  const brand = createRealBrand({ store: brandStore, generations, collections: collectionStore })
   const { service: brandSession, chat } = createRealBrandSession({
     agent,
     claude,
@@ -72,6 +80,14 @@ void app.whenReady().then(async () => {
   const storage = createRealStorage({ generations, versions, chat, library: libraryStore })
   void storage.start()
   const briefs = createRealBrief({ generations, library: libraryStore, chat })
+  const collections = createRealCollections({
+    store: collectionStore,
+    generations,
+    brandStore,
+    briefs,
+    chat,
+    gallery,
+  })
   registerIpc(
     createHandlers({
       claude,
@@ -92,6 +108,8 @@ void app.whenReady().then(async () => {
         await research.openSource(id, url)
       },
       storage,
+      collections: collections.service,
+      collectionStart: collections.start,
     }),
   )
   createMainWindow()

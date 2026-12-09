@@ -3,6 +3,7 @@ import { app, BrowserWindow, dialog } from 'electron'
 import { FONT_EXTENSIONS, LOGO_EXTENSIONS } from '@shared/brand'
 import type { BrandAssetRole } from '@shared/brand'
 import type { GenerationStore } from '../generations/store'
+import type { CollectionStore } from '../collections/store'
 import { createBrandAssets } from './assets'
 import { createBrandService } from './service'
 import type { BrandService } from './service'
@@ -36,10 +37,12 @@ export function createRealBrandStore(): BrandStore {
 export function createRealBrand(deps: {
   store: BrandStore
   generations: GenerationStore
+  collections?: Pick<CollectionStore, 'usingKit' | 'clearKit'>
 }): BrandService {
   return createBrandService({
     store: deps.store,
     assets: createBrandAssets({ store: deps.store, pickFile }),
     dependents: [generationDependents(deps.generations)],
+    collections: deps.collections,
   })
 }

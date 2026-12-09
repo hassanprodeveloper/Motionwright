@@ -18,6 +18,9 @@ export const GalleryItem = z.object({
   thumbnail: z.string().optional(),
   /** Names of things that depend on this generation (brand kits, collections). Empty today. */
   dependents: z.array(z.string()),
+  /** The collection it belongs to and its name; absent for a one-off (spec 015). */
+  collectionId: z.uuid().optional(),
+  collectionName: z.string().optional(),
 })
 export type GalleryItem = z.infer<typeof GalleryItem>
 
