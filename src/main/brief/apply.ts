@@ -103,5 +103,5 @@ export async function appliedNotice(
   if (!parsed?.ok) return undefined
   const { notices } = planBrief(parsed.brief, choices, kind)
   const left = notices.length ? ` Left out: ${notices.join(' ')}` : ''
-  return `Design brief "${parsed.brief.name}" applied: colours, fonts and pace carry over; layout and length follow this destination.${left}`
+  return `Design brief "${parsed.brief.name}" applied: its look carries over; layout and length follow this destination.${left}`
 }
