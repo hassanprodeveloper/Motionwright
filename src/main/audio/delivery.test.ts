@@ -64,6 +64,11 @@ describe('planDelivery', () => {
     ])
   })
 
+  it('starts every line with a capital, as recovered caption text may not', () => {
+    const plan = planDelivery({ script: 'just describe your idea. then watch it.' })
+    expect(plan.lines.map((l) => l.text)).toEqual(['Just describe your idea.', 'Then watch it.'])
+  })
+
   it('rejects input with nothing to say', () => {
     expect(() => planDelivery({ script: '  ' })).toThrow()
   })

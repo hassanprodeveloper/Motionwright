@@ -22,6 +22,7 @@ const SPLIT_ABOVE = 70
 const MIN_PIECE = 18
 
 const wordCount = (t: string): number => t.split(/\s+/).filter(Boolean).length
+const upperFirst = (t: string): string => t.charAt(0).toUpperCase() + t.slice(1)
 const clamp = (n: number, lo: number, hi: number): number => Math.min(hi, Math.max(lo, n))
 
 /** "X, and Y." becomes "X. And Y." when it is long: people speak in shorter sentences than they write. */
@@ -78,7 +79,7 @@ function defaultCue(text: string): PauseCue {
 export function planDelivery(input: PlanInput, baseSpeed = 1): Plan {
   const source = input.lines ?? linesFromScript(input.script ?? '')
   const lines = source
-    .map((l) => ({ ...l, text: speakableText(l.text) }))
+    .map((l) => ({ ...l, text: upperFirst(speakableText(l.text)) }))
     .filter((l) => /\p{L}|\d/u.test(l.text))
   if (lines.length === 0) throw new Error('The script has no words to speak.')
   const units: Unit[] = []
