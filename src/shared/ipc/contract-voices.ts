@@ -12,6 +12,9 @@ export const VoiceUpload = z.object({
 })
 export type VoiceUpload = z.infer<typeof VoiceUpload>
 
+/** The largest recording main accepts: 30 s of 16-bit mono at 96 kHz is about 5.8 MB. */
+export const MAX_RECORDING_BYTES = 10 * 1024 * 1024
+
 /** Voice sample channels (spec 038), spread into the main contract. */
 export const voicesContract = {
   /** Installs the voice pack from a zip file the user picked. Rejects anything that is not a valid pack. */
@@ -49,6 +52,17 @@ export const voicesContract = {
   'voices:addOwn': {
     input: z.object({
       path: z.string().min(1),
+      name: EntryName.optional(),
+      rightsConfirmed: z.boolean(),
+    }),
+    output: VoiceUpload,
+  },
+  /** Adds a voice recorded in the app (a mono 16-bit wav, 5 to 30 s); same checks and storage as `voices:addOwn`. */
+  'voices:addOwnFromRecording': {
+    input: z.object({
+      data: z.instanceof(Uint8Array).refine((d) => d.byteLength <= MAX_RECORDING_BYTES, {
+        message: 'This recording is too large.',
+      }),
       name: EntryName.optional(),
       rightsConfirmed: z.boolean(),
     }),

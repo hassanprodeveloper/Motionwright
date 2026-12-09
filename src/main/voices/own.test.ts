@@ -3,6 +3,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { createLibraryStore } from '../library/store'
+import { MAX_RECORDING_BYTES } from '@shared/ipc/contract-voices'
 import { createOwnVoices, OwnVoiceError } from './own'
 
 let dir: string
@@ -105,5 +106,44 @@ describe('own voices', () => {
 
   it('picks through the dialog', async () => {
     expect(await (await setup()).own.pick()).toBe(clip)
+  })
+
+  describe('recordings', () => {
+    const wav = (extra = 0): Uint8Array => {
+      const b = new Uint8Array(44 + extra)
+      b.set(new TextEncoder().encode('RIFF'), 0)
+      b.set(new TextEncoder().encode('WAVE'), 8)
+      return b
+    }
+
+    it('stores a recording like an added file: rights time, probe limits, converted copy', async () => {
+      const { own, store } = await setup()
+      const added = await own.addRecording({ data: wav(100), rightsConfirmed: true })
+      expect(added).toMatchObject({ name: 'My recording', seconds: 12 })
+      const [entry] = await store.list('voices')
+      expect(entry).toMatchObject({ rightsConfirmedAt: '2026-12-10T10:00:00.000Z' })
+      expect(run.mock.calls[0]![1]).toEqual(expect.arrayContaining(['-ac', '1', '-ar', '24000']))
+    })
+
+    it('uses the given name and applies the same length limits', async () => {
+      const { own } = await setup()
+      expect(
+        (await own.addRecording({ data: wav(), name: 'Me', rightsConfirmed: true })).name,
+      ).toBe('Me')
+      probe.mockResolvedValue({ seconds: 3, hasAudio: true })
+      expect(await code(own.addRecording({ data: wav(), rightsConfirmed: true }))).toBe('short')
+    })
+
+    it('refuses without the rights, over the size cap, or when it is not a wav', async () => {
+      const { own, store } = await setup()
+      expect(await code(own.addRecording({ data: wav(), rightsConfirmed: false }))).toBe('rights')
+      const big = wav(MAX_RECORDING_BYTES)
+      expect(await code(own.addRecording({ data: big, rightsConfirmed: true }))).toBe('long')
+      expect(
+        await code(own.addRecording({ data: new Uint8Array(60), rightsConfirmed: true })),
+      ).toBe('type')
+      expect(await store.list('voices')).toEqual([])
+      expect(probe).not.toHaveBeenCalled()
+    })
   })
 })

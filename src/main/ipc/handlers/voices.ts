@@ -16,6 +16,7 @@ export const voicesHandlers = (
   | 'settings:setVoicePackSkipped'
   | 'voices:pickOwn'
   | 'voices:addOwn'
+  | 'voices:addOwnFromRecording'
   | 'voices:renameOwn'
   | 'voices:deleteOwn'
 > => ({
@@ -25,6 +26,7 @@ export const voicesHandlers = (
   'voices:sampleUrl': ({ id }) => voices.sampleUrl(id),
   'voices:pickOwn': () => own.pick().then((path) => path ?? null),
   'voices:addOwn': (input) => own.add(input),
+  'voices:addOwnFromRecording': (input) => own.addRecording(input),
   'voices:renameOwn': ({ id, name }) => own.rename(id, name),
   'voices:deleteOwn': ({ id }) => own.remove(id),
   'settings:setVoicePackSkipped': ({ skipped }) =>

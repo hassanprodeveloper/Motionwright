@@ -15,6 +15,7 @@ const noOwn: OwnVoices = {
   pick: async () => undefined,
   list: async () => [],
   add: async () => Promise.reject(new Error('unused')),
+  addRecording: async () => Promise.reject(new Error('unused')),
   rename: async () => Promise.reject(new Error('unused')),
   remove: async () => undefined,
 }
@@ -152,6 +153,7 @@ describe('own voices over IPC', () => {
       pick: async () => '/clip.wav',
       list: async () => [up],
       add: vi.fn(async () => up),
+      addRecording: vi.fn(async () => up),
       rename: vi.fn(async (_id: string, name: string) => ({ ...up, name })),
       remove: vi.fn(async () => undefined),
     }
@@ -169,6 +171,11 @@ describe('own voices over IPC', () => {
     expect(await handlers['voices:addOwn']({ path: '/clip.wav', rightsConfirmed: true })).toEqual(
       up,
     )
+    const data = new Uint8Array(50)
+    expect(await handlers['voices:addOwnFromRecording']({ data, rightsConfirmed: true })).toEqual(
+      up,
+    )
+    expect(own.addRecording).toHaveBeenCalledWith({ data, rightsConfirmed: true })
     expect((await handlers['voices:renameOwn']({ id: up.id, name: 'Bo' })).name).toBe('Bo')
     await handlers['voices:deleteOwn']({ id: up.id })
     expect(own.remove).toHaveBeenCalledWith(up.id)

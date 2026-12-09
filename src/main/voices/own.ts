@@ -1,7 +1,8 @@
-import { mkdtemp, rm } from 'node:fs/promises'
+import { mkdtemp, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { basename, extname, join } from 'node:path'
 import { isOwnVoice } from '@shared/library'
+import { MAX_RECORDING_BYTES } from '@shared/ipc/contract-voices'
 import type { LibraryEntry } from '@shared/library'
 import type { VoiceUpload } from '@shared/ipc/contract-voices'
 import type { Probe } from '../library/probe'
@@ -33,6 +34,12 @@ type Deps = {
   now?: () => Date
 }
 
+/** A wav file starts with RIFF....WAVE. */
+const isWav = (b: Uint8Array): boolean =>
+  b.byteLength >= 44 &&
+  String.fromCharCode(...b.subarray(0, 4)) === 'RIFF' &&
+  String.fromCharCode(...b.subarray(8, 12)) === 'WAVE'
+
 const view = (e: LibraryEntry): VoiceUpload => ({
   id: e.id,
   name: e.name,
@@ -48,46 +55,73 @@ export function createOwnVoices(deps: Deps) {
     if (!entry || !isOwnVoice(entry)) throw new OwnVoiceError('missing', 'That voice is not here.')
     return entry
   }
+  const add = async (input: {
+    path: string
+    name?: string | undefined
+    rightsConfirmed: boolean
+  }): Promise<VoiceUpload> => {
+    if (input.rightsConfirmed !== true)
+      throw new OwnVoiceError('rights', 'Please confirm you have the right to use this voice.')
+    if (!OWN_EXTENSIONS.includes(extname(input.path).slice(1).toLowerCase()))
+      throw new OwnVoiceError('type', 'Use a wav, mp3 or m4a file.')
+    const probed = await deps.probe(input.path)
+    if (!probed.hasAudio) throw new OwnVoiceError('audio', 'This file has no sound in it.')
+    if (probed.seconds < MIN_SECONDS)
+      throw new OwnVoiceError('short', 'This clip is too short. Use 5 to 30 seconds of speech.')
+    if (probed.seconds > MAX_SECONDS)
+      throw new OwnVoiceError('long', 'This clip is too long. Use 5 to 30 seconds of speech.')
+    const ffmpeg = await deps.ffmpeg()
+    if (!ffmpeg) throw new OwnVoiceError('tools', 'Set up the render tools first.')
+    const work = await mkdtemp(join(tmpdir(), 'mw-own-'))
+    try {
+      const out = join(work, 'voice.wav')
+      await deps
+        .run(ffmpeg, ['-y', '-i', input.path, '-vn', '-ac', '1', '-ar', '24000', out])
+        .catch(() => {
+          throw new OwnVoiceError('audio', 'This file could not be read as sound.')
+        })
+      const name = input.name?.trim() || basename(input.path, extname(input.path)).trim()
+      return view(
+        await store.add('voices', {
+          source: out,
+          fileName: 'voice.wav',
+          name: name.slice(0, 60) || 'My voice',
+          seconds: probed.seconds,
+          kind: 'voice',
+          rightsConfirmedAt: (deps.now?.() ?? new Date()).toISOString(),
+        }),
+      )
+    } finally {
+      await rm(work, { recursive: true, force: true })
+    }
+  }
   return {
     pick: deps.pickFile,
     list: async (): Promise<VoiceUpload[]> =>
       (await store.list('voices')).filter(isOwnVoice).map(view),
-    add: async (input: {
-      path: string
+    add,
+    addRecording: async (input: {
+      data: Uint8Array
       name?: string | undefined
       rightsConfirmed: boolean
     }): Promise<VoiceUpload> => {
       if (input.rightsConfirmed !== true)
         throw new OwnVoiceError('rights', 'Please confirm you have the right to use this voice.')
-      if (!OWN_EXTENSIONS.includes(extname(input.path).slice(1).toLowerCase()))
-        throw new OwnVoiceError('type', 'Use a wav, mp3 or m4a file.')
-      const probed = await deps.probe(input.path)
-      if (!probed.hasAudio) throw new OwnVoiceError('audio', 'This file has no sound in it.')
-      if (probed.seconds < MIN_SECONDS)
-        throw new OwnVoiceError('short', 'This clip is too short. Use 5 to 30 seconds of speech.')
-      if (probed.seconds > MAX_SECONDS)
-        throw new OwnVoiceError('long', 'This clip is too long. Use 5 to 30 seconds of speech.')
-      const ffmpeg = await deps.ffmpeg()
-      if (!ffmpeg) throw new OwnVoiceError('tools', 'Set up the render tools first.')
-      const work = await mkdtemp(join(tmpdir(), 'mw-own-'))
-      try {
-        const out = join(work, 'voice.wav')
-        await deps
-          .run(ffmpeg, ['-y', '-i', input.path, '-vn', '-ac', '1', '-ar', '24000', out])
-          .catch(() => {
-            throw new OwnVoiceError('audio', 'This file could not be read as sound.')
-          })
-        const name = input.name?.trim() || basename(input.path, extname(input.path)).trim()
-        return view(
-          await store.add('voices', {
-            source: out,
-            fileName: 'voice.wav',
-            name: name.slice(0, 60) || 'My voice',
-            seconds: probed.seconds,
-            kind: 'voice',
-            rightsConfirmedAt: (deps.now?.() ?? new Date()).toISOString(),
-          }),
+      if (input.data.byteLength > MAX_RECORDING_BYTES)
+        throw new OwnVoiceError(
+          'long',
+          'This recording is too long. Use 5 to 30 seconds of speech.',
         )
+      if (!isWav(input.data)) throw new OwnVoiceError('type', 'This recording could not be read.')
+      const work = await mkdtemp(join(tmpdir(), 'mw-rec-'))
+      try {
+        const path = join(work, 'recording.wav')
+        await writeFile(path, input.data)
+        return await add({
+          path,
+          name: input.name?.trim() || 'My recording',
+          rightsConfirmed: true,
+        })
       } finally {
         await rm(work, { recursive: true, force: true })
       }
