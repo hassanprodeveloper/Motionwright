@@ -30,3 +30,22 @@ describe('runningItems', () => {
     ])
   })
 })
+
+describe('runningItems: voiceover (spec 047)', () => {
+  const voice = (state: 'queued' | 'running' | 'done', done = 0): MessageBlock => ({
+    type: 'voiceover',
+    id: 'v',
+    state,
+    done,
+    total: 22,
+  })
+  it('lists a running voiceover with lines done and percent, and a queued one as waiting', () => {
+    expect(runningItems([voice('running', 7)], 'idle')).toEqual([
+      { id: 'v', label: 'Voiceover', detail: '7 of 22 lines', percent: 32 },
+    ])
+    expect(runningItems([voice('queued')], 'idle')).toEqual([
+      { id: 'v', label: 'Voiceover', detail: 'Waiting' },
+    ])
+    expect(runningItems([voice('done', 22)], 'idle')).toEqual([])
+  })
+})

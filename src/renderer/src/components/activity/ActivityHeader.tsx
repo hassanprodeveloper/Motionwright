@@ -45,6 +45,7 @@ export function ActivityHeader({ counts, status, kind, onStatus, onKind }: Props
         >
           <SegmentedControlItem label="All kinds" value="all" />
           <SegmentedControlItem label="Renders" value="render" />
+          <SegmentedControlItem label="Voiceover" value="voiceover" />
           <SegmentedControlItem label="Agent work" value="agent" />
         </SegmentedControl>
       </HStack>

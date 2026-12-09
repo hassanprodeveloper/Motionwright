@@ -26,7 +26,8 @@ COMMANDS = {"transcribe": transcribe}
 if __name__ == "__main__":
     try:
         result = COMMANDS[sys.argv[1]](json.loads(sys.stdin.read()))
-        sys.stdout.write(json.dumps(result))
+        if result is not None:
+            sys.stdout.write(json.dumps(result))
     except Exception as error:  # reported as one line, never a traceback dump
         sys.stderr.write(f"{type(error).__name__}: {error}")
         sys.exit(1)

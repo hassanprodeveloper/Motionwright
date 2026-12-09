@@ -1,3 +1,4 @@
+import { existsSync } from 'node:fs'
 import { rm, writeFile } from 'node:fs/promises'
 import { checkCloneRequest } from './clone-check'
 import { CloneError, takeFile } from './clone-port'
@@ -30,17 +31,20 @@ export function createFakeClone(): CloneVoicePort {
             for (let i = 0; i < samples.length; i += 1)
               samples[i] = 0.1 * Math.sin(i / (6 + (seed % 5)))
             const file = takeFile(r.outDir, line.id, take)
-            await writeFile(file, encodeWav(samples, RATE))
-            written.push(file)
+            const reused = r.keep === true && existsSync(file)
+            if (!reused) {
+              await writeFile(file, encodeWav(samples, RATE))
+              written.push(file)
+            }
             takes.push({ file, seconds, seed })
             done += 1
-            r.onProgress?.({ lineId: line.id, take, done, total })
+            r.onProgress?.({ lineId: line.id, take, done, total, seconds, reused })
           }
           result.lines.push({ id: line.id, takes })
         }
         return result
       } catch (error) {
-        await Promise.all(written.map((f) => rm(f, { force: true })))
+        if (!r.keep) await Promise.all(written.map((f) => rm(f, { force: true })))
         throw error
       }
     },

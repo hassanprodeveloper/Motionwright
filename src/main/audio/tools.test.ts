@@ -13,6 +13,7 @@ import { createFakeTranscriber } from './fake-speech'
 import { createFakeMusic } from './fake-music'
 import { createAudioTools } from './tools'
 import type { AudioTools } from './tools'
+import { createVoiceJobs, type VoiceJobs } from './voice-jobs'
 
 let dir: string
 let generations: GenerationStore
@@ -21,7 +22,7 @@ let id: string
 let ffmpegCalls: string[][]
 let composition: string
 
-type Over = { voice?: boolean; transcriber?: boolean; ffmpeg?: boolean }
+type Over = { voice?: boolean; transcriber?: boolean; ffmpeg?: boolean; jobs?: VoiceJobs }
 
 const SCRIPT = 'Welcome to the show. Today we talk about captions.'
 
@@ -47,6 +48,7 @@ async function setup(settings: Record<string, unknown> = {}, over: Over = {}): P
       await writeFile(args.at(-1) ?? '', 'soundtrack')
     },
     portrait: async () => false,
+    ...(over.jobs ? { jobs: over.jobs } : {}),
   })
 }
 
@@ -217,5 +219,71 @@ describe('make_music', () => {
     const r = await tools.call('make_music', { seconds: 20 })
     expect(r.ok).toBe(true)
     expect(ffmpegCalls[0]?.join(' ')).toContain('song.mp3')
+  })
+})
+
+describe('make_voiceover as a background job (spec 047)', () => {
+  it('returns at once, shows progress, writes the soundtrack later and tells the agent the times', async () => {
+    const added: string[] = []
+    const patches: Record<string, unknown>[] = []
+    const notes: string[] = []
+    const jobs = createVoiceJobs()
+    const finished = new Promise<void>((resolve) =>
+      jobs.attach({
+        add: async (_i, b) => void added.push(b.type),
+        patch: async (_i, _b, p) => void patches.push(p),
+        notify: (_i, t) => (notes.push(t), resolve()),
+      }),
+    )
+    const tools = await setup({ voice: 'sample:arlo' }, { jobs })
+    const r = await tools.call('make_voiceover', { script: SCRIPT })
+    expect(r.ok).toBe(true)
+    expect(text(r)).toMatch(/queued: 2 lines/)
+    expect(text(r)).toMatch(/never report this as a failure or a timeout/i)
+    expect(added).toEqual(['voiceover'])
+    expect(existsSync(join(composition, 'audio', 'soundtrack.wav'))).toBe(false) // not yet: it runs after the call returned
+    await finished
+    expect(existsSync(join(composition, 'audio', 'soundtrack.wav'))).toBe(true)
+    expect(patches.some((p) => p['done'] === 2 && p['total'] === 2)).toBe(true)
+    expect(patches.at(-1)).toMatchObject({ state: 'done' })
+    expect(notes[0]).toMatch(/Welcome to the show/)
+    expect(notes[0]).toMatch(/not from the user/)
+  })
+
+  it('keeps music for later while the voiceover is still being made and mixes both when it ends', async () => {
+    const jobs = createVoiceJobs()
+    const done = new Promise<void>((resolve) =>
+      jobs.attach({
+        add: async () => undefined,
+        patch: async () => undefined,
+        notify: () => resolve(),
+      }),
+    )
+    const tools = await setup({ voice: 'sample:arlo', music: 'generated' }, { jobs })
+    await tools.call('make_voiceover', { script: SCRIPT })
+    const r = await tools.call('make_music', { seconds: 10, mood: 'calm' })
+    expect(r.ok).toBe(true)
+    expect(text(r)).toMatch(/still being made/)
+    await done
+    expect(existsSync(join(composition, 'audio', 'soundtrack.wav'))).toBe(true)
+    expect(ffmpegCalls.at(-1)?.join(' ')).toMatch(/music/)
+  })
+
+  it('reports a failure to the card and the agent without throwing', async () => {
+    const jobs = createVoiceJobs()
+    const patches: Record<string, unknown>[] = []
+    const notes: string[] = []
+    const ended = new Promise<void>((resolve) =>
+      jobs.attach({
+        add: async () => undefined,
+        patch: async (_i, _b, p) => void patches.push(p),
+        notify: (_i, t) => (notes.push(t), resolve()),
+      }),
+    )
+    const tools = await setup({ voice: 'sample:arlo' }, { jobs, ffmpeg: false })
+    expect((await tools.call('make_voiceover', { script: SCRIPT })).ok).toBe(true)
+    await ended
+    expect(patches.at(-1)).toMatchObject({ state: 'failed' })
+    expect(notes[0]).toMatch(/could not be finished/)
   })
 })

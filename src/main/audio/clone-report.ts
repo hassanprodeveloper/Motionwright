@@ -14,6 +14,9 @@ export type NarrationProgress = {
   takes?: number
   done: number
   total: number
+  /** While speaking: the length of the take just finished, and whether it came from disk (spec 047). */
+  seconds?: number
+  reused?: boolean
 }
 
 export type PieceReport = {

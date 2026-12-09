@@ -1,4 +1,5 @@
 import { spawn } from 'node:child_process'
+import { constants, setPriority } from 'node:os'
 import { z } from 'zod'
 import { Word } from '@shared/audio'
 import type { Transcriber } from './transcriber-port'
@@ -19,6 +20,11 @@ export const execWithInput =
         windowsHide: true,
         env: { ...process.env, PYTHONIOENCODING: 'utf-8' },
       })
+      try {
+        if (child.pid) setPriority(child.pid, constants.priority.PRIORITY_BELOW_NORMAL)
+      } catch {
+        // not permitted: normal priority
+      }
       let stdout = ''
       let stderr = ''
       const timer = setTimeout(() => child.kill(), timeoutMs)

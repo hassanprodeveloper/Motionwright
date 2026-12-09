@@ -10,6 +10,7 @@ import { QuestionsBlock } from './QuestionsBlock'
 import { ResearchBlock } from './ResearchBlock'
 import { ResultBlock } from './ResultBlock'
 import { StepCalls } from './StepCalls'
+import { VoiceoverBlock } from './VoiceoverBlock'
 
 export type BlockHandlers = {
   generationId: string
@@ -17,6 +18,7 @@ export type BlockHandlers = {
   send: (message: UserMessage) => void
   retry: () => void
   cancelRender: () => void
+  cancelVoiceover: () => void
   retryRender: () => void
   onNavigate: (target: 'voices' | 'music' | 'brand-kit') => void
   /** Turns web research off for this generation (the notice button). */
@@ -33,6 +35,7 @@ export function BlockView({
   send,
   retry,
   cancelRender,
+  cancelVoiceover,
   retryRender,
   onNavigate,
   onTurnOffResearch,
@@ -67,6 +70,8 @@ export function BlockView({
       )
     case 'progress':
       return <ProgressBlock block={block} onCancel={cancelRender} onRetry={retryRender} />
+    case 'voiceover':
+      return <VoiceoverBlock block={block} onCancel={cancelVoiceover} />
     case 'result':
       return (
         <ResultBlock

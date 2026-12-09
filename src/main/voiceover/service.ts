@@ -13,9 +13,13 @@ type Deps = {
   refresh: (id: string) => Promise<RefreshOutcome>
   /** Tells whether a sample voice can be spoken now (voice pack and engine). */
   sample?: SpeakBlockers
+  /** Cancels a generation's background voiceover (spec 047). */
+  cancel?: (id: string) => boolean
 }
 
 export type VoiceoverService = {
+  /** True when a background voiceover was cancelled. */
+  cancel: (id: string) => boolean
   list: () => Promise<VideoVoiceStatus[]>
   refresh: (id: string) => Promise<RefreshOutcome>
 }
@@ -39,5 +43,6 @@ export function createVoiceoverService(deps: Deps): VoiceoverService {
       )
     },
     refresh: deps.refresh,
+    cancel: (id) => deps.cancel?.(id) ?? false,
   }
 }

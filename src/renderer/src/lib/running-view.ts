@@ -2,6 +2,7 @@ import type { MessageBlock } from '@shared/blocks'
 import type { Activity } from '@shared/blocks-stream'
 import type { ChatStatus } from '@shared/chat'
 import { activityLine } from './activity-view'
+import { isVoiceoverActive } from './voiceover-job-view'
 
 export type RunningItem = {
   id: string
@@ -28,6 +29,17 @@ export function runningItems(
   if (status === 'thinking')
     items.push({ id: 'turn', label: 'Claude', detail: activityLine(liveBlocks, activity) })
   for (const b of blocks) {
+    if (b.type === 'voiceover' && isVoiceoverActive(b)) {
+      items.push({
+        id: b.id,
+        label: 'Voiceover',
+        detail: b.state === 'queued' ? 'Waiting' : `${b.done} of ${b.total} lines`,
+        ...(b.state === 'running' && b.total > 0 && b.phase !== 'finishing'
+          ? { percent: Math.round((b.done / b.total) * 100) }
+          : {}),
+      })
+      continue
+    }
     if (b.type !== 'progress' || !ACTIVE.has(b.state)) continue
     const state = STATE_TEXT[b.state as keyof typeof STATE_TEXT]
     items.push({

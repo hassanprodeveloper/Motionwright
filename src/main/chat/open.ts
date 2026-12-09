@@ -16,6 +16,8 @@ type OpenDeps = {
   history: (id: string) => Promise<MessageBlock[]>
   /** Late-bound: the builder is created after the chat log it logs to. */
   builder: () => Pick<Builder, 'interrupt'>
+  /** Marks voiceover blocks left running by a closed app (spec 047). */
+  settleVoice?: (id: string, blocks: readonly MessageBlock[]) => Promise<void>
 }
 
 /**
@@ -46,6 +48,7 @@ export function createOpener(deps: OpenDeps): (id: string) => Promise<MessageBlo
         if (text) await add(id, { type: 'text', id: randomUUID(), role: 'agent', text })
     }
     await deps.builder().interrupt(id, await history(id))
+    await deps.settleVoice?.(id, await history(id))
     return history(id)
   }
   return (id) => {

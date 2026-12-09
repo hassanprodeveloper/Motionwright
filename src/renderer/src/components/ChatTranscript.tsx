@@ -66,6 +66,7 @@ export function ChatTranscript({
     send: (m) => void chat.send(m),
     retry: chat.retry,
     cancelRender: chat.cancelRender,
+    cancelVoiceover: chat.cancelVoiceover,
     retryRender: chat.retryRender,
     onTurnOffResearch,
     onOpenArtifact,

@@ -36,8 +36,26 @@ export function createFakeSampleSpeaker(blockedBy?: string): SampleSpeaker {
     lines,
     workDir,
     pace,
-  }: Pick<SampleRequest, 'lines' | 'workDir' | 'pace'>): Promise<SampleOutcome> => {
+    job,
+    signal,
+  }: Pick<
+    SampleRequest,
+    'lines' | 'workDir' | 'pace' | 'job' | 'signal'
+  >): Promise<SampleOutcome> => {
     if (blockedBy) return { ok: false, error: blockedBy }
+    lines.forEach((line, i) => {
+      if (signal?.aborted) return
+      job?.onSpeak({
+        linesDone: i + 1,
+        linesTotal: lines.length,
+        remainingWords: 0,
+        measure: {
+          audioSeconds: line.text.split(/\s+/).length * SECONDS_PER_WORD,
+          wallSeconds: 0.5,
+          words: line.text.split(/\s+/).length,
+        },
+      })
+    })
     await mkdir(workDir, { recursive: true })
     const file = join(workDir, 'narration.wav')
     const made = await writeFakeNarration(lines.map((l) => l.text).join(' '), file, pace ?? 1)
