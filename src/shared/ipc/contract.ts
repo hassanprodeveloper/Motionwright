@@ -40,6 +40,8 @@ export const ipcContract = {
       title: z.string().trim().min(1).optional(),
       /** A pasted design brief to start from (spec 014). Checked before anything is created. */
       designBrief: z.string().max(BRIEF_MAX).optional(),
+      /** Start inside this collection: it fixes the destination and passes on its kit and brief (spec 015). */
+      collectionId: z.uuid().optional(),
     }),
     output: Generation,
   },
