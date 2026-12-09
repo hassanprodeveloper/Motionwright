@@ -7,6 +7,7 @@ import { Stack } from '@astryxdesign/core/Stack'
 import { Text } from '@astryxdesign/core/Text'
 import type { TrashItem, TrashKind } from '@shared/storage'
 import { expiryLabel, formatSize } from '../lib/storage-view'
+import { EmptyState } from './states/EmptyState'
 
 const KIND: Record<TrashKind, string> = {
   generation: 'Video',
@@ -35,7 +36,13 @@ export function StorageTrash({ items, onRestore, onEmpty }: Props) {
         <Text type="supporting">
           Deleted items come back from here for 14 days, then they are removed.
         </Text>
-        {items.length === 0 && <Text type="supporting">The trash is empty.</Text>}
+        {items.length === 0 && (
+          <EmptyState
+            title="The trash is empty"
+            description="Deleted items wait here for 14 days."
+            isCompact
+          />
+        )}
         {items.map((item) => (
           <Stack key={item.id} gap={1}>
             <Stack direction="horizontal" gap={2}>

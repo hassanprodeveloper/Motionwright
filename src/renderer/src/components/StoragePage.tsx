@@ -17,6 +17,8 @@ import { StorageModules } from './StorageModules'
 import { StorageTrash } from './StorageTrash'
 import { StorageUsageCard } from './StorageUsageCard'
 import { PageHeader } from './PageHeader'
+import { ErrorState } from './states/ErrorState'
+import { LoadingState } from './states/LoadingState'
 
 /** Storage (ADR 0009): what uses the disk, and how to free it. */
 export function StoragePage() {
@@ -74,7 +76,8 @@ export function StoragePage() {
         title="Storage"
         actions={<Button label="Refresh" onClick={() => void storage.reload()} />}
       />
-      {!usage && <Text type="supporting">Measuring…</Text>}
+      {storage.error && <ErrorState message={storage.error} onRetry={() => void storage.retry()} />}
+      {!usage && !storage.error && <LoadingState rows={4} />}
       {usage && (
         <>
           <LowDiskBanner freeBytes={usage.freeBytes} />

@@ -7,9 +7,12 @@ import { formatBytes } from '../lib/modules-view'
 import { useModules } from '../lib/use-modules'
 import { ModuleRow } from './ModuleRow'
 import { PageHeader } from './PageHeader'
+import { ErrorState } from './states/ErrorState'
+import { LoadingState } from './states/LoadingState'
 
 export function SetupPage() {
-  const { modules, machine, install, repair, cancel, recheckAll, installRequired } = useModules()
+  const { modules, machine, error, retry, install, repair, cancel, recheckAll, installRequired } =
+    useModules()
   const needsInstall = modules.some((m) => m.required && m.state === 'missing')
   return (
     <Stack gap={4}>
@@ -32,13 +35,13 @@ export function SetupPage() {
       <Card>
         <Stack gap={1}>
           <Heading level={2}>Your machine</Heading>
-          {machine ? (
+          {error && <ErrorState message={error} onRetry={() => void retry()} />}
+          {!machine && !error && <LoadingState rows={1} rowHeight={24} />}
+          {machine && (
             <Text>
               {machine.os} {machine.arch} · {formatBytes(machine.ramBytes)} memory ·{' '}
               {formatBytes(machine.freeDiskBytes)} free disk{machine.gpu ? ` · ${machine.gpu}` : ''}
             </Text>
-          ) : (
-            <Text type="supporting">Checking…</Text>
           )}
         </Stack>
       </Card>

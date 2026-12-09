@@ -8,7 +8,7 @@ type Props = {
   state: ScreenState
   error: string | null
   onRetry: () => void
-  empty: { title: string; description?: string; actions?: ReactNode }
+  empty: { title: string; description?: string; actions?: ReactNode; isCompact?: boolean }
   children: ReactNode
   rows?: number
 }

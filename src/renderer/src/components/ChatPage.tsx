@@ -2,7 +2,6 @@ import { useEffect, useState } from 'react'
 import { Badge } from '@astryxdesign/core/Badge'
 import { Button } from '@astryxdesign/core/Button'
 import { Stack } from '@astryxdesign/core/Stack'
-import { Text } from '@astryxdesign/core/Text'
 import { TextArea } from '@astryxdesign/core/TextArea'
 import { canvasOf } from '@shared/canvas'
 import type { LibraryName } from '@shared/library'
@@ -25,6 +24,10 @@ import { useYoutubeHelp } from '../lib/use-platform'
 import { ResearchSwitch } from './ResearchSwitch'
 import { VersionDrawer } from './VersionDrawer'
 import { PageHeader } from './PageHeader'
+import { GeneratingState } from './states/GeneratingState'
+import { EmptyState } from './states/EmptyState'
+import { ErrorState } from './states/ErrorState'
+import { LoadingState } from './states/LoadingState'
 
 type Props = {
   id: string
@@ -84,6 +87,21 @@ export function ChatPage({ id, onBack, onNavigate }: Props) {
         }
       />
       <Stack gap={3}>
+        {chat.openError && (
+          <ErrorState
+            title="Could not open this chat"
+            message={chat.openError}
+            onRetry={() => void chat.reopen()}
+          />
+        )}
+        {!chat.isOpened && !chat.openError && <LoadingState rows={3} />}
+        {chat.isOpened && chat.blocks.length === 0 && chat.status !== 'thinking' && (
+          <EmptyState
+            title="Describe what you want to make"
+            description="Write a message below. Claude will plan it with you, then build it."
+            isCompact
+          />
+        )}
         {chat.blocks.map((b) => (
           <BlockView
             key={b.id}
@@ -100,7 +118,9 @@ export function ChatPage({ id, onBack, onNavigate }: Props) {
             }
           />
         ))}
-        {chat.status === 'thinking' && <Text type="supporting">Thinking…</Text>}
+        {chat.status === 'thinking' && (
+          <GeneratingState label="Claude is working on it…" detail="You can cancel at any time." />
+        )}
       </Stack>
       <Stack gap={2}>
         <TextArea label="Message" value={draft} onChange={setDraft} rows={2} />

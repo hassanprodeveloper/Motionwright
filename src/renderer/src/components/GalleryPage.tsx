@@ -3,7 +3,6 @@ import { Button } from '@astryxdesign/core/Button'
 import { Grid } from '@astryxdesign/core/Grid'
 import { Selector } from '@astryxdesign/core/Selector'
 import { Stack } from '@astryxdesign/core/Stack'
-import { Text } from '@astryxdesign/core/Text'
 import { ToggleButton } from '@astryxdesign/core/ToggleButton'
 import type { Kind } from '@shared/generation'
 import { DESTINATIONS } from '@shared/generation'
@@ -18,6 +17,8 @@ import { GalleryDetailHost } from './GalleryDetailHost'
 import { MoveToCollectionDialog } from './MoveToCollectionDialog'
 import { StartDialog } from './StartDialog'
 import { PageHeader } from './PageHeader'
+import { DataState } from './states/DataState'
+import { screenState } from '../lib/screen-state'
 
 /** Everything the user made: one card per generation, with its current version. */
 export function GalleryPage({ onOpenChat }: { onOpenChat: (id: string) => void }) {
@@ -66,46 +67,57 @@ export function GalleryPage({ onOpenChat }: { onOpenChat: (id: string) => void }
           <Button label="New generation" variant="primary" onClick={() => setStarting(true)} />
         }
       />
-      {gallery.isLoaded && gallery.items.length === 0 && (
-        <Stack gap={2} align="start">
-          <Text type="supporting">Nothing here yet. Everything you make will show up here.</Text>
-          <Button label="New generation" variant="primary" onClick={() => setStarting(true)} />
-        </Stack>
-      )}
-      {kinds.length > 0 && (
-        <Stack direction="horizontal" gap={2}>
-          <ToggleButton
-            label="All"
-            isPressed={kind === 'all'}
-            onPressedChange={() => setKind('all')}
-          />
-          {kinds.map((k) => (
+      <DataState
+        state={screenState({
+          isLoaded: gallery.isLoaded,
+          error: gallery.error,
+          count: gallery.items.length,
+        })}
+        error={gallery.error}
+        onRetry={() => void gallery.retry()}
+        empty={{
+          title: 'Nothing here yet',
+          description: 'Everything you make will show up here.',
+          actions: (
+            <Button label="New generation" variant="primary" onClick={() => setStarting(true)} />
+          ),
+        }}
+      >
+        {kinds.length > 0 && (
+          <Stack direction="horizontal" gap={2}>
             <ToggleButton
-              key={k}
-              label={kindLabel(k)}
-              isPressed={kind === k}
-              onPressedChange={() => setKind(k)}
+              label="All"
+              isPressed={kind === 'all'}
+              onPressedChange={() => setKind('all')}
             />
+            {kinds.map((k) => (
+              <ToggleButton
+                key={k}
+                label={kindLabel(k)}
+                isPressed={kind === k}
+                onPressedChange={() => setKind(k)}
+              />
+            ))}
+          </Stack>
+        )}
+        {collectionOptions.length > 0 && (
+          <Selector
+            label="Collection"
+            options={[
+              { value: 'all', label: 'All items' },
+              { value: 'none', label: 'One-offs (no collection)' },
+              ...collectionOptions.map((o) => ({ value: o.id, label: o.name })),
+            ]}
+            value={collectionFilter}
+            onChange={(v) => setCollectionFilter(v ?? 'all')}
+          />
+        )}
+        <Grid columns={{ minWidth: 280, repeat: 'fill' }} gap={4}>
+          {shown.map((item) => (
+            <GalleryCard key={item.id} item={item} onOpen={() => setOpenId(item.id)} />
           ))}
-        </Stack>
-      )}
-      {collectionOptions.length > 0 && (
-        <Selector
-          label="Collection"
-          options={[
-            { value: 'all', label: 'All items' },
-            { value: 'none', label: 'One-offs (no collection)' },
-            ...collectionOptions.map((o) => ({ value: o.id, label: o.name })),
-          ]}
-          value={collectionFilter}
-          onChange={(v) => setCollectionFilter(v ?? 'all')}
-        />
-      )}
-      <Grid columns={{ minWidth: 280, repeat: 'fill' }} gap={4}>
-        {shown.map((item) => (
-          <GalleryCard key={item.id} item={item} onOpen={() => setOpenId(item.id)} />
-        ))}
-      </Grid>
+        </Grid>
+      </DataState>
       <StartDialog
         isOpen={isStarting}
         onClose={() => setStarting(false)}

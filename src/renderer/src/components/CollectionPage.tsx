@@ -18,6 +18,8 @@ import { GalleryDetailHost } from './GalleryDetailHost'
 import { MoveToCollectionDialog } from './MoveToCollectionDialog'
 import { StartDialog } from './StartDialog'
 import { PageHeader } from './PageHeader'
+import { DataState } from './states/DataState'
+import { screenState } from '../lib/screen-state'
 
 type Props = {
   id: string
@@ -80,22 +82,40 @@ export function CollectionPage({ id, api, kits, onBack, onOpenChat }: Props) {
           </>
         }
       />
-      {gallery.isLoaded && items.length === 0 && (
-        <Text type="supporting">Nothing here yet. Start the first item of this collection.</Text>
-      )}
-      <Grid columns={{ minWidth: 280, repeat: 'fill' }} gap={4}>
-        {items.map((item) => (
-          <Stack key={item.id} gap={2}>
-            <GalleryCard item={item} onOpen={() => setOpenId(item.id)} />
+      <DataState
+        state={screenState({
+          isLoaded: gallery.isLoaded,
+          error: gallery.error,
+          count: items.length,
+        })}
+        error={gallery.error}
+        onRetry={() => void gallery.retry()}
+        empty={{
+          title: 'Nothing here yet',
+          description: 'Start the first item of this collection.',
+          actions: (
             <Button
-              label="Move to collection"
-              variant="ghost"
-              size="sm"
-              onClick={() => setMovingId(item.id)}
+              label="New in this collection"
+              variant="primary"
+              onClick={() => setDialog('start')}
             />
-          </Stack>
-        ))}
-      </Grid>
+          ),
+        }}
+      >
+        <Grid columns={{ minWidth: 280, repeat: 'fill' }} gap={4}>
+          {items.map((item) => (
+            <Stack key={item.id} gap={2}>
+              <GalleryCard item={item} onOpen={() => setOpenId(item.id)} />
+              <Button
+                label="Move to collection"
+                variant="ghost"
+                size="sm"
+                onClick={() => setMovingId(item.id)}
+              />
+            </Stack>
+          ))}
+        </Grid>
+      </DataState>
       {dialog === 'edit' && (
         <CollectionDialog
           initial={collection}

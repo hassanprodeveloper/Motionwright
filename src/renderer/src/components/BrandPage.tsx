@@ -12,6 +12,8 @@ import { BrandDraftsList } from './BrandDraftsList'
 import { BrandEditor } from './BrandEditor'
 import { BrandSessionPage } from './BrandSessionPage'
 import { PageHeader } from './PageHeader'
+import { DataState } from './states/DataState'
+import { screenState } from '../lib/screen-state'
 
 /** Brand kits: cards to edit, duplicate or delete, and the editor with its live preview. */
 export function BrandPage() {
@@ -50,31 +52,37 @@ export function BrandPage() {
         onContinue={ai.open}
         onDiscard={(id) => void ai.discard(id)}
       />
-      {api.isLoaded && api.kits.length === 0 && (
-        <Text type="supporting">
-          No brand kit yet. Save your colours, fonts and logo once, then pick the kit when you start
-          a video.
-        </Text>
-      )}
-      <Grid columns={{ minWidth: 280 }} gap={4}>
-        {api.kits.map((kit) => (
-          <BrandCard
-            key={kit.id}
-            kit={kit}
-            styles={api.styles}
-            onEdit={() => setEditing(kit)}
-            onImprove={() => void ai.start(kit.id)}
-            onDuplicate={() => void api.duplicate(kit.id)}
-            onDelete={() =>
-              void api
-                .usage(kit.id)
-                .then((u) =>
-                  setDeleting({ kit, count: u.titles.length, collections: u.collections.length }),
-                )
-            }
-          />
-        ))}
-      </Grid>
+      <DataState
+        state={screenState({ isLoaded: api.isLoaded, error: api.error, count: api.kits.length })}
+        error={api.error}
+        onRetry={() => void api.retry()}
+        empty={{
+          title: 'No brand kit yet',
+          description:
+            'Save your colours, fonts and logo once, then pick the kit when you start a video.',
+          actions: <Button label="New kit" variant="primary" onClick={() => setEditing('new')} />,
+        }}
+      >
+        <Grid columns={{ minWidth: 280 }} gap={4}>
+          {api.kits.map((kit) => (
+            <BrandCard
+              key={kit.id}
+              kit={kit}
+              styles={api.styles}
+              onEdit={() => setEditing(kit)}
+              onImprove={() => void ai.start(kit.id)}
+              onDuplicate={() => void api.duplicate(kit.id)}
+              onDelete={() =>
+                void api
+                  .usage(kit.id)
+                  .then((u) =>
+                    setDeleting({ kit, count: u.titles.length, collections: u.collections.length }),
+                  )
+              }
+            />
+          ))}
+        </Grid>
+      </DataState>
       {deleting && (
         <BrandDeleteDialog
           name={deleting.kit.name}

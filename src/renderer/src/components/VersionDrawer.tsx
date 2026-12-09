@@ -11,6 +11,7 @@ import { playableFile, rollbackPrompt, versionRows } from '../lib/versions-view'
 import { RollbackDialog } from './RollbackDialog'
 import { VersionDetail } from './VersionDetail'
 import { VersionRow } from './VersionRow'
+import { EmptyState } from './states/EmptyState'
 
 type Props = {
   isOpen: boolean
@@ -57,6 +58,13 @@ export function VersionDrawer(props: Props) {
               )}
             </Stack>
           </Stack>
+        )}
+        {rows.length === 0 && (
+          <EmptyState
+            title="No versions yet"
+            description="Versions appear here after the first video is made."
+            isCompact
+          />
         )}
         <List hasDividers>
           {rows.map((r) => (

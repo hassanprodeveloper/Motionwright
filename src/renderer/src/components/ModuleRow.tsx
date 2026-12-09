@@ -1,10 +1,10 @@
 import { Badge } from '@astryxdesign/core/Badge'
 import { Button } from '@astryxdesign/core/Button'
-import { ProgressBar } from '@astryxdesign/core/ProgressBar'
 import { Stack } from '@astryxdesign/core/Stack'
 import { Text } from '@astryxdesign/core/Text'
 import type { ModuleView } from '@shared/modules'
 import { formatBytes, moduleAction, moduleBadge, progressPercent } from '../lib/modules-view'
+import { GeneratingState } from './states/GeneratingState'
 
 type Props = {
   module: ModuleView
@@ -31,10 +31,9 @@ export function ModuleRow({ module: m, onInstall, onRepair, onCancel }: Props) {
         {size} · v{m.version} · {m.license}
       </Text>
       {(m.state === 'downloading' || m.state === 'installing') && (
-        <ProgressBar
-          label={`${m.name} progress`}
-          value={progressPercent(m.progress)}
-          isIndeterminate={m.state === 'installing'}
+        <GeneratingState
+          label={m.state === 'installing' ? `Installing ${m.name}…` : `Downloading ${m.name}…`}
+          percent={m.state === 'installing' ? undefined : progressPercent(m.progress)}
         />
       )}
       {m.error && <Text type="supporting">{m.error}</Text>}

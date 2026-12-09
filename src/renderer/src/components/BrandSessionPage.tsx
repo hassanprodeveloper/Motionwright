@@ -2,7 +2,6 @@ import { useState } from 'react'
 import { Button } from '@astryxdesign/core/Button'
 import { Grid } from '@astryxdesign/core/Grid'
 import { Stack } from '@astryxdesign/core/Stack'
-import { Text } from '@astryxdesign/core/Text'
 import { TextArea } from '@astryxdesign/core/TextArea'
 import { invoke } from '../lib/ipc'
 import { useBrandSession } from '../lib/use-brand-session'
@@ -10,6 +9,7 @@ import { useChat } from '../lib/use-chat'
 import { BlockView } from './blocks/BlockView'
 import { KitDraftPanel } from './KitDraftPanel'
 import { PageHeader } from './PageHeader'
+import { GeneratingState } from './states/GeneratingState'
 
 type Props = { id: string; onClose: () => void }
 
@@ -50,7 +50,12 @@ export function BrandSessionPage({ id, onClose }: Props) {
               onTurnOffResearch={() => void invoke('settings:setResearch', { enabled: false })}
             />
           ))}
-          {chat.status === 'thinking' && <Text type="supporting">Thinking…</Text>}
+          {chat.status === 'thinking' && (
+            <GeneratingState
+              label="Claude is working on it…"
+              detail="You can cancel at any time."
+            />
+          )}
           <TextArea label="Message" value={draft} onChange={setDraft} rows={2} />
           <Stack direction="horizontal" gap={2}>
             <Button

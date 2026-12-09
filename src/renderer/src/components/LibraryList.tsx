@@ -9,6 +9,8 @@ import { addLabel, durationLabel, emptyLabel, plainReason } from '../lib/library
 import type { useLibrary } from '../lib/use-library'
 import { AudioPreview } from './AudioPreview'
 import { DeleteEntryDialog, RenameEntryDialog } from './LibraryDialogs'
+import { screenState } from '../lib/screen-state'
+import { DataState } from './states/DataState'
 
 type Props = { library: LibraryName; data: ReturnType<typeof useLibrary> }
 
@@ -33,40 +35,48 @@ export function LibraryList({ library, data }: Props) {
         <Button label={addLabel(library)} variant="primary" onClick={() => void add()} />
       </Stack>
       {error && <Text type="supporting">{error}</Text>}
-      {data.isLoaded && data.presets.length === 0 && data.entries.length === 0 && (
-        <Text type="supporting">{emptyLabel(library)}</Text>
-      )}
-      <List hasDividers>
-        {data.presets.map((p) => (
-          <ListItem
-            key={p.id}
-            label={p.label}
-            description={`${p.language}. ${p.license}`}
-            endContent={<Badge label="Preset" variant="neutral" />}
-          />
-        ))}
-        {data.entries.map((e) => (
-          <ListItem
-            key={e.id}
-            label={e.name}
-            description={durationLabel(e.seconds)}
-            endContent={
-              <Stack direction="horizontal" gap={1}>
-                <AudioPreview label={e.name} getUrl={() => data.previewUrl(e.id)} />
-                <Button label="Rename" size="sm" variant="ghost" onClick={() => setRenaming(e)} />
-                <Button
-                  label="Delete"
-                  size="sm"
-                  variant="ghost"
-                  onClick={() =>
-                    void data.usage(e.id).then((count) => setDeleting({ entry: e, count }))
-                  }
-                />
-              </Stack>
-            }
-          />
-        ))}
-      </List>
+      <DataState
+        state={screenState({
+          isLoaded: data.isLoaded,
+          error: data.error,
+          count: data.presets.length + data.entries.length,
+        })}
+        error={data.error}
+        onRetry={() => void data.retry()}
+        empty={{ title: 'Nothing here yet', description: emptyLabel(library), isCompact: true }}
+      >
+        <List hasDividers>
+          {data.presets.map((p) => (
+            <ListItem
+              key={p.id}
+              label={p.label}
+              description={`${p.language}. ${p.license}`}
+              endContent={<Badge label="Preset" variant="neutral" />}
+            />
+          ))}
+          {data.entries.map((e) => (
+            <ListItem
+              key={e.id}
+              label={e.name}
+              description={durationLabel(e.seconds)}
+              endContent={
+                <Stack direction="horizontal" gap={1}>
+                  <AudioPreview label={e.name} getUrl={() => data.previewUrl(e.id)} />
+                  <Button label="Rename" size="sm" variant="ghost" onClick={() => setRenaming(e)} />
+                  <Button
+                    label="Delete"
+                    size="sm"
+                    variant="ghost"
+                    onClick={() =>
+                      void data.usage(e.id).then((count) => setDeleting({ entry: e, count }))
+                    }
+                  />
+                </Stack>
+              }
+            />
+          ))}
+        </List>
+      </DataState>
       {renaming && (
         <RenameEntryDialog
           initialName={renaming.name}

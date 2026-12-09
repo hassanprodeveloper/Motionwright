@@ -5,6 +5,7 @@ import { Stack } from '@astryxdesign/core/Stack'
 import { Text } from '@astryxdesign/core/Text'
 import type { StorageUsage } from '@shared/storage'
 import { formatSize } from '../lib/storage-view'
+import { EmptyState } from './states/EmptyState'
 
 type Props = {
   generations: StorageUsage['generations']
@@ -28,7 +29,13 @@ export function StorageGenerations({ generations, onClear }: Props) {
         <Text type="supporting">
           Clearing history keeps each current version and deletes the older ones.
         </Text>
-        {generations.length === 0 && <Text type="supporting">No videos yet.</Text>}
+        {generations.length === 0 && (
+          <EmptyState
+            title="No videos yet"
+            description="Space used by your generations appears here."
+            isCompact
+          />
+        )}
         {generations.map((g) => (
           <Stack key={g.id} direction="horizontal" gap={3}>
             <Stack gap={1}>
