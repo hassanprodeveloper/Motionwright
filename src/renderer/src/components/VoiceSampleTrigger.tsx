@@ -2,6 +2,7 @@ import { Button } from '@astryxdesign/core/Button'
 import { Stack } from '@astryxdesign/core/Stack'
 import { Text } from '@astryxdesign/core/Text'
 import { Tooltip } from '@astryxdesign/core/Tooltip'
+import { VOICE_SLOW_NOTICE } from '@shared/voice-notices'
 import type { pickerAvailability } from '../lib/voices-view'
 
 type Props = {
@@ -46,6 +47,9 @@ export function VoiceSampleTrigger({
           {availability.reason}
         </Text>
       )}
+      <Text type="supporting" size="sm">
+        {VOICE_SLOW_NOTICE}
+      </Text>
       {isUnavailable && !selectedLabel && (
         <Text type="supporting" size="sm">
           Voice no longer available

@@ -1,5 +1,6 @@
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
+import { VOICE_SLOW_NOTICE } from '@shared/voice-notices'
 import { VoiceSampleTrigger } from './VoiceSampleTrigger'
 
 const noop = () => undefined
@@ -22,6 +23,9 @@ const html = (canChoose: boolean, selected?: string, isUnavailable = false) =>
   )
 
 describe('VoiceSampleTrigger', () => {
+  it('warns that speaking can take minutes on older computers', () => {
+    expect(html(true)).toContain(VOICE_SLOW_NOTICE)
+  })
   it('opens the sample list when the pack is installed, with no Setup link', () => {
     const out = html(true)
     expect(out).toContain('Choose a sample voice')
