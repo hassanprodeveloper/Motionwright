@@ -6,3 +6,20 @@ body,
 #root {
   height: 100%;
 }
+
+/* Window frame: the app shell above, a thin status bar below spanning the full width. */
+.mw-frame {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  height: 100%;
+}
+.mw-frame > :first-child {
+  height: 100% !important;
+  min-height: 0 !important;
+  overflow: hidden;
+}
+.mw-statusbar {
+  border-top: 1px solid var(--color-border);
+  background: var(--color-background-surface);
+  padding-block: var(--spacing-1);
+}
