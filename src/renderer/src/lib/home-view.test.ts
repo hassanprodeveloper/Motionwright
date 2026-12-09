@@ -66,13 +66,13 @@ describe('attentionItems', () => {
     expect(item?.action).toEqual({ label: 'Repair', kind: 'repair', moduleId: 'voice' })
     expect(item?.tone).toBe('error')
   })
-  it('ignores modules that are not available on this machine or are busy', () => {
-    expect(
-      attentionItems(ready, [
-        mod({ state: 'unavailable' }),
-        mod({ id: 'b', state: 'downloading' }),
-      ]),
-    ).toEqual([])
+  it('ignores modules that are not available on this machine', () => {
+    expect(attentionItems(ready, [mod({ state: 'unavailable' })])).toEqual([])
+  })
+  it('keeps a module that is installing in the list, without a button', () => {
+    expect(attentionItems(ready, [mod({ state: 'downloading' })])).toEqual([
+      { id: 'voice', label: 'Voice module is being installed', tone: 'warning', isBusy: true },
+    ])
   })
   it('lists Claude when it is not ready and links to its status', () => {
     const [item] = attentionItems({ state: 'not-installed', checkedAt: 'n' }, [])
