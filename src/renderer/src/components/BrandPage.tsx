@@ -18,7 +18,9 @@ export function BrandPage() {
   const api = useBrand()
   const ai = useBrandDrafts(api.reload)
   const [editing, setEditing] = useState<BrandKit | 'new' | null>(null)
-  const [deleting, setDeleting] = useState<{ kit: BrandKit; count: number } | undefined>()
+  const [deleting, setDeleting] = useState<
+    { kit: BrandKit; count: number; collections: number } | undefined
+  >()
 
   if (ai.openId)
     return <BrandSessionPage key={ai.openId} id={ai.openId} onClose={() => void ai.close()} />
@@ -60,7 +62,11 @@ export function BrandPage() {
             onImprove={() => void ai.start(kit.id)}
             onDuplicate={() => void api.duplicate(kit.id)}
             onDelete={() =>
-              void api.usage(kit.id).then((t) => setDeleting({ kit, count: t.length }))
+              void api
+                .usage(kit.id)
+                .then((u) =>
+                  setDeleting({ kit, count: u.titles.length, collections: u.collections.length }),
+                )
             }
           />
         ))}
@@ -69,6 +75,7 @@ export function BrandPage() {
         <BrandDeleteDialog
           name={deleting.kit.name}
           count={deleting.count}
+          collections={deleting.collections}
           onCancel={() => setDeleting(undefined)}
           onConfirm={async () => {
             await api.remove(deleting.kit.id)

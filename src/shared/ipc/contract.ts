@@ -10,9 +10,11 @@ import { briefContract } from './contract-brief'
 import { DestinationId, Generation, Kind } from '../generation'
 import { GalleryItem, RenameInput, TrashId } from '../gallery'
 import { EntryName, LibraryEntry, LibraryName, LibraryRef, LibraryView } from '../library'
-import { MachineInfo, ModuleView } from '../modules'
+import { ModuleView } from '../modules'
+import { modulesContract } from './contract-modules'
 import { Settings } from '../settings'
 import { ExportProgress } from '../storage'
+import { collectionsContract } from './contract-collections'
 import { storageContract } from './contract-storage'
 import { Version, VersionDetail, VersionId } from '../version'
 
@@ -41,6 +43,8 @@ export const ipcContract = {
       title: z.string().trim().min(1).optional(),
       /** A pasted design brief to start from (spec 014). Checked before anything is created. */
       designBrief: z.string().max(BRIEF_MAX).optional(),
+      /** Start inside this collection: it fixes the destination and passes on its kit and brief (spec 015). */
+      collectionId: z.uuid().optional(),
     }),
     output: Generation,
   },
@@ -127,17 +131,11 @@ export const ipcContract = {
   },
   /** Opens a source in the default browser; main allows only addresses saved for that generation. */
   'research:openSource': { input: z.object({ id: z.uuid(), url: z.string() }), output: z.void() },
-  'machine:info': { input: z.void(), output: MachineInfo },
-  'modules:list': { input: z.void(), output: z.array(ModuleView) },
-  'modules:install': { input: z.object({ id: z.string() }), output: ModuleView },
-  'modules:cancel': { input: z.object({ id: z.string() }), output: z.void() },
-  'modules:repair': { input: z.object({ id: z.string() }), output: ModuleView },
-  'modules:recheckAll': { input: z.void(), output: z.array(ModuleView) },
-  /** Deletes a downloaded module's files; refused for bundled modules and while a job runs. */
-  'modules:remove': { input: z.object({ id: z.string() }), output: ModuleView },
+  ...modulesContract,
   ...brandSessionContract,
   ...storageContract,
   ...briefContract,
+  ...collectionsContract,
 } as const
 
 /** Events pushed from main to the renderer. Naming: `<domain>:<event>`. */

@@ -31,6 +31,8 @@ type Props = {
   onRename: (title: string) => Promise<void>
   onExport: (versionId?: string) => Promise<boolean>
   onDelete: () => Promise<void>
+  /** Opens the move-to-collection dialog; the button is hidden without it. */
+  onMove?: () => void
 }
 
 /** One generation: its current video, older versions (preview only), settings and Continue in chat. */
@@ -42,6 +44,7 @@ export function GalleryDetail({
   onRename,
   onExport,
   onDelete,
+  onMove,
 }: Props) {
   const versions = useVersions(item.id, `${item.currentVersionId}${item.stage}`)
   const rows = versionRows(versions.versions)
@@ -60,6 +63,8 @@ export function GalleryDetail({
         <Heading level={2}>{item.title}</Heading>
         <Badge label={kindLabel(item.kind)} />
         {destination && <Badge label={destination} />}
+        {item.collectionName && <Badge label={`In ${item.collectionName}`} />}
+        {onMove && <Button label="Move to collection" onClick={onMove} />}
         <CopyDesignButton generationId={item.id} />
         <Button label="Continue in chat" variant="primary" onClick={onContinue} />
       </Stack>

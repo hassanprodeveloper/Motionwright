@@ -2,6 +2,7 @@ import type { MachineInfo } from '@shared/modules'
 import type { BrandService } from '../../brand/service'
 import type { BrandSessionService } from '../../brand-session/service'
 import type { BriefService } from '../../brief/service'
+import type { CollectionService } from '../../collections/service'
 import type { ChatService } from '../../chat/types'
 import type { GalleryService } from '../../gallery/service'
 import type { GenerationStore } from '../../generations/store'
@@ -17,6 +18,7 @@ import { brandHandlers } from './brand'
 import { brandSessionHandlers } from './brand-session'
 import { briefHandlers } from './brief'
 import { chatHandlers } from './chat'
+import { collectionHandlers } from './collections'
 import { claudeHandlers } from './claude'
 import { galleryHandlers } from './gallery'
 import { generationHandlers } from './generations'
@@ -46,6 +48,8 @@ type Services = {
   /** Opens a saved research source in the browser (spec 011). */
   openSource: (id: string, url: string) => Promise<void>
   storage: StorageService
+  collections: CollectionService
+  collectionStart: Parameters<typeof generationHandlers>[2]
 }
 
 /** Compose per-domain handler groups here. TypeScript errors if a contract channel is missing. */
@@ -65,11 +69,13 @@ export const createHandlers = ({
   briefs,
   openSource,
   storage,
+  collections,
+  collectionStart,
 }: Services): IpcHandlers => ({
   ...appHandlers,
   ...claudeHandlers(claude, store, openTerminal),
   ...moduleHandlers(modules, machine),
-  ...generationHandlers(generations, briefs),
+  ...generationHandlers(generations, briefs, collectionStart),
   ...chatHandlers(chat),
   ...renderHandlers(chat),
   ...versionHandlers(versions, chat),
@@ -83,4 +89,5 @@ export const createHandlers = ({
   ...platformHandlers({ settings: store }),
 
   ...storageHandlers(storage),
+  ...collectionHandlers(collections),
 })

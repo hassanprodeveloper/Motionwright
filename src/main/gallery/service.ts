@@ -24,6 +24,7 @@ type Deps = {
   /** True while an agent turn or a render runs for this generation. */
   isBusy: (id: string) => boolean
   dependentsOf: (id: string) => Promise<string[]>
+  collectionNameOf?: (collectionId: string) => Promise<string | undefined>
 }
 
 /** Everything the Gallery page can do, behind the five `gallery:*` channels. */

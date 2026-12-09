@@ -35,6 +35,7 @@ Specs are the source of truth. Code follows the spec, never the reverse.
 | 012 | AI-assisted brand kit         | done     |
 | 013 | Destination presets           | done     |
 | 014 | Design brief                  | done     |
+| 015 | Collections                   | done     |
 | 016 | Storage and data control      | done     |
 | 017 | Platform assistants           | done     |
 

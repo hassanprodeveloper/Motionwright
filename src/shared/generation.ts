@@ -22,6 +22,8 @@ export const Generation = z
     destination: DestinationId,
     createdAt: z.string(),
     sessionId: z.string().optional(),
+    /** The collection this belongs to; absent means a one-off (spec 015). */
+    collectionId: z.uuid().optional(),
   })
   .refine((g) => kindOf(g.destination) === g.kind, { message: 'Kind does not match destination' })
 export type Generation = z.infer<typeof Generation>

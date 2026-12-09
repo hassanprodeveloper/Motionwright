@@ -52,4 +52,6 @@ export type Deps = {
   research?: ResearchWiring
   /** Platform guidance and checks (spec 017). Absent in tests that do not need it. */
   platform?: PlatformWiring
+  /** The name of a collection, for the one context line (spec 015). Absent in tests that do not need it. */
+  collectionName?: (collectionId: string) => Promise<string | undefined>
 }

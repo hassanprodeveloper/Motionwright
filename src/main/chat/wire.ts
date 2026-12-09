@@ -28,6 +28,7 @@ export async function createRealChat(
   makeBrand?: (generations: GenerationStore) => BrandWiring,
   makeResearch?: (generations: GenerationStore) => ResearchWiring,
   platform?: PlatformWiring,
+  collectionName?: (collectionId: string) => Promise<string | undefined>,
 ) {
   const generations = createGenerationStore(join(app.getPath('userData'), 'data', 'generations'))
   const bridge = await createMcpBridge()
@@ -54,6 +55,7 @@ export async function createRealChat(
     brand: makeBrand?.(generations),
     research,
     platform,
+    collectionName,
     store: generations,
     agent,
     isReady: async () => (await claude.getStatus()).state === 'ready',

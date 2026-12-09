@@ -11,7 +11,14 @@ type Log = ReturnType<typeof createChatLog>
 
 type TurnDeps = Pick<
   Deps,
-  'store' | 'versions' | 'agent' | 'isReady' | 'brand' | 'research' | 'platform'
+  | 'store'
+  | 'versions'
+  | 'agent'
+  | 'isReady'
+  | 'brand'
+  | 'research'
+  | 'platform'
+  | 'collectionName'
 > & {
   choices: () => Promise<AudioChoices>
   builder: ReturnType<typeof createBuilder>
@@ -26,7 +33,7 @@ export function createTurnRunner(d: TurnDeps) {
   const { store, versions, agent, builder, running, lastPrompt } = d
   const { add, patch, status } = d.log
   const choices = d.choices
-  const { brand, research, platform, isReady, isPlanApproved } = d
+  const { brand, research, platform, isReady, isPlanApproved, collectionName } = d
   async function runTurn(
     id: string,
     prompt: string,
@@ -57,6 +64,7 @@ export function createTurnRunner(d: TurnDeps) {
           recentQueries: await research.recentQueries(id),
         },
         await platform?.guidance(generation.destination),
+        generation.collectionId ? await collectionName?.(generation.collectionId) : undefined,
       )
       const tools = createToolHost({
         generationId: id,

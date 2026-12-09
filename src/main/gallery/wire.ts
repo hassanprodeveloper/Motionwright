@@ -46,6 +46,7 @@ export function createRealGallery(deps: {
   generations: GenerationStore
   versions: VersionStore
   chat: ChatService
+  collectionNameOf?: (collectionId: string) => Promise<string | undefined>
 }): GalleryService {
   const state = createStateStore(join(app.getPath('userData'), 'tools'))
   const thumbnailer = createFfmpegThumbnailer({
@@ -63,5 +64,6 @@ export function createRealGallery(deps: {
     folder: folderDialog,
     isBusy: deps.chat.isBusy,
     dependentsOf: async () => [], // brand kits and collections arrive in later slices
+    collectionNameOf: deps.collectionNameOf,
   })
 }

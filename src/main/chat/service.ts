@@ -10,6 +10,7 @@ import type { ChatService, Deps } from './types'
 import { describeUserMessage, requestOf } from './prompt'
 import { displayName, emptyChoices } from '../library/choices'
 import { readPreset } from '../presets/snapshot'
+import { takeNotice } from '../collections/notice'
 import { startForm } from './start-form'
 
 export function createChatService({
@@ -25,6 +26,7 @@ export function createChatService({
   brand,
   research,
   platform,
+  collectionName,
 }: Deps): ChatService {
   const choices = audio?.choices ?? (async () => emptyChoices)
   const running = new Map<string, AbortController>()
@@ -35,11 +37,19 @@ export function createChatService({
       const preset = generation && (await readPreset(store.folder(id), generation.destination))
       await add(
         id,
-        startForm(await choices(), (await brand?.kits()) ?? [], generation?.kind, preset),
+        startForm(
+          await choices(),
+          (await brand?.kits()) ?? [],
+          generation?.kind,
+          preset,
+          generation?.collectionId ? (await store.readSettings(id)).brandKitId : null,
+        ),
       )
+      const notice = await takeNotice(store.folder(id))
       const line =
         generation && (await appliedNotice(store.folder(id), await choices(), generation.kind))
-      if (line) await add(id, { type: 'text', id: randomUUID(), role: 'agent', text: line })
+      for (const text of [notice, line])
+        if (text) await add(id, { type: 'text', id: randomUUID(), role: 'agent', text })
     }
     await builder.interrupt(id, await history(id))
     return history(id)
@@ -82,6 +92,7 @@ export function createChatService({
     brand,
     research,
     platform,
+    collectionName,
     builder,
     log: { add, patch, status },
     running,

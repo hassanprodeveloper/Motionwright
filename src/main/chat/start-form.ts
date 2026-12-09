@@ -22,6 +22,8 @@ export const startForm = (
   kind: Kind = 'video',
   /** The generation's preset: its questions are appended after the common fields (spec 013). */
   preset?: DestinationPreset,
+  /** The kit to preselect, for an item started in a collection (spec 015). */
+  defaultKitId?: string | null,
 ): MessageBlock => ({
   type: 'form',
   id: START_FORM_ID,
@@ -29,7 +31,7 @@ export const startForm = (
   submitLabel: 'Start planning',
   isSubmitted: false,
   fields: [
-    ...(kits.length ? [kitField(kits)] : []),
+    ...(kits.length ? [kitField(kits, defaultKitId)] : []),
     {
       kind: 'textarea',
       name: 'description',
@@ -72,10 +74,13 @@ const FROM_KIT = 'brand'
 const fromKit = (kits: readonly BrandKit[]): { value: string; label: string }[] =>
   kits.length ? [{ value: FROM_KIT, label: 'From brand kit' }] : []
 
-const kitField = (kits: readonly BrandKit[]): FormField => ({
+const kitField = (kits: readonly BrandKit[], defaultKitId?: string | null): FormField => ({
   kind: 'select',
   name: 'brandKitId',
   label: 'Brand kit',
+  ...(defaultKitId && kits.some((k) => k.id === defaultKitId)
+    ? { defaultValue: defaultKitId }
+    : {}),
   options: [
     { value: '', label: 'No brand kit' },
     ...kits.map((k) => ({

@@ -58,7 +58,11 @@ export type BrandKit = z.infer<typeof BrandKit>
 
 export const BrandRef = z.object({ id: z.uuid() })
 export const BrandAssetRef = BrandRef.extend({ role: BrandAssetRole })
-export const BrandUsage = z.object({ titles: z.array(z.string()) })
+export const BrandUsage = z.object({
+  titles: z.array(z.string()),
+  /** Names of the collections that use the kit (spec 015). */
+  collections: z.array(z.string()).default([]),
+})
 export type BrandUsage = z.infer<typeof BrandUsage>
 
 /** The five colours as a strip, in the order the editor shows them. */

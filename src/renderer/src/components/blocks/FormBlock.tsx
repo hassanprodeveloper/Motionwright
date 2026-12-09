@@ -72,13 +72,20 @@ function Field({
   )
 }
 
-export function FormBlock({ block, onSubmit }: Props) {
-  const [values, setValues] = useState<FormValues>(
-    block.values ??
-      Object.fromEntries(
-        block.fields.flatMap((f) => (f.kind === 'toggle' && f.defaultOn ? [[f.name, true]] : [])),
-      ),
+/** Toggles start on when asked, and a select starts on its default option. */
+const initialValues = (fields: readonly FormField[]): FormValues =>
+  Object.fromEntries(
+    fields.flatMap((f): [string, string | boolean][] =>
+      f.kind === 'toggle' && f.defaultOn
+        ? [[f.name, true]]
+        : f.kind === 'select' && f.defaultValue
+          ? [[f.name, f.defaultValue]]
+          : [],
+    ),
   )
+
+export function FormBlock({ block, onSubmit }: Props) {
+  const [values, setValues] = useState<FormValues>(block.values ?? initialValues(block.fields))
   return (
     <Card>
       <Stack gap={3}>

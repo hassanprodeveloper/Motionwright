@@ -200,3 +200,11 @@ Each entry: what was decided, why, and how to change it. Owner reviews and may o
 - `NOTICE` does not exist yet (slice 18): the credit lives in `docs/THIRD-PARTY.md`, ADR 0005 and the pack licence file. Owner: slice 18 should add the NOTICE line and decide whether MIT-adapted text needs more than the notice.
 - Real app (real Claude CLI, CDP 9343, separate user-data dir): for a YouTube video the agent offered 3 hooks and 3 titles, caught the 123-character title using the tool, switching the help off made the tool reply "YouTube help is turned off in Settings." to the agent, and the Settings toggle worked through the UI and persisted. Not driven in the real app: the plan header badge (unit-tested view function only), a Short, a chapters check (unit-tested).
 - Unrelated: `modules/service*.test.ts` and `claude/status.test.ts` failed intermittently under load (other workers running); they pass alone and on retry.
+
+## Slice 15 outcome (collections; needs owner confirmation)
+
+- Spec 015 decisions 1-10 stand. Cover thumbnails in `CollectionSummary` are `{generationId, path}` objects (a thumbnail path is relative to its generation), not bare paths.
+- `CollectionTrash` carries `keptItemIds` so one undo also puts kept items back. A collection in the trash is the folder `trash/collection-<id>-<ms>/collection.json`; slice 16's Storage trash list does not recognise that name yet, so it neither lists nor expires it (owner: decide).
+- Chat inheritance: `generations:create` writes the kit and brief onto the item; the start form gets an optional select `defaultValue`; an unusable kit or brief writes `collection-notice.txt`, shown once when the chat opens. Chat deps gained optional `collectionName` for the one context line.
+- `brand:usage` gained `collections` (names); deleting a kit clears it from collections.
+- Real app (real Claude CLI, CDP 9344, separate user-data dir): collection with kit + brief + YouTube Short created in the UI; item started inside it showed kit preselected and brief applied, and the agent named both; second item, move in/out, other-destination move refused, delete keep and delete trash each with undo, Gallery badge and grouping seen. Not driven by click: the Gallery collection filter, Move dialog and delete dialog (unit-tested helpers, IPC driven).

@@ -57,7 +57,7 @@ export function useBrand() {
     },
     [reload],
   )
-  const usage = useCallback(async (id: string) => (await invoke('brand:usage', { id })).titles, [])
+  const usage = useCallback(async (id: string) => invoke('brand:usage', { id }), [])
   const importAsset = useCallback(
     async (id: string, role: BrandAssetRole) => {
       const kit = await invoke('brand:importAsset', { id, role })

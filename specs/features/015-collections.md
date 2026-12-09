@@ -1,7 +1,7 @@
 ---
 id: 015
 title: Collections
-status: draft # draft | approved | in-progress | done
+status: done # draft | approved | in-progress | done
 ---
 
 ## Goal
@@ -28,18 +28,18 @@ ADR 0002 and 0009: collections are plain files on the user's machine with full c
 
 ## Acceptance criteria
 
-- [ ] **Schema:** `Collection {id (uuid), name (1 to 60), destination (DestinationId), brandKitId (string|null), designBrief (string|null, at most 12 000 characters, validated with `parseBrief` from 014 on save), createdAt, updatedAt}`; `CollectionSummary` adds `itemCount`, `coverThumbnails` (up to 4 relative paths), `brandKitName|null`, `destinationLabel`. Stored as `<data>/collections/<id>.json`. At most 50 collections. `Generation` gains optional `collectionId` (old records still parse; tested).
-- [ ] **Store:** list (newest updated first), get, create, update, delete. Writes are atomic. An invalid file is skipped with a logged reason, never crashes (tested). Membership lives only in `generation.json` (`collectionId`), so there is no second list to keep in step; `itemsOf(id)` scans generations (as the Gallery does).
-- [ ] **Create and edit:** name, destination (choose from the 013 presets; **locked after the first item**, shown disabled with the reason), brand kit select (from 010, or none), design brief textarea with the same validation and preview as 014 (summary line, errors). Invalid input disables Save and says why. Changing the brand kit or brief affects **new** generations only; the dialog says so.
-- [ ] **Start inside a collection:** "New in this collection" opens the start dialog with destination (so kind) locked and shown, the brand kit preselected from the collection (changeable), and the brief applied; on create the generation gets `collectionId`, the 010 kit snapshot and the 014 applied brief. If the collection's kit has been deleted or its brief no longer parses, the item is created without it and the chat shows one notice (tested). The start dialog elsewhere gains an optional "Add to a collection" select listing collections that match the chosen destination (wireframe).
-- [ ] **Playlist-style grid:** the collection page shows its items as cards (reuse the Gallery card: thumbnail, title, version badge, kind) in creation order, with the collection header (name, destination label, brand kit chip with colour strip, brief chip, item count) and the actions New, Edit, Delete. Items open the Gallery detail page. An empty collection shows a prompt to start the first item.
-- [ ] **Collections list:** a "Collections" nav item and page show cards (name, destination label, brand strip, item count, up to four cover thumbnails). The Gallery card shows a small collection badge, and the Gallery gains a collection filter next to the kind filter (006 filter code reused).
-- [ ] **Move items:** from the Gallery detail page and from a collection card menu, "Move to collection" lists collections with the **same destination** (others are not shown; if none, says why) plus "No collection". Moving changes only `collectionId`; the generation keeps its own kit snapshot and brief (the dialog says so; tested: kit and brief files unchanged). Refused while the generation is busy (same check as rename and delete in 006).
-- [ ] **Delete collection:** a dialog states the item count and offers **Keep items as one-offs** (default) or **Move items to trash too**. Keep clears `collectionId` on each item; trash moves each item through the existing generation trash; the collection file goes to the global trash. One undo toast restores the collection and, if trashed, all its items together (tested with fakes, including a failure half-way: nothing is lost and the error says what remains).
-- [ ] **Dependents:** `brand:usage` lists collections that use the kit (the dependents-provider hook from 010) and the brand delete dialog says "used by N collections; new items in them will have no kit"; deleting the kit sets `brandKitId` to null in those collections (tested). Deleting a generation just removes it from its collection (no dialog).
-- [ ] **IPC:** `collections:list`, `collections:get {id}` (collection plus item ids), `collections:create`, `collections:update`, `collections:delete {id, items 'keep'|'trash'}` (returns trash ids), `collections:restore {trashIds}`, `collections:move {generationId, collectionId|null}`. `generations:create` input gains optional `collectionId`.
-- [ ] **Agent:** nothing new. The collection brand kit and brief reach the agent only through the generation's snapshot, so the system prompt and tool list are unchanged (tested: no `collection` text in the prompt). The context shows the collection name in one line so the agent can say "in your Shorts series".
-- [ ] Covered by unit tests with fake stores and a fake dialog; manual run in the real app with the real CLI: create a collection with a kit and a brief, start two items, move one out, delete with each choice, undo.
+- [x] **Schema:** `Collection {id (uuid), name (1 to 60), destination (DestinationId), brandKitId (string|null), designBrief (string|null, at most 12 000 characters, validated with `parseBrief` from 014 on save), createdAt, updatedAt}`; `CollectionSummary` adds `itemCount`, `coverThumbnails` (up to 4 relative paths), `brandKitName|null`, `destinationLabel`. Stored as `<data>/collections/<id>.json`. At most 50 collections. `Generation` gains optional `collectionId` (old records still parse; tested).
+- [x] **Store:** list (newest updated first), get, create, update, delete. Writes are atomic. An invalid file is skipped with a logged reason, never crashes (tested). Membership lives only in `generation.json` (`collectionId`), so there is no second list to keep in step; `itemsOf(id)` scans generations (as the Gallery does).
+- [x] **Create and edit:** name, destination (choose from the 013 presets; **locked after the first item**, shown disabled with the reason), brand kit select (from 010, or none), design brief textarea with the same validation and preview as 014 (summary line, errors). Invalid input disables Save and says why. Changing the brand kit or brief affects **new** generations only; the dialog says so.
+- [x] **Start inside a collection:** "New in this collection" opens the start dialog with destination (so kind) locked and shown, the brand kit preselected from the collection (changeable), and the brief applied; on create the generation gets `collectionId`, the 010 kit snapshot and the 014 applied brief. If the collection's kit has been deleted or its brief no longer parses, the item is created without it and the chat shows one notice (tested). The start dialog elsewhere gains an optional "Add to a collection" select listing collections that match the chosen destination (wireframe).
+- [x] **Playlist-style grid:** the collection page shows its items as cards (reuse the Gallery card: thumbnail, title, version badge, kind) in creation order, with the collection header (name, destination label, brand kit chip with colour strip, brief chip, item count) and the actions New, Edit, Delete. Items open the Gallery detail page. An empty collection shows a prompt to start the first item.
+- [x] **Collections list:** a "Collections" nav item and page show cards (name, destination label, brand strip, item count, up to four cover thumbnails). The Gallery card shows a small collection badge, and the Gallery gains a collection filter next to the kind filter (006 filter code reused).
+- [x] **Move items:** from the Gallery detail page and from a collection card menu, "Move to collection" lists collections with the **same destination** (others are not shown; if none, says why) plus "No collection". Moving changes only `collectionId`; the generation keeps its own kit snapshot and brief (the dialog says so; tested: kit and brief files unchanged). Refused while the generation is busy (same check as rename and delete in 006).
+- [x] **Delete collection:** a dialog states the item count and offers **Keep items as one-offs** (default) or **Move items to trash too**. Keep clears `collectionId` on each item; trash moves each item through the existing generation trash; the collection file goes to the global trash. One undo toast restores the collection and, if trashed, all its items together (tested with fakes, including a failure half-way: nothing is lost and the error says what remains).
+- [x] **Dependents:** `brand:usage` lists collections that use the kit (the dependents-provider hook from 010) and the brand delete dialog says "used by N collections; new items in them will have no kit"; deleting the kit sets `brandKitId` to null in those collections (tested). Deleting a generation just removes it from its collection (no dialog).
+- [x] **IPC:** `collections:list`, `collections:get {id}` (collection plus item ids), `collections:create`, `collections:update`, `collections:delete {id, items 'keep'|'trash'}` (returns trash ids), `collections:restore {trashIds}`, `collections:move {generationId, collectionId|null}`. `generations:create` input gains optional `collectionId`.
+- [x] **Agent:** nothing new. The collection brand kit and brief reach the agent only through the generation's snapshot, so the system prompt and tool list are unchanged (tested: no `collection` text in the prompt). The context shows the collection name in one line so the agent can say "in your Shorts series".
+- [x] Covered by unit tests with fake stores and a fake dialog; manual run in the real app with the real CLI: create a collection with a kit and a brief, start two items, move one out, delete with each choice, undo.
 
 ## Design
 
@@ -89,21 +89,21 @@ Drag to reorder and manual order, nested collections, a generation in several co
 
 ## Tasks
 
-- [ ] Docs and facts: read the wireframe `#collections`; confirm the 010 usage-provider hook and the 014 parser signatures; add the one-line architecture note (membership on the generation)
-- [ ] Schemas: `Collection`, input, summary, `Generation.collectionId` optional, seven `collections:*` channels and the create field + tests (old generations parse)
-- [ ] Collection store (CRUD, atomic, invalid skipped, 50 cap, name rules) + tests
-- [ ] Members: `itemsOf`, `move` (same destination only, busy refused), `clearAll` + tests
-- [ ] Inheritance: collection to start settings, kit snapshot and brief apply, missing kit or bad brief notice + tests with fakes
-- [ ] Delete with item choice, global trash, restore together, half-way failure + tests
-- [ ] Brand usage provider and kit-delete clearing collections + tests (touches 010 code)
-- [ ] `collections:*` handlers, create-input field, wiring + tests
-- [ ] UI: `lib/collection-view.ts` and `use-collections.ts` + tests
-- [ ] UI: nav item and Collections page with cards
-- [ ] UI: create and edit dialog (destination lock, brand select, brief preview)
-- [ ] UI: collection page grid and "New in this collection"; start dialog "Add to a collection"
-- [ ] UI: move dialog, Gallery badge and collection filter
-- [ ] UI: delete dialog with item choice and undo toast
-- [ ] Manual run in the real app with the real CLI; mark spec done
+- [x] Docs and facts: read the wireframe `#collections`; confirm the 010 usage-provider hook and the 014 parser signatures; add the one-line architecture note (membership on the generation)
+- [x] Schemas: `Collection`, input, summary, `Generation.collectionId` optional, seven `collections:*` channels and the create field + tests (old generations parse)
+- [x] Collection store (CRUD, atomic, invalid skipped, 50 cap, name rules) + tests
+- [x] Members: `itemsOf`, `move` (same destination only, busy refused), `clearAll` + tests
+- [x] Inheritance: collection to start settings, kit snapshot and brief apply, missing kit or bad brief notice + tests with fakes
+- [x] Delete with item choice, global trash, restore together, half-way failure + tests
+- [x] Brand usage provider and kit-delete clearing collections + tests (touches 010 code)
+- [x] `collections:*` handlers, create-input field, wiring + tests
+- [x] UI: `lib/collection-view.ts` and `use-collections.ts` + tests
+- [x] UI: nav item and Collections page with cards
+- [x] UI: create and edit dialog (destination lock, brand select, brief preview)
+- [x] UI: collection page grid and "New in this collection"; start dialog "Add to a collection"
+- [x] UI: move dialog, Gallery badge and collection filter
+- [x] UI: delete dialog with item choice and undo toast
+- [x] Manual run in the real app with the real CLI; mark spec done
 
 ## Open questions
 

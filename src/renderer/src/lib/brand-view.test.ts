@@ -96,6 +96,14 @@ describe('labels', () => {
     expect(some.body).toMatch(/look the same/i)
     expect(deleteBrandPrompt('Acme', 1).body).toMatch(/1 generation uses it/)
   })
+
+  it('delete says how many collections use the kit and what happens to them', () => {
+    const p = deleteBrandPrompt('Acme', 0, 2)
+    expect(p.body).toMatch(/used by 2 collections/i)
+    expect(p.body).toMatch(/new items in them will have no kit/i)
+    expect(deleteBrandPrompt('Acme', 1, 1).body).toMatch(/used by 1 collection;/i)
+    expect(deleteBrandPrompt('Acme', 0, 0).body).not.toMatch(/collection/)
+  })
 })
 
 describe('fontFaceCss', () => {
