@@ -17,8 +17,8 @@ While Claude works the user can see what it is doing and is never locked out. Be
 ## Scope (renderer only)
 
 - **Live activity:** a current-step line (`Thinking…`, `Searching the web for X`, `Reading page host`, `Calling make_voiceover`, `Rendering draft 40%`, `Writing…`) with ticking elapsed time, above a timeline of the steps so far: streamed thinking, tool rows with running/done/failed and their own elapsed time, research rows. Fed by the existing blocks (`thinking`, `tool`, `research`, `progress`) and the streaming events of spec 023. Never a bare spinner.
-- **Worked row:** when a turn ends the steps fold into `Worked for 59s ›` (real start and end), expandable to the step list; the answer and cards stay visible below. Turns loaded from history have no stored times, so the row reads `Worked · N steps` with no duration (nothing invented).
-- **Never locked composer:** typing and Enter always work. While Claude works a message becomes a queued card above the composer (edit, cancel, `Send now`); Stop is its own control. `lib/chat-queue.ts` + a send port: the port tries `chat:send` with `mode`; the current main process rejects while a turn runs, so the queue is kept locally and the head is sent when the turn ends (paused if the last block is an error). `Send now` cancels the turn and sends that message first.
+- **Worked row:** when a turn ends the steps fold into `Worked for 59s ›` (real start and end), expandable to the step list; the answer and cards stay visible below. The duration comes from the saved `turn` block; chats without one read `Worked · N steps` (nothing invented).
+- **Never locked composer:** typing and Enter always work. While Claude works a message becomes a queued card above the composer (edit, cancel, `Send now`); Stop is its own control. the queue lives in the main process (spec 024) and is drawn from `queue` events. `Send now` interrupts the turn and sends that message first.
 - **N running pill** above the composer: the agent turn and every render in `queued`/`running`/`retrying`; expands to the items (with progress where known).
 - **Hover actions** under each assistant message: Copy, and a time only when one is known (block `startedAt` or live arrival time). Reply, fork and jump are not built (no such feature).
 - **Composer:** auto-grow, Enter / Shift+Enter, a context line (kind and destination, brand kit, web research) from real data. No attach button, no model/effort label: the app does not know the model or effort in use (the CLI is started without `--model`; the init event is not parsed).
@@ -26,11 +26,9 @@ While Claude works the user can see what it is doing and is never locked out. Be
 - **Layout:** one centered column (max width token `--mw-chat-width`, 16px gutters on narrow windows) for transcript, cards, queued cards, pill and composer; header stays full width. User messages sit on the LEFT of the column in a subtle filled bubble that hugs its content (max 80%). Form fields use two columns for short fields on wide cards.
 - **Attachments UI (presentational only):** `AttachmentThumbs` (row of small rounded thumbnails above a user message) and `AttachmentChips` (composer strip with remove buttons), fed by an optional `attachments` prop. No paste, library or main-process handling.
 
-## Assumed main-process contract (additive, for the harness worker)
+## Main-process contract (reconciled with spec 024)
 
-- `chat:event` may carry an optional numeric `at` (epoch ms) on `status`, `block`, `patch` and every stream event; the renderer stamps arrival time when absent.
-- Stream blocks `thinking` and `tool` may carry `startedAt` / `endedAt`.
-- `chat:send` input may gain `mode: 'queue' | 'interrupt'`; until then the renderer queues locally.
+The first renderer build assumed shapes the harness had not defined yet (`thinking.isDone`, `tool`, `startedAt`, a local queue behind a `ChatPort`). After merging spec 024 the renderer uses the real ones: blocks carry `at`; `thinking`, `tool-call` and `turn` blocks and the `streaming`/`endedAt` flags come from `src/shared/blocks-stream.ts`; `status` events carry `activity` and the turn clock; the queue is the main-process queue (`queue` events, `chat:send` with `mode`, `chat:cancelQueued`). Edit = `cancelQueued` then text back into the composer; Send now = `cancelQueued` then `chat:send` with mode `interrupt`. "Worked for Xs" reads the saved `turn` block (stored, so reopened chats show real durations; `Stopped after` / `Failed after` for those outcomes; chats from before spec 024 read `Worked · N steps`). A block still marked `streaming` (or a tool call still `running`) while no turn runs is shown as finished/stopped. There is no "paused" queue state: main keeps delivering after a failed turn.
 
 ## Acceptance criteria
 

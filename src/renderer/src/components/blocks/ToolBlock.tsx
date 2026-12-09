@@ -21,7 +21,9 @@ export function ToolBlock({ block }: { block: Block }) {
   const [isOpen, setOpen] = useState(false)
   return (
     <div style={{ display: 'grid', gap: 'var(--spacing-1)', minWidth: 0 }}>
-      <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--spacing-2)' }}>
+      <div
+        style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 'var(--spacing-2)' }}
+      >
         <Button
           variant="ghost"
           size="sm"

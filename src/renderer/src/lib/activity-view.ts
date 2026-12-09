@@ -11,9 +11,17 @@ const host = (value: string): string => {
 
 const percent = (f?: number): string => (f === undefined ? '' : ` ${Math.round(f * 100)}%`)
 
-/** A tool row's text: its plain label, with the one-line detail when the label does not already say it. */
-export const toolText = (b: Extract<MessageBlock, { type: 'tool-call' }>): string =>
-  b.detail && !b.label.includes(b.detail) ? `${b.label}: ${b.detail}` : b.label
+const TEXT_MAX = 72
+
+/**
+ * A tool row's text: its plain label, with the one-line detail when the label does not already say it
+ * (an address is left out: the label names the site). Shortened so a row never wraps its badge away.
+ */
+export function toolText(b: Extract<MessageBlock, { type: 'tool-call' }>): string {
+  const useDetail = b.detail && !/^https?:/i.test(b.detail) && !b.label.includes(b.detail)
+  const text = useDetail ? `${b.label}: ${b.detail}` : b.label
+  return text.length > TEXT_MAX ? `${text.slice(0, TEXT_MAX - 1)}…` : text
+}
 
 /**
  * The one line that says what Claude is doing now. The main process names it (`activity.label`); when it

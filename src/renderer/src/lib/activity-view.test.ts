@@ -27,6 +27,17 @@ describe('toolText', () => {
   })
 })
 
+describe('toolText (long input)', () => {
+  it('leaves an address out and shortens a long line', () => {
+    expect(
+      toolText(
+        tool('Reading a page: nescafe.com', 'running', { detail: 'https://nescafe.com/au/x' }),
+      ),
+    ).toBe('Reading a page: nescafe.com')
+    expect(toolText(tool('x'.repeat(100))).length).toBe(72)
+  })
+})
+
 describe('activityLine', () => {
   it('says Working before anything arrives', () => {
     expect(activityLine([])).toBe('Working…')
