@@ -60,7 +60,18 @@ describe('computeUsage', () => {
       other: 10 + 2,
     })
     expect(usage.modules).toEqual([{ id: 'ffmpeg', bytes: 1000 }])
-    expect(usage.generations).toEqual([{ id: 'g1', title: 'Teaser', outputs: 200, history: 100 }])
+    expect(usage.generations).toEqual([
+      {
+        id: 'g1',
+        title: 'Teaser',
+        outputs: 200,
+        history: 100,
+        versions: [
+          { id: 'v1', bytes: 100 },
+          { id: 'v2', bytes: 200 },
+        ],
+      },
+    ])
     expect(usage.unreadable).toBe(0)
   })
 

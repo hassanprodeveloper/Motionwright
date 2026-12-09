@@ -28,7 +28,9 @@ describe('storage schemas', () => {
     const usage = {
       categories: zero,
       modules: [{ id: 'ffmpeg', bytes: 5 }],
-      generations: [{ id, title: 'Teaser', outputs: 10, history: 4 }],
+      generations: [
+        { id, title: 'Teaser', outputs: 10, history: 4, versions: [{ id: 'v1', bytes: 14 }] },
+      ],
       freeBytes: 1000,
       unreadable: 0,
     }
