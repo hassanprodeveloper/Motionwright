@@ -21,4 +21,6 @@ export const coreContract = {
   'claude:openTerminal': { input: z.void(), output: z.void() },
   'claude:installCommand': { input: z.void(), output: z.string().nullable() },
   'settings:get': { input: z.void(), output: Settings },
+  /** Remembers that the first-run welcome was finished, so later launches open the app. */
+  'settings:completeSetup': { input: z.void(), output: Settings },
 } as const

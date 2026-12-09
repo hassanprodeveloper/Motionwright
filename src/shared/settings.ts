@@ -11,6 +11,8 @@ export const Settings = z.object({
     })
     .default({ youtube: { enabled: true } }),
   /** The voice pack prompt (spec 038): `skipped` hides the Setup nudge; the pack stays installable. */
+  /** First-run welcome (spec 038 follow-up). Files from before this key are existing installs: already set up. */
+  setupDone: z.boolean().default(true),
   voicePack: z.object({ skipped: z.boolean().default(false) }).default({ skipped: false }),
 })
 
@@ -21,5 +23,6 @@ export const defaultSettings: Settings = {
   claude: {},
   research: { enabled: true },
   platforms: { youtube: { enabled: true } },
+  setupDone: false,
   voicePack: { skipped: false },
 }

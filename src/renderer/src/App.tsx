@@ -1,4 +1,5 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+import { invoke } from './lib/ipc'
 import { ReadinessScreen } from './components/ReadinessScreen'
 import { Shell } from './components/Shell'
 import type { Page } from './components/Shell'
@@ -10,9 +11,24 @@ export function App() {
   const usage = useClaudeUsage()
   const [page, setPage] = useState<Page>('home')
   const [openId, setOpenId] = useState<string | null>(null)
-  const [showShell, setShowShell] = useState(false)
+  // null while the saved choice loads; the welcome is for the first launch only.
+  const [showShell, setShowShell] = useState<boolean | null>(null)
 
-  if (!showShell) return <ReadinessScreen claude={claude} onContinue={() => setShowShell(true)} />
+  useEffect(() => {
+    void invoke('settings:get').then((s) => setShowShell(s.setupDone))
+  }, [])
+
+  if (showShell === null) return null
+  if (!showShell)
+    return (
+      <ReadinessScreen
+        claude={claude}
+        onContinue={() => {
+          setShowShell(true)
+          void invoke('settings:completeSetup')
+        }}
+      />
+    )
   return (
     <Shell
       page={page}
