@@ -35,6 +35,7 @@ describe('MCP bridge', () => {
     const { client } = await connect()
     const names = (await client.listTools()).tools.map((t) => t.name).sort()
     expect(names).toEqual([
+      'apply_brand',
       'ask_brand_basics',
       'check_platform_metadata',
       'fetch_page',
@@ -42,6 +43,7 @@ describe('MCP bridge', () => {
       'make_voiceover',
       'note_design',
       'open_panel',
+      'read_site_brand',
       'record_decision',
       'record_feedback',
       'render',

@@ -5,7 +5,7 @@ import type { ToolName } from '@shared/agent-tools'
 import type { MessageBlock } from '@shared/blocks'
 import type { GenerationStore } from '../generations/store'
 import { listStyles } from '../knowledge'
-import { BRAND_BASICS_ID, brandBasicsForm } from '../brand/basics'
+import { createBasicsTools } from './tools-basics'
 import type { BrandWiring } from '../brand/port'
 import { appendDesignNote } from '../brief/notes'
 import { describeChoices, emptyChoices, isValidMusic, isValidVoice } from '../library/choices'
@@ -26,6 +26,10 @@ type Deps = {
   research?: Pick<ToolHost, 'call'>
   /** Handles check_platform_metadata for this generation's destination (spec 017). */
   platform?: Pick<ToolHost, 'call'>
+  /** Marks a block changed (forms the agent replaces, spec 024). */
+  patch?: (blockId: string, p: Record<string, unknown>) => Promise<void>
+  /** read_site_brand for this generation (spec 024). */
+  siteBrand?: (url: string) => Promise<ToolResult>
 }
 
 const LOCKED = ['kind', 'destination']
@@ -43,8 +47,11 @@ export function createToolHost({
   brand,
   research,
   platform,
+  patch,
+  siteBrand,
 }: Deps): ToolHost {
   const newId = (): string => randomUUID()
+  const basics = createBasicsTools({ id, store, emit, patch, brand, siteBrand })
   return {
     call: async (name, raw): Promise<ToolResult> => {
       if (!isToolName(name)) return fail(`Unknown tool: ${name}`)
@@ -89,8 +96,11 @@ export function createToolHost({
             fields: i.fields,
             submitLabel: i.submitLabel,
             isSubmitted: false,
+            ...(i.note ? { note: i.note } : {}),
           })
-          return ok('Form shown. Wait for the user to submit it.')
+          return ok(
+            'Form shown. It is optional: the user may submit it or answer in the message box.',
+          )
         }
         case 'show_choices': {
           const { prompt, options, allowMultiple } = agentTools.show_choices.parse(raw)
@@ -114,8 +124,11 @@ export function createToolHost({
           return ok('Settings updated.')
         }
         case 'ask_brand_basics':
-          await emit(brandBasicsForm(`${BRAND_BASICS_ID}-${newId()}`))
-          return ok('Form shown. Wait for the user to submit it.')
+          return basics.ask(raw)
+        case 'apply_brand':
+          return basics.apply(raw)
+        case 'read_site_brand':
+          return basics.read(raw)
         case 'record_decision':
           await store.appendDecision(id, agentTools.record_decision.parse(raw).text)
           return ok('Decision recorded.')
@@ -136,7 +149,6 @@ export function createToolHost({
         case 'check_platform_metadata':
           return platform ? platform.call(name, raw) : fail('Platform checks are not available.')
         case 'analyze_logo':
-        case 'read_site_brand':
         case 'propose_kit':
           return fail('That tool exists only while making a brand kit.')
       }

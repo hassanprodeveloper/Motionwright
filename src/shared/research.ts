@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { Stamp } from './stamp'
 
 /** Web research (spec 011, ADR 0012). Search results and fetched pages are untrusted data. */
 
@@ -47,6 +48,7 @@ export const ResearchState = z.enum(['searching', 'done', 'failed'])
 /** The chat block for one search or one page read. */
 export const ResearchBlock = z.object({
   type: z.literal('research'),
+  at: Stamp,
   id: z.string().min(1),
   kind: z.enum(['search', 'page']),
   /** The search text; for a page, the address that was asked for. */

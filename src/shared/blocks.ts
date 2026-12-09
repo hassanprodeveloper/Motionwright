@@ -1,9 +1,11 @@
 import { z } from 'zod'
+import { Stamp } from './stamp'
 import { Checks } from './checks'
 import { RenderStage } from './render'
 import { Media } from './still'
 import { ResearchBlock } from './research'
 import { Swatch } from './style'
+import { ThinkingBlock, ToolCallBlock, TurnBlock } from './blocks-stream'
 
 const id = z.string().min(1)
 
@@ -13,12 +15,15 @@ export const FormField = z.discriminatedUnion('kind', [
     name: id,
     label: z.string(),
     placeholder: z.string().optional(),
+    /** Prefilled value the agent found; the user may edit it (spec 024). */
+    defaultValue: z.string().optional(),
   }),
   z.object({
     kind: z.literal('textarea'),
     name: id,
     label: z.string(),
     placeholder: z.string().optional(),
+    defaultValue: z.string().optional(),
   }),
   z.object({
     kind: z.literal('select'),
@@ -53,9 +58,23 @@ export type FormValues = z.infer<typeof FormValues>
 
 /** One typed element of the chat (ADR 0011). Forms and buttons are drawn by the app and cost no tokens. */
 export const MessageBlock = z.discriminatedUnion('type', [
-  z.object({ type: z.literal('text'), id, role: z.enum(['user', 'agent']), text: z.string() }),
+  z.object({
+    type: z.literal('text'),
+    at: Stamp,
+    id,
+    role: z.enum(['user', 'agent']),
+    text: z.string(),
+    /** True while the agent still writes this text (spec 024). */
+    streaming: z.boolean().optional(),
+    /** When the agent finished writing this text. */
+    endedAt: Stamp,
+  }),
+  ThinkingBlock,
+  ToolCallBlock,
+  TurnBlock,
   z.object({
     type: z.literal('form'),
+    at: Stamp,
     id,
     title: z.string(),
     fields: z.array(FormField).min(1),
@@ -64,23 +83,32 @@ export const MessageBlock = z.discriminatedUnion('type', [
     values: FormValues.optional(),
     /** Why the app refused the submitted values; empty or absent when there is no problem. */
     error: z.string().optional(),
+    /** Where the prefilled values came from and how sure the agent is (spec 024). */
+    note: z.string().optional(),
+    /** True when the user answered in the message box instead; the form no longer waits (spec 024). */
+    superseded: z.boolean().optional(),
   }),
   z.object({
     type: z.literal('choices'),
+    at: Stamp,
     id,
     prompt: z.string(),
     options: z.array(z.object({ id, label: z.string() })).min(1),
     allowMultiple: z.boolean(),
     selected: z.array(z.string()).optional(),
+    /** True when the user answered in the message box instead (spec 024). */
+    superseded: z.boolean().optional(),
   }),
   z.object({
     type: z.literal('navigation'),
+    at: Stamp,
     id,
     label: z.string(),
     target: z.enum(['voices', 'music', 'brand-kit']),
   }),
   z.object({
     type: z.literal('plan'),
+    at: Stamp,
     id,
     title: z.string(),
     summary: z.string(),
@@ -89,6 +117,7 @@ export const MessageBlock = z.discriminatedUnion('type', [
   }),
   z.object({
     type: z.literal('progress'),
+    at: Stamp,
     id,
     stage: RenderStage,
     state: z.enum(['queued', 'running', 'done', 'retrying', 'failed', 'cancelled', 'interrupted']),
@@ -99,6 +128,7 @@ export const MessageBlock = z.discriminatedUnion('type', [
   }),
   z.object({
     type: z.literal('result'),
+    at: Stamp,
     id,
     stage: RenderStage,
     versionId: z.string(),
@@ -117,8 +147,8 @@ export const MessageBlock = z.discriminatedUnion('type', [
     checks: Checks.optional(),
   }),
   ResearchBlock,
-  z.object({ type: z.literal('version-note'), id, text: z.string() }),
-  z.object({ type: z.literal('error'), id, message: z.string(), canRetry: z.boolean() }),
+  z.object({ type: z.literal('version-note'), at: Stamp, id, text: z.string() }),
+  z.object({ type: z.literal('error'), at: Stamp, id, message: z.string(), canRetry: z.boolean() }),
 ])
 export type MessageBlock = z.infer<typeof MessageBlock>
 

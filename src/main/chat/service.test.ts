@@ -67,7 +67,7 @@ describe('chat service', () => {
       music: 'generated',
       style: null,
     })
-    const chatLog = await store.readChat(id)
+    const chatLog = (await store.readChat(id)).filter((b) => b.type !== 'turn')
     expect(chatLog[0]).toMatchObject({ type: 'form', isSubmitted: true })
     expect(chatLog.at(-1)).toMatchObject({
       type: 'text',
@@ -81,7 +81,7 @@ describe('chat service', () => {
   it('adds the user text, runs the turn and reports thinking then idle', async () => {
     const chat = make(scripted([{ say: 'Hi' }]))
     await chat.send(id, { kind: 'text', text: 'Hello' })
-    const log = await store.readChat(id)
+    const log = (await store.readChat(id)).filter((b) => b.type !== 'turn')
     expect(log.map((b) => (b.type === 'text' ? `${b.role}:${b.text}` : b.type))).toEqual([
       'user:Hello',
       'agent:Hi',
@@ -164,14 +164,17 @@ describe('chat service', () => {
     }
     const chat = make(agent)
     await chat.send(id, { kind: 'text', text: 'go' })
-    expect((await store.readChat(id)).at(-1)).toMatchObject({
+    expect((await store.readChat(id)).filter((b) => b.type !== 'turn').at(-1)).toMatchObject({
       type: 'error',
       message: 'boom',
       canRetry: true,
     })
     fail = false
     await chat.retry(id)
-    expect((await store.readChat(id)).at(-1)).toMatchObject({ type: 'text', text: 'fine' })
+    expect((await store.readChat(id)).filter((b) => b.type !== 'turn').at(-1)).toMatchObject({
+      type: 'text',
+      text: 'fine',
+    })
     expect(seen[1]?.prompt).toBe('go')
   })
 
@@ -180,7 +183,7 @@ describe('chat service', () => {
     const chat = make(scripted([], seen), false)
     await chat.send(id, { kind: 'text', text: 'go' })
     expect(seen).toHaveLength(0)
-    expect((await store.readChat(id)).at(-1)).toMatchObject({
+    expect((await store.readChat(id)).filter((b) => b.type !== 'turn').at(-1)).toMatchObject({
       type: 'error',
       message: expect.stringMatching(/claude/i),
     })
@@ -196,11 +199,13 @@ describe('chat service', () => {
     expect(events.at(-1)).toMatchObject({ type: 'status', status: 'idle' })
   })
 
-  it('refuses a second message while a turn is running', async () => {
+  it('refuses an answer to a block while a turn is running (typed text steers instead, spec 024)', async () => {
     const chat = make(scripted([{ hang: true }]))
     const first = chat.send(id, { kind: 'text', text: 'one' })
     await new Promise((r) => setTimeout(r, 30))
-    await expect(chat.send(id, { kind: 'text', text: 'two' })).rejects.toThrow(/running/i)
+    await expect(
+      chat.send(id, { kind: 'choice', choicesId: 'c', selected: ['a'] }),
+    ).rejects.toThrow(/running/i)
     chat.cancel(id)
     await first
   })

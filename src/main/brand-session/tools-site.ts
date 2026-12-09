@@ -12,7 +12,7 @@ export type SiteReader = { read: (url: string, signal: AbortSignal) => Promise<S
 
 type Deps = {
   id: string
-  store: BrandSessionStore
+  store: Pick<BrandSessionStore, 'noticeShown' | 'markNotice' | 'writeSite'>
   add: (block: MessageBlock) => Promise<void>
   patch: (blockId: string, patch: Record<string, unknown>) => Promise<void>
   isResearchOn: () => Promise<boolean>

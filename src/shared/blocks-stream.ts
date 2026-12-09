@@ -1,57 +1,93 @@
 import { z } from 'zod'
-import type { MessageBlock } from './blocks'
+import { Stamp } from './stamp'
 
 /**
- * Streaming additions to the chat (spec 023). Kept apart from `blocks.ts` so they merge cleanly with the
- * harness work that emits them; once the harness has its own shapes these become aliases or are deleted.
+ * Streaming shapes of the chat (spec 024). Additive: old chats and old readers keep working.
+ *
+ * How a reply streams, in the order the screen sees it (`chat:event`, ids never change while the text grows):
+ *  1. `block`  { type:'text', id, role:'agent', text:'', streaming:true }   (saved)
+ *  2. `patch`  { text:'<all text so far>' }   many times, screen only, at most about every 50 ms, idempotent
+ *  3. `patch`  { text:'<final>', streaming:false }   (saved; also sent when the turn is stopped or fails)
+ * A `thinking` block streams the same way. A `tool-call` block is added when the agent starts a tool
+ * (state 'running'), may get `{ detail }`, and ends with a saved patch `{ state:'done'|'failed', result }`.
  */
-const id = z.string().min(1)
-/** Epoch milliseconds. Optional everywhere: the harness may stamp them, otherwise the renderer does for live events. */
-const time = z.number().optional()
-
-/** The model's reasoning, streamed in. Collapsed to one line once `isDone`. */
 export const ThinkingBlock = z.object({
   type: z.literal('thinking'),
-  id,
+  at: Stamp,
+  id: z.string().min(1),
+  /** May stay empty: the model can hide its thinking text. Show "Thinking" without a body then. */
   text: z.string(),
-  isDone: z.boolean().optional(),
-  startedAt: time,
-  endedAt: time,
+  streaming: z.boolean().optional(),
+  /** When the thinking stopped; with `at` it gives "Thought for 4s". */
+  endedAt: Stamp,
 })
 
-/** One tool call: running, then done or failed. `input` and `result` are shown on expand. */
-export const ToolBlock = z.object({
-  type: z.literal('tool'),
-  id,
+export const ToolCallBlock = z.object({
+  type: z.literal('tool-call'),
+  at: Stamp,
+  id: z.string().min(1),
+  /** The CLI's tool-use id; one block per call. */
+  toolUseId: z.string().min(1),
+  /** App tool name without the MCP prefix, for example `search_web`. */
   name: z.string(),
-  input: z.unknown().optional(),
-  result: z.string().optional(),
+  /** Plain label to show, for example "Searching the web". */
+  label: z.string(),
+  /** One short line about the input (a query, an address, a file count); never the whole input. */
+  detail: z.string().optional(),
   state: z.enum(['running', 'done', 'failed']),
-  startedAt: time,
-  endedAt: time,
+  /** One short line of what the tool returned (at most 400 characters). */
+  result: z.string().optional(),
+  /** When the tool finished; `at` is when it started. */
+  endedAt: Stamp,
 })
 
-export const StreamBlock = z.discriminatedUnion('type', [ThinkingBlock, ToolBlock])
-export type StreamBlock = z.infer<typeof StreamBlock>
+/** What the agent is doing now, for the live line under the chat; carried by `status` events as `activity`. */
+export const Activity = z.object({
+  kind: z.enum(['idle', 'thinking', 'writing', 'tool', 'retrying']),
+  /** For example "Searching the web" or "Retrying (2 of 5)". */
+  label: z.string().optional(),
+  /** Messages the user sent that wait for the next turn (spec 024 queue policy). */
+  queued: z.number().int().min(0),
+})
+export type Activity = z.infer<typeof Activity>
 
-/** Everything the transcript can hold. */
-export type ChatBlock = MessageBlock | StreamBlock
+/** Written when a turn ends: the facts behind "Worked for 59s". Saved, so it survives a reload. */
+export const TurnBlock = z.object({
+  type: z.literal('turn'),
+  at: Stamp,
+  id: z.string().min(1),
+  startedAt: z.number().int().nonnegative(),
+  endedAt: z.number().int().nonnegative(),
+  state: z.enum(['done', 'stopped', 'failed']),
+})
 
-export const StreamEvent = z.discriminatedUnion('type', [
-  z.object({
-    type: z.literal('stream-block'),
-    generationId: z.uuid(),
-    block: StreamBlock,
-    at: time,
-  }),
-  /** Appends `text` to the `text` of the text or thinking block `id` (creating an agent text block if new). */
-  z.object({ type: z.literal('delta'), generationId: z.uuid(), id, text: z.string(), at: time }),
-  z.object({
-    type: z.literal('stream-patch'),
-    generationId: z.uuid(),
-    id,
-    patch: z.record(z.string(), z.unknown()),
-    at: time,
-  }),
-])
-export type StreamEvent = z.infer<typeof StreamEvent>
+/** How a message sent while Claude works is delivered (spec 024). */
+export const SendMode = z.enum(['queue', 'interrupt'])
+export type SendMode = z.infer<typeof SendMode>
+
+/** A message waiting for the agent. It becomes a transcript line only when it is delivered. */
+export const QueuedMessage = z.object({
+  id: z.string().min(1),
+  text: z.string(),
+  /** When the user sent it. */
+  at: z.number().int().nonnegative(),
+  mode: SendMode,
+})
+export type QueuedMessage = z.infer<typeof QueuedMessage>
+
+/** One change of the queue, with the whole queue after it (so a missed event heals on the next one). */
+export const QueueChange = z.object({
+  op: z.enum(['queued', 'dequeued', 'cancelled']),
+  item: QueuedMessage,
+  /** When this change happened. */
+  at: z.number().int().nonnegative(),
+  queue: z.array(QueuedMessage),
+})
+export type QueueChange = z.infer<typeof QueueChange>
+
+/** The running turn's clock; `endedAt` is set on the last status event of the turn. */
+export const TurnClock = z.object({
+  startedAt: z.number().int().nonnegative(),
+  endedAt: z.number().int().nonnegative().optional(),
+})
+export type TurnClock = z.infer<typeof TurnClock>

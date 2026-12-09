@@ -60,3 +60,27 @@ describe('UserMessage', () => {
     expect(UserMessage.safeParse({ kind: 'text', text: '  ' }).success).toBe(false)
   })
 })
+
+describe('optional form fields (spec 024)', () => {
+  it('parses a prefilled, superseded form and still parses an old one', () => {
+    const base = {
+      type: 'form',
+      id: 'f',
+      title: 'T',
+      submitLabel: 'Go',
+      isSubmitted: false,
+    }
+    expect(
+      MessageBlock.safeParse({
+        ...base,
+        note: 'From the site',
+        superseded: true,
+        fields: [{ kind: 'text', name: 'a', label: 'A', defaultValue: '#112233' }],
+      }).success,
+    ).toBe(true)
+    expect(
+      MessageBlock.safeParse({ ...base, fields: [{ kind: 'text', name: 'a', label: 'A' }] })
+        .success,
+    ).toBe(true)
+  })
+})

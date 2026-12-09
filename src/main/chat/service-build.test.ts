@@ -57,8 +57,9 @@ const make = (a: Agent) => {
     ),
   })
 }
-const blocks = (): Promise<MessageBlock[]> => store.readChat(id)
-const types = async () => (await blocks()).map((b) => b.type)
+const blocks = async (): Promise<MessageBlock[]> =>
+  (await store.readChat(id)).filter((b) => b.type !== 'turn')
+const types = async () => (await blocks()).filter((b) => b.type !== 'turn').map((b) => b.type)
 const planThenApprove = async (chat: ReturnType<typeof make>) => {
   await chat.send(id, { kind: 'text', text: 'plan it' })
   const p = (await blocks()).find((b) => b.type === 'plan')

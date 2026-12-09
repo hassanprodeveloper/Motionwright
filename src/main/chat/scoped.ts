@@ -17,7 +17,7 @@ export function scopedChat(
     ...generation,
     open: async (id) => (await pick(id)).open(id),
     history: async (id) => (await pick(id)).history(id),
-    send: async (id, message) => (await pick(id)).send(id, message),
+    send: async (id, message, mode) => (await pick(id)).send(id, message, mode),
     retry: async (id) => (await pick(id)).retry(id),
     cancel: (id) => {
       generation.cancel(id)

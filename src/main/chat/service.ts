@@ -7,8 +7,9 @@ import { createOpener } from './open'
 import { createRollback } from './rollback'
 import { createRefreshVoiceover } from './refresh-voiceover'
 import type { ChatService, Deps } from './types'
-import { describeUserMessage, requestOf } from './prompt'
 import { displayName, emptyChoices } from '../library/choices'
+import { createInbox } from './inbox'
+import { createSend } from './send'
 
 export function createChatService({
   store,
@@ -24,13 +25,16 @@ export function createChatService({
   research,
   platform,
   collectionName,
+  siteReader,
 }: Deps): ChatService {
   const history = (id: string): Promise<MessageBlock[]> => store.readChat(id)
   const choices = audio?.choices ?? (async () => emptyChoices)
   const running = new Map<string, AbortController>()
   const lastPrompt = new Map<string, { prompt: string; request?: string }>()
+  /** Generations whose current work is a render with no agent turn (final, retry, refresh). */
+  const renderOnlyIds = new Set<string>()
 
-  const { add, patch, live, status } = createChatLog(store, emit)
+  const { add, patch, live, status, queueChange } = createChatLog(store, emit)
   const open = createOpener({ store, brand, choices, add, history, builder: () => builder })
   const applyUserMessage = createApply(store, add, patch, choices, brand)
   const builder = createBuilder({
@@ -68,24 +72,48 @@ export function createChatService({
     research,
     platform,
     collectionName,
+    siteReader,
     builder,
-    log: { add, patch, status },
+    log: { add, patch, status, live },
+    queued: (id) => inbox.count(id),
     running,
     lastPrompt,
     isPlanApproved,
   })
 
+  const inbox = createInbox({
+    run: (id, prompt, request) => runTurn(id, prompt, request),
+    onChange: (id, change) => queueChange(id, change),
+  })
+
   /** Runs a render that needs no agent turn (final, retry) while the chat shows it is busy. */
   async function renderOnly(id: string, work: () => Promise<unknown>): Promise<void> {
     running.set(id, new AbortController())
+    renderOnlyIds.add(id)
     status(id, 'thinking')
     try {
       await work()
     } finally {
+      renderOnlyIds.delete(id)
       running.delete(id)
       status(id, 'idle')
     }
+    await inbox.pump(id) // a message typed during the render runs now
   }
+  const send = createSend({
+    history,
+    patch,
+    apply: applyUserMessage,
+    hasVersion: async (id) => Boolean(await versions.current(id)),
+    inbox,
+    isBusy,
+    canInterrupt: (id) => running.has(id) && !renderOnlyIds.has(id),
+    interrupt: (id) => {
+      running.get(id)?.abort()
+      builder.cancel(id) // a draft render of the stopped turn stops with it
+    },
+    finalRender: (id) => renderOnly(id, () => builder.final(id)),
+  })
   const refreshVoiceover = createRefreshVoiceover({
     store,
     versions,
@@ -103,15 +131,8 @@ export function createChatService({
   return {
     history,
     open,
-    send: async (id, message) => {
-      if (running.has(id)) throw new Error('A turn is already running for this generation')
-      const blocks = await history(id)
-      if ((await applyUserMessage(id, message)) === false) return
-      if (message.kind === 'result-decision' && message.decision === 'approved')
-        return renderOnly(id, () => builder.final(id))
-      const request = (await versions.current(id)) ? requestOf(message) : undefined
-      await runTurn(id, describeUserMessage(message, blocks), request)
-    },
+    send,
+    cancelQueued: (id, queuedId) => void inbox.cancel(id, queuedId),
     retry: async (id) => {
       if (running.has(id)) throw new Error('A turn is already running for this generation')
       if (builder.hasRetry(id)) return retryRender(id)
@@ -123,6 +144,7 @@ export function createChatService({
     rollback,
     isBusy,
     cancel: (id) => {
+      inbox.clear(id)
       running.get(id)?.abort()
       builder.cancel(id)
     },

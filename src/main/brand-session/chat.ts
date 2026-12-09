@@ -4,6 +4,7 @@ import type { ChatEvent } from '@shared/chat'
 import type { Agent, ToolHost } from '../agent/port'
 import { errorBlock, createChatLog } from '../chat/log'
 import { describeUserMessage, transcriptOf } from '../chat/prompt'
+import { createStreamBlocks } from '../chat/stream-blocks'
 import type { ChatService } from '../chat/types'
 import type { BrandSessionStore } from './store'
 
@@ -55,7 +56,7 @@ const startForm = (kit: boolean): MessageBlock => ({
 
 export function createBrandChat(d: Deps): BrandChat {
   const { store, agent } = d
-  const { add, patch, status } = createChatLog(store, d.emit)
+  const { add, patch, status, live } = createChatLog(store, d.emit)
   const running = new Map<string, AbortController>()
   const opening = new Map<string, Promise<MessageBlock[]>>()
   const last = new Map<string, string>()
@@ -73,6 +74,7 @@ export function createBrandChat(d: Deps): BrandChat {
     const ctrl = new AbortController()
     running.set(id, ctrl)
     status(id, 'thinking')
+    const stream = createStreamBlocks({ add, patch, status, live }, id)
     try {
       const sessionId = rebuilt ? undefined : session.sessionId
       for await (const e of agent.runTurn({
@@ -89,9 +91,11 @@ export function createBrandChat(d: Deps): BrandChat {
           signal: ctrl.signal,
         }),
       })) {
-        if (e.type === 'text')
-          await add(id, { type: 'text', id: randomUUID(), role: 'agent', text: e.text })
-        else if (e.type === 'done') {
+        if (e.type !== 'done' && e.type !== 'error') {
+          await stream.handle(e)
+          continue
+        }
+        if (e.type === 'done') {
           if (e.sessionId) await store.saveSessionId(id, e.sessionId)
         } else if (e.code === 'cancelled') break
         else if (e.code === 'session-lost' && !rebuilt) {
@@ -101,6 +105,7 @@ export function createBrandChat(d: Deps): BrandChat {
         } else await add(id, errorBlock(e.message, true))
       }
     } finally {
+      await stream.finish()
       running.delete(id)
       status(id, 'idle')
     }

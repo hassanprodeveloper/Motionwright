@@ -26,6 +26,14 @@ export type AgentTurn = {
 
 export type AgentEvent =
   | { type: 'text'; text: string }
+  /** A piece of text or thinking as it is written; `key` is the same for every piece of one block (spec 024). */
+  | { type: 'delta'; channel: 'text' | 'thinking'; key: string; text: string }
+  /** The block with this key is complete. */
+  | { type: 'block-end'; key: string }
+  | { type: 'tool-start'; id: string; name: string }
+  | { type: 'tool-input'; id: string; input: unknown }
+  | { type: 'tool-result'; id: string; ok: boolean; text: string }
+  | { type: 'retry'; attempt: number; max: number }
   | { type: 'done'; sessionId?: string }
   | {
       type: 'error'
