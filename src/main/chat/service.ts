@@ -1,17 +1,13 @@
-import { randomUUID } from 'node:crypto'
 import type { MessageBlock } from '@shared/blocks'
-import { appliedNotice } from '../brief/apply'
 import { createBuilder } from '../build/builder'
 import { createTurnRunner } from './turn'
 import { createChatLog } from './log'
 import { createApply } from './apply'
+import { createOpener } from './open'
 import { createRollback } from './rollback'
 import type { ChatService, Deps } from './types'
 import { describeUserMessage, requestOf } from './prompt'
 import { displayName, emptyChoices } from '../library/choices'
-import { readPreset } from '../presets/snapshot'
-import { takeNotice } from '../collections/notice'
-import { startForm } from './start-form'
 
 export function createChatService({
   store,
@@ -28,35 +24,13 @@ export function createChatService({
   platform,
   collectionName,
 }: Deps): ChatService {
+  const history = (id: string): Promise<MessageBlock[]> => store.readChat(id)
   const choices = audio?.choices ?? (async () => emptyChoices)
   const running = new Map<string, AbortController>()
-  const opening = new Map<string, Promise<MessageBlock[]>>()
-  const openOnce = async (id: string) => {
-    if ((await history(id)).length === 0) {
-      const generation = await store.get(id)
-      const preset = generation && (await readPreset(store.folder(id), generation.destination))
-      await add(
-        id,
-        startForm(
-          await choices(),
-          (await brand?.kits()) ?? [],
-          generation?.kind,
-          preset,
-          generation?.collectionId ? (await store.readSettings(id)).brandKitId : null,
-        ),
-      )
-      const notice = await takeNotice(store.folder(id))
-      const line =
-        generation && (await appliedNotice(store.folder(id), await choices(), generation.kind))
-      for (const text of [notice, line])
-        if (text) await add(id, { type: 'text', id: randomUUID(), role: 'agent', text })
-    }
-    await builder.interrupt(id, await history(id))
-    return history(id)
-  }
   const lastPrompt = new Map<string, { prompt: string; request?: string }>()
 
   const { add, patch, live, status } = createChatLog(store, emit)
+  const open = createOpener({ store, brand, choices, add, history, builder: () => builder })
   const applyUserMessage = createApply(store, add, patch, choices, brand)
   const builder = createBuilder({
     generations: store,
@@ -116,16 +90,9 @@ export function createChatService({
     await renderOnly(id, async () => builder.retry(id, await history(id)))
   }
 
-  const history = (id: string): Promise<MessageBlock[]> => store.readChat(id)
-
   return {
     history,
-    open: (id) => {
-      // Two quick opens (React strict mode, a double click) must not both see an empty chat.
-      const pending = opening.get(id) ?? openOnce(id).finally(() => opening.delete(id))
-      opening.set(id, pending)
-      return pending
-    },
+    open,
     send: async (id, message) => {
       if (running.has(id)) throw new Error('A turn is already running for this generation')
       const blocks = await history(id)

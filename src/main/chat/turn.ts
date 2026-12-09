@@ -11,14 +11,7 @@ type Log = ReturnType<typeof createChatLog>
 
 type TurnDeps = Pick<
   Deps,
-  | 'store'
-  | 'versions'
-  | 'agent'
-  | 'isReady'
-  | 'brand'
-  | 'research'
-  | 'platform'
-  | 'collectionName'
+  'store' | 'versions' | 'agent' | 'isReady' | 'brand' | 'research' | 'platform' | 'collectionName'
 > & {
   choices: () => Promise<AudioChoices>
   builder: ReturnType<typeof createBuilder>
