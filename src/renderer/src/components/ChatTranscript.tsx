@@ -23,10 +23,11 @@ type Props = {
   onTurnOffResearch: () => void
   onOpenArtifact?: (versionId: string) => void
   onNavigate: (target: 'voices' | 'music' | 'brand-kit') => void
+  empty?: { title: string; description: string }
 }
 
 /** What stands in for the conversation until there is one. */
-function placeholder(chat: Props['chat']): ReactNode {
+function placeholder(chat: Props['chat'], empty: Props['empty']): ReactNode {
   if (chat.openError)
     return (
       <ErrorState
@@ -38,8 +39,10 @@ function placeholder(chat: Props['chat']): ReactNode {
   if (!chat.isOpened) return <LoadingState rows={3} />
   return (
     <EmptyState
-      title="Describe what you want to make"
-      description="Write a message below. Claude will plan it with you, then build it."
+      title={empty?.title ?? 'Describe what you want to make'}
+      description={
+        empty?.description ?? 'Write a message below. Claude will plan it with you, then build it.'
+      }
       isCompact
     />
   )
@@ -54,6 +57,7 @@ export function ChatTranscript({
   onTurnOffResearch,
   onOpenArtifact,
   onNavigate,
+  empty,
 }: Props) {
   const [opened, setOpened] = useState<AttachmentView | undefined>()
   const isWorking = chat.status === 'thinking'
@@ -78,7 +82,7 @@ export function ChatTranscript({
         density="spacious"
         style={{ height: '100%' }}
         composer={composer}
-        emptyState={hasRows ? undefined : placeholder(chat)}
+        emptyState={hasRows ? undefined : placeholder(chat, empty)}
       >
         {hasRows && (
           <ChatMessageList isStreaming={isWorking}>

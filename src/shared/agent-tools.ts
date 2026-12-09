@@ -88,6 +88,7 @@ const SESSION_ONLY: readonly ToolName[] = ['show_choices']
 const BRAND_SCOPE: readonly ToolName[] = [
   'show_form',
   'show_choices',
+  'ask_questions',
   'record_decision',
   'read_site_brand',
   ...BRAND_ONLY,

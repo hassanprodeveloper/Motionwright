@@ -25,6 +25,8 @@ type Props = {
   attach: Attachments
   /** Opens the Reference media picker. */
   onOpenLibrary?: () => void
+  /** True in a brand kit session: the brief chip is for generations only. */
+  isBrandSession?: boolean
 }
 
 /** The prompt box. It never locks: while Claude works a message waits as a queued card above it. */
@@ -36,6 +38,7 @@ export function ChatComposerBar({
   contextParts = [],
   attach,
   onOpenLibrary,
+  isBrandSession,
 }: Props) {
   const view = composerView(chat.status, chat.isOpened, draft, attach.count)
   const send = (text: string) => {
@@ -115,7 +118,7 @@ export function ChatComposerBar({
               onUpload={() => void attach.pick()}
               onFromLibrary={onOpenLibrary}
             />
-            {looksLikeBrief(draft) && (
+            {!isBrandSession && looksLikeBrief(draft) && (
               <ApplyBriefChip
                 generationId={generationId}
                 draft={draft}

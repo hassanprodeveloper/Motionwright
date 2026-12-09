@@ -17,7 +17,12 @@ type Props = {
   onTurnOffResearch: () => void
   onOpenArtifact?: (versionId: string) => void
   onNavigate: (target: 'voices' | 'music' | 'brand-kit') => void
-  onOpenLibrary: () => void
+  /** Absent in a brand kit session: there is no Reference media to pick from. */
+  onOpenLibrary?: () => void
+  /** What the empty conversation says; defaults to the generation wording. */
+  empty?: { title: string; description: string }
+  /** True in a brand kit session: no brief chip in the composer. */
+  isBrandSession?: boolean
 }
 
 /** The conversation and its composer; dropping files anywhere on it attaches them. */
@@ -40,6 +45,7 @@ export function ChatBody({ id, chat, attach, draft, onDraftChange, ...rest }: Pr
         onTurnOffResearch={rest.onTurnOffResearch}
         onOpenArtifact={rest.onOpenArtifact}
         onNavigate={rest.onNavigate}
+        empty={rest.empty}
         composer={
           asking ? (
             <QuestionsDock
@@ -58,6 +64,7 @@ export function ChatBody({ id, chat, attach, draft, onDraftChange, ...rest }: Pr
               contextParts={rest.contextParts}
               attach={attach}
               onOpenLibrary={rest.onOpenLibrary}
+              isBrandSession={rest.isBrandSession}
             />
           )
         }

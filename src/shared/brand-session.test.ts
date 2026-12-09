@@ -61,6 +61,7 @@ describe('toolsForScope', () => {
       [
         'show_form',
         'show_choices',
+        'ask_questions',
         'record_decision',
         'analyze_logo',
         'read_site_brand',

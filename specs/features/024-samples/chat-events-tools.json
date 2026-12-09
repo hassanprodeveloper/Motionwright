@@ -1,134 +1,134 @@
 [
- {
-  "type": "status",
-  "generationId": "3f2b8c1e-5d6a-4b7c-9e8f-0a1b2c3d4e5f",
-  "status": "thinking",
-  "activity": {
-   "kind": "thinking",
-   "queued": 0
+  {
+    "type": "status",
+    "generationId": "3f2b8c1e-5d6a-4b7c-9e8f-0a1b2c3d4e5f",
+    "status": "thinking",
+    "activity": {
+      "kind": "thinking",
+      "queued": 0
+    },
+    "turn": {
+      "startedAt": 1780000000420
+    }
   },
-  "turn": {
-   "startedAt": 1780000000420
+  {
+    "type": "block",
+    "generationId": "3f2b8c1e-5d6a-4b7c-9e8f-0a1b2c3d4e5f",
+    "block": {
+      "type": "thinking",
+      "id": "0c87c948-ad28-49c6-8b67-423a19400b37",
+      "text": "",
+      "streaming": true,
+      "at": 1780000000420
+    }
+  },
+  {
+    "type": "status",
+    "generationId": "3f2b8c1e-5d6a-4b7c-9e8f-0a1b2c3d4e5f",
+    "status": "thinking",
+    "activity": {
+      "kind": "thinking",
+      "queued": 0
+    }
+  },
+  {
+    "type": "patch",
+    "generationId": "3f2b8c1e-5d6a-4b7c-9e8f-0a1b2c3d4e5f",
+    "id": "0c87c948-ad28-49c6-8b67-423a19400b37",
+    "patch": {
+      "text": "",
+      "streaming": false,
+      "endedAt": 1780000000420
+    }
+  },
+  {
+    "type": "block",
+    "generationId": "3f2b8c1e-5d6a-4b7c-9e8f-0a1b2c3d4e5f",
+    "block": {
+      "type": "tool-call",
+      "id": "fc2bcf53-128b-4e9f-a4d4-0a17ac345a1c",
+      "toolUseId": "toolu_1",
+      "name": "search_web",
+      "label": "Searching the web",
+      "state": "running",
+      "at": 1780000000420
+    }
+  },
+  {
+    "type": "status",
+    "generationId": "3f2b8c1e-5d6a-4b7c-9e8f-0a1b2c3d4e5f",
+    "status": "thinking",
+    "activity": {
+      "kind": "tool",
+      "label": "Searching the web",
+      "queued": 0
+    }
+  },
+  {
+    "type": "patch",
+    "generationId": "3f2b8c1e-5d6a-4b7c-9e8f-0a1b2c3d4e5f",
+    "id": "fc2bcf53-128b-4e9f-a4d4-0a17ac345a1c",
+    "patch": {
+      "detail": "kinetic type",
+      "label": "Searching the web for “kinetic type”"
+    }
+  },
+  {
+    "type": "patch",
+    "generationId": "3f2b8c1e-5d6a-4b7c-9e8f-0a1b2c3d4e5f",
+    "id": "fc2bcf53-128b-4e9f-a4d4-0a17ac345a1c",
+    "patch": {
+      "state": "done",
+      "result": "3 results",
+      "endedAt": 1780000005520
+    }
+  },
+  {
+    "type": "status",
+    "generationId": "3f2b8c1e-5d6a-4b7c-9e8f-0a1b2c3d4e5f",
+    "status": "thinking",
+    "activity": {
+      "kind": "thinking",
+      "queued": 0
+    }
+  },
+  {
+    "type": "block",
+    "generationId": "3f2b8c1e-5d6a-4b7c-9e8f-0a1b2c3d4e5f",
+    "block": {
+      "type": "text",
+      "id": "d8ee74f1-8391-455e-a730-3621dbe54a2d",
+      "role": "agent",
+      "text": "",
+      "streaming": true,
+      "at": 1780000005520
+    }
+  },
+  {
+    "type": "status",
+    "generationId": "3f2b8c1e-5d6a-4b7c-9e8f-0a1b2c3d4e5f",
+    "status": "thinking",
+    "activity": {
+      "kind": "writing",
+      "queued": 0
+    }
+  },
+  {
+    "type": "patch",
+    "generationId": "3f2b8c1e-5d6a-4b7c-9e8f-0a1b2c3d4e5f",
+    "id": "d8ee74f1-8391-455e-a730-3621dbe54a2d",
+    "patch": {
+      "text": "Found "
+    }
+  },
+  {
+    "type": "patch",
+    "generationId": "3f2b8c1e-5d6a-4b7c-9e8f-0a1b2c3d4e5f",
+    "id": "d8ee74f1-8391-455e-a730-3621dbe54a2d",
+    "patch": {
+      "text": "Found three.",
+      "streaming": false,
+      "endedAt": 1780000005580
+    }
   }
- },
- {
-  "type": "block",
-  "generationId": "3f2b8c1e-5d6a-4b7c-9e8f-0a1b2c3d4e5f",
-  "block": {
-   "type": "thinking",
-   "id": "0c87c948-ad28-49c6-8b67-423a19400b37",
-   "text": "",
-   "streaming": true,
-   "at": 1780000000420
-  }
- },
- {
-  "type": "status",
-  "generationId": "3f2b8c1e-5d6a-4b7c-9e8f-0a1b2c3d4e5f",
-  "status": "thinking",
-  "activity": {
-   "kind": "thinking",
-   "queued": 0
-  }
- },
- {
-  "type": "patch",
-  "generationId": "3f2b8c1e-5d6a-4b7c-9e8f-0a1b2c3d4e5f",
-  "id": "0c87c948-ad28-49c6-8b67-423a19400b37",
-  "patch": {
-   "text": "",
-   "streaming": false,
-   "endedAt": 1780000000420
-  }
- },
- {
-  "type": "block",
-  "generationId": "3f2b8c1e-5d6a-4b7c-9e8f-0a1b2c3d4e5f",
-  "block": {
-   "type": "tool-call",
-   "id": "fc2bcf53-128b-4e9f-a4d4-0a17ac345a1c",
-   "toolUseId": "toolu_1",
-   "name": "search_web",
-   "label": "Searching the web",
-   "state": "running",
-   "at": 1780000000420
-  }
- },
- {
-  "type": "status",
-  "generationId": "3f2b8c1e-5d6a-4b7c-9e8f-0a1b2c3d4e5f",
-  "status": "thinking",
-  "activity": {
-   "kind": "tool",
-   "label": "Searching the web",
-   "queued": 0
-  }
- },
- {
-  "type": "patch",
-  "generationId": "3f2b8c1e-5d6a-4b7c-9e8f-0a1b2c3d4e5f",
-  "id": "fc2bcf53-128b-4e9f-a4d4-0a17ac345a1c",
-  "patch": {
-   "detail": "kinetic type",
-   "label": "Searching the web for “kinetic type”"
-  }
- },
- {
-  "type": "patch",
-  "generationId": "3f2b8c1e-5d6a-4b7c-9e8f-0a1b2c3d4e5f",
-  "id": "fc2bcf53-128b-4e9f-a4d4-0a17ac345a1c",
-  "patch": {
-   "state": "done",
-   "result": "3 results",
-   "endedAt": 1780000005520
-  }
- },
- {
-  "type": "status",
-  "generationId": "3f2b8c1e-5d6a-4b7c-9e8f-0a1b2c3d4e5f",
-  "status": "thinking",
-  "activity": {
-   "kind": "thinking",
-   "queued": 0
-  }
- },
- {
-  "type": "block",
-  "generationId": "3f2b8c1e-5d6a-4b7c-9e8f-0a1b2c3d4e5f",
-  "block": {
-   "type": "text",
-   "id": "d8ee74f1-8391-455e-a730-3621dbe54a2d",
-   "role": "agent",
-   "text": "",
-   "streaming": true,
-   "at": 1780000005520
-  }
- },
- {
-  "type": "status",
-  "generationId": "3f2b8c1e-5d6a-4b7c-9e8f-0a1b2c3d4e5f",
-  "status": "thinking",
-  "activity": {
-   "kind": "writing",
-   "queued": 0
-  }
- },
- {
-  "type": "patch",
-  "generationId": "3f2b8c1e-5d6a-4b7c-9e8f-0a1b2c3d4e5f",
-  "id": "d8ee74f1-8391-455e-a730-3621dbe54a2d",
-  "patch": {
-   "text": "Found "
-  }
- },
- {
-  "type": "patch",
-  "generationId": "3f2b8c1e-5d6a-4b7c-9e8f-0a1b2c3d4e5f",
-  "id": "d8ee74f1-8391-455e-a730-3621dbe54a2d",
-  "patch": {
-   "text": "Found three.",
-   "streaming": false,
-   "endedAt": 1780000005580
-  }
- }
 ]

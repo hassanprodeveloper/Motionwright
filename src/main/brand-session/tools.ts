@@ -3,6 +3,7 @@ import { z } from 'zod'
 import { agentTools } from '@shared/agent-tools'
 import type { MessageBlock } from '@shared/blocks'
 import type { ToolHost, ToolResult } from '../agent/port'
+import { askQuestions } from '../agent/tools-questions'
 import { createSiteTool } from './tools-site'
 import type { SiteReader } from './tools-site'
 import { paletteOf } from './palette'
@@ -72,6 +73,11 @@ export function createBrandTools(d: Deps): Pick<ToolHost, 'call'> {
           })
           return ok('Choices shown. Wait for the user to answer.')
         }
+        case 'ask_questions':
+          return askQuestions(
+            { id: d.id, store: d.store, emit: d.add },
+            agentTools.ask_questions.parse(raw),
+          )
         case 'record_decision':
           await d.store.appendDecision(d.id, agentTools.record_decision.parse(raw).text)
           return ok('Decision recorded.')

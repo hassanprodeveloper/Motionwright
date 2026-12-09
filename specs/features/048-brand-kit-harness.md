@@ -1,7 +1,7 @@
 ---
 id: 048
 title: Brand kit session on the main harness
-status: draft # draft | approved | in-progress | done
+status: in-progress # draft | approved | in-progress | done
 ---
 
 ## Goal
@@ -12,8 +12,8 @@ Claude can also **design the logo** with the brand kit, using the open-source lo
 
 ## Prior art (ADR 0018; checked 2026-12-10 on api.github.com)
 
-| Need | Candidate | Licence | Last push | Choice |
-|---|---|---|---|---|
+| Need                                          | Candidate                                                                                                                                                | Licence                                                                                         | Last push  | Choice                                                 |
+| --------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- | ---------- | ------------------------------------------------------ |
 | Logo design process, SVG craft, testing rules | `kaankiziltug/logo-design-skill` (about 9k stars; `skills/logo-design/SKILL.md` plus 14 reference files, 9 Python scripts, 1,432-logo reference library) | MIT (code and text); the library SVGs are third-party trademarks, **not** MIT (`TRADEMARKS.md`) | 2026-12-07 | **Adapt the text, port the checks, skip the library.** |
 
 - Adopted: the workflow (brief, 3 concepts in SVG, tests, **checkpoint where Claude shows concepts, recommends and stops**), plus the rules from `references/` (principles, mark types, svg-construction, testing-checklist, color). Condensed into the brand prompt and a `logo-design` guidance file in `src/main/brand-session/`; MIT notice kept in `docs/THIRD-PARTY.md`.

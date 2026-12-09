@@ -7,7 +7,7 @@ import { TOOL_DESCRIPTIONS } from './tool-descriptions'
 describe('BRAND_KIT_PROMPT', () => {
   it('states each rule of the brand kit scope', () => {
     expect(BRAND_KIT_PROMPT).toMatch(/brand kit with the user, nothing else/i)
-    expect(BRAND_KIT_PROMPT).toMatch(/at most 3 short questions/i)
+    expect(BRAND_KIT_PROMPT).toMatch(/ask_questions/i)
     expect(BRAND_KIT_PROMPT).toMatch(/analyze_logo and read_site_brand before/i)
     expect(BRAND_KIT_PROMPT).toMatch(/never invent a hex colour/i)
     expect(BRAND_KIT_PROMPT).toMatch(/where each choice came from/i)
@@ -32,7 +32,7 @@ describe('tool list per scope', () => {
       ._registeredTools
     return Object.keys(tools).sort()
   }
-  it('hands a brand session only its six tools', () => {
+  it('hands a brand session only its seven tools', () => {
     expect(names('brand-kit')).toEqual(
       [
         'analyze_logo',
@@ -40,6 +40,7 @@ describe('tool list per scope', () => {
         'read_site_brand',
         'record_decision',
         'show_choices',
+        'ask_questions',
         'show_form',
       ].sort(),
     )

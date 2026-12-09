@@ -19,6 +19,10 @@ export function scopedChat(
     history: async (id) => (await pick(id)).history(id),
     send: async (id, message, mode) => (await pick(id)).send(id, message, mode),
     retry: async (id) => (await pick(id)).retry(id),
+    cancelQueued: (id, queuedId) => {
+      generation.cancelQueued(id, queuedId)
+      brand.cancelQueued(id, queuedId)
+    },
     cancel: (id) => {
       generation.cancel(id)
       brand.cancel(id)
