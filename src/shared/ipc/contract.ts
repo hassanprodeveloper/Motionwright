@@ -14,11 +14,7 @@ import { ExportProgress } from '../storage'
 import { storageContract } from './contract-storage'
 import { Version, VersionDetail, VersionId } from '../version'
 
-/**
- * Single source of truth for every IPC channel.
- * Add a channel here first; main handlers, preload and renderer types all derive from it.
- * Channel naming: `<domain>:<action>` (e.g. `app:getInfo`).
- */
+/** Source of truth for every IPC channel, named `<domain>:<action>`; add one here first. */
 export const ipcContract = {
   'app:getInfo': {
     input: z.void(),
