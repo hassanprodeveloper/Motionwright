@@ -295,3 +295,10 @@ Each entry: what was decided, why, and how to change it. Owner reviews and may o
 
 - Only `StatusDot` and `MetadataList` were borrowed; no queue or activity list was invented. The old coloured state badge became a dot plus state text; "Optional" stays a badge.
 - Verified in the real app with all tools ready. Not verified visually: missing, broken, downloading and installing states (covered by unit tests of the mapping only) and the light theme.
+
+## Slice 36: Settings dialog (settings-dialog template; needs owner confirmation)
+
+- Settings is now a modal dialog opened from the rail (it opens over the current page or chat) with panels General, Claude, Storage and data, Tools, Diagnostics, About. Only settings that persist exist: web research and YouTube help. No theme, voice or captions panel (those are not app settings).
+- Two additive channels, `app:dataFolder` and `app:revealDataFolder` (Show in Finder). The Claude panel's install/sign-in help reuses the Claude setup screen (the status-bar "Claude" button's screen).
+- Licence links open the GitHub blob of LICENSE and docs/THIRD-PARTY.md in the browser (those files are not shipped inside the app).
+- Verified in the real app at 1280x768, 1000x420 and 560x600 (tab strip). Not verified: light theme, a not-ready Claude state, Show in Finder click.

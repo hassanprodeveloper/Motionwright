@@ -50,6 +50,7 @@ Specs are the source of truth. Code follows the spec, never the reverse.
 | 030 | Shell rail and footer           | done        |
 | 031 | Home landing                    | done        |
 | 032 | Setup polish                    | done        |
+| 036 | Settings dialog                 | done        |
 
 ## Skills mapped to the workflow (Matt Pocock, in `.claude/skills/`)
 

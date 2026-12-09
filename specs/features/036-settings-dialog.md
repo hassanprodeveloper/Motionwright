@@ -1,7 +1,7 @@
 ---
 id: 036
 title: Settings dialog (settings-dialog template)
-status: in-progress # draft | approved | in-progress | done
+status: done # draft | approved | in-progress | done
 ---
 
 ## Goal
@@ -15,12 +15,12 @@ Settings opens as a dialog from the rail's Settings item: a category list on the
 
 ## Acceptance criteria
 
-- [ ] The rail's Settings item opens a modal dialog over the page the user was on; closing returns to that page. The nav id `settings` is unchanged.
-- [ ] Categories, each with real content only: General (web research switch, YouTube help switch), Claude (state, version, plan, limits, Re-check, Sign in, install help), Storage and data (data folder with Show in Finder, usage summary, link to Storage), Tools (health rows from `useModules`, link to Setup), Diagnostics (Copy diagnostics), About (version, platform, licence Apache-2.0, third-party licences).
-- [ ] No Voice and captions panel and no theme control: no persisted setting exists for them (they are per generation, in the chat).
-- [ ] Header and category list stay visible, the panel scrolls (spec 022). Under 640px wide the category list becomes a tab strip.
-- [ ] Loading and error states use the shared state components.
-- [ ] New additive channels `app:dataFolder` and `app:revealDataFolder` have Zod schemas and handler tests.
+- [x] The rail's Settings item opens a modal dialog over the page the user was on; closing returns to that page. The nav id `settings` is unchanged.
+- [x] Categories, each with real content only: General (web research switch, YouTube help switch), Claude (state, version, plan, limits, Re-check, Sign in, install help), Storage and data (data folder with Show in Finder, usage summary, link to Storage), Tools (health rows from `useModules`, link to Setup), Diagnostics (Copy diagnostics), About (version, platform, licence Apache-2.0, third-party licences).
+- [x] No Voice and captions panel and no theme control: no persisted setting exists for them (they are per generation, in the chat).
+- [x] Header and category list stay visible, the panel scrolls (spec 022). Under 640px wide the category list becomes a tab strip.
+- [x] Loading and error states use the shared state components.
+- [x] New additive channels `app:dataFolder` and `app:revealDataFolder` have Zod schemas and handler tests.
 
 ## Design
 
