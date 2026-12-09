@@ -2,8 +2,7 @@ import { randomUUID } from 'node:crypto'
 import { appendFile, mkdir, readFile, readdir, rename, rm, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { z } from 'zod'
-import type {
-  Candidate} from '@shared/brand-session';
+import type { Candidate } from '@shared/brand-session'
 import {
   BrandDraft,
   BrandSession,
@@ -12,7 +11,7 @@ import {
   Swatch,
 } from '@shared/brand-session'
 import type { MessageBlock } from '@shared/blocks'
-import type { ChatEntry} from '../generations/store';
+import type { ChatEntry } from '../generations/store'
 import { foldChat } from '../generations/store'
 import { createCandidates } from './candidates'
 import type { NewCandidate } from './candidates'

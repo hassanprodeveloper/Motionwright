@@ -11,7 +11,7 @@ export const MAX_ABOUT = 600
 export const MAX_RASTER_BYTES = 512 * 1024
 export const MIN_CONTRAST = 4.5
 
-export const DraftSource = z.enum(['logo', 'site', 'user', 'description', 'model'])
+export const DraftSource = z.enum(['logo', 'site', 'user', 'neutral', 'description', 'model'])
 export type DraftSource = z.infer<typeof DraftSource>
 
 export const BrandSession = z.object({
