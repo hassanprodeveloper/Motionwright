@@ -51,7 +51,7 @@ Everything is on your computer, in the app's per-user data folder (Electron's `u
 
 ## Contributing
 
-See `CONTRIBUTING.md`. Bugs go through the issue template and ask for the diagnostics text.
+See `CONTRIBUTING.md` and `CODE_OF_CONDUCT.md`. Security problems go through private reporting, see `SECURITY.md`. Bugs go through the issue template and ask for the diagnostics text.
 
 ## Licence
 

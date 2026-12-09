@@ -1,0 +1,25 @@
+name: Feature request
+description: Suggest an idea or improvement for Motionwright
+labels: [enhancement]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Features are planned as specs first (see CONTRIBUTING.md). Please do not paste private content (prompts, scripts, brand files, tokens).
+  - type: textarea
+    id: problem
+    attributes:
+      label: What are you trying to do, and what gets in the way?
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: What would you like to see?
+    validations:
+      required: true
+  - type: textarea
+    id: prior-art
+    attributes:
+      label: Existing open-source projects that already do this (optional)
+      description: Link them and note their licence.

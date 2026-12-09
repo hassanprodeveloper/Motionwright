@@ -1,0 +1,8 @@
+# Only GitHub Actions versions are updated automatically. npm dependencies are not covered on
+# purpose: the lockfile, NOTICE and docs/THIRD-PARTY.md must change together (node scripts/notices.mjs).
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly

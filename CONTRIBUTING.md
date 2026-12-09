@@ -62,10 +62,12 @@ A test fails if the lockfile and those files disagree, or if a licence is unknow
 
 New capabilities (a renderer, a voice, a scraper) are modules behind a port and an adapter (ADR 0003). A proposal needs: the upstream project and licence (SPDX), the pinned version and checksums, how it is delivered (bundled or downloaded), a health check, and its row in `docs/THIRD-PARTY.md`. A module with an unclear licence waits for the owner.
 
-## Reporting bugs
+## Reporting bugs and security problems
+
+Security problems are reported privately, never in a public issue; see `SECURITY.md`.
 
 Use the bug template. In the app, Settings has "Copy diagnostics"; paste that text. It leaves out files, titles, prompts and chats, but read it before posting.
 
 ## Conduct
 
-There is no separate code of conduct file yet. Be kind and assume good faith.
+See `CODE_OF_CONDUCT.md`. Be kind and assume good faith.
