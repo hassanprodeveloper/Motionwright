@@ -282,3 +282,11 @@ Each entry: what was decided, why, and how to change it. Owner reviews and may o
 - Kept the `.mw-frame` grid and its `!important` override for the bottom Claude status bar: `AppShell` has no footer slot, so removing it needs a layout decision.
 - `src/main/brand-session/chat.test.ts` (`cancel stops the turn`) failed once under load during `pnpm check`; passes alone (known timing test, see slice 24).
 - Verified in the real app at 1200x800, 1000x500 (collapsed) and 520x700 (mobile nav). Not verified: light theme.
+
+## Slice 31: Home landing (ai-chat-landing template; needs owner confirmation)
+
+- Home now opens with a centred prompt box, kind toggle and destination cards; the old "Start something new" tiles and the header "New generation" button are gone (the box's "More options" opens the same dialog).
+- No destination is preselected: the destination is immutable, so the user must choose it. Start (or Enter) is disabled until then.
+- A first message creates the generation and queues the message with `chat:send`. `chat:send` resolves only when the turn ends, so the landing does not wait for it and opens the chat straight away; a failed send is swallowed there (the chat shows the turn state).
+- Verified with one real Claude turn (a YouTube Short generation was created and stopped); that generation remains in your data.
+- Unselected cards use `variant="muted"`, which is nearly the page colour in the dark theme: they look flat until selected (selected is orange). Not verified: light theme.
