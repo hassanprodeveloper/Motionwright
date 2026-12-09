@@ -89,7 +89,12 @@ export function Shell({
               onNavigate={() => onNavigate('brand')}
             />
           ) : page === 'home' ? (
-            <HomePage onOpen={onOpen} onOpenStorage={() => onNavigate('storage')} />
+            <HomePage
+              onOpen={onOpen}
+              onNavigate={onNavigate}
+              status={status}
+              onOpenStatus={onOpenStatus}
+            />
           ) : page === 'gallery' ? (
             <GalleryPage onOpenChat={onOpen} />
           ) : page === 'collections' ? (

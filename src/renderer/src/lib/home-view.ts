@@ -39,6 +39,8 @@ export type AttentionItem = {
   id: string
   label: string
   tone: 'warning' | 'error'
+  /** A download or install is running: show progress, no button. */
+  isBusy?: boolean
   action?:
     | { label: string; kind: 'install' | 'repair'; moduleId: string }
     | { label: string; kind: 'claude' }
@@ -69,6 +71,8 @@ export function attentionItems(
           moduleId: m.id,
         },
       })
+    else if (m.state === 'downloading' || m.state === 'installing')
+      items.push({ id: m.id, label: `${m.name} is being installed`, tone: 'warning', isBusy: true })
     else if (m.state === 'broken')
       items.push({
         id: m.id,
