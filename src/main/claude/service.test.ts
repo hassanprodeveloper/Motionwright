@@ -20,6 +20,8 @@ async function setup(run: Run) {
     store,
     run,
     loginRun: run,
+    installRun: run,
+    platform: 'darwin',
     findCandidates: async (saved) => [saved ?? '/fake/claude'],
     onChange,
   })
@@ -60,3 +62,104 @@ describe('claude service', () => {
     expect(run.mock.calls.length).toBe(calls)
   })
 })
+
+describe('claude service install and update', () => {
+  it('installs with the official installer, then re-checks and finds the CLI', async () => {
+    let installed = false
+    const calls: string[][] = []
+    const run: Run = async (file, args) => {
+      calls.push([file, ...args])
+      if (args[0] === '-c' || args.includes('-Command')) {
+        installed = true
+        return { ok: true, stdout: '' }
+      }
+      return answers(true)(file, args)
+    }
+    const store = createSettingsStore(await mkdtemp(join(tmpdir(), 'mw-svc-')))
+    const service = createClaudeService({
+      store,
+      run,
+      loginRun: run,
+      installRun: run,
+      platform: 'darwin',
+      findCandidates: async () => (installed ? ['/home/u/.local/bin/claude'] : []),
+      onChange: vi.fn(),
+    })
+    expect((await service.recheck()).state).toBe('not-installed')
+    expect((await service.install()).state).toBe('ready')
+    expect(
+      calls.some(
+        (c) => c[0] === '/bin/bash' && c[2] === 'curl -fsSL https://claude.ai/install.sh | bash',
+      ),
+    ).toBe(true)
+  })
+
+  it('stays not-installed when the installer fails', async () => {
+    const run: Run = async () => ({ ok: false, reason: 'exit', detail: 'exited with code 1' })
+    const store = createSettingsStore(await mkdtemp(join(tmpdir(), 'mw-svc-')))
+    const service = createClaudeService({
+      store,
+      run,
+      loginRun: run,
+      installRun: run,
+      platform: 'darwin',
+      findCandidates: async () => [],
+      onChange: vi.fn(),
+    })
+    expect((await service.install()).state).toBe('not-installed')
+  })
+
+  it('update runs `claude update` for an outdated CLI and re-checks', async () => {
+    let version = '2.1.100'
+    const seen: string[][] = []
+    const run: Run = async (file, args) => {
+      seen.push(args)
+      if (args[0] === 'update') {
+        version = '2.1.337'
+        return { ok: true, stdout: '' }
+      }
+      if (args[0] === '--version') return { ok: true, stdout: `${version} (Claude Code)` }
+      return { ok: true, stdout: '{"loggedIn":true}' }
+    }
+    const store = createSettingsStore(await mkdtemp(join(tmpdir(), 'mw-svc-')))
+    const service = createClaudeService({
+      store,
+      run,
+      loginRun: run,
+      installRun: run,
+      platform: 'darwin',
+      findCandidates: async () => ['/fake/claude'],
+      onChange: vi.fn(),
+    })
+    expect((await service.recheck()).state).toBe('outdated')
+    expect((await service.update()).state).toBe('ready')
+    expect(seen.some((a) => a[0] === 'update')).toBe(true)
+  })
+
+  it('keeps the latest usage and tells the app when it changes', async () => {
+    const { service, usageChanged } = await setupUsage()
+    expect(service.getUsage()).toBeNull()
+    service.recordUsage([{ id: 'five_hour', utilization: 0.2, resetsAt: 10 }])
+    expect(service.getUsage()).toMatchObject({
+      windows: [{ id: 'five_hour', utilization: 0.2, resetsAt: 10 }],
+    })
+    expect(usageChanged).toHaveBeenCalledTimes(1)
+  })
+})
+
+async function setupUsage() {
+  const store = createSettingsStore(await mkdtemp(join(tmpdir(), 'mw-svc-')))
+  const usageChanged = vi.fn()
+  const run = answers(true)
+  const service = createClaudeService({
+    store,
+    run,
+    loginRun: run,
+    installRun: run,
+    platform: 'darwin',
+    findCandidates: async () => ['/fake/claude'],
+    onChange: vi.fn(),
+    onUsageChange: usageChanged,
+  })
+  return { service, usageChanged }
+}

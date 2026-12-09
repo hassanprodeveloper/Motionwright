@@ -1,0 +1,25 @@
+# Manual only (spec 018): nothing runs until the owner dispatches it from the Actions tab.
+# No push, pull_request, schedule or release trigger, no secrets, read-only token.
+name: check
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: macos-latest # tests were only ever run on macOS; Linux and Windows are untested
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: pnpm/action-setup@v6.1.1
+        with:
+          version: 11.11.0
+      - uses: actions/setup-node@v7.2.0
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm check
+      - run: pnpm build # compile check only

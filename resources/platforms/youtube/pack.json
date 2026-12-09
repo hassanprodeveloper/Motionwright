@@ -1,0 +1,22 @@
+{
+  "id": "youtube",
+  "name": "YouTube",
+  "destinations": ["youtube-video", "youtube-short"],
+  "licence": "MIT",
+  "source": {
+    "repo": "https://github.com/Jakeschincariol/youtube-agent-skill",
+    "commit": "a2feb2104981a375ffd4f87ee04f4f5344ac43c6"
+  },
+  "files": [
+    {
+      "path": "guide.md",
+      "origin": "skills/yt-script/hooks.json (hook shapes and rules), adapted as short text; skill ideas from yt-package, yt-chapters and yt-script, rewritten",
+      "licence": "MIT"
+    },
+    {
+      "path": "facts.json",
+      "origin": "Original to Motionwright: official YouTube help pages, fetched 2026-12-09 (not from the repository)",
+      "licence": "MIT"
+    }
+  ]
+}

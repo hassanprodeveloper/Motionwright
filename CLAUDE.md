@@ -32,6 +32,7 @@ Plan in vertical slices (UI → logic → IPC → data). One slice finished befo
 
 - Strict TS, no `any`. Zod schemas are the types; infer with `z.infer`.
 - Files: one responsibility, < 150 lines. Prefer well-known libraries only.
+- **Reuse before build (core rule, ADR 0018):** before designing any feature, search GitHub for open-source repos that already do it (use `mw-researcher`). Use a repo whole, or adapt parts of it, when its licence allows (see ADR 0005/0015: no GPL linked into the app). Record what was found, the licence and the choice in the spec under `## Prior art`. Build from scratch only when nothing usable exists.
 - UI work: read `docs/UI-ASTRYX.md` first (Astryx CLI replaces guessing component APIs).
 - Domain vocabulary: `docs/GLOSSARY.md`. Decisions: `docs/decisions/`. Context tips: `docs/CONTEXT-MANAGEMENT.md`.
 

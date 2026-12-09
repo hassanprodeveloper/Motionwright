@@ -6,4 +6,4 @@
  * Core: @astryxdesign/core@0.7.19
  */
 
-export {};
+export {}

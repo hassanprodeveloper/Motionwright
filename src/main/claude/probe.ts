@@ -4,7 +4,8 @@ export type RunResult =
   | { ok: true; stdout: string }
   | { ok: false; reason: 'timeout' | 'spawn-failed' | 'exit'; detail: string }
 
-export type Run = (file: string, args: string[]) => Promise<RunResult>
+/** `timeoutMs` overrides the default for one slow call. */
+export type Run = (file: string, args: string[], timeoutMs?: number) => Promise<RunResult>
 
 /** Child environment: the user's subscription login must be what runs, so API-key vars are dropped. */
 export function childEnv(base: NodeJS.ProcessEnv = process.env): NodeJS.ProcessEnv {
@@ -15,13 +16,17 @@ export function childEnv(base: NodeJS.ProcessEnv = process.env): NodeJS.ProcessE
 }
 
 /** Runs a program without a shell, with a timeout. Never throws. */
-export function createRun(timeoutMs = 10_000): Run {
-  return (file, args) =>
+export function createRun(defaultTimeoutMs = 10_000, extraEnv: NodeJS.ProcessEnv = {}): Run {
+  return (file, args, timeoutMs) =>
     new Promise((resolve) => {
       execFile(
         file,
         args,
-        { timeout: timeoutMs, env: childEnv(), windowsHide: true },
+        {
+          timeout: timeoutMs ?? defaultTimeoutMs,
+          env: { ...childEnv(), ...extraEnv },
+          windowsHide: true,
+        },
         (error, stdout) => {
           if (!error) return resolve({ ok: true, stdout })
           if ('killed' in error && error.killed)

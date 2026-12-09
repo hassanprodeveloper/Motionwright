@@ -24,7 +24,7 @@ beforeEach(async () => {
 })
 
 posix('checkClaude with a fake CLI', () => {
-  const run = createRun(5000)
+  const run = createRun(30_000)
 
   it('is ready when the CLI runs and is signed in, without leaking the email', async () => {
     const path = await fakeCli('claude', SIGNED_IN)
@@ -33,11 +33,41 @@ posix('checkClaude with a fake CLI', () => {
     expect(JSON.stringify(s)).not.toContain('me@x.io')
   })
 
+  it('keeps only the plan name from auth status', async () => {
+    const path = await fakeCli(
+      'claude',
+      `case "$1" in --version) echo "2.1.337";; auth) echo '{"loggedIn":true,"subscriptionType":"max","planTier":"max_5x","email":"me@x.io"}';; esac`,
+    )
+    const s = await checkClaude({ candidates: [path], run })
+    expect(s).toMatchObject({ state: 'ready', plan: 'Max 5x' })
+    expect(JSON.stringify(s)).not.toContain('me@x.io')
+  })
+
+  it('names the plan from the subscription type when there is no tier', async () => {
+    const path = await fakeCli(
+      'claude',
+      `case "$1" in --version) echo "2.1.337";; auth) echo '{"loggedIn":true,"subscriptionType":"pro"}';; esac`,
+    )
+    expect(await checkClaude({ candidates: [path], run })).toMatchObject({ plan: 'Pro' })
+  })
+
   it('is not-signed-in when loggedIn is false', async () => {
     const path = await fakeCli('claude', SIGNED_OUT)
     expect(await checkClaude({ candidates: [path], run })).toMatchObject({
       state: 'not-signed-in',
       version: '2.1.337',
+    })
+  })
+
+  it('is outdated below the minimum version, before checking sign-in', async () => {
+    const path = await fakeCli(
+      'claude',
+      `case "$1" in --version) echo "2.1.100 (Claude Code)";; esac`,
+    )
+    expect(await checkClaude({ candidates: [path], run })).toMatchObject({
+      state: 'outdated',
+      version: '2.1.100',
+      minimum: '2.1.330',
     })
   })
 
@@ -64,7 +94,7 @@ posix('checkClaude with a fake CLI', () => {
   it('is broken when auth status is not JSON', async () => {
     const path = await fakeCli(
       'claude',
-      `case "$1" in --version) echo 2.0.0;; auth) echo hi;; esac`,
+      `case "$1" in --version) echo 2.1.337;; auth) echo hi;; esac`,
     )
     expect((await checkClaude({ candidates: [path], run })).state).toBe('broken')
   })

@@ -24,3 +24,7 @@ The app also manages storage on the user's behalf:
 - Data model needs explicit ownership and dependency rules from the start.
 - Storage management is a v1 slice, not an afterthought.
 - The Gallery and history are the same feature, so deleting from one is deleting from the other.
+
+## Note (spec 016, 2026-12-09)
+
+Export is built: one `.zip` of the data folder (without trash, temp files and downloaded modules). "Move the data folder" is deferred, because it needs a configurable data path before the app is ready and a restart; export covers backup and migration. Trash items expire after 14 days.

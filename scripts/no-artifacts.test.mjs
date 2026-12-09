@@ -1,0 +1,89 @@
+import { readFileSync, readdirSync } from 'node:fs'
+import { parse } from 'yaml'
+import { describe, expect, it } from 'vitest'
+
+// Spec 018 binding limit: this repository prepares a release but never creates or publishes one.
+const FORBIDDEN =
+  /\b(electron-builder|electron-forge|electron-packager|asar\s+pack|codesign|notarytool|signtool|gh\s+release|npm\s+publish|pnpm\s+publish|git\s+tag)\b/
+const FORBIDDEN_TRIGGERS = [
+  'push',
+  'pull_request',
+  'pull_request_target',
+  'schedule',
+  'release',
+  'workflow_run',
+]
+
+const workflowDir = '.github/workflows'
+const workflows = readdirSync(workflowDir)
+  .filter((f) => f.endsWith('.yml'))
+  .map((f) => ({ file: f, text: readFileSync(`${workflowDir}/${f}`, 'utf8') }))
+  .map((w) => ({ ...w, doc: parse(w.text) }))
+
+const runLines = (job) => (job.steps ?? []).map((s) => s.run).filter(Boolean)
+
+describe('no packaging, signing or publishing anywhere', () => {
+  it('package.json scripts run none of the forbidden commands', () => {
+    const scripts = JSON.parse(readFileSync('package.json', 'utf8')).scripts
+    for (const [name, cmd] of Object.entries(scripts)) expect(cmd, name).not.toMatch(FORBIDDEN)
+  })
+
+  it('our scripts (not tests) contain none of them', () => {
+    const files = readdirSync('scripts').filter(
+      (f) => f.endsWith('.mjs') && !f.endsWith('.test.mjs'),
+    )
+    expect(files.length).toBeGreaterThan(3)
+    for (const f of files) expect(readFileSync(`scripts/${f}`, 'utf8'), f).not.toMatch(FORBIDDEN)
+  })
+
+  it('the guard itself catches a packaging command', () => {
+    expect('pnpm exec electron-builder --dir').toMatch(FORBIDDEN)
+    expect('gh release create v1').toMatch(FORBIDDEN)
+    expect('codesign --sign x app').toMatch(FORBIDDEN)
+    expect('pnpm build').not.toMatch(FORBIDDEN)
+  })
+
+  it('has the two workflow files', () => {
+    expect(workflows.map((w) => w.file).sort()).toEqual(['check.yml', 'package.yml'])
+  })
+
+  describe.each(workflows)('workflow $file', ({ text, doc }) => {
+    it('is manual only', () => {
+      expect(Object.keys(doc.on)).toEqual(['workflow_dispatch'])
+      for (const t of FORBIDDEN_TRIGGERS) expect(doc.on[t]).toBeUndefined()
+    })
+    it('has a read-only token and no secrets', () => {
+      expect(doc.permissions).toEqual({ contents: 'read' })
+      expect(text).not.toMatch(/secrets\.|GH_TOKEN|GITHUB_TOKEN|CSC_|APPLE_|WIN_CSC/)
+    })
+    it('pins every action to an exact version', () => {
+      const uses = [...text.matchAll(/uses:\s*(\S+)/g)].map((m) => m[1])
+      expect(uses.length).toBeGreaterThan(2)
+      for (const u of uses) expect(u, u).toMatch(/@v\d+\.\d+\.\d+$/)
+    })
+    it('releases nothing', () => {
+      expect(text).not.toMatch(/gh\s+release|softprops|action-gh-release|npm\s+publish|git\s+tag/)
+    })
+  })
+
+  it('check.yml runs no packaging command', () => {
+    const jobs = Object.values(workflows.find((w) => w.file === 'check.yml').doc.jobs)
+    for (const job of jobs) for (const line of runLines(job)) expect(line).not.toMatch(FORBIDDEN)
+  })
+
+  it('package.yml may name electron-builder only in a job disabled with `if: false`, and says --publish never', () => {
+    const jobs = Object.entries(workflows.find((w) => w.file === 'package.yml').doc.jobs)
+    expect(jobs.length).toBeGreaterThan(0)
+    for (const [name, job] of jobs) {
+      expect(job.if, name).toBe(false)
+      for (const line of runLines(job).filter((l) => FORBIDDEN.test(l)))
+        expect(line).toContain('--publish never')
+    }
+  })
+
+  it('release/ and out/ are ignored and hold nothing in git', () => {
+    const ignore = readFileSync('.gitignore', 'utf8').split('\n')
+    expect(ignore).toContain('release')
+    expect(ignore).toContain('out')
+  })
+})

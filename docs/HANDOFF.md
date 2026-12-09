@@ -26,7 +26,7 @@ v1 generates motion graphics only (no footage or people on screen). Editing the 
 
 Earlier prototypes show a working local pipeline. Read them for patterns, do not copy blindly:
 
-- `/Users/hassanprodeveloper/Projects/kine-intro`, `kine-intro-b`, `kine-social` (Hyperframes projects, templates, per-destination sizes).
+- `kine-intro`, `kine-intro-b` and `kine-social`: local Hyperframes prototype projects kept outside this repo (templates, per-destination sizes).
 - Voiceover there is Kokoro (preset voice `af_heart`) through `npx hyperframes tts`, run one sentence at a time and mixed with numpy. Word timing is from Parakeet. Music is synthesized in code (`kine-intro/tools/music.py`). No voice cloning was ever used.
 - Hyperframes was pinned at 0.10.21 there. Pin deliberately in our manifest.
 

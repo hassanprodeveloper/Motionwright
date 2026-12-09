@@ -1,66 +1,140 @@
+import { useState } from 'react'
 import type { ReactNode } from 'react'
 import { AppShell } from '@astryxdesign/core/AppShell'
-import { Button } from '@astryxdesign/core/Button'
-import { Heading } from '@astryxdesign/core/Heading'
-import { SideNav, SideNavItem } from '@astryxdesign/core/SideNav'
 import { Stack } from '@astryxdesign/core/Stack'
-import { Text } from '@astryxdesign/core/Text'
-import type { ClaudeStatus } from '@shared/claude'
-import { BrandMark } from './BrandMark'
-import { StatusIndicator } from './StatusIndicator'
+import type { ClaudeStatus, ClaudeUsage } from '@shared/claude'
+import { ChatPage } from './ChatPage'
+import { GalleryPage } from './GalleryPage'
+import { HomePage } from './HomePage'
+import { LibraryPage } from './LibraryPage'
+import { ActivityPage } from './activity/ActivityPage'
+import { SettingsDialog } from './settings/SettingsDialog'
+import { SetupPage } from './SetupPage'
+import { StoragePage } from './StoragePage'
+import { BrandPage } from './BrandPage'
+import { AppSideNav } from './AppSideNav'
+import { allNavItems } from '../lib/nav-view'
+import type { Page } from '../lib/nav-view'
+import { useModules } from '../lib/use-modules'
+import { CollectionsPage } from './CollectionsPage'
+import { StatusBar } from './StatusBar'
+import { PageHeader } from './PageHeader'
 
-export type Page = 'home' | 'gallery' | 'settings'
-const pages: { id: Page; label: string }[] = [
-  { id: 'home', label: 'Home' },
-  { id: 'gallery', label: 'Gallery' },
-  { id: 'settings', label: 'Settings' },
-]
+export type { Page }
 
 type Props = {
   page: Page
+  openId: string | null
+  onOpen: (id: string | null) => void
   onNavigate: (page: Page) => void
   status: ClaudeStatus | null
+  usage: ClaudeUsage | null
+  isCheckingClaude: boolean
+  onRefreshClaude: () => void
   onOpenStatus: () => void
 }
 
 function Placeholder({ page }: { page: Page }) {
-  const label = pages.find((p) => p.id === page)?.label ?? ''
+  const label = allNavItems().find((p) => p.id === page)?.label ?? ''
   return (
     <Stack gap={2}>
-      <Heading level={1}>{label}</Heading>
-      <Text type="supporting">
-        {page === 'home'
-          ? 'Nothing here yet. Generations arrive in a later slice.'
-          : 'Coming soon.'}
-      </Text>
+      <PageHeader title={label} subtitle="Coming soon." />
     </Stack>
   )
 }
 
-export function Shell({ page, onNavigate, status, onOpenStatus }: Props): ReactNode {
+export function Shell({
+  page,
+  openId,
+  onOpen,
+  onNavigate,
+  status,
+  usage,
+  isCheckingClaude,
+  onRefreshClaude,
+  onOpenStatus,
+}: Props): ReactNode {
+  const { modules } = useModules()
+  // Settings is a dialog over the page the user was on (settings-dialog template, spec 036).
+  const [behind, setBehind] = useState<Page>('home')
+  if (page !== 'settings' && page !== behind) setBehind(page)
+  const isSettings = page === 'settings'
+  const shown: Page = isSettings ? behind : page
   return (
-    <AppShell
-      contentPadding={6}
-      sideNav={
-        <SideNav header={<BrandMark />}>
-          {pages.map((p) => (
-            <SideNavItem
-              key={p.id}
-              label={p.label}
-              isSelected={page === p.id}
-              onClick={() => onNavigate(p.id)}
-            />
-          ))}
-        </SideNav>
-      }
-    >
-      <Stack gap={4}>
-        <Stack direction="horizontal" gap={2}>
-          <Button label="Claude status" variant="ghost" size="sm" onClick={onOpenStatus} />
-          <StatusIndicator status={status} />
-        </Stack>
-        <Placeholder page={page} />
-      </Stack>
-    </AppShell>
+    <div className="mw-frame">
+      <AppShell
+        contentPadding={openId ? 0 : 6}
+        sideNav={
+          <AppSideNav
+            page={page}
+            modules={modules}
+            onGo={(next) => {
+              if (next !== 'settings') onOpen(null) // Settings opens over the open chat
+              onNavigate(next)
+            }}
+          />
+        }
+      >
+        {openId ? (
+          <ChatPage
+            id={openId}
+            onBack={() => onOpen(null)}
+            onNavigate={() => onNavigate('brand')}
+          />
+        ) : (
+          <Stack gap={4}>
+            {shown === 'home' ? (
+              <HomePage
+                onOpen={onOpen}
+                onNavigate={onNavigate}
+                status={status}
+                onOpenStatus={onOpenStatus}
+              />
+            ) : shown === 'gallery' ? (
+              <GalleryPage onOpenChat={onOpen} />
+            ) : shown === 'collections' ? (
+              <CollectionsPage onOpenChat={onOpen} />
+            ) : shown === 'library' ? (
+              <LibraryPage />
+            ) : shown === 'brand' ? (
+              <BrandPage />
+            ) : shown === 'activity' ? (
+              <ActivityPage onOpenChat={onOpen} />
+            ) : shown === 'storage' ? (
+              <StoragePage />
+            ) : shown === 'setup' ? (
+              <SetupPage />
+            ) : (
+              <Placeholder page={shown} />
+            )}
+          </Stack>
+        )}
+      </AppShell>
+      <SettingsDialog
+        isOpen={isSettings}
+        onClose={() => onNavigate(behind)}
+        onGo={(next) => {
+          onOpen(null)
+          onNavigate(next)
+        }}
+        claude={{
+          status,
+          usage,
+          isBusy: isCheckingClaude,
+          onRefresh: onRefreshClaude,
+          onOpenSetup: () => {
+            onNavigate(behind)
+            onOpenStatus()
+          },
+        }}
+      />
+      <StatusBar
+        status={status}
+        usage={usage}
+        isBusy={isCheckingClaude}
+        onRefresh={onRefreshClaude}
+        onOpenStatus={onOpenStatus}
+      />
+    </div>
   )
 }

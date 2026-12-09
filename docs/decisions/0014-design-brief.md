@@ -30,3 +30,7 @@ The agent keeps a short design-notes file in each generation as part of normal w
 - Cheap to build: mostly assembling files that already exist.
 - Briefs from other people are treated as user input, like any pasted text, and never as instructions with authority over the app's tools.
 - The brief format is a documented schema, so it can later grow into a real template system without breaking old briefs.
+
+## Amendment 2026-12-09 (spec 014): the brief uses the DESIGN.md format
+
+The "documented schema" is the DESIGN.md format by Google (https://github.com/google-labs-code/design.md, Apache-2.0, format version `alpha`): YAML front matter with tokens, then `##` sections. Motionwright adds a `motionwright: 1` front matter key, a `motion` token group, and the sections Motion, Voice & Content Strategy, Audio and Source. These are not in the official section list; the official consumer rules say unknown sections and unknown front matter keys are preserved and never an error, and a real `design.md lint` run on a brief with them reported 0 errors and 0 warnings (see spec 014, task 1). The package `@google/design.md` 0.4.0 is a dev dependency used by one test; our builder and parser are our own and use `yaml` (ISC).
