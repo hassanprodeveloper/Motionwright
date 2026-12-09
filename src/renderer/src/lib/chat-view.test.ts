@@ -94,9 +94,9 @@ describe('composerView', () => {
     })
     expect(composerView('idle', true, '  ').canSend).toBe(false)
   })
-  it('shows Stop and blocks sending while Claude is working', () => {
+  it('shows Stop but never locks sending while Claude is working', () => {
     expect(composerView('thinking', true, 'hi')).toEqual({
-      canSend: false,
+      canSend: true,
       isStopShown: true,
       isDisabled: false,
     })

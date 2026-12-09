@@ -12,8 +12,7 @@ import { ResultBlock } from './ResultBlock'
 import { ThinkingBlock } from './ThinkingBlock'
 import { ToolBlock } from './ToolBlock'
 
-type Props = {
-  block: ChatBlock
+export type BlockHandlers = {
   generationId: string
   currentVersionId?: string
   send: (message: UserMessage) => void
@@ -24,6 +23,7 @@ type Props = {
   /** Turns web research off for this generation (the notice button). */
   onTurnOffResearch: () => void
 }
+type Props = BlockHandlers & { block: ChatBlock }
 
 export function BlockView({
   block,

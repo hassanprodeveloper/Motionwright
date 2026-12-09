@@ -5,6 +5,7 @@ import { Spinner } from '@astryxdesign/core/Spinner'
 import { Text } from '@astryxdesign/core/Text'
 import type { StreamBlock } from '@shared/blocks-stream'
 import { thinkingSummary } from '../../lib/stream-view'
+import { StepTime } from '../StepTime'
 
 type Block = Extract<StreamBlock, { type: 'thinking' }>
 
@@ -23,7 +24,7 @@ export function ThinkingBlock({ block }: { block: Block }) {
           icon={<Icon icon={isOpen ? 'chevronDown' : 'chevronRight'} />}
           onClick={() => setUserOpen(!isOpen)}
         />
-        {!block.isDone && <Spinner size="sm" aria-label="Thinking" />}
+        {!block.isDone && <Spinner size="sm" aria-label="Thinking" />} <StepTime block={block} />
         {!isOpen && <Text type="supporting"> {thinkingSummary(block.text)}</Text>}
       </div>
       {isOpen && (

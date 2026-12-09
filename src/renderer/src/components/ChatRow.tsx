@@ -4,6 +4,8 @@ import { ChatMessage, ChatMessageBubble } from '@astryxdesign/core/Chat'
 import { Markdown } from '@astryxdesign/core/Markdown'
 import { Text } from '@astryxdesign/core/Text'
 import type { ChatBlock } from '@shared/blocks-stream'
+import { AttachmentThumbs } from './AttachmentThumbs'
+import type { AttachmentView } from './AttachmentThumbs'
 
 type Props = {
   block: ChatBlock
@@ -13,6 +15,8 @@ type Props = {
   isStreaming?: boolean
   /** Small line under a user bubble, e.g. "Sent" while Claude has not answered yet. */
   note?: string
+  /** Images or library references sent with a user message (shown as thumbnails above the text). */
+  attachments?: readonly AttachmentView[]
   /** The card or control for any block that is not plain text. */
   children: ReactNode
 }
@@ -28,16 +32,21 @@ const avatar = (isRunStart: boolean) =>
   )
 
 /** One transcript row: a user bubble on the right, or an assistant message (text bubble or card) on the left. */
-export function ChatRow({ block, isRunStart, note, isStreaming, children }: Props) {
+export function ChatRow({ block, isRunStart, note, attachments, isStreaming, children }: Props) {
   if (block.type === 'text' && block.role === 'user')
     return (
-      <ChatMessage sender="user">
-        <ChatMessageBubble metadata={note}>
-          <div style={plain}>
-            <Text>{block.text}</Text>
-          </div>
-        </ChatMessageBubble>
-      </ChatMessage>
+      <div className="mw-user-row">
+        <ChatMessage sender="assistant">
+          <ChatMessageBubble metadata={note}>
+            <div style={{ display: 'grid', gap: 'var(--spacing-2)' }}>
+              <AttachmentThumbs attachments={attachments} />
+              <div style={plain}>
+                <Text>{block.text}</Text>
+              </div>
+            </div>
+          </ChatMessageBubble>
+        </ChatMessage>
+      </div>
     )
   return (
     <ChatMessage

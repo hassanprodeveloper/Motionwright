@@ -24,7 +24,11 @@ const initialValues = (fields: readonly FormField[]): FormValues =>
   )
 
 const layout = {
-  brief: { display: 'grid', gap: 'var(--spacing-3)' },
+  brief: {
+    display: 'grid',
+    gap: 'var(--spacing-3)',
+    gridTemplateColumns: 'repeat(auto-fit, minmax(16rem, 1fr))',
+  },
   options: {
     display: 'grid',
     gap: 'var(--spacing-3)',
@@ -69,13 +73,18 @@ export function FormBlock({ block, onSubmit }: Props) {
         {groupFields(block.fields).map((g) => (
           <div key={g.key} style={layout[g.key]}>
             {g.fields.map((f) => (
-              <Field
+              // Long text spans the whole card; short fields share a row on wide cards.
+              <div
                 key={f.name}
-                field={f}
-                value={values[f.name]}
-                hint={block.valueSources?.[f.name]}
-                onChange={(v) => setValues((s) => ({ ...s, [f.name]: v }))}
-              />
+                style={f.kind === 'textarea' ? { gridColumn: '1 / -1' } : undefined}
+              >
+                <Field
+                  field={f}
+                  value={values[f.name]}
+                  hint={block.valueSources?.[f.name]}
+                  onChange={(v) => setValues((s) => ({ ...s, [f.name]: v }))}
+                />
+              </div>
             ))}
           </div>
         ))}

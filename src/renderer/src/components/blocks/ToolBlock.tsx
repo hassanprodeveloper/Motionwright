@@ -6,6 +6,7 @@ import { Spinner } from '@astryxdesign/core/Spinner'
 import { Text } from '@astryxdesign/core/Text'
 import type { StreamBlock } from '@shared/blocks-stream'
 import { toolInputText, toolLabel } from '../../lib/stream-view'
+import { StepTime } from '../StepTime'
 
 type Block = Extract<StreamBlock, { type: 'tool' }>
 
@@ -43,6 +44,7 @@ export function ToolBlock({ block }: { block: Block }) {
         />
         {block.state === 'running' && <Spinner size="sm" aria-label="Running" />}
         <Badge label={STATE[block.state].label} variant={STATE[block.state].variant} />
+        <StepTime block={block} />
       </div>
       {isOpen && (
         <div

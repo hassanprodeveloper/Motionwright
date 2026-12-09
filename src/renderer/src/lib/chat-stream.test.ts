@@ -30,7 +30,12 @@ describe('applyStreamEvent', () => {
       { type: 'stream-patch', generationId: gid, id: 'k', patch: { isDone: true } },
       gid,
     )
-    expect(s.blocks[0]).toEqual({ type: 'thinking', id: 'k', text: 'Let me think', isDone: true })
+    expect(s.blocks[0]).toMatchObject({
+      type: 'thinking',
+      id: 'k',
+      text: 'Let me think',
+      isDone: true,
+    })
   })
   it('runs a tool from running to done with its result', () => {
     let s = applyStreamEvent(

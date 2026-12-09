@@ -1,18 +1,14 @@
 import type { ReactNode } from 'react'
-import { Avatar } from '@astryxdesign/core/Avatar'
-import {
-  ChatLayout,
-  ChatMessage,
-  ChatMessageBubble,
-  ChatMessageList,
-} from '@astryxdesign/core/Chat'
-import { isLiveTail, userMessageNote } from '../lib/chat-view'
+import { ChatLayout, ChatMessageList } from '@astryxdesign/core/Chat'
+import { userMessageNote } from '../lib/chat-view'
 import type { useChat } from '../lib/use-chat'
+import { turnRows } from '../lib/turn-view'
 import { BlockView } from './blocks/BlockView'
+import type { BlockHandlers } from './blocks/BlockView'
 import { ChatRow } from './ChatRow'
+import { TurnView } from './TurnView'
 import { EmptyState } from './states/EmptyState'
 import { ErrorState } from './states/ErrorState'
-import { GeneratingState } from './states/GeneratingState'
 import { LoadingState } from './states/LoadingState'
 
 type Props = {
@@ -54,46 +50,42 @@ export function ChatTranscript({
   onTurnOffResearch,
   onNavigate,
 }: Props) {
-  const isThinking = chat.status === 'thinking'
-  const hasRows = chat.isOpened && (chat.blocks.length > 0 || isThinking)
+  const isWorking = chat.status === 'thinking'
+  const rows = turnRows(chat.blocks, isWorking, chat.runs)
+  const hasRows = chat.isOpened && rows.length > 0
+  const handlers: BlockHandlers = {
+    generationId: id,
+    currentVersionId,
+    send: (m) => void chat.send(m),
+    retry: chat.retry,
+    cancelRender: chat.cancelRender,
+    retryRender: chat.retryRender,
+    onTurnOffResearch,
+    onNavigate,
+  }
   return (
     <ChatLayout composer={composer} emptyState={hasRows ? undefined : placeholder(chat)}>
       {hasRows && (
-        <ChatMessageList isStreaming={isThinking}>
-          {chat.blocks.map((b, i) => {
-            const prev = chat.blocks[i - 1]
-            const isUser = (x?: typeof b) => x?.type === 'text' && x.role === 'user'
-            return (
+        <ChatMessageList isStreaming={isWorking}>
+          {rows.map((row) =>
+            row.kind === 'user' ? (
               <ChatRow
-                key={b.id}
-                block={b}
-                isRunStart={!prev || isUser(prev)}
-                note={userMessageNote(chat.blocks, i, chat.status)}
-                isStreaming={isThinking && i === chat.blocks.length - 1}
+                key={row.block.id}
+                block={row.block}
+                isRunStart
+                note={userMessageNote(chat.blocks, row.index, chat.status)}
               >
-                <BlockView
-                  block={b}
-                  generationId={id}
-                  currentVersionId={currentVersionId}
-                  send={(m) => void chat.send(m)}
-                  retry={chat.retry}
-                  cancelRender={chat.cancelRender}
-                  retryRender={chat.retryRender}
-                  onTurnOffResearch={onTurnOffResearch}
-                  onNavigate={onNavigate}
-                />
+                <BlockView block={row.block} {...handlers} />
               </ChatRow>
-            )
-          })}
-          {isThinking && !isLiveTail(chat.blocks) && (
-            <ChatMessage
-              sender="assistant"
-              avatar={<Avatar name="Claude" size="sm" tooltip={false} />}
-            >
-              <ChatMessageBubble variant="ghost">
-                <GeneratingState label="Claude is working…" />
-              </ChatMessageBubble>
-            </ChatMessage>
+            ) : (
+              <TurnView
+                key={`turn-${row.turn.startIndex}`}
+                turn={row.turn}
+                run={row.run}
+                seenAt={chat.seenAt}
+                handlers={handlers}
+              />
+            ),
           )}
         </ChatMessageList>
       )}

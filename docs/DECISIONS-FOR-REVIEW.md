@@ -247,3 +247,11 @@ Each entry: what was decided, why, and how to change it. Owner reviews and may o
 - **No timestamps** in the transcript: chat blocks store no time and I did not invent one. Adding a `createdAt` to blocks is a schema and persistence change for you to approve.
 - **No attach button**: the app has no attachment feature today.
 - **Cards** are our own typed blocks, not MCP-UI. Submitted forms, plans, choices and results collapse to a compact summary.
+
+## Slice 25 (chat live activity, queue, centered column; needs owner confirmation)
+
+- **User messages on the left:** you asked for your own messages on the left of the column. Read as: left-aligned with Claude's content, in a subtle filled bubble that hugs its text (max 80% of the column), not on the far right of the window. If you meant "left of the window" instead of "left of the column", the column max width token `--mw-chat-width` is the only thing to change.
+- **Times are real or absent.** Live turns are timed from event time (when the main process stamps `at`) or from the moment the renderer received the event. Chats opened from disk have no stored times, so their collapsed row reads "Worked · N steps" and hover actions show no clock. Persisting run times is a schema change for you to approve.
+- **Queue is renderer-side for now.** The main process refuses a second turn while one runs, so queued messages wait in the renderer and are sent when the turn ends; they are lost if the window is closed before that. A main-side queue (`mode: 'queue' | 'interrupt'`) replaces it through `lib/chat-port.ts`.
+- **No model or effort label:** the app starts the CLI without `--model` and does not read the init event, so it does not know them.
+- **A real Claude turn was run once** during verification (a short follow-up message on an existing generation), which also produced real output in that generation.
