@@ -8,6 +8,7 @@ import type { AudioWiring } from '../chat/types'
 import type { GenerationStore } from '../generations/store'
 import type { LibraryStore } from '../library/store'
 import { createStateStore } from '../modules/state'
+import { installedSamples } from '../voices/installed'
 import type { VersionStore } from '../versions/store'
 import { createSynthMusic } from './synth-music'
 import { createAudioTools } from './tools'
@@ -34,7 +35,8 @@ export function createRealAudio(deps: {
   versions: VersionStore
   speech: Speech
 }): AudioWiring {
-  const state = createStateStore(join(app.getPath('userData'), 'tools'))
+  const toolsDir = join(app.getPath('userData'), 'tools')
+  const state = createStateStore(toolsDir)
   const ffmpeg = async (): Promise<string | undefined> => {
     const entry = (await state.load()).installed.ffmpeg
     return entry && existsSync(entry.binPath) ? entry.binPath : undefined
@@ -42,6 +44,7 @@ export function createRealAudio(deps: {
   return {
     choices: async () => ({
       presets: (await deps.speech.voice()) ? [...PRESET_VOICES] : [],
+      samples: await installedSamples(toolsDir),
       recordings: await deps.library.list('voices'),
       tracks: await deps.library.list('music'),
     }),

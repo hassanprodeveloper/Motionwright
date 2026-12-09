@@ -1,5 +1,5 @@
 import type { Generation, GenerationSettings } from '@shared/generation'
-import { voiceIdOf } from '@shared/library'
+import { refreshSkipReason } from '../audio/voice-kind'
 import type { Version } from '@shared/version'
 import type { RefreshOutcome, VideoVoiceStatus } from '@shared/voiceover'
 
@@ -27,12 +27,8 @@ export function createVoiceoverService(deps: Deps): VoiceoverService {
           const base = { id: g.id, title: g.title }
           const voice = (await deps.generations.readSettings(g.id)).voice
           if (!voice) return { ...base, eligible: false, reason: 'No voiceover.' }
-          if (voiceIdOf(voice).kind !== 'preset')
-            return {
-              ...base,
-              eligible: false,
-              reason: 'It uses a narration recording, which is played as it is.',
-            }
+          const reason = refreshSkipReason(voice)
+          if (reason) return { ...base, eligible: false, reason }
           const current = await deps.versions.current(g.id)
           if (!current) return { ...base, eligible: false, reason: 'It has not been rendered yet.' }
           return { ...base, eligible: true, stage: current.stage }

@@ -1,10 +1,10 @@
 import { access } from 'node:fs/promises'
-import { join } from 'node:path'
 import { findVoiceSample, VOICE_SAMPLES, type VoiceSample } from '@shared/voice-samples'
 import type { ModuleService } from '../modules/service'
 import type { StateStore } from '../modules/state'
 import { importVoicePack } from './import'
-import { samplePath, voicePackDir, VOICE_PACK_BIN } from './pack'
+import { isPackInstalled } from './installed'
+import { samplePath } from './pack'
 
 const exists = (path: string): Promise<boolean> =>
   access(path).then(
@@ -44,7 +44,7 @@ export function createVoicesService(deps: {
       return path ? importPack(path) : null
     },
     list: async () => ({
-      packInstalled: await exists(join(voicePackDir(deps.toolsDir), VOICE_PACK_BIN)),
+      packInstalled: await isPackInstalled(deps.toolsDir),
       samples: [...VOICE_SAMPLES],
     }),
     sampleUrl: async (id) => {

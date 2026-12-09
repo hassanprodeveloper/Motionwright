@@ -72,7 +72,7 @@ describe.skipIf(!root)('refresh voiceover on real generations', () => {
       emit: () => undefined,
       queue: createRenderQueue(renderer),
       audio: {
-        choices: async () => ({ presets: [], recordings: [], tracks: [] }),
+        choices: async () => ({ presets: [], samples: [], recordings: [], tracks: [] }),
         tools: (id) =>
           createAudioTools({
             id,

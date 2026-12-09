@@ -93,6 +93,16 @@ describe('make_voiceover', () => {
     expect(text(r)).toMatch(/voice module/i)
   })
 
+  it('is a clear tool error for a sample voice and never speaks with another voice', async () => {
+    const tools = await setup({ voice: 'sample:arlo' })
+    const r = await tools.call('make_voiceover', { script: SCRIPT })
+    expect(r.ok).toBe(false)
+    expect(text(r)).toBe(
+      'Speaking in sample voices needs the voice engine (coming in the next step). Choose a preset or a recording for now.',
+    )
+    expect(existsSync(join(composition, 'audio', 'soundtrack.wav'))).toBe(false)
+  })
+
   it('speaks, returns the spoken length and sentence times, and builds the soundtrack', async () => {
     const tools = await setup({ voice: 'af_heart' })
     const r = await tools.call('make_voiceover', { script: SCRIPT })

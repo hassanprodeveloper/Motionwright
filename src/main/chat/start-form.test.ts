@@ -47,6 +47,7 @@ const choices = {
       commercialUse: true,
     },
   ],
+  samples: [],
   recordings: [entry(A, 'Mine')],
   tracks: [entry(A, 'Loop')],
 }
@@ -67,10 +68,10 @@ describe('start form sound choices', () => {
   })
 
   it('still offers No voiceover and generated music with nothing installed (never a dead end)', () => {
-    const voice = field('voice', { presets: [], recordings: [], tracks: [] })
+    const voice = field('voice', { presets: [], samples: [], recordings: [], tracks: [] })
     if (voice?.kind !== 'select') throw new Error('no voice select')
     expect(voice.options.map((o) => o.value)).toEqual([''])
-    const music = field('music', { presets: [], recordings: [], tracks: [] })
+    const music = field('music', { presets: [], samples: [], recordings: [], tracks: [] })
     if (music?.kind !== 'select') throw new Error('no music select')
     expect(music.options.map((o) => o.value)).toEqual(['', 'generated'])
   })

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { LibraryEntry } from '@shared/library'
 import { PRESET_VOICES } from '@shared/library'
+import { findVoiceSample, VOICE_SAMPLES } from '@shared/voice-samples'
 import {
   describeChoices,
   displayName,
@@ -24,6 +25,7 @@ const A = '3f2b8c1e-5d6a-4b7c-9e8f-0a1b2c3d4e5f'
 const B = '4f2b8c1e-5d6a-4b7c-9e8f-0a1b2c3d4e5f'
 const full: AudioChoices = {
   presets: [...PRESET_VOICES],
+  samples: VOICE_SAMPLES.slice(0, 2),
   recordings: [entry(A, 'My voice')],
   tracks: [entry(B, 'Loop')],
 }
@@ -44,6 +46,27 @@ describe('voice and music options', () => {
     expect(voices.at(-1)).toBe(`rec:${A}`)
     expect(voiceOptions(full).at(-1)?.label).toBe('My voice (narration recording)')
     expect(musicOptions(full).map((o) => o.value)).toEqual(['', 'generated', `track:${B}`])
+  })
+})
+
+describe('sample voices', () => {
+  const arlo = findVoiceSample('arlo')
+  if (!arlo) throw new Error('catalogue lacks arlo')
+  it('lists samples with a clear label, between presets and recordings', () => {
+    const opts = voiceOptions(full)
+    const i = opts.findIndex((o) => o.value === `sample:${arlo.id}`)
+    expect(opts[i]?.label).toBe(`Voice sample: ${arlo.name} (${arlo.style}, ${arlo.useCase})`)
+    expect(opts[i + 2]?.value).toBe(`rec:${A}`)
+  })
+  it('accepts catalogue samples and names them in snapshots', () => {
+    expect(isValidVoice(emptyChoices, `sample:${arlo.id}`)).toBe(true)
+    expect(isValidVoice(full, 'sample:nobody')).toBe(false)
+    expect(displayName(full, 'voice', `sample:${arlo.id}`)).toBe(arlo.name)
+  })
+  it('tells the agent samples cannot be spoken yet', () => {
+    expect(describeChoices(full)).toContain(`sample:${arlo.id} = Voice sample: ${arlo.name}`)
+    expect(describeChoices(full)).toContain('cannot be spoken yet')
+    expect(describeChoices(emptyChoices)).not.toContain('cannot be spoken yet')
   })
 })
 

@@ -37,6 +37,12 @@ describe('setting ids', () => {
     expect(voiceIdOf(`rec:${id}`)).toEqual({ kind: 'recording', id })
     expect(voiceIdOf('af_heart')).toEqual({ kind: 'preset', id: 'af_heart' })
   })
+  it('accepts a catalogue sample voice and nothing else after sample:', () => {
+    expect(VoiceSetting.safeParse('sample:arlo').success).toBe(true)
+    expect(VoiceSetting.safeParse('sample:not-a-voice').success).toBe(false)
+    expect(VoiceSetting.safeParse('sample:').success).toBe(false)
+    expect(voiceIdOf('sample:arlo')).toEqual({ kind: 'sample', id: 'arlo' })
+  })
   it('accepts generated, a track or null for music', () => {
     expect(MusicSetting.safeParse('generated').success).toBe(true)
     expect(MusicSetting.safeParse(`track:${id}`).success).toBe(true)
