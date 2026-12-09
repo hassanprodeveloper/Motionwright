@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 import { ChatLayout, ChatMessageList } from '@astryxdesign/core/Chat'
-import { userMessageNote } from '../lib/chat-view'
+import { settleBlocks, userMessageNote } from '../lib/chat-view'
 import type { useChat } from '../lib/use-chat'
 import { turnRows } from '../lib/turn-view'
 import { BlockView } from './blocks/BlockView'
@@ -51,7 +51,8 @@ export function ChatTranscript({
   onNavigate,
 }: Props) {
   const isWorking = chat.status === 'thinking'
-  const rows = turnRows(chat.blocks, isWorking, chat.runs)
+  const blocks = settleBlocks(chat.blocks, isWorking)
+  const rows = turnRows(blocks, isWorking)
   const hasRows = chat.isOpened && rows.length > 0
   const handlers: BlockHandlers = {
     generationId: id,
@@ -73,7 +74,7 @@ export function ChatTranscript({
                 key={row.block.id}
                 block={row.block}
                 isRunStart
-                note={userMessageNote(chat.blocks, row.index, chat.status)}
+                note={userMessageNote(blocks, row.index, chat.status)}
               >
                 <BlockView block={row.block} {...handlers} />
               </ChatRow>
@@ -81,8 +82,8 @@ export function ChatTranscript({
               <TurnView
                 key={`turn-${row.turn.startIndex}`}
                 turn={row.turn}
-                run={row.run}
-                seenAt={chat.seenAt}
+                clock={chat.turn}
+                activity={chat.activity}
                 handlers={handlers}
               />
             ),

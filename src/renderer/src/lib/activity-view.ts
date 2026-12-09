@@ -1,12 +1,5 @@
-import type { ChatBlock } from '@shared/blocks-stream'
-import { formatElapsed } from './turn-view'
-
-const firstString = (input: unknown): string | undefined => {
-  if (typeof input === 'string') return input
-  if (input && typeof input === 'object')
-    return Object.values(input).find((v): v is string => typeof v === 'string' && v.length > 0)
-  return undefined
-}
+import type { MessageBlock } from '@shared/blocks'
+import type { Activity } from '@shared/blocks-stream'
 
 const host = (value: string): string => {
   try {
@@ -16,29 +9,23 @@ const host = (value: string): string => {
   }
 }
 
-/** Tool name without the MCP prefix, keeping underscores ("make_voiceover"). */
-export const bareToolName = (name: string): string => name.replace(/^mcp__.+?__/, '')
-
-/** "Searching the web for X", "Reading page example.com" or "Calling make_voiceover". */
-export function toolActivity(name: string, input: unknown): string {
-  const bare = bareToolName(name)
-  const arg = firstString(input)
-  if (/search/i.test(bare) && arg) return `Searching the web for ${arg}`
-  if (/search/i.test(bare)) return 'Searching the web'
-  if (/(fetch|read_?page|open_?page|browse)/i.test(bare) && arg) return `Reading page ${host(arg)}`
-  return `Calling ${bare}`
-}
-
 const percent = (f?: number): string => (f === undefined ? '' : ` ${Math.round(f * 100)}%`)
 
-/** The one line that says what Claude is doing now, read from the newest active block of the turn. */
-export function activityLine(blocks: readonly ChatBlock[]): string {
-  const last = blocks[blocks.length - 1]
-  if (last?.type === 'text' && last.role === 'agent') return 'Writing…'
+/** A tool row's text: its plain label, with the one-line detail when the label does not already say it. */
+export const toolText = (b: Extract<MessageBlock, { type: 'tool-call' }>): string =>
+  b.detail && !b.label.includes(b.detail) ? `${b.label}: ${b.detail}` : b.label
+
+/**
+ * The one line that says what Claude is doing now. The main process names it (`activity.label`); when it
+ * does not, it is read from the newest active block of the turn (a render, a web read, ...).
+ */
+export function activityLine(blocks: readonly MessageBlock[], activity?: Activity): string {
+  if (activity?.kind === 'retrying' && activity.label) return `${activity.label}…`
   for (let i = blocks.length - 1; i >= 0; i--) {
     const b = blocks[i]
-    if (b?.type === 'tool' && b.state === 'running') return `${toolActivity(b.name, b.input)}…`
-    if (b?.type === 'thinking' && !b.isDone) return 'Thinking…'
+    if (b?.type === 'text' && b.role === 'agent' && b.streaming) return 'Writing…'
+    if (b?.type === 'tool-call' && b.state === 'running') return `${toolText(b)}…`
+    if (b?.type === 'thinking' && b.streaming) return 'Thinking…'
     if (b?.type === 'research' && b.state === 'searching')
       return b.kind === 'page' && b.url
         ? `Reading page ${host(b.url)}…`
@@ -53,14 +40,16 @@ export function activityLine(blocks: readonly ChatBlock[]): string {
         : `Rendering ${what}${percent(b.fraction)}…`
     }
   }
-  return 'Working…'
+  if (activity?.label) return `${activity.label}…`
+  if (activity?.kind === 'writing') return 'Writing…'
+  return activity?.kind === 'thinking' ? 'Thinking…' : 'Working…'
 }
 
-/** Time a step took ("4s"), ticking while it runs; undefined when no start time is known. */
-export function stepElapsed(block: ChatBlock, now: number): string | undefined {
-  if (block.type !== 'tool' && block.type !== 'thinking') return undefined
-  if (block.startedAt === undefined) return undefined
-  const running = block.type === 'tool' ? block.state === 'running' : !block.isDone
+/** Milliseconds a step took: its own start and end, or up to `now` while it runs. */
+export function stepMillis(block: MessageBlock, now: number): number | undefined {
+  if (block.type !== 'tool-call' && block.type !== 'thinking') return undefined
+  if (block.at === undefined) return undefined
+  const running = block.type === 'tool-call' ? block.state === 'running' : block.streaming
   const end = block.endedAt ?? (running ? now : undefined)
-  return end === undefined ? undefined : formatElapsed(end - block.startedAt)
+  return end === undefined ? undefined : Math.max(0, end - block.at)
 }

@@ -4,11 +4,11 @@ import { Button } from '@astryxdesign/core/Button'
 import { Icon } from '@astryxdesign/core/Icon'
 import { Spinner } from '@astryxdesign/core/Spinner'
 import { Text } from '@astryxdesign/core/Text'
-import type { StreamBlock } from '@shared/blocks-stream'
-import { toolInputText, toolLabel } from '../../lib/stream-view'
+import type { MessageBlock } from '@shared/blocks'
+import { toolText } from '../../lib/activity-view'
 import { StepTime } from '../StepTime'
 
-type Block = Extract<StreamBlock, { type: 'tool' }>
+type Block = Extract<MessageBlock, { type: 'tool-call' }>
 
 const STATE = {
   running: { label: 'Running', variant: 'info' },
@@ -16,28 +16,17 @@ const STATE = {
   failed: { label: 'Failed', variant: 'error' },
 } as const
 
-const pre = {
-  margin: 0,
-  whiteSpace: 'pre-wrap',
-  overflowWrap: 'anywhere',
-  maxHeight: '12rem',
-  overflowY: 'auto',
-  fontFamily: 'var(--font-family-mono, monospace)',
-} as const
-
-/** A compact live row for one tool call; expands to the input and the result. */
+/** A compact live row for one tool call: its label and detail, its state and time; opens to the result. */
 export function ToolBlock({ block }: { block: Block }) {
   const [isOpen, setOpen] = useState(false)
-  const input = toolInputText(block.input)
-  const canOpen = input !== '' || Boolean(block.result)
   return (
     <div style={{ display: 'grid', gap: 'var(--spacing-1)', minWidth: 0 }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--spacing-2)' }}>
         <Button
           variant="ghost"
           size="sm"
-          label={toolLabel(block.name, block.input)}
-          isDisabled={!canOpen}
+          label={toolText(block)}
+          isDisabled={!block.result}
           aria-expanded={isOpen}
           icon={<Icon icon={isOpen ? 'chevronDown' : 'chevronRight'} />}
           onClick={() => setOpen((o) => !o)}
@@ -46,24 +35,18 @@ export function ToolBlock({ block }: { block: Block }) {
         <Badge label={STATE[block.state].label} variant={STATE[block.state].variant} />
         <StepTime block={block} />
       </div>
-      {isOpen && (
+      {isOpen && block.result && (
         <div
           style={{
-            display: 'grid',
-            gap: 'var(--spacing-2)',
+            margin: 0,
             paddingInlineStart: 'var(--spacing-4)',
+            whiteSpace: 'pre-wrap',
+            overflowWrap: 'anywhere',
+            maxHeight: '12rem',
+            overflowY: 'auto',
           }}
         >
-          {input && (
-            <div style={pre}>
-              <Text type="supporting">{input}</Text>
-            </div>
-          )}
-          {block.result && (
-            <div style={pre}>
-              <Text type="supporting">{block.result}</Text>
-            </div>
-          )}
+          <Text type="supporting">{block.result}</Text>
         </div>
       )}
     </div>

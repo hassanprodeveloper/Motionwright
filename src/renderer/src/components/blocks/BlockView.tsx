@@ -1,7 +1,6 @@
 import { Button } from '@astryxdesign/core/Button'
 import { Text } from '@astryxdesign/core/Text'
-import type { UserMessage } from '@shared/blocks'
-import type { ChatBlock } from '@shared/blocks-stream'
+import type { MessageBlock, UserMessage } from '@shared/blocks'
 import { CardShell } from './CardShell'
 import { ChoicesBlock } from './ChoicesBlock'
 import { FormBlock } from './FormBlock'
@@ -23,7 +22,7 @@ export type BlockHandlers = {
   /** Turns web research off for this generation (the notice button). */
   onTurnOffResearch: () => void
 }
-type Props = BlockHandlers & { block: ChatBlock }
+type Props = BlockHandlers & { block: MessageBlock }
 
 export function BlockView({
   block,
@@ -81,8 +80,10 @@ export function BlockView({
       )
     case 'thinking':
       return <ThinkingBlock block={block} />
-    case 'tool':
+    case 'tool-call':
       return <ToolBlock block={block} />
+    case 'turn':
+      return null // read by the turn row ("Worked for")
     case 'version-note':
       return (
         <CardShell eyebrow="Version" tone="muted">

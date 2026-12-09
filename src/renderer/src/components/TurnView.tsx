@@ -1,7 +1,7 @@
 import { Avatar } from '@astryxdesign/core/Avatar'
 import { ChatMessage, ChatMessageBubble } from '@astryxdesign/core/Chat'
-import type { ChatBlock } from '@shared/blocks-stream'
-import type { Run } from '../lib/chat-state'
+import type { MessageBlock } from '@shared/blocks'
+import type { Activity, TurnClock } from '@shared/blocks-stream'
 import type { Turn } from '../lib/turn-view'
 import { BlockView } from './blocks/BlockView'
 import type { BlockHandlers } from './blocks/BlockView'
@@ -12,19 +12,19 @@ import { TurnActivity } from './TurnActivity'
 
 type Props = {
   turn: Turn
-  run?: Run
-  seenAt?: Record<string, number>
+  clock?: TurnClock
+  activity?: Activity
   handlers: BlockHandlers
 }
 
 /** One assistant turn: activity (live or "Worked for"), then the answer and cards, then hover actions. */
-export function TurnView({ turn, run, seenAt, handlers }: Props) {
+export function TurnView({ turn, clock, activity, handlers }: Props) {
   const hasActivity = turn.isLive || turn.steps.length > 0
   const answers = turn.rest.filter((b) => b.type === 'text')
   const results = turn.rest.flatMap((b) => (b.type === 'result' && !b.removed ? [b] : []))
   const last = answers[answers.length - 1]
-  const at = (last && seenAt?.[last.id]) ?? (run?.end !== undefined ? run.end : undefined)
-  const renderStep = (b: ChatBlock) => <BlockView key={b.id} block={b} {...handlers} />
+  const at = last?.type === 'text' ? (last.endedAt ?? last.at) : undefined
+  const renderStep = (b: MessageBlock) => <BlockView key={b.id} block={b} {...handlers} />
   return (
     <div className="mw-turn">
       {hasActivity && (
@@ -34,17 +34,12 @@ export function TurnView({ turn, run, seenAt, handlers }: Props) {
           name="Claude"
         >
           <ChatMessageBubble variant="ghost" width="100%">
-            <TurnActivity turn={turn} run={run} renderStep={renderStep} />
+            <TurnActivity turn={turn} clock={clock} activity={activity} renderStep={renderStep} />
           </ChatMessageBubble>
         </ChatMessage>
       )}
       {turn.rest.map((b, i) => (
-        <ChatRow
-          key={b.id}
-          block={b}
-          isRunStart={i === 0 && !hasActivity}
-          isStreaming={turn.isLive && i === turn.rest.length - 1}
-        >
+        <ChatRow key={b.id} block={b} isRunStart={i === 0 && !hasActivity}>
           <BlockView block={b} {...handlers} />
         </ChatRow>
       ))}

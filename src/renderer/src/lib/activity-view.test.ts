@@ -1,24 +1,29 @@
 import { describe, expect, it } from 'vitest'
-import type { ChatBlock } from '@shared/blocks-stream'
-import { activityLine, stepElapsed, toolActivity } from './activity-view'
+import type { MessageBlock } from '@shared/blocks'
+import { activityLine, stepMillis, toolText } from './activity-view'
 
-const tool = (name: string, input: unknown, state: 'running' | 'done' = 'running'): ChatBlock => ({
-  type: 'tool',
-  id: name,
-  name,
-  input,
+const tool = (
+  label: string,
+  state: 'running' | 'done' = 'running',
+  more: Partial<Extract<MessageBlock, { type: 'tool-call' }>> = {},
+): Extract<MessageBlock, { type: 'tool-call' }> => ({
+  type: 'tool-call',
+  id: label,
+  toolUseId: label,
+  name: 'n',
+  label,
   state,
+  ...more,
 })
 
-describe('toolActivity', () => {
-  it('names searches, page reads and other tools', () => {
-    expect(toolActivity('web_search', { query: 'kinetic type' })).toBe(
-      'Searching the web for kinetic type',
+describe('toolText', () => {
+  it('adds the detail unless the label already says it', () => {
+    expect(toolText(tool('Searching the web', 'running', { detail: 'kinetic type' }))).toBe(
+      'Searching the web: kinetic type',
     )
-    expect(toolActivity('mcp__app__fetch_page', { url: 'https://www.example.com/a' })).toBe(
-      'Reading page example.com',
-    )
-    expect(toolActivity('mcp__app__make_voiceover', {})).toBe('Calling make_voiceover')
+    expect(
+      toolText(tool('Searching the web for kinetic type', 'running', { detail: 'kinetic type' })),
+    ).toBe('Searching the web for kinetic type')
   })
 })
 
@@ -26,14 +31,26 @@ describe('activityLine', () => {
   it('says Working before anything arrives', () => {
     expect(activityLine([])).toBe('Working…')
   })
-  it('reads the newest active step', () => {
-    expect(activityLine([{ type: 'thinking', id: 'k', text: '' }])).toBe('Thinking…')
+  it('uses the activity the main process reports when no block tells more', () => {
+    expect(activityLine([], { kind: 'thinking', queued: 0 })).toBe('Thinking…')
+    expect(activityLine([], { kind: 'tool', label: 'Reading a page', queued: 0 })).toBe(
+      'Reading a page…',
+    )
     expect(
-      activityLine([
-        { type: 'thinking', id: 'k', text: '', isDone: true },
-        tool('make_voiceover', {}),
-      ]),
-    ).toBe('Calling make_voiceover…')
+      activityLine([tool('Reading a page')], {
+        kind: 'retrying',
+        label: 'Retrying (2 of 5)',
+        queued: 0,
+      }),
+    ).toBe('Retrying (2 of 5)…')
+  })
+  it('reads the newest active step', () => {
+    expect(activityLine([{ type: 'thinking', id: 'k', text: '', streaming: true }])).toBe(
+      'Thinking…',
+    )
+    expect(
+      activityLine([{ type: 'thinking', id: 'k', text: '' }, tool('Making the voiceover')]),
+    ).toBe('Making the voiceover…')
   })
   it('shows render progress with a percentage', () => {
     expect(
@@ -56,21 +73,26 @@ describe('activityLine', () => {
       ]),
     ).toBe('Searching the web for logo ideas…')
   })
-  it('says Writing when the newest block is answer text', () => {
-    expect(
-      activityLine([tool('x', {}, 'done'), { type: 'text', id: 't', role: 'agent', text: 'Hi' }]),
-    ).toBe('Writing…')
+  it('says Writing only while the answer text is streaming', () => {
+    const text = (streaming: boolean): MessageBlock => ({
+      type: 'text',
+      id: 't',
+      role: 'agent',
+      text: 'Hi',
+      streaming,
+    })
+    expect(activityLine([tool('x', 'done'), text(true)])).toBe('Writing…')
+    expect(activityLine([tool('x', 'done'), text(false)])).toBe('Working…')
   })
 })
 
-describe('stepElapsed', () => {
+describe('stepMillis', () => {
   it('ticks while running and freezes when done', () => {
-    const running = { ...tool('x', {}), startedAt: 1000 } as ChatBlock
-    expect(stepElapsed(running, 4000)).toBe('3s')
-    const done = { ...tool('x', {}, 'done'), startedAt: 1000, endedAt: 2000 } as ChatBlock
-    expect(stepElapsed(done, 9000)).toBe('1s')
+    expect(stepMillis(tool('x', 'running', { at: 1000 }), 4000)).toBe(3000)
+    expect(stepMillis(tool('x', 'done', { at: 1000, endedAt: 2000 }), 9000)).toBe(1000)
   })
-  it('is empty when no start time is known', () => {
-    expect(stepElapsed(tool('x', {}), 5000)).toBeUndefined()
+  it('is empty when no start time is known or a finished step has no end', () => {
+    expect(stepMillis(tool('x'), 5000)).toBeUndefined()
+    expect(stepMillis(tool('x', 'done', { at: 1000 }), 5000)).toBeUndefined()
   })
 })

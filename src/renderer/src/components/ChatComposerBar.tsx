@@ -3,7 +3,6 @@ import { ChatComposer, ChatComposerDrawer } from '@astryxdesign/core/Chat'
 import { Icon } from '@astryxdesign/core/Icon'
 import { Text } from '@astryxdesign/core/Text'
 import { looksLikeBrief } from '../lib/brief-view'
-import { isPaused } from '../lib/chat-queue'
 import { composerView } from '../lib/chat-view'
 import { runningItems } from '../lib/running-view'
 import type { useChat } from '../lib/use-chat'
@@ -41,22 +40,29 @@ export function ChatComposerBar({
     onDraftChange('')
     void chat.submit(text)
   }
-  const edit = (id: string) => {
-    const item = chat.queue.items.find((i) => i.id === id)
-    if (!item) return
-    chat.cancelQueued(id)
-    onDraftChange(draft.trim() ? `${item.text}\n${draft}` : item.text)
+  // Edit and Send now take the message back first, then reuse its text (it is gone from the queue if delivered).
+  const take = async (id: string) => {
+    const item = chat.queue.find((i) => i.id === id)
+    if (item) await chat.cancelQueued(id)
+    return item
+  }
+  const edit = async (id: string) => {
+    const item = await take(id)
+    if (item) onDraftChange(draft.trim() ? `${item.text}\n${draft}` : item.text)
+  }
+  const sendNow = async (id: string) => {
+    const item = await take(id)
+    if (item) await chat.sendNow(item.text)
   }
   return (
     <div className="mw-composer">
       <QueuedCards
-        items={chat.queue.items}
-        isPaused={isPaused(chat.blocks)}
-        onEdit={edit}
-        onCancel={chat.cancelQueued}
-        onSendNow={chat.sendQueuedNow}
+        items={chat.queue}
+        onEdit={(id) => void edit(id)}
+        onCancel={(id) => void chat.cancelQueued(id)}
+        onSendNow={(id) => void sendNow(id)}
       />
-      <RunningPill items={runningItems(chat.blocks, chat.status)} />
+      <RunningPill items={runningItems(chat.blocks, chat.status, chat.blocks, chat.activity)} />
       <ChatComposer
         value={draft}
         onChange={onDraftChange}

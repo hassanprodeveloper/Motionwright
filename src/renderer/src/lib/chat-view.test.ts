@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import type { MessageBlock } from '@shared/blocks'
+import type { FormField, MessageBlock } from '@shared/blocks'
 import {
   choiceSummary,
   composerView,
@@ -7,7 +7,8 @@ import {
   formStatus,
   formSummary,
   groupFields,
-  isLiveTail,
+  initialValues,
+  settleBlocks,
   userMessageNote,
 } from './chat-view'
 
@@ -122,9 +123,7 @@ describe('formStatus', () => {
   it('tells pending, sent and answered in chat apart', () => {
     expect(formStatus({ ...form, isSubmitted: false })).toBe('pending')
     expect(formStatus(form)).toBe('sent')
-    expect(formStatus({ ...form, isSubmitted: false, answeredInChat: true })).toBe(
-      'answered-in-chat',
-    )
+    expect(formStatus({ ...form, isSubmitted: false, superseded: true })).toBe('answered-in-chat')
   })
 })
 
@@ -138,14 +137,37 @@ describe('userMessageNote', () => {
   })
 })
 
-describe('isLiveTail', () => {
-  const agent: MessageBlock = { type: 'text', id: 'a', role: 'agent', text: 'a' }
-  it('is true while the newest block is streaming content', () => {
-    expect(isLiveTail([agent])).toBe(true)
-    expect(isLiveTail([{ type: 'thinking', id: 't', text: '' }])).toBe(true)
-    expect(isLiveTail([{ type: 'thinking', id: 't', text: '', isDone: true }])).toBe(false)
-    expect(isLiveTail([{ type: 'tool', id: 'x', name: 'n', state: 'running' }])).toBe(true)
-    expect(isLiveTail([{ type: 'tool', id: 'x', name: 'n', state: 'done' }])).toBe(false)
-    expect(isLiveTail([])).toBe(false)
+describe('initialValues', () => {
+  it('starts with the defaults the agent filled in, toggles and selects included', () => {
+    const fields: FormField[] = [
+      { kind: 'text', name: 'name', label: 'Name', defaultValue: 'Kine' },
+      { kind: 'textarea', name: 'about', label: 'About' },
+      {
+        kind: 'select',
+        name: 'font',
+        label: 'Font',
+        options: [{ value: 'a', label: 'A' }],
+        defaultValue: 'a',
+      },
+      { kind: 'toggle', name: 'logo', label: 'Logo', defaultOn: true },
+    ]
+    expect(initialValues(fields)).toEqual({ name: 'Kine', font: 'a', logo: true })
+  })
+})
+
+describe('settleBlocks', () => {
+  const streaming: MessageBlock[] = [
+    { type: 'text', id: 'a', role: 'agent', text: 'Hi', streaming: true },
+    { type: 'thinking', id: 't', text: '', streaming: true },
+    { type: 'tool-call', id: 'x', toolUseId: 'u', name: 'n', label: 'N', state: 'running' },
+  ]
+  it('leaves blocks alone while a turn runs', () => {
+    expect(settleBlocks(streaming, true)).toBe(streaming)
+  })
+  it('finishes streaming blocks and stops running tools when nothing runs', () => {
+    const [a, t, x] = settleBlocks(streaming, false)
+    expect(a).toMatchObject({ streaming: false })
+    expect(t).toMatchObject({ streaming: false })
+    expect(x).toMatchObject({ state: 'failed' })
   })
 })

@@ -1,5 +1,4 @@
-import type { FormField, MessageBlock } from '@shared/blocks'
-import type { ChatBlock } from '@shared/blocks-stream'
+import type { FormField, FormValues, MessageBlock } from '@shared/blocks'
 import type { ChatStatus } from '@shared/chat'
 
 type Form = Extract<MessageBlock, { type: 'form' }>
@@ -57,25 +56,26 @@ export function groupFields(fields: readonly FormField[]): FormGroup[] {
   return groups.filter((g) => g.fields.length > 0)
 }
 
-/**
- * Optional form fields another part of the app may add (prefilled values with where they came from,
- * and a form a chat message already answered). Absent today; the card renders them when present.
- */
-export type FormExtras = {
-  valueSources?: Record<string, string>
-  answeredInChat?: boolean
-}
-
 export type FormStatus = 'pending' | 'sent' | 'answered-in-chat'
 
-export function formStatus(block: Form & FormExtras): FormStatus {
-  if (block.answeredInChat) return 'answered-in-chat'
+/** A form the user answered in the message box no longer waits and is not sent. */
+export function formStatus(block: Form): FormStatus {
+  if (block.superseded) return 'answered-in-chat'
   return block.isSubmitted ? 'sent' : 'pending'
 }
 
+/** The values a pending form starts with: its toggles, select and text defaults the agent filled in. */
+export const initialValues = (fields: readonly FormField[]): FormValues =>
+  Object.fromEntries(
+    fields.flatMap((f): [string, string | boolean][] => {
+      if (f.kind === 'toggle') return f.defaultOn ? [[f.name, true]] : []
+      return f.defaultValue ? [[f.name, f.defaultValue]] : []
+    }),
+  )
+
 /** A user message the agent has not answered yet is shown as sent while Claude works. */
 export function userMessageNote(
-  blocks: readonly ChatBlock[],
+  blocks: readonly MessageBlock[],
   index: number,
   status: ChatStatus,
 ): string | undefined {
@@ -86,11 +86,16 @@ export function userMessageNote(
     : 'Sent'
 }
 
-/** True when the newest block is already showing live progress (streamed text, reasoning or a running tool). */
-export function isLiveTail(blocks: readonly ChatBlock[]): boolean {
-  const last = blocks[blocks.length - 1]
-  if (!last) return false
-  if (last.type === 'text') return last.role === 'agent'
-  if (last.type === 'thinking') return !last.isDone
-  return last.type === 'tool' && last.state === 'running'
+/**
+ * What the transcript shows when nothing is running: a block still marked as streaming (a crash or a
+ * reload left it so) is finished, and a tool call still marked running is shown as stopped.
+ */
+export function settleBlocks(blocks: MessageBlock[], isWorking: boolean): MessageBlock[] {
+  if (isWorking) return blocks
+  return blocks.map((b) => {
+    if ((b.type === 'text' || b.type === 'thinking') && b.streaming)
+      return { ...b, streaming: false }
+    if (b.type === 'tool-call' && b.state === 'running') return { ...b, state: 'failed' }
+    return b
+  })
 }

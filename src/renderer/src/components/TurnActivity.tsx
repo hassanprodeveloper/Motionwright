@@ -4,18 +4,19 @@ import { Button } from '@astryxdesign/core/Button'
 import { Icon } from '@astryxdesign/core/Icon'
 import { Spinner } from '@astryxdesign/core/Spinner'
 import { Text } from '@astryxdesign/core/Text'
-import type { ChatBlock } from '@shared/blocks-stream'
+import type { MessageBlock } from '@shared/blocks'
+import type { Activity, TurnClock } from '@shared/blocks-stream'
 import { activityLine } from '../lib/activity-view'
-import type { Run } from '../lib/chat-state'
-import { formatElapsed, workedLabel } from '../lib/turn-view'
+import { formatElapsed, liveStart, workedLabel } from '../lib/turn-view'
 import type { Turn } from '../lib/turn-view'
 import { useNow } from '../lib/use-now'
 
 type Props = {
   turn: Turn
-  run?: Run
+  clock?: TurnClock
+  activity?: Activity
   /** Draws one step (thinking, tool or research) the way the transcript does. */
-  renderStep: (block: ChatBlock) => ReactNode
+  renderStep: (block: MessageBlock) => ReactNode
 }
 
 const list = {
@@ -27,18 +28,14 @@ const list = {
 } as const
 
 /** While Claude works: what it is doing now, the time so far, and the steps taken. */
-function LiveActivity({ turn, run, renderStep }: Props) {
+function LiveActivity({ turn, clock, activity, renderStep }: Props) {
   const now = useNow(1000)
-  const start =
-    run?.start ??
-    turn.steps.flatMap((s) =>
-      s.type === 'tool' || s.type === 'thinking' ? [s.startedAt ?? now] : [],
-    )[0]
+  const start = liveStart(turn, clock)
   return (
     <div style={{ display: 'grid', gap: 'var(--spacing-2)', minWidth: 0 }} role="status">
       <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--spacing-2)' }}>
         <Spinner size="sm" aria-label="Working" />
-        <Text weight="semibold">{activityLine([...turn.steps, ...turn.rest])}</Text>
+        <Text weight="semibold">{activityLine([...turn.steps, ...turn.rest], activity)}</Text>
         {start !== undefined && (
           <Text type="supporting" size="sm">
             {formatElapsed(now - start)}
@@ -51,7 +48,7 @@ function LiveActivity({ turn, run, renderStep }: Props) {
 }
 
 /** After the turn: one collapsed row, "Worked for 59s", that opens to the steps. */
-function WorkedRow({ turn, run, renderStep }: Props) {
+function WorkedRow({ turn, renderStep }: Props) {
   const [isOpen, setOpen] = useState(false)
   return (
     <div style={{ display: 'grid', gap: 'var(--spacing-2)', minWidth: 0 }}>
@@ -59,7 +56,7 @@ function WorkedRow({ turn, run, renderStep }: Props) {
         <Button
           variant="ghost"
           size="sm"
-          label={workedLabel(turn, run)}
+          label={workedLabel(turn)}
           aria-expanded={isOpen}
           icon={<Icon icon={isOpen ? 'chevronDown' : 'chevronRight'} />}
           onClick={() => setOpen((o) => !o)}

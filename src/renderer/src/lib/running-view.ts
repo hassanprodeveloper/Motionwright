@@ -1,4 +1,5 @@
-import type { ChatBlock } from '@shared/blocks-stream'
+import type { MessageBlock } from '@shared/blocks'
+import type { Activity } from '@shared/blocks-stream'
 import type { ChatStatus } from '@shared/chat'
 import { activityLine } from './activity-view'
 
@@ -18,13 +19,14 @@ const STATE_TEXT = { queued: 'Queued', running: 'Rendering', retrying: 'Retrying
  * `liveBlocks` are the blocks of the turn in progress (they describe what Claude is doing).
  */
 export function runningItems(
-  blocks: readonly ChatBlock[],
+  blocks: readonly MessageBlock[],
   status: ChatStatus,
-  liveBlocks: readonly ChatBlock[] = blocks,
+  liveBlocks: readonly MessageBlock[] = blocks,
+  activity?: Activity,
 ): RunningItem[] {
   const items: RunningItem[] = []
   if (status === 'thinking')
-    items.push({ id: 'turn', label: 'Claude', detail: activityLine(liveBlocks) })
+    items.push({ id: 'turn', label: 'Claude', detail: activityLine(liveBlocks, activity) })
   for (const b of blocks) {
     if (b.type !== 'progress' || !ACTIVE.has(b.state)) continue
     const state = STATE_TEXT[b.state as keyof typeof STATE_TEXT]

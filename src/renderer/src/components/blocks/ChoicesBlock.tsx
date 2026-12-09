@@ -10,6 +10,15 @@ type Props = { block: Choices; onChoose: (selected: string[]) => void }
 /** A question with buttons; once answered it shrinks to the chosen labels. */
 export function ChoicesBlock({ block, onChoose }: Props) {
   const [picked, setPicked] = useState<string[]>([])
+  if (block.superseded)
+    return (
+      <SummaryCard
+        eyebrow="Question"
+        title={block.prompt}
+        status={{ label: 'Answered in chat', variant: 'info' }}
+        rows={[]}
+      />
+    )
   if (block.selected !== undefined)
     return (
       <SummaryCard

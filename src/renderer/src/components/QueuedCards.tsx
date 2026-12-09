@@ -3,12 +3,10 @@ import { Card } from '@astryxdesign/core/Card'
 import { Icon } from '@astryxdesign/core/Icon'
 import { IconButton } from '@astryxdesign/core/IconButton'
 import { Text } from '@astryxdesign/core/Text'
-import type { Queued } from '../lib/chat-queue'
+import type { QueuedMessage } from '@shared/blocks-stream'
 
 type Props = {
-  items: readonly Queued[]
-  /** The last turn failed, so queued messages wait until the user decides. */
-  isPaused: boolean
+  items: readonly QueuedMessage[]
   onEdit: (id: string) => void
   onCancel: (id: string) => void
   onSendNow: (id: string) => void
@@ -25,15 +23,15 @@ const clamp = {
 } as const
 
 /** Messages written while Claude works, waiting above the composer: edit, cancel, or send now. */
-export function QueuedCards({ items, isPaused, onEdit, onCancel, onSendNow }: Props) {
+export function QueuedCards({ items, onEdit, onCancel, onSendNow }: Props) {
   if (items.length === 0) return null
   return (
     <div style={{ display: 'grid', gap: 'var(--spacing-2)' }} aria-label="Queued messages">
-      {items.map((item, i) => (
+      {items.map((item) => (
         <Card key={item.id} padding={2}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--spacing-2)' }}>
             <Text type="supporting" size="sm">
-              {i === 0 && isPaused ? 'Paused' : 'Queued'}
+              Queued
             </Text>
             <div style={clamp}>
               <Text>{item.text}</Text>
