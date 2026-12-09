@@ -24,6 +24,12 @@ describe('system prompt', () => {
     expect(SYSTEM_PROMPT).toContain('data-composition-id="main"')
     expect(SYSTEM_PROMPT).toContain('window.__timelines')
   })
+  it('guides questions: batch, recommend, infer first, no Other option (spec 027)', () => {
+    expect(SYSTEM_PROMPT).toMatch(/ask_questions/)
+    expect(SYSTEM_PROMPT).toMatch(/batch every independent question into ONE card \(at most 4/)
+    expect(SYSTEM_PROMPT).toMatch(/best option first, marked recommended with a short reason/)
+    expect(SYSTEM_PROMPT).not.toMatch(/show_choices/)
+  })
   it('points the length cap at the destination block', () => {
     expect(SYSTEM_PROMPT).toMatch(/"Length" line of the "Destination preset" block/)
     expect(SYSTEM_PROMPT).not.toMatch(/at most 60 seconds/)
