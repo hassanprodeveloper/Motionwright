@@ -109,6 +109,11 @@ export const ipcContract = {
   'brand:assetUrl': { input: BrandAssetRef, output: z.string().nullable() },
   /** Web research on or off for the whole app (spec 011). */
   'settings:setResearch': { input: z.object({ enabled: z.boolean() }), output: Settings },
+  /** Platform assistant on or off for the whole app (spec 017). */
+  'settings:setPlatform': {
+    input: z.object({ platform: z.literal('youtube'), enabled: z.boolean() }),
+    output: Settings,
+  },
   /** Per-generation switch; turning it on is refused while the global switch is off. */
   'generations:setResearch': {
     input: z.object({ id: z.uuid(), enabled: z.boolean() }),
