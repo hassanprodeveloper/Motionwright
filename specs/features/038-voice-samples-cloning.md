@@ -60,3 +60,13 @@ Recording in-app, emotion override per line, languages other than English, water
 - Pocket TTS v4.0.1 official binary (x86_64-apple-darwin, checksum verified) runs on this Intel i9; `generate --voice <wav>` is the cloning interface.
 - **Blocked:** the voice-cloning weights (`hf://kyutai/pocket-tts`) are gated. The binary fails with "accept the terms ... make sure you're logged in (`uvx hf auth login`)". Only the catalogue voices (alba, marius, ...) work without login, and those are not our samples. The separate `pocket-tts-without-voice-cloning` repo has no cloning.
 - Consequence for the product: the module download (ADR 0017) cannot fetch these weights anonymously, and every end user would need a Hugging Face account. Unless Kyutai's terms allow us to re-host the weights (CC-BY-4.0 on the card says yes, the gate and prohibited-use policy need a read), Pocket TTS does not fit. No listening or speed results yet.
+
+## Spike result 2 (2026-12-09): Chatterbox works, ungated
+
+Found on the owner's machine: `~/.cache/huggingface/hub/models--ResembleAI--chatterbox` (3.0 GB) and `chatterbox-tts` 0.1.7 in the uv cache; this is what generated the owner's earlier cloned video. Licence MIT (code and weights), **no Hugging Face login** (public repo). Replaces Pocket TTS as the primary candidate.
+
+- Working stack on macOS Intel (Python 3.11): `torch==2.2.2`, `torchaudio==2.2.2`, `numpy<2`, `transformers==4.46.3`, `tokenizers<0.21`, `numba==0.60.0`, `llvmlite==0.43.0`, `setuptools<81`, `chatterbox-tts==0.1.7 --no-deps` plus its other deps. `torch` 2.2.2 is the last Intel Mac wheel; newer `transformers` (5.x) and `llvmlite` have no Intel build.
+- Clone of `Zephyr.wav` (2.0 s reference) saying a 22-word line: 4.8 s of audio, model load 7.6 s, generation **68.7 s** on this Intel i9 CPU (about 14x slower than real time). Median F0 207 Hz against 229 Hz in the sample (same register). Listening test still owed.
+- Chatterbox embeds an imperceptible Perth watermark in every output (supports the consent story).
+- Costs: ~3 GB weights + ~1 GB of Python packages as a downloaded module (ADR 0017 pattern, hash-pinned). Upstream retired it in Aug 2026, so we pin versions. Apple silicon and Windows stacks untested.
+- Delivery: the `exaggeration` and `cfg_weight` knobs exist; copying the sample's emotion is a property of the reference prompt and is unmeasured beyond pitch.
