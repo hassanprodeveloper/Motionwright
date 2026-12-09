@@ -51,7 +51,7 @@ export function describeChoices(c: AudioChoices): string {
   const note = c.presets.length === 0 ? ' Preset voices need the voice module (Setup page).' : ''
   const samples =
     c.samples.length > 0
-      ? ' Sample voices can be chosen but cannot be spoken yet (the voice engine is not installed): for make_voiceover prefer a preset or a recording.'
+      ? ' Sample voices are spoken by the voice engine and can take minutes: keep the script short. If make_voiceover says the voice pack or engine is missing, tell the user to install it on the Setup page.'
       : ''
   return `Voice choices: ${voices.join('; ')}.${note}${samples}\nMusic choices: ${music.join('; ')}.`
 }

@@ -63,10 +63,11 @@ describe('sample voices', () => {
     expect(isValidVoice(full, 'sample:nobody')).toBe(false)
     expect(displayName(full, 'voice', `sample:${arlo.id}`)).toBe(arlo.name)
   })
-  it('tells the agent samples cannot be spoken yet', () => {
+  it('tells the agent sample voices are spoken by the engine and are slow', () => {
     expect(describeChoices(full)).toContain(`sample:${arlo.id} = Voice sample: ${arlo.name}`)
-    expect(describeChoices(full)).toContain('cannot be spoken yet')
-    expect(describeChoices(emptyChoices)).not.toContain('cannot be spoken yet')
+    expect(describeChoices(full)).not.toContain('cannot be spoken')
+    expect(describeChoices(full)).toMatch(/voice engine.*minutes.*short/)
+    expect(describeChoices(emptyChoices)).not.toContain('voice engine')
   })
 })
 
