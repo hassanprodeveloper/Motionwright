@@ -17,6 +17,7 @@ import { useGenerationResearch } from '../lib/use-research'
 import { useVersions } from '../lib/use-versions'
 import { versionRows, versionsKey } from '../lib/versions-view'
 import { BlockView } from './blocks/BlockView'
+import { CopyDesignButton } from './CopyDesignButton'
 import { LibrarySheet } from './LibrarySheet'
 import { ResearchSwitch } from './ResearchSwitch'
 import { VersionDrawer } from './VersionDrawer'
@@ -61,6 +62,7 @@ export function ChatPage({ id, onBack, onNavigate }: Props) {
           generation={research.generation}
           onChange={research.set}
         />
+        <CopyDesignButton generationId={id} />
         {currentId && (
           <Button label={`${currentId} · Versions`} size="sm" onClick={() => setDrawerOpen(true)} />
         )}
