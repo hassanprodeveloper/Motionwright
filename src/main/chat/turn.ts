@@ -65,6 +65,7 @@ export function createTurnRunner(d: TurnDeps) {
         build: builder.session(id, () => isPlanApproved(id), request),
         audioChoices: choices,
         brand,
+        platform: platform?.tools(generation.destination),
         research: research?.tools(id, {
           add: (b) => add(id, b),
           patch: (blockId, p) => patch(id, blockId, p),

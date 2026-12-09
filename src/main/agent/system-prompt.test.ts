@@ -54,6 +54,7 @@ describe('system prompt', () => {
       'make_music',
       'search_web',
       'fetch_page',
+      'check_platform_metadata',
     ])
   })
   it('explains the edit rules: continue from the current version, complete files, no rebuild, one line', () => {

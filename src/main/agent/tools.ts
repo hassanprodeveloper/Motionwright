@@ -23,6 +23,8 @@ type Deps = {
   brand?: BrandWiring
   /** Handles search_web and fetch_page (spec 011). Without it they say research is unavailable. */
   research?: Pick<ToolHost, 'call'>
+  /** Handles check_platform_metadata for this generation's destination (spec 017). */
+  platform?: Pick<ToolHost, 'call'>
 }
 
 const LOCKED = ['kind', 'destination']
@@ -39,6 +41,7 @@ export function createToolHost({
   audioChoices,
   brand,
   research,
+  platform,
 }: Deps): ToolHost {
   const newId = (): string => randomUUID()
   return {
@@ -138,6 +141,8 @@ export function createToolHost({
         case 'search_web':
         case 'fetch_page':
           return research ? research.call(name, raw) : fail('Web research is not available.')
+        case 'check_platform_metadata':
+          return platform ? platform.call(name, raw) : fail('Platform checks are not available.')
       }
     },
   }

@@ -16,6 +16,7 @@ describe('agentTools', () => {
         'make_music',
         'search_web',
         'fetch_page',
+        'check_platform_metadata',
         'ask_brand_basics',
         'update_settings',
         'write_files',
