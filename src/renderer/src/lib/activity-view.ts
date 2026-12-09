@@ -25,8 +25,7 @@ export function toolActivity(name: string, input: unknown): string {
   const arg = firstString(input)
   if (/search/i.test(bare) && arg) return `Searching the web for ${arg}`
   if (/search/i.test(bare)) return 'Searching the web'
-  if (/(fetch|read_?page|open_?page|browse)/i.test(bare) && arg)
-    return `Reading page ${host(arg)}`
+  if (/(fetch|read_?page|open_?page|browse)/i.test(bare) && arg) return `Reading page ${host(arg)}`
   return `Calling ${bare}`
 }
 
@@ -41,13 +40,17 @@ export function activityLine(blocks: readonly ChatBlock[]): string {
     if (b?.type === 'tool' && b.state === 'running') return `${toolActivity(b.name, b.input)}…`
     if (b?.type === 'thinking' && !b.isDone) return 'Thinking…'
     if (b?.type === 'research' && b.state === 'searching')
-      return b.kind === 'page' && b.url ? `Reading page ${host(b.url)}…` : `Searching the web for ${b.query}…`
+      return b.kind === 'page' && b.url
+        ? `Reading page ${host(b.url)}…`
+        : `Searching the web for ${b.query}…`
     if (
       b?.type === 'progress' &&
       (b.state === 'running' || b.state === 'queued' || b.state === 'retrying')
     ) {
       const what = b.stage === 'draft' ? 'draft' : 'final video'
-      return b.state === 'queued' ? `Render of the ${what} is queued…` : `Rendering ${what}${percent(b.fraction)}…`
+      return b.state === 'queued'
+        ? `Render of the ${what} is queued…`
+        : `Rendering ${what}${percent(b.fraction)}…`
     }
   }
   return 'Working…'

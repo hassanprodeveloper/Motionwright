@@ -16,8 +16,7 @@ export type Turn = {
 }
 
 export type TurnRow =
-  | { kind: 'user'; block: ChatBlock; index: number }
-  | { kind: 'turn'; turn: Turn; run?: Run }
+  { kind: 'user'; block: ChatBlock; index: number } | { kind: 'turn'; turn: Turn; run?: Run }
 
 const hasAgentSteps = (blocks: ChatBlock[]): boolean =>
   blocks.some((b) => b.type === 'thinking' || b.type === 'tool')

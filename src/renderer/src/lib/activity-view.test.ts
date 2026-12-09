@@ -45,7 +45,14 @@ describe('activityLine', () => {
   it('shows a research search in flight', () => {
     expect(
       activityLine([
-        { type: 'research', id: 'r', kind: 'search', query: 'logo ideas', state: 'searching', sources: [] },
+        {
+          type: 'research',
+          id: 'r',
+          kind: 'search',
+          query: 'logo ideas',
+          state: 'searching',
+          sources: [],
+        },
       ]),
     ).toBe('Searching the web for logo ideas…')
   })
