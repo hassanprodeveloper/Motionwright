@@ -20,6 +20,7 @@ const entry = (id: string, name: string) => ({
 const choices: AudioChoices = {
   samples: VOICE_SAMPLES.slice(0, 2),
   recordings: [entry(A, 'Mine')],
+  ownVoices: [],
   tracks: [],
 }
 

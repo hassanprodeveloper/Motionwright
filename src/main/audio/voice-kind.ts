@@ -1,5 +1,7 @@
 import { voiceIdOf } from '@shared/library'
-import type { SampleSpeaker } from './sample-speaker'
+import type { SpeakBlockers } from './sample-speaker'
+
+const ENGINE_MISSING = 'The voice engine is not available in this app.'
 
 /** Why there is no voice to speak with: none was chosen, or the one the file named was a removed preset (spec 038). */
 export const noVoiceReason = (removedVoice?: string): string =>
@@ -13,13 +15,15 @@ export const noVoiceReason = (removedVoice?: string): string =>
  */
 export async function refreshSkipReason(
   setting: string,
-  sample?: Pick<SampleSpeaker, 'blocker'>,
+  sample?: SpeakBlockers,
 ): Promise<string | undefined> {
   const choice = voiceIdOf(setting)
   if (choice.kind === 'removed') return noVoiceReason(choice.id)
   if (choice.kind === 'recording') return 'It uses a narration recording, which is played as it is.'
+  if (choice.kind === 'own')
+    return (await sample?.ownBlocker?.()) ?? (sample ? undefined : ENGINE_MISSING)
   return (
     (await sample?.blocker(choice.id)) ??
-    (sample ? undefined : 'The voice engine is not available in this app.')
+    (sample ? undefined : ENGINE_MISSING)
   )
 }

@@ -25,8 +25,11 @@ const B = '4f2b8c1e-5d6a-4b7c-9e8f-0a1b2c3d4e5f'
 const full: AudioChoices = {
   samples: VOICE_SAMPLES.slice(0, 2),
   recordings: [entry(A, 'My voice')],
+  ownVoices: [],
   tracks: [entry(B, 'Loop')],
 }
+const C = '5f2b8c1e-5d6a-4b7c-9e8f-0a1b2c3d4e5f'
+const withOwn: AudioChoices = { ...full, ownVoices: [{ ...entry(C, 'Ana'), kind: 'voice' }] }
 
 describe('voice and music options', () => {
   it('always offers No voiceover and None, even with an empty library and no module', () => {
@@ -101,5 +104,26 @@ describe('describeChoices and displayName', () => {
     expect(displayName(full, 'music', `track:${B}`)).toBe('Loop')
     expect(displayName(full, 'music', null)).toBeUndefined()
     expect(displayName(emptyChoices, 'voice', `rec:${A}`)).toBeUndefined()
+  })
+})
+
+describe('own voices', () => {
+  it('lists them as My voice: <name> between the samples and the recordings', () => {
+    const opts = voiceOptions(withOwn)
+    const i = opts.findIndex((o) => o.value === `own:${C}`)
+    expect(opts[i]?.label).toBe('My voice: Ana')
+    expect(opts[i - 1]?.value.startsWith('sample:')).toBe(true)
+    expect(opts[i + 1]?.value).toBe(`rec:${A}`)
+  })
+  it('accepts only own voices that exist, and names them in snapshots', () => {
+    expect(isValidVoice(withOwn, `own:${C}`)).toBe(true)
+    expect(isValidVoice(full, `own:${C}`)).toBe(false)
+    expect(isValidVoice(withOwn, `rec:${C}`)).toBe(false)
+    expect(displayName(withOwn, 'voice', `own:${C}`)).toBe('My voice: Ana')
+    expect(displayName(full, 'voice', `own:${C}`)).toBeUndefined()
+  })
+  it('tells the agent about them and that they are spoken by the voice engine', () => {
+    expect(describeChoices(withOwn)).toContain(`own:${C} = My voice: Ana`)
+    expect(describeChoices(withOwn)).toMatch(/voice engine.*minutes.*short/)
   })
 })

@@ -1,5 +1,5 @@
 import type { Generation, GenerationSettings } from '@shared/generation'
-import type { SampleSpeaker } from '../audio/sample-speaker'
+import type { SpeakBlockers } from '../audio/sample-speaker'
 import { noVoiceReason, refreshSkipReason } from '../audio/voice-kind'
 import type { Version } from '@shared/version'
 import type { RefreshOutcome, VideoVoiceStatus } from '@shared/voiceover'
@@ -12,7 +12,7 @@ type Deps = {
   versions: { current: (id: string) => Promise<Version | undefined> }
   refresh: (id: string) => Promise<RefreshOutcome>
   /** Tells whether a sample voice can be spoken now (voice pack and engine). */
-  sample?: Pick<SampleSpeaker, 'blocker'>
+  sample?: SpeakBlockers
 }
 
 export type VoiceoverService = {

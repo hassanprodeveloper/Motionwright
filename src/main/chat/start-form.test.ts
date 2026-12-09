@@ -40,6 +40,7 @@ const entry = (id: string, name: string) => ({
 const choices = {
   samples: [],
   recordings: [entry(A, 'Mine')],
+  ownVoices: [],
   tracks: [entry(A, 'Loop')],
 }
 const field = (name: string, c = choices) => {
@@ -59,10 +60,10 @@ describe('start form sound choices', () => {
   })
 
   it('still offers No voiceover and generated music with nothing installed (never a dead end)', () => {
-    const voice = field('voice', { samples: [], recordings: [], tracks: [] })
+    const voice = field('voice', { samples: [], recordings: [], ownVoices: [], tracks: [] })
     if (voice?.kind !== 'select') throw new Error('no voice select')
     expect(voice.options.map((o) => o.value)).toEqual([''])
-    const music = field('music', { samples: [], recordings: [], tracks: [] })
+    const music = field('music', { samples: [], recordings: [], ownVoices: [], tracks: [] })
     if (music?.kind !== 'select') throw new Error('no music select')
     expect(music.options.map((o) => o.value)).toEqual(['', 'generated'])
   })

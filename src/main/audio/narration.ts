@@ -4,6 +4,7 @@ import type { LibraryStore } from '../library/store'
 import { alignScript, anchorToSentences, sentencesFromWords, wordsFromSentences } from './align'
 import type { Transcriber } from './transcriber-port'
 import type { SampleOutcome } from './sample-speaker'
+import { isOwnVoice } from '@shared/library'
 
 export type Narration = { file: string; seconds: number; sentences: Sentence[]; words: Word[] }
 /** What the agent wrote: lines for the ear (preferred) or a plain script. */
@@ -23,6 +24,10 @@ export type NarrationDeps = {
   narrationFile: string
   /** Speaks lines in a sample voice (spec 038); undefined when the voice engine is not wired. */
   sample?: ((sampleId: string, input: NarrationInput) => Promise<SampleOutcome>) | undefined
+  /** Speaks lines in the user's own voice from its stored clip; undefined when the voice engine is not wired. */
+  own?:
+    | ((voice: { reference: string; name: string }, input: NarrationInput) => Promise<SampleOutcome>)
+    | undefined
 }
 
 type Spoken = { file: string; seconds: number; sentences: Sentence[] }
@@ -53,6 +58,17 @@ export async function prepareNarration(
   if (choice.kind === 'sample') {
     if (!deps.sample) return { ok: false, error: 'The voice engine is not available in this app.' }
     const made = await deps.sample(choice.id, input)
+    return made.ok
+      ? { ok: true, narration: await timed(made.spoken, transcriber) }
+      : { ok: false, error: made.error }
+  }
+  if (choice.kind === 'own') {
+    const entry = await deps.library.get('voices', choice.id)
+    if (!entry || !isOwnVoice(entry))
+      return { ok: false, error: 'That voice is no longer in the library.' }
+    if (!deps.own) return { ok: false, error: 'The voice engine is not available in this app.' }
+    const reference = deps.library.filePath('voices', entry)
+    const made = await deps.own({ reference, name: entry.name }, input)
     return made.ok
       ? { ok: true, narration: await timed(made.spoken, transcriber) }
       : { ok: false, error: made.error }

@@ -23,5 +23,18 @@ export function narrationDeps(deps: AudioDeps, work: AudioWork): NarrationDeps {
             onProgress: deps.onProgress,
           })
       : undefined,
+    own: sample
+      ? ({ reference, name }, input) =>
+          sample.speakOwn({
+            reference,
+            name,
+            lines: input.lines ?? [{ text: input.script ?? '' }],
+            workDir: work.path('clone'),
+            seed: seedOf(deps.id),
+            pace: input.speed,
+            signal: deps.signal,
+            onProgress: deps.onProgress,
+          })
+      : undefined,
   }
 }

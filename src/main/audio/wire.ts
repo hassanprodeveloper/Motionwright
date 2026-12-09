@@ -3,6 +3,7 @@ import { app } from 'electron'
 import { presetFor } from '../presets/of-generation'
 import type { AudioWiring } from '../chat/types'
 import type { GenerationStore } from '../generations/store'
+import { voiceEntries } from '../library/choices'
 import type { LibraryStore } from '../library/store'
 import { installedSamples } from '../voices/installed'
 import type { VersionStore } from '../versions/store'
@@ -30,7 +31,7 @@ export function createRealAudio(deps: {
   return {
     choices: async () => ({
       samples: await installedSamples(toolsDir),
-      recordings: await deps.library.list('voices'),
+      ...(await voiceEntries(deps.library)),
       tracks: await deps.library.list('music'),
     }),
     tools: (id, live) =>

@@ -2,7 +2,7 @@ import { mkdir, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import type { Sentence } from '@shared/audio'
 import { splitSentences } from './sentences'
-import type { SampleSpeaker } from './sample-speaker'
+import type { SampleOutcome, SampleRequest, SampleSpeaker } from './sample-speaker'
 import { encodeWav } from './wav'
 
 const RATE = 8000
@@ -32,14 +32,21 @@ export async function writeFakeNarration(
 
 /** A sample speaker that speaks a tone and never needs the pack or the engine (tests of the tools around it). */
 export function createFakeSampleSpeaker(blockedBy?: string): SampleSpeaker {
+  const speak = async ({
+    lines,
+    workDir,
+    pace,
+  }: Pick<SampleRequest, 'lines' | 'workDir' | 'pace'>): Promise<SampleOutcome> => {
+    if (blockedBy) return { ok: false, error: blockedBy }
+    await mkdir(workDir, { recursive: true })
+    const file = join(workDir, 'narration.wav')
+    const made = await writeFakeNarration(lines.map((l) => l.text).join(' '), file, pace ?? 1)
+    return { ok: true, spoken: { file, ...made, report: { pieces: [], degraded: false } } }
+  }
   return {
     blocker: async () => blockedBy,
-    speak: async ({ lines, workDir, pace }) => {
-      if (blockedBy) return { ok: false, error: blockedBy }
-      await mkdir(workDir, { recursive: true })
-      const file = join(workDir, 'narration.wav')
-      const made = await writeFakeNarration(lines.map((l) => l.text).join(' '), file, pace ?? 1)
-      return { ok: true, spoken: { file, ...made, report: { pieces: [], degraded: false } } }
-    },
+    ownBlocker: async () => blockedBy,
+    speak,
+    speakOwn: speak,
   }
 }
