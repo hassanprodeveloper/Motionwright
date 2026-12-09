@@ -8,6 +8,7 @@ import { listStyles } from '../knowledge'
 import { isValidMusic, isValidVoice } from '../library/choices'
 import type { AudioChoices } from '../library/choices'
 import { appendDesignNote } from './notes'
+import { parseBrief } from './parse'
 import { renderBrief } from './render'
 
 type Patch = Pick<GenerationSettings, 'style' | 'voice' | 'music' | 'captions'>
@@ -89,4 +90,18 @@ export async function applyBrief(
   if (brief.motion.pace) await appendDesignNote(folder, `pace: ${brief.motion.pace}`)
   await store.appendDecision(id, `Applied design brief "${brief.name}"`)
   return notices
+}
+
+/** The line the chat shows once, when it opens a generation that started from a brief. */
+export async function appliedNotice(
+  folder: string,
+  choices: AudioChoices,
+  kind: Kind,
+): Promise<string | undefined> {
+  const text = await readAppliedBrief(folder)
+  const parsed = text ? parseBrief(text) : undefined
+  if (!parsed?.ok) return undefined
+  const { notices } = planBrief(parsed.brief, choices, kind)
+  const left = notices.length ? ` Left out: ${notices.join(' ')}` : ''
+  return `Design brief "${parsed.brief.name}" applied: colours, fonts and pace carry over; layout and length follow this destination.${left}`
 }

@@ -7,6 +7,7 @@ import type { ChatLog } from './log'
 import { BRAND_BASICS_ID } from '../brand/basics'
 import { applyBrandBasics } from './apply-brand'
 import { briefFromAnswers } from '../presets/questions'
+import { keepBriefLook } from '../brief/keep'
 import { readPreset } from '../presets/snapshot'
 import { START_FORM_ID, settingsFromStartForm } from './start-form'
 
@@ -27,11 +28,10 @@ export function createApply(
         return applyBrandBasics(id, msg.formId, msg.values, { store, patch, brand })
       if (msg.formId === START_FORM_ID) {
         const kits = (await brand?.kits()) ?? []
-        const next = settingsFromStartForm(
-          await store.readSettings(id),
-          msg.values,
-          await choices(),
-          kits,
+        const current = await store.readSettings(id)
+        const next = keepBriefLook(
+          current,
+          settingsFromStartForm(current, msg.values, await choices(), kits),
         )
         await store.writeSettings(id, next)
         const g = await store.get(id)
