@@ -57,6 +57,11 @@ Specs are the source of truth. Code follows the spec, never the reverse.
 | 043 | Chat message polish              | done        |
 | 044 | Chat layout cleanup              | done        |
 | 045 | Chat cards and artifact panel    | done        |
+| 036 | Settings dialog                 | done        |
+| 037 | Activity console                | done        |
+| 038 | Voice samples and cloning       | draft       |
+| 041 | Library on the library template, Reference media grid | done |
+| 042 | Voices and Music list views and slide-over picker | done |
 
 ## Skills mapped to the workflow (Matt Pocock, in `.claude/skills/`)
 

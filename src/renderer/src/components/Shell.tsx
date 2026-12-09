@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import type { ReactNode } from 'react'
 import { AppShell } from '@astryxdesign/core/AppShell'
 import { Stack } from '@astryxdesign/core/Stack'
@@ -6,7 +7,8 @@ import { ChatPage } from './ChatPage'
 import { GalleryPage } from './GalleryPage'
 import { HomePage } from './HomePage'
 import { LibraryPage } from './LibraryPage'
-import { SettingsPage } from './SettingsPage'
+import { ActivityPage } from './activity/ActivityPage'
+import { SettingsDialog } from './settings/SettingsDialog'
 import { SetupPage } from './SetupPage'
 import { StoragePage } from './StoragePage'
 import { BrandPage } from './BrandPage'
@@ -53,6 +55,11 @@ export function Shell({
   onOpenStatus,
 }: Props): ReactNode {
   const { modules } = useModules()
+  // Settings is a dialog over the page the user was on (settings-dialog template, spec 036).
+  const [behind, setBehind] = useState<Page>('home')
+  if (page !== 'settings' && page !== behind) setBehind(page)
+  const isSettings = page === 'settings'
+  const shown: Page = isSettings ? behind : page
   return (
     <div className="mw-frame">
       <AppShell
@@ -62,7 +69,7 @@ export function Shell({
             page={page}
             modules={modules}
             onGo={(next) => {
-              onOpen(null)
+              if (next !== 'settings') onOpen(null) // Settings opens over the open chat
               onNavigate(next)
             }}
           />
@@ -76,33 +83,51 @@ export function Shell({
           />
         ) : (
           <Stack gap={4}>
-            {page === 'home' ? (
+            {shown === 'home' ? (
               <HomePage
                 onOpen={onOpen}
                 onNavigate={onNavigate}
                 status={status}
                 onOpenStatus={onOpenStatus}
               />
-            ) : page === 'gallery' ? (
+            ) : shown === 'gallery' ? (
               <GalleryPage onOpenChat={onOpen} />
-            ) : page === 'collections' ? (
+            ) : shown === 'collections' ? (
               <CollectionsPage onOpenChat={onOpen} />
-            ) : page === 'library' ? (
+            ) : shown === 'library' ? (
               <LibraryPage />
-            ) : page === 'brand' ? (
+            ) : shown === 'brand' ? (
               <BrandPage />
-            ) : page === 'storage' ? (
+            ) : shown === 'activity' ? (
+              <ActivityPage onOpenChat={onOpen} />
+            ) : shown === 'storage' ? (
               <StoragePage />
-            ) : page === 'setup' ? (
+            ) : shown === 'setup' ? (
               <SetupPage />
-            ) : page === 'settings' ? (
-              <SettingsPage />
             ) : (
-              <Placeholder page={page} />
+              <Placeholder page={shown} />
             )}
           </Stack>
         )}
       </AppShell>
+      <SettingsDialog
+        isOpen={isSettings}
+        onClose={() => onNavigate(behind)}
+        onGo={(next) => {
+          onOpen(null)
+          onNavigate(next)
+        }}
+        claude={{
+          status,
+          usage,
+          isBusy: isCheckingClaude,
+          onRefresh: onRefreshClaude,
+          onOpenSetup: () => {
+            onNavigate(behind)
+            onOpenStatus()
+          },
+        }}
+      />
       <StatusBar
         status={status}
         usage={usage}

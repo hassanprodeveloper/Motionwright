@@ -25,7 +25,6 @@ function Content({ already, onPick, onClose }: Omit<Props, 'isOpen'>) {
           ? 'This message already has 5 images.'
           : `Pick up to ${String(room)} ${room === 1 ? 'image' : 'images'} to attach.`}
       </Text>
-      <MediaLibrary data={data} pick={{ room, selected, onChange: setSelected }} />
       <div>
         <Button
           label={label}
@@ -37,6 +36,7 @@ function Content({ already, onPick, onClose }: Omit<Props, 'isOpen'>) {
           }}
         />
       </div>
+      <MediaLibrary data={data} pick={{ room, selected, onChange: setSelected }} />
     </div>
   )
 }

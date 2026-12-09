@@ -1,24 +1,28 @@
 import { useState } from 'react'
-import { Badge } from '@astryxdesign/core/Badge'
 import { Button } from '@astryxdesign/core/Button'
-import { List, ListItem } from '@astryxdesign/core/List'
 import { Stack } from '@astryxdesign/core/Stack'
 import { Text } from '@astryxdesign/core/Text'
 import type { LibraryEntry, LibraryName } from '@shared/library'
-import { addLabel, durationLabel, emptyLabel, plainReason } from '../lib/library-view'
-import type { useLibrary } from '../lib/use-library'
-import { AudioPreview } from './AudioPreview'
-import { DeleteEntryDialog, RenameEntryDialog } from './LibraryDialogs'
+import { AUDIO_KIND_LABELS } from '../lib/library-audio-view'
+import type { AudioKind } from '../lib/library-audio-view'
+import { addLabel, emptyLabel, plainReason } from '../lib/library-view'
 import { screenState } from '../lib/screen-state'
+import { useAudioBrowse } from '../lib/use-audio-browse'
+import type { useLibrary } from '../lib/use-library'
+import { AudioRows } from './AudioRows'
+import { DeleteEntryDialog, RenameEntryDialog } from './LibraryDialogs'
+import { LibraryToolbar } from './LibraryToolbar'
 import { DataState } from './states/DataState'
+import { EmptyState } from './states/EmptyState'
 
 type Props = { library: LibraryName; data: ReturnType<typeof useLibrary> }
 
-/** One library: preset voices (when installed), then the user's own entries. Shared by the page and the slide-over. */
+/** One library on the `library` template's toolbar: search, filter, sort, then the rows. Shared by the page and the slide-over. */
 export function LibraryList({ library, data }: Props) {
   const [renaming, setRenaming] = useState<LibraryEntry | undefined>()
   const [deleting, setDeleting] = useState<{ entry: LibraryEntry; count: number } | undefined>()
   const [error, setError] = useState('')
+  const browse = useAudioBrowse(data)
 
   const add = async () => {
     setError('')
@@ -30,52 +34,52 @@ export function LibraryList({ library, data }: Props) {
   }
 
   return (
-    <Stack gap={3}>
-      <Stack direction="horizontal" gap={2}>
-        <Button label={addLabel(library)} variant="primary" onClick={() => void add()} />
-      </Stack>
+    <Stack gap={4}>
+      <LibraryToolbar
+        query={browse.query}
+        onQuery={browse.setQuery}
+        placeholder={
+          library === 'voices'
+            ? 'Search voices by name, language or licence'
+            : 'Search tracks by name'
+        }
+        sort={browse.sort}
+        onSort={browse.setSort}
+        filter={{
+          label: 'Filter by source',
+          value: browse.kind,
+          options: [
+            { value: 'all', label: 'All' },
+            ...browse.kinds.map((k) => ({ value: k, label: AUDIO_KIND_LABELS[k] })),
+          ],
+        }}
+        onFilter={(v) => browse.setKind(v === 'all' ? 'all' : (v as AudioKind))}
+        actions={<Button label={addLabel(library)} variant="primary" onClick={() => void add()} />}
+      />
       {error && <Text type="supporting">{error}</Text>}
       <DataState
-        state={screenState({
-          isLoaded: data.isLoaded,
-          error: data.error,
-          count: data.presets.length + data.entries.length,
-        })}
+        state={screenState({ isLoaded: data.isLoaded, error: data.error, count: browse.total })}
         error={data.error}
         onRetry={() => void data.retry()}
         empty={{ title: 'Nothing here yet', description: emptyLabel(library), isCompact: true }}
       >
-        <List hasDividers>
-          {data.presets.map((p) => (
-            <ListItem
-              key={p.id}
-              label={p.label}
-              description={`${p.language}. ${p.license}`}
-              endContent={<Badge label="Preset" variant="neutral" />}
-            />
-          ))}
-          {data.entries.map((e) => (
-            <ListItem
-              key={e.id}
-              label={e.name}
-              description={durationLabel(e.seconds)}
-              endContent={
-                <Stack direction="horizontal" gap={1}>
-                  <AudioPreview label={e.name} getUrl={() => data.previewUrl(e.id)} />
-                  <Button label="Rename" size="sm" variant="ghost" onClick={() => setRenaming(e)} />
-                  <Button
-                    label="Delete"
-                    size="sm"
-                    variant="ghost"
-                    onClick={() =>
-                      void data.usage(e.id).then((count) => setDeleting({ entry: e, count }))
-                    }
-                  />
-                </Stack>
-              }
-            />
-          ))}
-        </List>
+        {browse.shown.length === 0 ? (
+          <EmptyState
+            title="No results found"
+            description="Nothing in this library fits this search and filter."
+            actions={<Button label="Clear search and filters" onClick={browse.clear} />}
+            isCompact
+          />
+        ) : (
+          <AudioRows
+            rows={browse.shown}
+            previewUrl={data.previewUrl}
+            onRename={setRenaming}
+            onDelete={(entry) =>
+              void data.usage(entry.id).then((count) => setDeleting({ entry, count }))
+            }
+          />
+        )}
       </DataState>
       {renaming && (
         <RenameEntryDialog

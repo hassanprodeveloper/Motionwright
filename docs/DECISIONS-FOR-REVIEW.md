@@ -333,3 +333,26 @@ Each entry: what was decided, why, and how to change it. Owner reviews and may o
 - **Artifact panel** (spec 045): open by default from 1180px wide, hidden below it (the "vN · Versions" button then opens the Drawer). `GalleryDetail` was not refactored to share `ArtifactBody`. The panel icon is `viewColumns` (no play icon in the Astryx set).
 - **Verified:** real app over CDP with the replay fixture; no real Claude turn run for these slices. Not verified: resize drag, light theme, file paste or drop through `onFiles`.
 - `src/main/storage/service.test.ts` failed once under load (timing); passes alone, unrelated.
+
+## Slice 36: Settings dialog (settings-dialog template; needs owner confirmation)
+
+- Settings is now a modal dialog opened from the rail (it opens over the current page or chat) with panels General, Claude, Storage and data, Tools, Diagnostics, About. Only settings that persist exist: web research and YouTube help. No theme, voice or captions panel (those are not app settings).
+- Two additive channels, `app:dataFolder` and `app:revealDataFolder` (Show in Finder). The Claude panel's install/sign-in help reuses the Claude setup screen (the status-bar "Claude" button's screen).
+- Licence links open the GitHub blob of LICENSE and docs/THIRD-PARTY.md in the browser (those files are not shipped inside the app).
+- Verified in the real app at 1280x768, 1000x420 and 560x600 (tab strip). Not verified: light theme, a not-ready Claude state, Show in Finder click.
+
+## Slice 37: Activity console (incident-console template; needs owner confirmation)
+
+- New rail item Activity (footer group, above Setup) and page: grouped rows (Active, Failed, Done, Cancelled), status and kind filters, resizable inspector with facts, error text and step timeline, a bottom sheet under 1024px. Actions reuse existing channels: Cancel (`render:cancel`), Retry (`render:retry`), Open generation, and Fix with agent (`chat:send` with the error text, then opens the chat).
+- There is still no queue. New read-only channel `activity:list` derives runs from each generation's saved chat (progress, result, error, tool-call and turn blocks). Not recorded: a turn still running (no block until it ends), start times of chats saved before timestamps (shown as Unknown), voiceover refresh as its own entry. Retry and Cancel only act on the newest render of a generation (the channels cannot target an older one).
+- Verified in the real app with 8 existing generations (13 done runs, 2 agent turns), filters, empty state, inspector, Open generation, 700px (sheet). Not verified: a running, failed or cancelled run with real data, Fix with agent and Retry clicks (unit-tested only; I did not start a render or an agent turn), light theme.
+- `src/main/brand-session/chat.test.ts` timed out once under load in `pnpm check` and passed on re-run (the known timing test).
+
+## Library on the `library` template (specs 041, 042; needs owner confirmation)
+
+- **Whole Library page uses the template's toolbar**: search box, filter toggles and a sort menu above each of Reference media, Voices and Music (`LibraryToolbar`); no-match shows "No results found" with "Clear search and filters". Loading, error and empty states are unchanged.
+- **Reference media** is the template's card grid (`MediaCard`: 16/9 cover thumbnail, name, facts). Rename and Delete moved into a `MoreMenu`; clicking the thumbnail opens the lightbox. New: a checkbox per card, a selection bar (count, Select all, Clear, Delete) and one bulk delete confirmation that sums the usage count. Filters are the image types that exist (PNG, JPEG, WebP, GIF).
+- **Voices and Music stay a list**, not cards: the template has no list view and audio has no thumbnail. Rows keep Play and use a "Yours" badge; preset voices (when the voice module is installed) show language and licence badges. Filter All, Presets, Yours appears only when both kinds exist. Sort Newest puts own entries first (presets have no date).
+- **Not taken from the template:** a grid/list toggle (the template does not have one; each library has one fitting view), `OverflowList`, category sections, header `Layout`/`LayoutHeader` (the page keeps `PageHeader` and the shell layout so all pages share a header).
+- **Slide-over pickers stay `Drawer`s.** `LibrarySheet` shows the same toolbar and rows. The chat attach picker (`MediaPickerSheet`) shows the same cards in a compact grid, selects with the card checkbox or thumbnail, and the Attach button moved above the grid so it is always visible. No chat component was changed.
+- **Verified in the real app** (CDP, 1280, 1000x500, 600 wide; seeded images and audio): grid, checkbox select, bulk delete of two images, drop import, MoreMenu, search with no result, type filters, Voices and Music lists with search and Play, chat attach picker attaching two images, `LibrarySheet` for voices. **Not verified:** preset voice rows with language and licence badges (voice module not installed in the test data; covered by unit tests only), native file dialog import, paste import, light theme.

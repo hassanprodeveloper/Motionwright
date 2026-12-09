@@ -32,6 +32,7 @@ export const NAV_ICONS: Record<Page, ComponentType<P>> = {
   storage: make(
     'M4 6c0-1.1 3.6-2 8-2s8 .9 8 2-3.6 2-8 2-8-.9-8-2zM4 6v6c0 1.1 3.6 2 8 2s8-.9 8-2V6M4 12v6c0 1.1 3.6 2 8 2s8-.9 8-2v-6',
   ),
+  activity: make('M3 12h4l3-8 4 16 3-8h4'),
   setup: make('M14.7 6.3a4 4 0 0 0-5 5L4 17l3 3 5.7-5.7a4 4 0 0 0 5-5l-2.4 2.4-2.3-.7-.7-2.3z'),
   settings: make('M4 7h10M18 7h2M4 17h2M10 17h10M16 4.5v5M8 14.5v5'),
 }
