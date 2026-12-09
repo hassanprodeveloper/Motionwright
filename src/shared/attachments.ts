@@ -33,6 +33,7 @@ export const ATTACH_LIMITS = {
 export const ATTACH_TYPES_LABEL = 'png, jpeg, webp or gif'
 
 export const AttachmentSource = z.enum(['upload', 'paste', 'drop', 'library'])
+export type AttachmentSource = z.infer<typeof AttachmentSource>
 
 /** One image attached to a message. Paths are relative to the generation folder; never shown to the model. */
 export const AttachmentRef = z.object({

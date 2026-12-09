@@ -22,7 +22,9 @@ const mb = (n: number): string => `${String(Math.round((n / 1024 / 1024) * 10) /
 
 const cleanName = (name: string): string =>
   basename(name.replace(/\\/g, '/'))
-    .replace(/[\0-\x1f]/g, '')
+    .split('')
+    .filter((c) => c.charCodeAt(0) > 31)
+    .join('')
     .trim()
     .slice(0, 120) || 'Pasted image.png'
 
