@@ -7,6 +7,7 @@ import {
   VoiceSample,
   filterVoiceSamples,
   findVoiceSample,
+  voiceSampleLabel,
 } from './voice-samples'
 
 const dir = join(process.cwd(), 'assets', 'voices')
@@ -58,5 +59,15 @@ describe('voice sample catalogue', () => {
   it('returns all with empty filters and none when nothing matches', () => {
     expect(filterVoiceSamples({})).toHaveLength(70)
     expect(filterVoiceSamples({ query: 'zzzz-no-match' })).toEqual([])
+  })
+})
+
+describe('voiceSampleLabel', () => {
+  it('reads "Voice sample: <Name> (<style>, <use case>)"', () => {
+    const arlo = findVoiceSample('arlo')
+    if (!arlo) throw new Error('catalogue lacks arlo')
+    expect(voiceSampleLabel(arlo)).toBe(
+      `Voice sample: ${arlo.name} (${arlo.style}, ${arlo.useCase})`,
+    )
   })
 })

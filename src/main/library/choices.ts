@@ -1,6 +1,6 @@
 import { PRESET_VOICES } from '@shared/library'
 import type { LibraryEntry, VoicePreset } from '@shared/library'
-import { findVoiceSample } from '@shared/voice-samples'
+import { findVoiceSample, voiceSampleLabel } from '@shared/voice-samples'
 import type { VoiceSample } from '@shared/voice-samples'
 
 /** What a generation can pick for sound right now: the installed presets and the user's own entries. */
@@ -20,10 +20,7 @@ export type Option = { value: string; label: string }
 export const voiceOptions = (c: AudioChoices): Option[] => [
   { value: '', label: 'No voiceover' },
   ...c.presets.map((p) => ({ value: p.id, label: `${p.label} (${p.language})` })),
-  ...c.samples.map((v) => ({
-    value: `sample:${v.id}`,
-    label: `Voice sample: ${v.name} (${v.style}, ${v.useCase})`,
-  })),
+  ...c.samples.map((v) => ({ value: `sample:${v.id}`, label: voiceSampleLabel(v) })),
   ...c.recordings.map((r) => ({ value: `rec:${r.id}`, label: `${r.name} (narration recording)` })),
 ]
 

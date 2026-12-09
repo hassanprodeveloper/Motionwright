@@ -37,3 +37,7 @@ export function filterVoiceSamples(f: VoiceSampleFilter): VoiceSample[] {
       (!q || [v.name, v.style, v.useCase].some((s) => s.toLowerCase().includes(q))),
   )
 }
+
+/** How a sample reads in lists and in what the agent sees. */
+export const voiceSampleLabel = (v: VoiceSample): string =>
+  `Voice sample: ${v.name} (${v.style}, ${v.useCase})`
