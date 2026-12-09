@@ -15,6 +15,13 @@ describe('BRAND_KIT_PROMPT', () => {
     expect(BRAND_KIT_PROMPT).toMatch(/do not copy another brand/i)
     expect(BRAND_KIT_PROMPT).toMatch(/user presses Save/i)
   })
+  it('carries the strategy and logo guidance, with the concept checkpoint', () => {
+    expect(BRAND_KIT_PROMPT).toMatch(/Brand strategy first/)
+    expect(BRAND_KIT_PROMPT).toMatch(/core metaphor/)
+    expect(BRAND_KIT_PROMPT).toMatch(/audit_logo/)
+    expect(BRAND_KIT_PROMPT).toMatch(/propose_logo[^.]*STOP/)
+    expect(BRAND_KIT_PROMPT).toMatch(/Never copy, trace or imitate/)
+  })
   it('says nothing about building videos', () => {
     expect(BRAND_KIT_PROMPT).not.toMatch(/write_files|render|show_plan/)
   })
@@ -32,11 +39,13 @@ describe('tool list per scope', () => {
       ._registeredTools
     return Object.keys(tools).sort()
   }
-  it('hands a brand session only its seven tools', () => {
+  it('hands a brand session only its nine tools', () => {
     expect(names('brand-kit')).toEqual(
       [
         'analyze_logo',
         'propose_kit',
+        'audit_logo',
+        'propose_logo',
         'read_site_brand',
         'record_decision',
         'show_choices',

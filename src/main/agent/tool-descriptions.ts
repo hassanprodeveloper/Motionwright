@@ -14,6 +14,10 @@ export const TOOL_DESCRIPTIONS: Record<ToolName, string> = {
     'Show a button that opens the voices, music or brand kit panel, when the user needs to add or pick one there.',
   update_settings:
     'Update this generation’s settings: description, style, voice, music, captions, brandKitId (an existing brand kit id, or null for none). The kind and the destination are locked and cannot be changed; do not try.',
+  audit_logo:
+    'Brand kit session only: check an SVG logo you drew against the logo rules, without showing or saving it. It returns errors (what you must fix) and warnings. Use it on every concept until it reports no errors, then call propose_logo.',
+  propose_logo:
+    'Brand kit session only: show the user 1 to 3 logo concepts as the concept checkpoint. Each has a short `label`, an `idea` (the method and the metaphor behind it, one line) and a complete `svg`. Every concept is checked first (valid plain SVG, no script, no raster images, no filters, colours only from the draft palette, black, white or grey) and the whole call is refused with the reasons if one fails. `recommended` is the label of your favourite. Afterwards stop: tell the user in one line each what the concepts are, name your recommendation, and wait for them to pick. The user picks; you cannot.',
   record_decision: 'Record a decision the user and you agreed on, in one short sentence.',
   record_feedback:
     'Record a correction or preference the user gave you, in one short sentence, so you never repeat the mistake.',

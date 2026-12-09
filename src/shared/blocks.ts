@@ -117,6 +117,25 @@ export const MessageBlock = z.discriminatedUnion('type', [
     superseded: z.boolean().optional(),
   }),
   z.object({
+    type: z.literal('logo-concepts'),
+    at: Stamp,
+    id,
+    /** The concept checkpoint of a brand kit session (spec 048): each concept is a stored logo candidate. */
+    concepts: z
+      .array(
+        z.object({
+          candidateId: z.string(),
+          previewUrl: z.string(),
+          label: z.string(),
+          idea: z.string(),
+        }),
+      )
+      .min(1)
+      .max(3),
+    /** The label of the concept Claude recommends. */
+    recommended: z.string().optional(),
+  }),
+  z.object({
     type: z.literal('navigation'),
     at: Stamp,
     id,

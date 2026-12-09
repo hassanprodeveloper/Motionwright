@@ -81,7 +81,12 @@ export type ToolName = keyof typeof agentTools
 export const TOOL_NAMES = Object.keys(agentTools) as ToolName[]
 
 export type ToolScope = 'generation' | 'brand-kit'
-const BRAND_ONLY: readonly ToolName[] = ['analyze_logo', 'propose_kit']
+const BRAND_ONLY: readonly ToolName[] = [
+  'analyze_logo',
+  'propose_kit',
+  'audit_logo',
+  'propose_logo',
+]
 /** Only the brand kit session still uses these (spec 027): a generation asks with ask_questions. */
 const SESSION_ONLY: readonly ToolName[] = ['show_choices']
 /** In a brand kit session the agent has only these (spec 012); a generation never sees the logo and kit tools (it has read_site_brand and apply_brand, spec 024). */

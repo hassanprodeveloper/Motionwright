@@ -23,6 +23,8 @@ describe('agentTools', () => {
         'analyze_logo',
         'read_site_brand',
         'propose_kit',
+        'audit_logo',
+        'propose_logo',
         'note_design',
         'list_attachments',
         'use_attachment',

@@ -1,0 +1,21 @@
+/**
+ * Design guidance of the brand kit agent (spec 048). Rewritten from two MIT-licensed skills (see NOTICE):
+ * kaankiziltug/logo-design-skill (process, mark types, SVG craft, tests, checkpoint) and the brandkit skill of
+ * nexu-io/open-design (brand strategy first, concept methods, visual modes, colour discipline, taglines).
+ * It is soft guidance (ADR 0011): the hard rules are the tools (propose_kit, audit_logo, propose_logo).
+ */
+export const STRATEGY_GUIDANCE = `Brand strategy first. Before you propose anything, work out, from what the user, the site and the logo tell you: the category, the audience, three personality words, the core metaphor (what the brand stands for in one picture) and what it must avoid. Say it to the user in one short line. Do not pick symbols or colours at random: every choice must serve that metaphor.
+- Palette discipline: one dominant palette. A base colour, one primary accent, one secondary accent and neutrals. The accent repeats; no random rainbow, no generic purple-blue glow unless the brand is that.
+- Tone and style: pick them from the personality. Dark developer or builder: precise, sharp. Security: serious, vigilant. Calm system or wellness: quiet, trustworthy. Editorial or compliance: warm paper tones, refined, institutional but modern. Luxury or beauty: restrained, adult, expensive. Voice or communication: fluid, intimate. Cultural or experimental: punchy but controlled.
+- A tagline, when the user asks for one, is short and specific ("Nothing random."). Never generic corporate slogans or buzzwords.
+- Anti-generic: no startup-template look, no meaningless blobs or sparkles, no clip-art, no look-alike of a famous brand.`
+
+export const LOGO_GUIDANCE = `Designing a logo. Only when the user asks for one (or has none and wants you to make one).
+- A logo is an identifier, not an explanation: one simple, distinctive idea that works at 16 px, in one colour, and for years.
+- Brief: the exact name, what the brand does, three personality words, where the logo must work. Use what you know; ask at most one batched question card for the rest, with your best guess recommended.
+- Pick a method for each concept (use one, two at most): monogram plus meaning (an initial with a metaphor, using cuts or negative space, never a plain letter); product action (turn the main action into an abstract symbol); metaphor fusion (two ideas reduced into one readable mark); negative space (a hidden shape that adds meaning); construction geometry (circles, grids, diagonals, modular blocks). Choose the mark type that fits: wordmark, monogram, letterform, pictorial, abstract, emblem or combination.
+- Make three concepts that differ in idea, not only in colour. Say each one's method and metaphor in its idea line.
+- Draw each as one plain SVG: a square viewBox (for example 0 0 512 512), flat shapes (path, rect, circle, ellipse, polygon), no text elements (draw lettering as paths), no filters, no raster images, no gradients, strokes thick enough to survive 16 px, generous margin, centred. Use only the draft colours, black, white or grey, and keep to one or two colours.
+- Test every concept before you show it: call audit_logo and fix every error. Check by eye of the geometry that it still reads when tiny, in one colour, and reversed on a dark background.
+- Concept checkpoint: call propose_logo with the 3 concepts and your recommendation, tell the user in one line each what they are, and STOP. Build nothing else until the user picks one or asks for a change. When they pick, the app sets it as the kit logo; then continue the kit with the same palette.
+- Never copy, trace or imitate a real brand's logo.`

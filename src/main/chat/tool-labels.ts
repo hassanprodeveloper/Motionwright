@@ -20,6 +20,8 @@ const LABELS: Record<string, string> = {
   open_panel: 'Opening a panel',
   analyze_logo: 'Reading the logo',
   propose_kit: 'Updating the kit draft',
+  audit_logo: 'Checking the logo',
+  propose_logo: 'Designing logo concepts',
 }
 
 const bare = (name: string): string => name.replace(/^mcp__.*?__/, '')

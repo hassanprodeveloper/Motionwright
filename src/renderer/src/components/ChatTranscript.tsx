@@ -24,6 +24,7 @@ type Props = {
   onOpenArtifact?: (versionId: string) => void
   onNavigate: (target: 'voices' | 'music' | 'brand-kit') => void
   empty?: { title: string; description: string }
+  logo?: BlockHandlers['logo']
 }
 
 /** What stands in for the conversation until there is one. */
@@ -58,6 +59,7 @@ export function ChatTranscript({
   onOpenArtifact,
   onNavigate,
   empty,
+  logo,
 }: Props) {
   const [opened, setOpened] = useState<AttachmentView | undefined>()
   const isWorking = chat.status === 'thinking'
@@ -75,6 +77,7 @@ export function ChatTranscript({
     onTurnOffResearch,
     onOpenArtifact,
     onNavigate,
+    logo,
   }
   return (
     <>

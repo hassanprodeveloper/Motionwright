@@ -2,6 +2,7 @@ import type { Attachments } from '../lib/use-attachments'
 import type { useChat } from '../lib/use-chat'
 import { pendingQuestions } from '../lib/questions-view'
 import { useFileDrop } from '../lib/use-file-drop'
+import type { BlockHandlers } from './blocks/BlockView'
 import { QuestionsDock } from './blocks/QuestionsDock'
 import { ChatComposerBar } from './ChatComposerBar'
 import { ChatTranscript } from './ChatTranscript'
@@ -23,6 +24,8 @@ type Props = {
   empty?: { title: string; description: string }
   /** True in a brand kit session: no brief chip in the composer. */
   isBrandSession?: boolean
+  /** Brand kit session only: the chosen logo and how to choose one. */
+  logo?: BlockHandlers['logo']
 }
 
 /** The conversation and its composer; dropping files anywhere on it attaches them. */
@@ -46,6 +49,7 @@ export function ChatBody({ id, chat, attach, draft, onDraftChange, ...rest }: Pr
         onOpenArtifact={rest.onOpenArtifact}
         onNavigate={rest.onNavigate}
         empty={rest.empty}
+        logo={rest.logo}
         composer={
           asking ? (
             <QuestionsDock

@@ -11,6 +11,8 @@ export type NewCandidate = {
   host?: string
   width?: number
   height?: number
+  label?: string
+  idea?: string
 }
 
 const ID = /^[0-9a-f-]{36}$/
@@ -40,6 +42,8 @@ export function createCandidates(
         previewUrl: `app-media://brand-session/${id}/${cid}.${c.ext}`,
         ...(c.host ? { host: c.host } : {}),
         ...(c.width ? { width: c.width, height: c.height } : {}),
+        ...(c.label ? { label: c.label } : {}),
+        ...(c.idea ? { idea: c.idea } : {}),
       }
       await mkdir(folder(id), { recursive: true })
       await writeFile(join(folder(id), record.file), c.bytes)

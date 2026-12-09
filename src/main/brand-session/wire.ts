@@ -72,6 +72,7 @@ export function createRealBrandSession(d: Deps) {
       site: await store.readSite(id),
       kit: session?.kitId ? ((await d.brand.get(session.kitId)) ?? null) : null,
       hasLogo: Boolean(draft.logo),
+      concepts: (await store.candidates(id)).flatMap((c) => (c.label ? [c.label] : [])),
       researchOn: await researchOn(),
       decisions: await store.readDecisions(id),
       knownStyles: styles,

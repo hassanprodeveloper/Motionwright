@@ -191,3 +191,60 @@ describe('brand session tools', () => {
     ).toBe(true)
   })
 })
+
+describe('logo tools (spec 048)', () => {
+  const good = (fill = '#0a7d5a'): string =>
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><circle cx="256" cy="256" r="200" fill="${fill}"/></svg>`
+  const concept = (label: string, svg = good()) => ({ label, idea: 'monogram plus a path', svg })
+  const setup2 = async () => {
+    const s = await store.create({ kitId: null })
+    await store.writeDraft(s.id, { colors: { primary: '#0a7d5a' }, fonts: {}, sources: {} })
+    const blocks: MessageBlock[] = []
+    const tools = createBrandTools({
+      id: s.id,
+      store,
+      add: (b) => (blocks.push(b), Promise.resolve()),
+      patch: () => Promise.resolve(),
+      isResearchOn: () => Promise.resolve(true),
+      userTexts: () => Promise.resolve([]),
+      knownStyles: [],
+      reader: { read: () => Promise.reject(new Error('no')) },
+      signal: new AbortController().signal,
+    })
+    return { id: s.id, tools, blocks }
+  }
+  it('audit_logo reports errors and warnings without storing anything', async () => {
+    const { id, tools } = await setup2()
+    expect(await tools.call('audit_logo', { svg: good('#ff0000') })).toMatchObject({
+      ok: false,
+      error: expect.stringContaining('#ff0000'),
+    })
+    expect(await tools.call('audit_logo', { svg: good() })).toMatchObject({ ok: true })
+    expect(await store.candidates(id)).toEqual([])
+  })
+  it('propose_logo stores each concept as a candidate and shows one concepts block', async () => {
+    const { id, tools, blocks } = await setup2()
+    const r = await tools.call('propose_logo', {
+      concepts: [concept('Path'), concept('Seed')],
+      recommended: 'Seed',
+    })
+    expect(r).toMatchObject({ ok: true })
+    const stored = await store.candidates(id)
+    expect(stored.map((c) => [c.kind, c.label])).toEqual([
+      ['designed', 'Path'],
+      ['designed', 'Seed'],
+    ])
+    expect(blocks).toHaveLength(1)
+    expect(blocks[0]).toMatchObject({ type: 'logo-concepts', recommended: 'Seed' })
+    expect((await store.readDraft(id)).logo).toBeUndefined() // the user picks
+  })
+  it('propose_logo refuses the whole call when one concept breaks a rule', async () => {
+    const { id, tools, blocks } = await setup2()
+    const r = await tools.call('propose_logo', {
+      concepts: [concept('Fine'), concept('Bad', good('#ff0000'))],
+    })
+    expect(r).toMatchObject({ ok: false, error: expect.stringContaining('Bad') })
+    expect(await store.candidates(id)).toEqual([])
+    expect(blocks).toEqual([])
+  })
+})

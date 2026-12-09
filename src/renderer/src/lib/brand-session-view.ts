@@ -41,7 +41,12 @@ export function sourceLabel(field: string, source: DraftSource | undefined): str
   return TEXT_LABELS[source] ?? ''
 }
 
-export const candidateLabel = (c: Candidate): string => (c.host ? `From ${c.host}` : 'Your upload')
+export const candidateLabel = (c: Candidate): string =>
+  c.kind === 'designed'
+    ? (c.label ?? 'Designed by Claude')
+    : c.host
+      ? `From ${c.host}`
+      : 'Your upload'
 
 /** Save is disabled with the first plain reason while the draft is incomplete (the same rule main applies). */
 export function saveState(d: BrandDraft): { isDisabled: boolean; reason?: string } {

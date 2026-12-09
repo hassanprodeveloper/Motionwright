@@ -4,6 +4,7 @@ import { agentTools } from '@shared/agent-tools'
 import type { MessageBlock } from '@shared/blocks'
 import type { ToolHost, ToolResult } from '../agent/port'
 import { askQuestions } from '../agent/tools-questions'
+import { auditLogo, proposeLogo } from './tools-logo'
 import { createSiteTool } from './tools-site'
 import type { SiteReader } from './tools-site'
 import { paletteOf } from './palette'
@@ -78,6 +79,10 @@ export function createBrandTools(d: Deps): Pick<ToolHost, 'call'> {
             { id: d.id, store: d.store, emit: d.add },
             agentTools.ask_questions.parse(raw),
           )
+        case 'audit_logo':
+          return auditLogo(d, agentTools.audit_logo.parse(raw).svg)
+        case 'propose_logo':
+          return proposeLogo(d, agentTools.propose_logo.parse(raw))
         case 'record_decision':
           await d.store.appendDecision(d.id, agentTools.record_decision.parse(raw).text)
           return ok('Decision recorded.')

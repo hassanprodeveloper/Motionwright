@@ -12,6 +12,17 @@ Hook shapes and rules were rewritten into the YouTube platform guide
 (resources/platforms/youtube/). No code was used. The licence copy is in
 resources/platforms/youtube/LICENSE-youtube-agent-skill.
 
+logo-design-skill (https://github.com/kaankiziltug/logo-design-skill)
+Copyright (c) 2026 kaankiziltug, MIT licence. Process and rules rewritten into the
+brand kit agent guidance (src/main/brand-session/guidance.ts); a few checks were ported to
+TypeScript (src/main/brand-session/logo-svg.ts). Its library of third-party trademarked
+logos is not used. Licence copy: resources/brand-kit/LICENSE-logo-design-skill.
+
+brandkit skill of open-design (https://github.com/nexu-io/open-design, skills/brandkit)
+Copyright (c) 2026 Leonxlnx, MIT licence (the repository is Apache-2.0). Brand strategy and
+art direction rules were rewritten into the same guidance. Licence copy:
+resources/brand-kit/LICENSE-open-design-brandkit.
+
 Downloaded voice engine (spec 038, ADR 0017)
 --------------------------------------------
 

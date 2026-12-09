@@ -10,6 +10,8 @@ export type ContextInput = {
   /** The kit being improved, or null for a new one. */
   kit: BrandKit | null
   hasLogo: boolean
+  /** Labels of the logo concepts already shown, so the agent does not repeat them (spec 048). */
+  concepts?: readonly string[]
   researchOn: boolean
   decisions: readonly string[]
   knownStyles: readonly string[]
@@ -46,6 +48,7 @@ export function brandSessionContext(i: ContextInput): string {
       : 'Mode: a new brand kit.',
     `Draft so far:\n${draft.length ? draft.join('\n') : '- nothing yet'}`,
     `Logo: ${i.hasLogo ? 'attached' : 'none attached'}`,
+    ...(i.concepts?.length ? [`Logo concepts already shown: ${i.concepts.join(', ')}`] : []),
     `Logo colours (analyze_logo): ${i.swatches.length ? i.swatches.map((s) => `${s.hex} ${Math.round(s.share * 100)}% ${s.role}`).join(', ') : 'not read yet'}`,
     site
       ? `Site read: ${site.siteName} (${site.host}); theme ${site.themeColor ?? 'none'}; fonts ${site.fonts.map((f) => f.family).join(', ') || 'none'}; colours ${site.colours.map((c) => c.hex).join(', ') || 'none'}`

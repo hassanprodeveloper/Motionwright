@@ -84,6 +84,10 @@ export function BrandSessionPage({ id, onClose }: Props) {
                   onNavigate={nothing}
                   empty={EMPTY}
                   isBrandSession
+                  logo={{
+                    chosen: session.view?.draft.logo,
+                    onPick: (cid) => void session.pick(cid),
+                  }}
                 />
               </StackItem>
               {isWide && panel && <BrandDraftColumn>{panel}</BrandDraftColumn>}

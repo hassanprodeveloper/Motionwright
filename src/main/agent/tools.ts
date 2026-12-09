@@ -175,6 +175,8 @@ export function createToolHost({
           return platform ? platform.call(name, raw) : fail('Platform checks are not available.')
         case 'analyze_logo':
         case 'propose_kit':
+        case 'audit_logo':
+        case 'propose_logo':
           return fail('That tool exists only while making a brand kit.')
       }
     },

@@ -84,7 +84,10 @@ export type SiteCues = z.infer<typeof SiteCues>
 
 export const Candidate = z.object({
   id: z.string(),
-  kind: z.enum(['upload', 'icon', 'apple-touch-icon', 'og-image']),
+  kind: z.enum(['upload', 'icon', 'apple-touch-icon', 'og-image', 'designed']),
+  /** A logo Claude designed: its short name and the idea behind it (spec 048). */
+  label: z.string().max(40).optional(),
+  idea: z.string().max(200).optional(),
   /** Where it came from: the site host, or undefined for the user's own file. */
   host: z.string().optional(),
   file: z.string(),
@@ -116,10 +119,27 @@ export const ProposePatch = z.object({
 })
 export type ProposePatch = z.infer<typeof ProposePatch>
 
+export const MAX_LOGO_SVG = 60_000
+const LogoSvg = z.string().trim().min(20).max(MAX_LOGO_SVG)
+/** One logo concept: an SVG drawn by the model, a short name, and the idea (method and metaphor) behind it. */
+export const LogoConceptInput = z.object({
+  label: z.string().trim().min(1).max(40),
+  idea: z.string().trim().min(1).max(200),
+  svg: LogoSvg,
+})
+export type LogoConceptInput = z.infer<typeof LogoConceptInput>
+
 export const brandSessionTools = {
   analyze_logo: z.object({}),
   read_site_brand: z.object({ url: z.string().trim().min(1) }),
   propose_kit: z.object({ patch: ProposePatch }),
+  /** Checks an SVG logo against the logo rules without saving it (spec 048). */
+  audit_logo: z.object({ svg: LogoSvg }),
+  /** Shows 1 to 3 checked logo concepts in the chat as the concept checkpoint; the user picks one. */
+  propose_logo: z.object({
+    concepts: z.array(LogoConceptInput).min(1).max(3),
+    recommended: z.string().trim().min(1).max(40).optional(),
+  }),
 } as const
 
 export const SessionRef = z.object({ id: z.uuid() })
