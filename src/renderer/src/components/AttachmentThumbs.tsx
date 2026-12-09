@@ -40,7 +40,7 @@ export function AttachmentThumbs({ attachments = [], maxShown = 4, size, onOpen 
     <div
       role="list"
       aria-label="Attachments"
-      style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--spacing-2)' }}
+      style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--spacing-2)', alignSelf: 'flex-start' }}
     >
       {shown.map((a) =>
         a.src ? (
