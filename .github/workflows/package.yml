@@ -1,0 +1,36 @@
+# Packaging, DISABLED on purpose (spec 018, owner directive): the job below has `if: false`.
+# The owner enables it later, after the steps in docs/RELEASE-CHECKLIST.md (certificates, secrets,
+# repository settings). It never publishes: electron-builder 26 can publish implicitly in CI, so
+# `--publish never` is explicit, and the token has read-only contents access.
+name: package
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    if: false # OWNER: remove this line to enable. Not run, not verified.
+    strategy:
+      matrix:
+        os: [macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: pnpm/action-setup@v6.1.1
+        with:
+          version: 11.11.0
+      - uses: actions/setup-node@v7.2.0
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build
+      - run: pnpm exec electron-builder --publish never
+      - uses: actions/upload-artifact@v7.0.2
+        with:
+          name: motionwright-${{ matrix.os }}
+          path: release/
+          retention-days: 7
