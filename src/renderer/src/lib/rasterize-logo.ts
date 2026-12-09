@@ -4,15 +4,13 @@ import { fitSize } from './brand-session-view'
 const loadImage = (url: string): Promise<HTMLImageElement> =>
   new Promise((resolve, reject) => {
     const img = new Image()
-    // The media protocol answers with a CORS header so the canvas stays readable.
-    img.crossOrigin = 'anonymous'
     img.onload = () => resolve(img)
     img.onerror = () => reject(new Error('The logo could not be opened.'))
     img.src = url
   })
 
 /**
- * Draws any allowed logo (png, jpg, webp or svg) through an img tag, so no script in an svg ever runs, onto a
+ * Draws any allowed logo, given as a data address (so the canvas is never cross-origin), (png, jpg, webp or svg) through an img tag, so no script in an svg ever runs, onto a
  * canvas of at most 512 px on the long side and returns PNG bytes. Needed because node-vibrant in main reads
  * only PNG (spec 012). Transparent pixels stay transparent; main ignores them.
  */

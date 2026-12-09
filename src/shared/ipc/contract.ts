@@ -123,7 +123,9 @@ export const ipcContract = {
   /** Opens the file dialog in main; null when cancelled. The renderer then sends the raster. */
   'brandsession:uploadLogo': {
     input: SessionRef,
-    output: z.object({ candidateId: z.string(), previewUrl: z.string() }).nullable(),
+    output: z
+      .object({ candidateId: z.string(), previewUrl: z.string(), dataUrl: z.string() })
+      .nullable(),
   },
   'brandsession:submitRaster': {
     input: SessionRef.extend({ candidateId: z.string(), png: z.instanceof(Uint8Array) }),

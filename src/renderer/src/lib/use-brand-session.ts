@@ -53,7 +53,7 @@ export function useBrandSession(id: string, onDone: () => void) {
       run(async () => {
         const up = await invoke('brandsession:uploadLogo', { id })
         if (!up) return
-        const png = await rasterizeLogo(up.previewUrl)
+        const png = await rasterizeLogo(up.dataUrl)
         return invoke('brandsession:submitRaster', { id, candidateId: up.candidateId, png })
       }),
     save: () =>

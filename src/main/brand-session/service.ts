@@ -2,15 +2,18 @@ import { readFile, stat } from 'node:fs/promises'
 import { BrandKitInput, MAX_ASSET_BYTES } from '@shared/brand'
 import type { BrandKit } from '@shared/brand'
 import { MAX_RASTER_BYTES, draftProblems } from '@shared/brand-session'
-import type {
-  BrandSessionListItem,
-  DraftView,
-  SessionEdit,
-} from '@shared/brand-session'
+import type { BrandSessionListItem, DraftView, SessionEdit } from '@shared/brand-session'
 import { sniffLogo } from '../brand/sniff'
 import type { BrandService } from '../brand/service'
 import { applyEdit, draftOfKit } from './draft-ops'
 import type { BrandSessionStore } from './store'
+
+const MIME = {
+  png: 'image/png',
+  jpg: 'image/jpeg',
+  webp: 'image/webp',
+  svg: 'image/svg+xml',
+} as const
 
 export type BrandSessionService = ReturnType<typeof createBrandSessionService>
 
@@ -76,7 +79,12 @@ export function createBrandSessionService({ store, brand, importLogo, pickLogo }
         height: found.height,
       })
       await store.writeDraft(id, { ...(await store.readDraft(id)), logo: c.id })
-      return { candidateId: c.id, previewUrl: c.previewUrl }
+      // The renderer draws the bytes it is given (a data address needs no cross-origin access to the media scheme).
+      return {
+        candidateId: c.id,
+        previewUrl: c.previewUrl,
+        dataUrl: `data:${MIME[found.ext]};base64,${bytes.toString('base64')}`,
+      }
     },
     submitRaster: async (id: string, candidateId: string, png: Uint8Array): Promise<DraftView> => {
       await need(id)

@@ -78,6 +78,7 @@ describe('brand session service', () => {
     picked = LOGO
     const up = await svc.uploadLogo(id)
     expect(up?.previewUrl).toContain(`brand-session/${id}/`)
+    expect(up?.dataUrl).toMatch(/^data:image\/png;base64,/)
     const png = new Uint8Array(await readFile(LOGO))
     const view = await svc.submitRaster(id, up?.candidateId ?? '', png)
     expect(view.candidates.length).toBe(1)

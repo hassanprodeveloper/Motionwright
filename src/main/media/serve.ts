@@ -64,7 +64,7 @@ export async function serveMedia(
   let isBrand: boolean
   try {
     const url = new URL(request.url)
-    isBrand = url.hostname === 'brand' || url.hostname === 'brand-session'
+    isBrand = url.hostname === 'brand'
     file =
       url.hostname === 'brand-session'
         ? sessionRoot && (await resolveSessionFile(sessionRoot, url))
