@@ -60,7 +60,7 @@ Specs are the source of truth. Code follows the spec, never the reverse.
 | 046 | Chat parity with the ai-chat template | done   |
 | 036 | Settings dialog                 | done        |
 | 037 | Activity console                | done        |
-| 038 | Voice samples and cloning       | draft       |
+| 038 | Voice samples and cloning       | in-progress |
 | 041 | Library on the library template, Reference media grid | done |
 | 042 | Voices and Music list views and slide-over picker | done |
 
