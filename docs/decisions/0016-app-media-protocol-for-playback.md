@@ -35,3 +35,9 @@ The chat must play rendered videos that live in the generation folder. The windo
 
 - The allowed extensions gain `.png` (images, slides and PDF page previews under `<generation>/versions/`). Same jail, symlink and range rules. PDFs are never served to the renderer; downloads go through the Gallery export in the main process.
 - The renderer CSP already has `img-src 'self' data: app-media:` since slice 6; it gains nothing in slice 9.
+
+## Amendment (2026-12-09, spec 026): attachments and Reference media
+
+- `app-media://<generationId>/attachments/<file>` serves a generation's attached images and thumbnails: one level under `<generation>/attachments/`, extensions `.png .jpg .webp .gif`, same UUID, real-path and symlink checks, GET and HEAD, range support. The `.json` metadata files are never served.
+- `app-media://library/media/<entryId>/<file>` serves the Reference media library (images only; the audio libraries still serve audio only). Same checks as the other library shapes.
+- The renderer CSP already allows `img-src app-media:`; nothing else changes and no window flag is touched.

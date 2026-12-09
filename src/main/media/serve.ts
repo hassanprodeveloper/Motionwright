@@ -4,7 +4,7 @@ import { extname, join, relative, sep } from 'node:path'
 import { Readable } from 'node:stream'
 import { brandTypeOf, resolveBrandFile } from './serve-brand'
 import { resolveSessionFile, sessionTypeOf } from './serve-brand-session'
-import { audioTypeOf, resolveLibraryFile } from './serve-library'
+import { audioTypeOf, imageTypeOf, resolveLibraryFile } from './serve-library'
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 /** The only types served, by extension. A new file type is one line here plus a test (ADR 0016). */
@@ -29,16 +29,22 @@ export function parseRange(
   return start <= end ? { start, end } : undefined
 }
 
-/** Maps `app-media://<generationId>/versions/...` (.mp4, .jpg or .png) to a real file inside that generation's versions folder. */
+/**
+ * Maps `app-media://<generationId>/versions/...` (.mp4, .jpg or .png) to a real file inside that generation's
+ * versions folder, or `.../attachments/<file>` (png, jpg, webp, gif; one level) to its attachments folder (spec 026).
+ */
 async function resolveFile(root: string, url: URL): Promise<string | undefined> {
   if (!UUID.test(url.hostname)) return undefined
   const segments = url.pathname.split('/').slice(1).map(decodeURIComponent)
-  if (segments[0] !== 'versions' || segments.length < 2) return undefined
+  const area = segments[0]
+  if ((area !== 'versions' && area !== 'attachments') || segments.length < 2) return undefined
   if (segments.some((s) => s === '' || s === '.' || s === '..' || /[\\/\0]/.test(s)))
     return undefined
-  if (!typeOf(segments.at(-1) ?? '')) return undefined
+  const last = segments.at(-1) ?? ''
+  if (area === 'attachments' ? segments.length !== 2 || !imageTypeOf(last) : !typeOf(last))
+    return undefined
   try {
-    const base = await realpath(join(root, url.hostname.toLowerCase(), 'versions'))
+    const base = await realpath(join(root, url.hostname.toLowerCase(), area))
     const file = await realpath(join(base, ...segments.slice(1)))
     const inside = relative(base, file)
     return inside && !inside.startsWith('..') && !inside.startsWith(sep) ? file : undefined
@@ -79,7 +85,8 @@ export async function serveMedia(
   if (!file) return notFound()
   const { size } = await stat(file)
   const headers = {
-    'content-type': typeOf(file) ?? brandTypeOf(file) ?? sessionTypeOf(file) ?? 'video/mp4',
+    'content-type':
+      typeOf(file) ?? imageTypeOf(file) ?? brandTypeOf(file) ?? sessionTypeOf(file) ?? 'video/mp4',
     'accept-ranges': 'bytes',
     // Fonts are fetched cross-origin from the app window; only brand files are open this way.
     ...(isBrand ? { 'access-control-allow-origin': '*' } : {}),
