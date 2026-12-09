@@ -9,14 +9,15 @@ import { deleteBrandPrompt } from '../lib/brand-view'
 type Props = {
   name: string
   count: number
+  collections?: number
   onCancel: () => void
   onConfirm: () => Promise<void>
 }
 
 /** Says how many generations use the kit and that they keep their own copy, then deletes to the trash. */
-export function BrandDeleteDialog({ name, count, onCancel, onConfirm }: Props) {
+export function BrandDeleteDialog({ name, count, collections = 0, onCancel, onConfirm }: Props) {
   const [error, setError] = useState('')
-  const prompt = deleteBrandPrompt(name, count)
+  const prompt = deleteBrandPrompt(name, count, collections)
   const confirm = async () => {
     try {
       await onConfirm()

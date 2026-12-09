@@ -32,7 +32,7 @@ describe('brand handlers', () => {
     expect(next.name).toBe('New')
     const copy = await h['brand:duplicate']({ id: kit.id })
     expect(copy.name).toBe('Copy of New')
-    expect(await h['brand:usage']({ id: kit.id })).toEqual({ titles: ['A video'] })
+    expect(await h['brand:usage']({ id: kit.id })).toEqual({ titles: ['A video'], collections: [] })
     await h['brand:delete']({ id: copy.id })
     expect(await h['brand:get']({ id: copy.id })).toBeNull()
   })

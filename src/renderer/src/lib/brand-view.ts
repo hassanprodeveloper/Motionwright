@@ -106,8 +106,12 @@ export const styleLabel = (
 ): string => styles.find((s) => s.id === id)?.name ?? 'No style'
 
 /** The delete confirmation: generations keep their own copy, so nothing they show changes (ADR 0009, 0010). */
-export function deleteBrandPrompt(name: string, count: number): { title: string; body: string } {
-  const base = 'It moves to the trash.'
+export function deleteBrandPrompt(
+  name: string,
+  count: number,
+  collections = 0,
+): { title: string; body: string } {
+  const base = `${collections > 0 ? `Used by ${String(collections)} ${collections === 1 ? 'collection' : 'collections'}; new items in them will have no kit. ` : ''}It moves to the trash.`
   return {
     title: `Delete "${name}"?`,
     body:
