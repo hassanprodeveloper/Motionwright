@@ -40,9 +40,11 @@ export const CollectionRef = z.object({ id: z.uuid() })
 export const ItemsChoice = z.enum(['keep', 'trash'])
 export type ItemsChoice = z.infer<typeof ItemsChoice>
 
-/** Trash ids to hand back to `collections:restore`: the collection first, then its items. */
+/** What `collections:restore` needs to bring the collection and all its items back together. */
 export const CollectionTrash = z.object({
   collectionTrashId: z.string().min(1),
   itemTrashIds: z.array(z.string().min(1)),
+  /** Items that stayed as one-offs; undo puts them back in the collection. */
+  keptItemIds: z.array(z.uuid()),
 })
 export type CollectionTrash = z.infer<typeof CollectionTrash>
