@@ -79,31 +79,37 @@ Each entry: what was decided, why, and how to change it. Owner reviews and may o
 - Measured on Intel Mac: Kokoro about 1.5 s compute per audio second (cold), Whisper small.en about 4 s for 5 s of audio.
 
 ## Slice 11 prior art (see docs/research/011-web-research-prior-art.md)
+
 - Keep one-shot WebSearch through the user's own Claude CLI (every alternative needs an API key, a server or Python, or is AGPL: SearXNG, Firecrawl).
 - ADD page fetching using Defuddle (MIT, TypeScript, Markdown output) with linkedom; borrow robots.txt check, private-IP block and size caps from the MCP fetch server (ideas only). New npm deps: defuddle, linkedom (reason: reuse-before-build rule).
 - Unverified: Brave key requirement, Tavily pricing, DuckDuckGo scraping terms — not used.
 
 ## Slice 12 approach (owner delegated: "decide what the better approach will be")
+
 - **Decision:** reuse the existing chat engine and UI (chat service, Agent port, block renderers, ChatPage) with a new **session scope** `brand-kit`, instead of a second chat stack or bolting brand-kit creation onto generations. A brand-kit session has its own folder and chat log, **never appears in the generations list or gallery**, and is opened only from the Brands page ("Create with AI" / "Improve with AI"). It has its own tool set (brand-kit tools, no render/build tools) and system prompt, and locks no kind/destination.
 - Why: the engine is already generic (typed blocks, forms, choices, plan, retry, cancel, resume); a scope keeps one chat code path, avoids polluting the generations list, and keeps tool permissions separate.
 
 ## Owner directive (final, owner unavailable afterwards)
+
 - Complete all remaining slices (11-18) using real data only: every claim in specs/ADRs/code must come from verified sources (official docs/repos, running the thing); mark anything unverified as unverified; never invent hashes, URLs, versions or licences.
 - Open ONE pull request to `main` with all work. Do NOT merge it. Do NOT create a release, bundle, installer or publish anything (the GitHub repo is private and unconfigured). Running the normal build (`pnpm build`) to check it compiles is fine; no packaging/signing/publishing.
-- Slice 18 therefore covers release *preparation* only (config, docs, checks), not creating artifacts.
+- Slice 18 therefore covers release _preparation_ only (config, docs, checks), not creating artifacts.
 
 ## Slices 11-12 libraries (verified by scout in plain Node 24.18; NOT yet run inside Electron 45.6.1 / Node 24.23)
+
 - defuddle 0.19.13 (MIT), linkedom 0.18.15 (ISC), robots-parser 3.1.2 (MIT, third new dep — approved under ADR 0018), node-vibrant 4.0.4 (MIT) + css-tree 3.2.1 (MIT). The builder must verify each inside the real Electron app and fall back to the spec's alternatives if one fails.
 - node-vibrant fails on svg/webp, so the renderer rasterises logos to PNG first.
 - WCAG contrast formula was written from memory: the builder must check it against the W3C WCAG 2.x spec text before relying on it.
 
 ## Slices 13-15 (specs written; data from official pages, unverified items flagged)
+
 - 013: no open-source dataset covers limits/safe areas with first-party sources, so data comes from official platform pages (cited in the spec). Only the data shape is borrowed (specification.social, MIT). No dependency.
 - 013 UNVERIFIED: Instagram in-app Reel length/min fps/resolution (help page would not load; default 90 s), safe areas for all destinations (app-chosen, labelled as such), organic LinkedIn image sizes (only the ads page is official). Re-verify before release.
 - 014: DESIGN.md format; `@google/design.md` (Apache-2.0, pre-1.0) as dev-dependency lint only; `yaml` (ISC) new dependency (approved under ADR 0018).
 - 015: no fitting project; Immich (AGPL) / Jellyfin (GPL) ideas only; dnd-kit (MIT) noted for later, not used.
 
 ## Slices 16-18 (specs written; verified-vs-unverified flagged)
+
 - 016: yazl 3.3.1 (MIT) for the data export zip; own size walker (candidate libs had unclear licences).
 - 017: no library; text adapted from Jakeschincariol/youtube-agent-skill (MIT, pinned by commit, no tags). Only fetched YouTube help-page facts are stated as rules (URL + date); title-length/thumbnail-word claims are marked opinion.
 - 018 (release PREPARATION only): electron-builder 26.18.0 (MIT) config only, ajv dev dep to validate config, `pnpm licenses` for notices, CI files manual-dispatch only with `if: false` on packaging and no publishing. **App licence recommendation: Apache-2.0** (patent grant, NOTICE mechanism, fits Hyperframes Apache-2.0); ADR 0017's "our own MIT code" wording for speech.py to be amended.
@@ -130,3 +136,13 @@ Each entry: what was decided, why, and how to change it. Owner reviews and may o
 
 - Spec 016 decisions 1-11 stand (14-day trash, clear history is permanent, export only, zip via yazl, thresholds 5 GB and 1 GB).
 - Added `@types/yazl` 3.3.1 (dev) because yazl ships no types. `pnpm-lock.yaml` changed only for yazl and its types.
+
+## Slice 16 outcome (needs owner confirmation)
+
+- Extra IPC: `storage:exportCancel` (cancel needs a channel) and `storage:usage` takes optional `fresh` (the 60 s cache is skipped when the page opens, because a module installed seconds ago would otherwise show 0 B). Trash ids are `t:<folder>` (global trash) or `v:<generation>:<stamp>` (rolled back versions). Brand kits in the trash are listed and restorable too.
+- Library delete now writes `entry.json` into the trashed folder so the entry can come back (`LibraryStore.restore`). Entries deleted before this change cannot be restored.
+- Restoring a version set also re-adopts the highest version's composition, brief and settings (`VersionStore.adoptCurrent`), and un-marks its chat results. This duplicates the copy step of roll back (left as is to keep tested code untouched).
+- "Frees X" in clear history counts the whole version folders including thumbnails; the table's "history" column counts thumbnails under "working files", so the two can differ by the thumbnail size.
+- Clear history for "all" is refused while any generation is busy (names it). Module removal waits while any generation is busy (no finer per-module tracking).
+- Cache cleanup treats a generation as finished when its current version is final; it then clears `audio-work/`.
+- Real app (CDP 9340, separate user-data dir, seeded data): usage matched `du`; clear history, undo delete, version-set restore, module remove and reinstall (ffprobe) all run through the UI/IPC. The native save dialog could not be driven in this environment: export was run against the same seeded folder with the real exporter code and a fake dialog (`unzip -t` clean); the real dialog path is unit-tested only. Low-disk banner is unit-tested only (disk had 231 GB free).

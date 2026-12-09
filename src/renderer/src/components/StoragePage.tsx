@@ -59,7 +59,7 @@ export function StoragePage() {
     setAsk({
       title: `Remove ${m.name}`,
       summary: `Frees ${formatSize(usage?.modules.find((u) => u.id === m.id)?.bytes ?? 0)}`,
-      note: `${m.purpose} You can install it again from here or from Setup.`,
+      note: `${m.purpose.replace(/\.?$/, '.')} You can install it again from here or from Setup.`,
       confirmLabel: 'Remove',
       run: async () => {
         await mods.remove(m.id)
