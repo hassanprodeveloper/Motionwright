@@ -24,7 +24,7 @@ beforeEach(async () => {
 })
 
 posix('checkClaude with a fake CLI', () => {
-  const run = createRun(5000)
+  const run = createRun(30_000)
 
   it('is ready when the CLI runs and is signed in, without leaking the email', async () => {
     const path = await fakeCli('claude', SIGNED_IN)

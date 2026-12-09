@@ -11,3 +11,5 @@ One row per open-source project Motionwright uses or adapts: name, URL, licence 
 | yazl (https://github.com/thejoshwolfe/yazl) | MIT | 3.3.1 (types: @types/yazl 3.3.1, MIT, dev only) | bundled npm dependency; streaming zip writer for the data export (spec 016) |
 | node-vibrant (Vibrant-Colors/node-vibrant on GitHub) | MIT (packages/node-vibrant/LICENSE.md in the repo) | 4.0.4 | bundled npm dependency: palette from logo PNG bytes in main (spec 012); pure JavaScript, run inside Electron 45.6.1 |
 | css-tree (csstree/csstree on GitHub) | MIT | 3.2.1 | bundled npm dependency: reads font-family and colour declarations from fetched site CSS (spec 012); @types/css-tree 3.2.0 is dev only |
+| DESIGN.md format (https://github.com/google-labs-code/design.md) | Apache-2.0 | `@google/design.md` 0.4.0 (alpha) | Format adopted for the design brief (spec 014); the npm package is a **dev dependency** used only by a lint test, never shipped |
+| yaml (https://github.com/eemeli/yaml) | ISC | 2.9.1 | bundled npm dependency: front matter of the design brief (spec 014) |

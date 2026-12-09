@@ -15,6 +15,7 @@ import { useVersions } from '../lib/use-versions'
 import { previewOf } from '../lib/version-media'
 import { rollbackPrompt, versionRows } from '../lib/versions-view'
 import { ResultMedia } from './blocks/ResultMedia'
+import { CopyDesignButton } from './CopyDesignButton'
 import { GalleryActions } from './GalleryActions'
 import { PreviewBanner } from './PreviewBanner'
 import { RollbackDialog } from './RollbackDialog'
@@ -59,6 +60,7 @@ export function GalleryDetail({
         <Heading level={2}>{item.title}</Heading>
         <Badge label={kindLabel(item.kind)} />
         {destination && <Badge label={destination} />}
+        <CopyDesignButton generationId={item.id} />
         <Button label="Continue in chat" variant="primary" onClick={onContinue} />
       </Stack>
       <GalleryActions

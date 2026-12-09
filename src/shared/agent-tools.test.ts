@@ -20,6 +20,7 @@ describe('agentTools', () => {
         'analyze_logo',
         'read_site_brand',
         'propose_kit',
+        'note_design',
         'update_settings',
         'write_files',
       ].sort(),

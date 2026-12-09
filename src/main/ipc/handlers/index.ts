@@ -1,6 +1,7 @@
 import type { MachineInfo } from '@shared/modules'
 import type { BrandService } from '../../brand/service'
 import type { BrandSessionService } from '../../brand-session/service'
+import type { BriefService } from '../../brief/service'
 import type { ChatService } from '../../chat/types'
 import type { GalleryService } from '../../gallery/service'
 import type { GenerationStore } from '../../generations/store'
@@ -14,6 +15,7 @@ import type { IpcHandlers } from '../register'
 import { appHandlers } from './app'
 import { brandHandlers } from './brand'
 import { brandSessionHandlers } from './brand-session'
+import { briefHandlers } from './brief'
 import { chatHandlers } from './chat'
 import { claudeHandlers } from './claude'
 import { galleryHandlers } from './gallery'
@@ -39,6 +41,7 @@ type Services = {
   library: LibraryService
   brand: BrandService
   brandSession: BrandSessionService
+  briefs: BriefService
   /** Opens a saved research source in the browser (spec 011). */
   openSource: (id: string, url: string) => Promise<void>
   storage: StorageService
@@ -58,13 +61,14 @@ export const createHandlers = ({
   library,
   brand,
   brandSession,
+  briefs,
   openSource,
   storage,
 }: Services): IpcHandlers => ({
   ...appHandlers,
   ...claudeHandlers(claude, store, openTerminal),
   ...moduleHandlers(modules, machine),
-  ...generationHandlers(generations),
+  ...generationHandlers(generations, briefs),
   ...chatHandlers(chat),
   ...renderHandlers(chat),
   ...versionHandlers(versions, chat),
@@ -72,6 +76,7 @@ export const createHandlers = ({
   ...libraryHandlers(library),
   ...brandHandlers(brand),
   ...brandSessionHandlers(brandSession),
+  ...briefHandlers(briefs),
   ...researchHandlers({ settings: store, generations, openSource }),
   ...presetHandlers(generations),
 

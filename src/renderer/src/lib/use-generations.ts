@@ -7,10 +7,13 @@ export function useGenerations() {
   useEffect(() => {
     void invoke('generations:list').then(setGenerations)
   }, [])
-  const create = useCallback(async (kind: Kind, destination: DestinationId, title?: string) => {
-    const g = await invoke('generations:create', { kind, destination, title })
-    setGenerations((list) => [g, ...list])
-    return g
-  }, [])
+  const create = useCallback(
+    async (kind: Kind, destination: DestinationId, title?: string, designBrief?: string) => {
+      const g = await invoke('generations:create', { kind, destination, title, designBrief })
+      setGenerations((list) => [g, ...list])
+      return g
+    },
+    [],
+  )
   return { generations, create }
 }

@@ -2,6 +2,7 @@ import { existsSync } from 'node:fs'
 import { join } from 'node:path'
 import { app, BrowserWindow } from 'electron'
 import { createBrandWiring } from './brand/attach'
+import { createRealBrief } from './brief/wire'
 import { createRealBrand, createRealBrandStore } from './brand/wire'
 import { createRealBrandSession } from './brand-session/wire'
 import { createRealChat } from './chat/wire'
@@ -70,6 +71,7 @@ void app.whenReady().then(async () => {
   anyBusy = async () => (await generations.list()).some((g) => chat.isBusy(g.id))
   const storage = createRealStorage({ generations, versions, chat, library: libraryStore })
   void storage.start()
+  const briefs = createRealBrief({ generations, library: libraryStore, chat })
   registerIpc(
     createHandlers({
       claude,
@@ -84,6 +86,7 @@ void app.whenReady().then(async () => {
       library,
       brand,
       brandSession,
+      briefs,
       openSource: async (id, url) => {
         if (!research) throw new Error('Research is not available.')
         await research.openSource(id, url)

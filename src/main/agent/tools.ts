@@ -7,6 +7,7 @@ import type { GenerationStore } from '../generations/store'
 import { listStyles } from '../knowledge'
 import { BRAND_BASICS_ID, brandBasicsForm } from '../brand/basics'
 import type { BrandWiring } from '../brand/port'
+import { appendDesignNote } from '../brief/notes'
 import { describeChoices, emptyChoices, isValidMusic, isValidVoice } from '../library/choices'
 import type { AudioChoices } from '../library/choices'
 import type { ToolHost, ToolResult } from './port'
@@ -130,6 +131,9 @@ export function createToolHost({
         case 'record_feedback':
           await store.appendFeedback(id, agentTools.record_feedback.parse(raw).text)
           return ok('Feedback recorded.')
+        case 'note_design':
+          await appendDesignNote(store.folder(id), agentTools.note_design.parse(raw).text)
+          return ok('Design note saved.')
         case 'write_files':
         case 'render':
         case 'make_voiceover':

@@ -5,6 +5,7 @@ import { DestinationPreset } from '../presets/schema'
 import { ClaudeStatus } from '../claude'
 import { MessageBlock, UserMessage } from '../blocks'
 import { ChatEvent } from '../chat'
+import { BRIEF_MAX, BriefCheck } from '../design-brief'
 import { DestinationId, Generation, Kind } from '../generation'
 import { GalleryItem, RenameInput, TrashId } from '../gallery'
 import { EntryName, LibraryEntry, LibraryName, LibraryRef, LibraryView } from '../library'
@@ -37,6 +38,8 @@ export const ipcContract = {
       kind: Kind,
       destination: DestinationId,
       title: z.string().trim().min(1).optional(),
+      /** A pasted design brief to start from (spec 014). Checked before anything is created. */
+      designBrief: z.string().max(BRIEF_MAX).optional(),
     }),
     output: Generation,
   },
@@ -118,6 +121,20 @@ export const ipcContract = {
   },
   /** Opens a source in the default browser; main allows only addresses saved for that generation. */
   'research:openSource': { input: z.object({ id: z.uuid(), url: z.string() }), output: z.void() },
+  /** The design brief of a generation as Markdown, built from its saved state (spec 014). */
+  'brief:build': { input: z.object({ id: z.uuid() }), output: z.object({ markdown: z.string() }) },
+  /** Opens a save dialog in main for the brief as a .md file; `saved` is false when cancelled. */
+  'brief:save': {
+    input: z.object({ id: z.uuid(), markdown: z.string().max(BRIEF_MAX).optional() }),
+    output: z.object({ saved: z.boolean() }),
+  },
+  /** Checks pasted text without changing anything: which part failed, or a one-line summary. */
+  'brief:validate': { input: z.object({ markdown: z.string() }), output: BriefCheck },
+  /** Applies a pasted brief to an existing generation (chat paste); returns what was left out. */
+  'brief:apply': {
+    input: z.object({ id: z.uuid(), markdown: z.string().max(BRIEF_MAX) }),
+    output: z.object({ notices: z.array(z.string()) }),
+  },
   'machine:info': { input: z.void(), output: MachineInfo },
   'modules:list': { input: z.void(), output: z.array(ModuleView) },
   'modules:install': { input: z.object({ id: z.string() }), output: ModuleView },

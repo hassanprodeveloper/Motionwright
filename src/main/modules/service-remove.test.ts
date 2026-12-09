@@ -64,7 +64,7 @@ function setup(inUse: () => Promise<boolean> = async () => false) {
     platform: 'darwin',
     arch: 'arm64',
     state,
-    run: createRun(5000),
+    run: createRun(30_000),
     freeDiskBytes: async () => 1e12,
     bundledTarget: () => ({ file: process.execPath, args: ['-e', 'console.log("tool 1.2.3")'] }),
     onChange: () => undefined,

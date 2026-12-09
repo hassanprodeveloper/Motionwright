@@ -91,8 +91,13 @@ export function GalleryPage({ onOpenChat }: { onOpenChat: (id: string) => void }
       <StartDialog
         isOpen={isStarting}
         onClose={() => setStarting(false)}
-        onCreate={(destination) =>
-          create(DESTINATIONS.find((d) => d.id === destination)!.kind, destination)
+        onCreate={(destination, designBrief) =>
+          create(
+            DESTINATIONS.find((d) => d.id === destination)!.kind,
+            destination,
+            undefined,
+            designBrief,
+          )
         }
         onCreated={(g) => onOpenChat(g.id)}
       />

@@ -1,4 +1,6 @@
+import { randomUUID } from 'node:crypto'
 import type { MessageBlock } from '@shared/blocks'
+import { appliedNotice } from '../brief/apply'
 import { createBuilder } from '../build/builder'
 import { createTurnRunner } from './turn'
 import { createChatLog } from './log'
@@ -34,6 +36,9 @@ export function createChatService({
         id,
         startForm(await choices(), (await brand?.kits()) ?? [], generation?.kind, preset),
       )
+      const line =
+        generation && (await appliedNotice(store.folder(id), await choices(), generation.kind))
+      if (line) await add(id, { type: 'text', id: randomUUID(), role: 'agent', text: line })
     }
     await builder.interrupt(id, await history(id))
     return history(id)
