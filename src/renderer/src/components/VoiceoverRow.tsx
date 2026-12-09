@@ -28,7 +28,10 @@ export function VoiceoverRow({ video, state, isBusy, onRun }: Props) {
         <Text weight="semibold">{video.title}</Text>
         <Text type="supporting">{itemLabel(shown)}</Text>
       </Stack>
-      <Badge label={shown.kind === 'idle' ? (video.stage ?? 'ready') : shown.kind} variant={variant(shown)} />
+      <Badge
+        label={shown.kind === 'idle' ? (video.stage ?? 'ready') : shown.kind}
+        variant={variant(shown)}
+      />
       {canRun && (
         <Button
           label={state.kind === 'failed' ? 'Retry' : 'Re-voice'}

@@ -1,6 +1,14 @@
 import { describe, expect, it } from 'vitest'
 import type { MessageBlock } from '@shared/blocks'
-import { choiceSummary, composerView, decisionLabel, formSummary } from './chat-view'
+import {
+  choiceSummary,
+  composerView,
+  decisionLabel,
+  formStatus,
+  formSummary,
+  groupFields,
+  userMessageNote,
+} from './chat-view'
 
 type Form = Extract<MessageBlock, { type: 'form' }>
 type Choices = Extract<MessageBlock, { type: 'choices' }>
@@ -94,5 +102,37 @@ describe('composerView', () => {
   })
   it('is disabled until the chat has opened', () => {
     expect(composerView('idle', false, 'hi').isDisabled).toBe(true)
+  })
+})
+
+describe('groupFields', () => {
+  it('orders free text, pickers, then switches and drops empty groups', () => {
+    const keys = groupFields(form.fields).map((g) => [g.key, g.fields.length])
+    expect(keys).toEqual([
+      ['brief', 2],
+      ['options', 2],
+      ['switches', 1],
+    ])
+    expect(groupFields([form.fields[3]!]).map((g) => g.key)).toEqual(['switches'])
+  })
+})
+
+describe('formStatus', () => {
+  it('tells pending, sent and answered in chat apart', () => {
+    expect(formStatus({ ...form, isSubmitted: false })).toBe('pending')
+    expect(formStatus(form)).toBe('sent')
+    expect(formStatus({ ...form, isSubmitted: false, answeredInChat: true })).toBe(
+      'answered-in-chat',
+    )
+  })
+})
+
+describe('userMessageNote', () => {
+  const user = (id: string): MessageBlock => ({ type: 'text', id, role: 'user', text: id })
+  const agent: MessageBlock = { type: 'text', id: 'a', role: 'agent', text: 'a' }
+  it('marks a user message still waiting for an answer while Claude works', () => {
+    expect(userMessageNote([agent, user('u')], 1, 'thinking')).toBe('Sent')
+    expect(userMessageNote([user('u'), agent], 0, 'thinking')).toBeUndefined()
+    expect(userMessageNote([user('u')], 0, 'idle')).toBeUndefined()
   })
 })

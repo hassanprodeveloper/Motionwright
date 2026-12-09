@@ -1,4 +1,4 @@
-import type { MessageBlock } from '@shared/blocks'
+import type { FormField, MessageBlock } from '@shared/blocks'
 import type { ChatStatus } from '@shared/chat'
 
 type Form = Extract<MessageBlock, { type: 'form' }>
@@ -41,4 +41,46 @@ export function composerView(status: ChatStatus, isOpened: boolean, draft: strin
     isStopShown: status === 'thinking',
     isDisabled: !isOpened,
   }
+}
+
+export type FormGroup = { key: 'brief' | 'options' | 'switches'; fields: FormField[] }
+
+/** Fields grouped the way the card lays them out: free text, then pickers, then switches. */
+export function groupFields(fields: readonly FormField[]): FormGroup[] {
+  const pick = (f: (x: FormField) => boolean) => fields.filter(f)
+  const groups: FormGroup[] = [
+    { key: 'brief', fields: pick((f) => f.kind === 'text' || f.kind === 'textarea') },
+    { key: 'options', fields: pick((f) => f.kind === 'select') },
+    { key: 'switches', fields: pick((f) => f.kind === 'toggle') },
+  ]
+  return groups.filter((g) => g.fields.length > 0)
+}
+
+/**
+ * Optional form fields another part of the app may add (prefilled values with where they came from,
+ * and a form a chat message already answered). Absent today; the card renders them when present.
+ */
+export type FormExtras = {
+  valueSources?: Record<string, string>
+  answeredInChat?: boolean
+}
+
+export type FormStatus = 'pending' | 'sent' | 'answered-in-chat'
+
+export function formStatus(block: Form & FormExtras): FormStatus {
+  if (block.answeredInChat) return 'answered-in-chat'
+  return block.isSubmitted ? 'sent' : 'pending'
+}
+
+/** A user message the agent has not answered yet is shown as sent while Claude works. */
+export function userMessageNote(
+  blocks: readonly MessageBlock[],
+  index: number,
+  status: ChatStatus,
+): string | undefined {
+  const b = blocks[index]
+  if (status !== 'thinking' || b?.type !== 'text' || b.role !== 'user') return undefined
+  return blocks.slice(index + 1).some((x) => !(x.type === 'text' && x.role === 'user'))
+    ? undefined
+    : 'Sent'
 }

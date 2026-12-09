@@ -4,9 +4,11 @@ import {
   NOTICE_TEXT,
   hostOf,
   researchHeading,
+  researchRowLabel,
   researchStatus,
   settingsPrivacyText,
   sourceLabel,
+  sourceParts,
   switchView,
 } from './research-view'
 
@@ -100,5 +102,29 @@ describe('switchView', () => {
       isDisabled: true,
       hint: 'Web research is turned off in Settings.',
     })
+  })
+})
+
+describe('sourceParts', () => {
+  it('keeps a real title and the site', () => {
+    expect(sourceParts({ title: 'Kinetic type', url: 'https://www.wyzowl.com/k/' })).toEqual({
+      title: 'Kinetic type',
+      host: 'wyzowl.com',
+    })
+  })
+  it('drops a title that only repeats the site', () => {
+    expect(sourceParts({ title: 'github.com', url: 'https://github.com/a/b' })).toEqual({
+      title: '',
+      host: 'github.com',
+    })
+  })
+})
+
+describe('researchRowLabel', () => {
+  const src = { title: 't', url: 'https://a.com/' }
+  it('counts the sources on the collapsed row', () => {
+    expect(researchRowLabel(search({ sources: [src, src] }))).toBe('Searched the web · 2 sources')
+    expect(researchRowLabel(search({ sources: [src] }))).toBe('Searched the web · 1 source')
+    expect(researchRowLabel(search({ state: 'searching' }))).toBe('Searching the web…')
   })
 })
