@@ -13,7 +13,7 @@ In the UI this is "choose a voice". Internally the engine speaks the script usin
 ## Prior art
 
 - `docs/research/038-voice-cloning.md` (engines, licences). Spike on this Intel i9 (2026-12-09): **Chatterbox** (MIT code and weights, public, no login) cloned `Zephyr.wav`: 4.8 s of audio in 68.7 s, median F0 207 Hz against 229 Hz. Pocket TTS rejected (gated weights, needs HF login).
-- Owner's earlier video (`/Users/hassanprodeveloper/Projects/testing-video/kine-promo/HANDOFF-VOICE-AND-VIDEO.md`) used Coqui XTTS-v2 (CPML, non-commercial, ~2 min per line): not used, licence conflicts with ADR 0005 and 0019. Its useful lessons are adopted below (short lines, several takes, post-processing, honest limits).
+- The owner's earlier voiceover prototype (a local handoff note kept outside this repo) used Coqui XTTS-v2 (CPML, non-commercial, ~2 min per line): not used, licence conflicts with ADR 0005 and 0019. Its useful lessons are adopted below (short lines, several takes, post-processing, honest limits).
 - Download pattern: ADR 0013 (music pack), ADR 0015 and 0017 (downloaded modules, hash-pinned manifests).
 
 ## Decisions (owner, 2026-12-09)

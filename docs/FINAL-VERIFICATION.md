@@ -36,7 +36,7 @@ Launched with `--remote-debugging-port=9350 --user-data-dir=<temp>`; the temp di
 
 - No API keys, tokens or private keys. The only matches are fake fixtures in `src/main/diagnostics/collect.test.ts` that test the redaction code.
 - Email addresses: only the third-party copyright lines in `NOTICE` (a package author's address, normal for licence text) and obvious test fixtures (`me@x.io`, `bob@example.com`). No tracked `.env`, `.pem`, `.key` or `settings.local` files.
-- Absolute `/Users/` paths: **`docs/HANDOFF.md:29` contains `/Users/hassanprodeveloper/Projects/kine-intro`, `kine-intro-b`, `kine-social`**. This is the developer's username and local project names; remove or genericise before the repo is published or shipped. Other `/Users/` hits are test fixtures (`jane.doe`, `me`) and a spec description of the privacy guard.
+- Absolute `/Users/` paths: `docs/HANDOFF.md` once named a developer's home folder and local project names; removed afterwards (commit 321ea10, still present in older history, see `docs/PUBLIC-READINESS.md`). Other `/Users/` hits are test fixtures (`jane.doe`, `me`) and a spec description of the privacy guard.
 
 ## Verifier incident (disclosed)
 
