@@ -4,7 +4,8 @@ import { CloneError, takeFile } from './clone-port'
 import type { CloneResult, CloneVoicePort } from './clone-port'
 import { encodeWav } from './wav'
 
-const RATE = 8000
+/** The rate every cleaned line has, so the fake runs through the whole narration pipeline. */
+const RATE = 44100
 const SECONDS_PER_WORD = 0.35
 
 /** Speaks nothing: a deterministic tone per (text, seed), 0.35 s per word. Honours cancel and progress. */

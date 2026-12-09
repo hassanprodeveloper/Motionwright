@@ -107,7 +107,11 @@ export function createTurnRunner(d: TurnDeps) {
         generationId: id,
         store,
         emit: (b) => add(id, b),
-        build: builder.session(id, () => isPlanApproved(id), request),
+        build: builder.session(id, () => isPlanApproved(id), request, {
+          signal: ctrl.signal,
+          onProgress: (label) =>
+            status(id, 'thinking', { kind: 'tool', label, queued: d.queued?.(id) ?? 0 }),
+        }),
         audioChoices: choices,
         brand,
         platform: platform?.tools(generation.destination),

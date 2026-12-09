@@ -17,6 +17,7 @@ import { createHandlers } from './ipc/handlers'
 import { registerIpc } from './ipc/register'
 import { registerMediaProtocol, registerMediaScheme } from './media/protocol'
 import { createRealSpeech } from './audio/speech-wire'
+import { createRealSample } from './audio/sample-wire'
 import { createRealAudio } from './audio/wire'
 import { createRealLibrary, createRealLibraryStore } from './library/wire'
 import { createRealModules } from './modules/wire'
@@ -50,6 +51,7 @@ void app.whenReady().then(async () => {
   const brandStore = createRealBrandStore()
   const collectionStore = createRealCollectionStore()
   const speech = createRealSpeech()
+  const sample = createRealSample()
   const {
     generations,
     chat: generationChat,
@@ -61,7 +63,7 @@ void app.whenReady().then(async () => {
     claude,
     createRealRenderer(),
     ({ generations, versions }) =>
-      createRealAudio({ library: libraryStore, generations, versions, speech }),
+      createRealAudio({ library: libraryStore, generations, versions, speech, sample }),
     createRealStillExporter(),
     (generations) => createBrandWiring({ store: brandStore, generations }),
     (generations) => createRealResearch({ generations, settings: store, claude }),
@@ -145,6 +147,7 @@ void app.whenReady().then(async () => {
         generations,
         versions,
         refresh: (id) => chat.refreshVoiceover(id),
+        sample,
       }),
       diagnostics: createRealDiagnostics({
         claude,

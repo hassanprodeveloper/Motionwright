@@ -6,6 +6,7 @@ import type { RenderStage } from '@shared/render'
 import type { AudioNames } from '@shared/version'
 import type { Checks } from '@shared/checks'
 import { presetFor } from '../presets/of-generation'
+import type { AudioLive } from '../audio/live'
 import type { AudioTools } from '../audio/tools'
 import type { GenerationStore } from '../generations/store'
 import type { DesignGuard } from '../guard/port'
@@ -26,7 +27,7 @@ export type BuildDeps = {
   /** Changes a block and saves the change. */
   patch: (id: string, blockId: string, patch: Record<string, unknown>) => Promise<void>
   /** The audio tools of a generation (spec 008). Without them the audio tools are unavailable. */
-  audio?: (id: string) => AudioTools
+  audio?: (id: string, live?: AudioLive) => AudioTools
   /** Display names of the voice and music, saved with each draft version. */
   audioNames?: (id: string) => Promise<AudioNames>
   /** Changes a block on screen only. Used for live progress, which is not worth saving. */

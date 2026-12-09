@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto'
 import { z } from 'zod'
 import { agentTools } from '@shared/agent-tools'
 import type { ToolHost, ToolResult } from '../agent/port'
+import type { AudioLive } from '../audio/live'
 import { writeCompositionFiles } from '../agent/write-files'
 import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
@@ -20,6 +21,8 @@ type Deps = BuildDeps & {
   isPlanApproved: () => Promise<boolean>
   /** What the user asked for in this turn when it edits an existing version. */
   request?: string
+  /** The turn's cancel signal and progress line, lent to the long audio tools (spec 038). */
+  audioLive?: AudioLive
   /** Called when the fix attempts ran out and an error block was shown. */
   onGaveUp: (stage: 'draft') => void
 }
@@ -119,7 +122,7 @@ export function createBuildSession(deps: Deps): Pick<ToolHost, 'call'> {
       if (name === 'make_voiceover' || name === 'make_music') {
         if ((await deps.generations.get(id))?.kind !== 'video')
           return fail('Voiceover and music are only for videos.')
-        const audio = deps.audio?.(id)
+        const audio = deps.audio?.(id, deps.audioLive)
         return audio ? audio.call(name, raw) : fail('Audio is not available yet.')
       }
       const parsed = agentTools.write_files.safeParse(raw)

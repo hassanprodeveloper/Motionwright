@@ -21,3 +21,4 @@ export function enginePaths(
 
 export const VOICE_ENGINE_ID = manifest.id
 export const VOICE_ENGINE_VERSION = manifest.version
+export const VOICE_ENGINE_SIZE_BYTES = manifest.sizeBytes

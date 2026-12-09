@@ -16,6 +16,7 @@ const version = (stage: 'draft' | 'final'): Version => ({
 const setup = (
   voices: Record<string, string | null>,
   versions: Record<string, Version | undefined>,
+  sample?: { blocker: (id: string) => Promise<string | undefined> },
 ) =>
   createVoiceoverService({
     generations: {
@@ -30,6 +31,7 @@ const setup = (
     },
     versions: { current: async (id: string) => versions[id] },
     refresh: async () => ({ state: 'failed', error: 'unused' }),
+    ...(sample ? { sample } : {}),
   })
 
 describe('voiceover list', () => {
@@ -44,5 +46,21 @@ describe('voiceover list', () => {
     expect(list[2]).toMatchObject({ eligible: false })
     expect(list[2]?.reason).toMatch(/recording/i)
     expect(list[3]).toMatchObject({ eligible: false, reason: 'It has not been rendered yet.' })
+  })
+})
+
+describe('sample voices (spec 038)', () => {
+  const ready = { a: version('draft'), b: version('draft') }
+  it('are eligible when the voice pack and engine are there', async () => {
+    const list = await setup({ a: 'sample:arlo', b: 'af_heart' }, ready, {
+      blocker: async () => undefined,
+    }).list()
+    expect(list[0]).toMatchObject({ eligible: true, stage: 'draft' })
+  })
+  it('are skipped with the reason when the pack or the engine is missing', async () => {
+    const list = await setup({ a: 'sample:arlo' }, ready, {
+      blocker: async (id) => `no engine for ${id}`,
+    }).list()
+    expect(list[0]).toMatchObject({ eligible: false, reason: 'no engine for arlo' })
   })
 })

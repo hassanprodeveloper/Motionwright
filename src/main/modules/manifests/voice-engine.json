@@ -2,7 +2,7 @@
   "id": "voice-engine",
   "name": "Voice engine",
   "capability": "voice",
-  "purpose": "Speaks in a sample or uploaded voice (Chatterbox) as a separate program (ADR 0017). Generation is slow on older computers: about a minute per few seconds of speech on a 2019 Intel Mac",
+  "purpose": "Needed to speak in sample voices (and uploaded ones). Runs Chatterbox as a separate program (ADR 0017). Needs the voice pack too. Generation is slow on older computers: about a minute per few seconds of speech on a 2019 Intel Mac",
   "version": "0.1.7",
   "license": "MIT (Chatterbox code and weights); PSF-2.0 (Python); MIT, BSD, Apache-2.0, ISC and MPL-2.0 packages; LGPL-2.1-or-later soxr (https://github.com/dofuuz/python-soxr) as a separate downloaded wheel the user can replace",
   "source": "https://github.com/resemble-ai/chatterbox",
@@ -1714,11 +1714,7 @@
     }
   },
   "health": {
-    "args": [
-      "-I",
-      "-c",
-      "from chatterbox.tts import ChatterboxTTS; print('voice-engine-ready')"
-    ],
+    "args": ["-I", "-c", "from chatterbox.tts import ChatterboxTTS; print('voice-engine-ready')"],
     "expect": "^voice-engine-ready$",
     "timeoutMs": 180000
   },

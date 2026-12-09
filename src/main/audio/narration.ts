@@ -3,7 +3,7 @@ import { voiceIdOf } from '@shared/library'
 import type { LibraryStore } from '../library/store'
 import { alignScript, anchorToSentences, sentencesFromWords, wordsFromSentences } from './align'
 import type { Transcriber } from './transcriber-port'
-import { SAMPLE_NEEDS_ENGINE } from './voice-kind'
+import type { SampleOutcome } from './sample-speaker'
 import type { Voice } from './voice-port'
 
 export type Narration = { file: string; seconds: number; sentences: Sentence[]; words: Word[] }
@@ -17,23 +17,48 @@ export type NarrationInput = {
 export type NarrationResult =
   { ok: true; narration: Narration; transcript?: string } | { ok: false; error: string }
 
-type Deps = {
+export type NarrationDeps = {
   library: LibraryStore
   voice: () => Promise<Voice | undefined>
   transcriber: () => Promise<Transcriber | undefined>
   /** Absolute path for the generated narration. */
   narrationFile: string
+  /** Speaks lines in a sample voice (spec 038); undefined when the voice engine is not wired. */
+  sample?: ((sampleId: string, input: NarrationInput) => Promise<SampleOutcome>) | undefined
+}
+
+type Spoken = { file: string; seconds: number; sentences: Sentence[] }
+
+/** Word times of a spoken narration: the narration's own timing, replaced by what the transcriber heard. */
+async function timed(spoken: Spoken, transcriber: Transcriber | undefined): Promise<Narration> {
+  let words = wordsFromSentences(spoken.sentences)
+  if (transcriber)
+    words = await transcriber.transcribe(spoken.file).then(
+      (heard) =>
+        anchorToSentences(
+          alignScript(heard, spoken.sentences.map((s) => s.text).join(' ')),
+          spoken.sentences,
+        ),
+      () => words,
+    )
+  return { file: spoken.file, seconds: spoken.seconds, sentences: spoken.sentences, words }
 }
 
 /** Makes (preset voice) or finds (recording) the narration, with word times for captions. */
 export async function prepareNarration(
   setting: string,
   input: NarrationInput,
-  deps: Deps,
+  deps: NarrationDeps,
 ): Promise<NarrationResult> {
   const choice = voiceIdOf(setting)
-  if (choice.kind === 'sample') return { ok: false, error: SAMPLE_NEEDS_ENGINE }
   const transcriber = await deps.transcriber()
+  if (choice.kind === 'sample') {
+    if (!deps.sample) return { ok: false, error: 'The voice engine is not available in this app.' }
+    const made = await deps.sample(choice.id, input)
+    return made.ok
+      ? { ok: true, narration: await timed(made.spoken, transcriber) }
+      : { ok: false, error: made.error }
+  }
   if (choice.kind === 'preset') {
     const voice = await deps.voice()
     if (!voice)
@@ -49,20 +74,7 @@ export async function prepareNarration(
       speed: input.speed ?? 1,
       outFile: deps.narrationFile,
     })
-    let words = wordsFromSentences(spoken.sentences) // the narration's own timing
-    if (transcriber)
-      words = await transcriber.transcribe(spoken.file).then(
-        (heard) =>
-          anchorToSentences(
-            alignScript(heard, spoken.sentences.map((s) => s.text).join(' ')),
-            spoken.sentences,
-          ),
-        () => words,
-      )
-    return {
-      ok: true,
-      narration: { file: spoken.file, seconds: spoken.seconds, sentences: spoken.sentences, words },
-    }
+    return { ok: true, narration: await timed(spoken, transcriber) }
   }
   const entry = await deps.library.get('voices', choice.id)
   if (!entry) return { ok: false, error: 'That narration recording is no longer in the library.' }

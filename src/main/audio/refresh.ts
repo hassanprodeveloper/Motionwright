@@ -2,6 +2,7 @@ import { cp, mkdir, readFile, rm } from 'node:fs/promises'
 import { join } from 'node:path'
 import { musicIdOf } from '@shared/library'
 import { prepareNarration, type NarrationInput } from './narration'
+import { narrationDeps } from './narration-deps'
 import { fitSpeed } from './refresh-fit'
 import { refreshSkipReason } from './voice-kind'
 import { readMeta, textFromCaptions, writeMeta } from './refresh-source'
@@ -26,7 +27,7 @@ const seedOf = (id: string): number => Number.parseInt(id.slice(0, 8), 16)
 export async function refreshAudio(deps: AudioDeps, work: AudioWork): Promise<RefreshAudio> {
   const settings = await deps.store.readSettings(deps.id)
   if (!settings.voice) return skip('No voiceover.')
-  const reason = refreshSkipReason(settings.voice)
+  const reason = await refreshSkipReason(settings.voice, deps.sample)
   if (reason) return skip(reason)
   const audioDir = join(deps.compositionDir(), 'audio')
   const soundtrack = join(audioDir, 'soundtrack.wav')
@@ -58,16 +59,7 @@ export async function refreshAudio(deps: AudioDeps, work: AudioWork): Promise<Re
   await cp(audioDir, backup, { recursive: true })
   try {
     const speak = (speed: number) =>
-      prepareNarration(
-        settings.voice ?? '',
-        { ...input, speed },
-        {
-          library: deps.library,
-          voice: deps.voice,
-          transcriber: deps.transcriber,
-          narrationFile: work.path('narration.wav'),
-        },
-      )
+      prepareNarration(settings.voice ?? '', { ...input, speed }, narrationDeps(deps, work))
     const limit = before - 1
     let made = await speak(1)
     if (!made.ok) throw new Error(made.error)
