@@ -9,6 +9,7 @@ import { TextArea } from '@astryxdesign/core/TextArea'
 import type { CollectionSummary } from '@shared/collection'
 import { BRIEF_MAX } from '@shared/design-brief'
 import { DestinationId, kindOf } from '@shared/generation'
+import type { Kind } from '@shared/generation'
 import type { Generation } from '@shared/generation'
 import { presetOf } from '@shared/presets'
 import { briefStatus } from '../lib/brief-view'
@@ -30,6 +31,8 @@ type Props = {
   /** Collections the user may add the new item to (those with the chosen destination are listed). */
   collections?: readonly CollectionSummary[]
   onCreated: (generation: Generation) => void
+  /** Show only this group's destinations (the Home tiles). */
+  kind?: Kind
 }
 
 export function StartDialog({
@@ -39,6 +42,7 @@ export function StartDialog({
   onCreated,
   collection,
   collections = [],
+  kind,
 }: Props) {
   const [picked, setDestination] = useState<DestinationId | null>(null)
   const [collectionId, setCollectionId] = useState<string | null>(null)
@@ -90,7 +94,7 @@ export function StartDialog({
             <Selector
               label="Destination"
               hasClear
-              options={destinationSections()}
+              options={destinationSections(kind)}
               value={destination}
               onChange={(value) => {
                 const parsed = DestinationId.safeParse(value)
