@@ -16,6 +16,8 @@ export function runCloneContract(
   make: () => CloneVoicePort,
   reference?: () => Promise<string>,
   lines = [LINE, { id: 'b', text: 'Thanks for watching.' }],
+  /** Takes in the multi-take checks; a slow real engine uses 1 and skips the distinct-seed check. */
+  takes = 2,
 ): void {
   describe(`CloneVoicePort contract: ${name}`, () => {
     const ref = async (): Promise<string> => {
@@ -34,12 +36,12 @@ export function runCloneContract(
     }
 
     it('writes one WAV per line and take, with a seed per take, matching what it reports', async () => {
-      const { outDir, result } = await run({ takes: 2 })
+      const { outDir, result } = await run({ takes })
       const r = await result
       expect(r.lines.map((l) => l.id)).toEqual(lines.map((l) => l.id))
       for (const l of r.lines) {
-        expect(l.takes).toHaveLength(2)
-        expect(new Set(l.takes.map((t) => t.seed)).size).toBe(2)
+        expect(l.takes).toHaveLength(takes)
+        expect(new Set(l.takes.map((t) => t.seed)).size).toBe(takes)
         for (const [i, t] of l.takes.entries()) {
           expect(t.file).toBe(join(outDir, `${l.id}_t${String(i + 1)}.wav`))
           const wav = readWav(await readFile(t.file))
@@ -52,11 +54,11 @@ export function runCloneContract(
 
     it('reports progress for every take, ending at the total', async () => {
       const events: CloneProgress[] = []
-      const { result } = await run({ takes: 2, onProgress: (e) => events.push(e) })
+      const { result } = await run({ takes, onProgress: (e) => events.push(e) })
       await result
-      expect(events).toHaveLength(lines.length * 2)
+      expect(events).toHaveLength(lines.length * takes)
       expect(events.map((e) => e.done)).toEqual(events.map((_, i) => i + 1))
-      expect(events.every((e) => e.total === lines.length * 2)).toBe(true)
+      expect(events.every((e) => e.total === lines.length * takes)).toBe(true)
     })
 
     it('fails with ReferenceMissing for a reference that is not there', async () => {
