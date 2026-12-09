@@ -54,8 +54,9 @@ export const DesignBrief = z.object({
   }),
   style: z.string().max(60).nullable(),
   source: z.object({
-    kind: Kind,
-    destination: DestinationId,
+    /** Informational only: a brief never changes the kind or destination of a generation (ADR 0010). */
+    kind: Kind.optional(),
+    destination: DestinationId.optional(),
     brandKit: z.string().max(60).nullable(),
     appVersion: z.string().max(20).optional(),
     created: z.string().max(30).optional(),
