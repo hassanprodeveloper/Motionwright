@@ -1,7 +1,7 @@
 ---
 id: 026
 title: Image attachments and the Reference media library
-status: in-progress # draft | approved | in-progress | done
+status: done # draft | approved | in-progress | done
 ---
 
 ## Goal
@@ -34,15 +34,15 @@ Read on 2026-12-09 (primary sources only; items marked unverified were not found
 
 ## Acceptance criteria
 
-- [ ] Pure `sniffImage` reads type and size of png, jpeg, gif and webp from bytes and rejects everything else (tested with generated files).
-- [ ] The attachment store saves original, thumbnail and metadata, refuses other types, over-size files and a sixth image, and never overwrites.
-- [ ] `app-media://<generation>/attachments/<file>` and `app-media://library/media/<id>/<file>` serve images only, inside their folders; traversal, other extensions and other folders are a bare 404.
-- [ ] A user message with attachments is saved as a user block with attachment refs (additive Zod; old chats still parse), shows thumbnails in the bubble and opens a lightbox on click.
-- [ ] The agent receives the images as base64 content blocks in the same stdin message; queue and interrupt of spec 024 still work with attachments (a queued card shows them; Edit gives them back to the composer).
-- [ ] Composer: paste, drop, `+` menu (Upload from computer, From library), chips with thumbnails and remove, inline errors for type, size and count.
-- [ ] Library page has a Reference media tab: import (dialog, paste, drop), rename, delete with usage count, thumbnail grid; the same slide-over picks images from the chat.
-- [ ] Trash lists, restores and empties library media; usage and zip export include attachments (tested).
-- [ ] Verified in the running app with a real Claude turn describing the attached images.
+- [x] Pure `sniffImage` reads type and size of png, jpeg, gif and webp from bytes and rejects everything else (tested with generated files).
+- [x] The attachment store saves original, thumbnail and metadata, refuses other types, over-size files and a sixth image, and never overwrites.
+- [x] `app-media://<generation>/attachments/<file>` and `app-media://library/media/<id>/<file>` serve images only, inside their folders; traversal, other extensions and other folders are a bare 404.
+- [x] A user message with attachments is saved as a user block with attachment refs (additive Zod; old chats still parse), shows thumbnails in the bubble and opens a lightbox on click.
+- [x] The agent receives the images as base64 content blocks in the same stdin message; queue and interrupt of spec 024 still work with attachments (a queued card shows them; Edit gives them back to the composer).
+- [x] Composer: paste, drop, `+` menu (Upload from computer, From library), chips with thumbnails and remove, inline errors for type, size and count.
+- [x] Library page has a Reference media tab: import (dialog, paste, drop), rename, delete with usage count, thumbnail grid; the same slide-over picks images from the chat.
+- [x] Trash lists, restores and empties library media; usage and zip export include attachments (tested).
+- [x] Verified in the running app with a real Claude turn describing the attached images.
 
 ## Design
 
@@ -57,16 +57,27 @@ PDF and video attachments, animated gif frames (the model sees the first frame),
 ## Tasks
 
 - [x] spec
-- [ ] shared schemas and image sniffing
-- [ ] attachment store and thumbnails
-- [ ] app-media serving
-- [ ] send path: schema, queue, CLI content blocks
-- [ ] composer: paste, drop, menu, chips, bubble, lightbox
-- [ ] Reference media library (store, IPC, page, picker)
-- [ ] trash, usage and export coverage
-- [ ] agent tools and prompt
-- [ ] verify in the app, mark done
+- [x] shared schemas and image sniffing
+- [x] attachment store and thumbnails
+- [x] app-media serving
+- [x] send path: schema, queue, CLI content blocks
+- [x] composer: paste, drop, menu, chips, bubble, lightbox
+- [x] Reference media library (store, IPC, page, picker)
+- [x] trash, usage and export coverage
+- [x] agent tools and prompt
+- [x] verify in the app, mark done
 
 ## Open questions
 
 - None.
+
+## Verification
+
+Real app (Electron dev build over CDP, fresh data dir, real Claude CLI), screenshots 01 to 11 in the session scratchpad `shots8/`:
+- Library: paste and drop import, PDF rejected with a message, thumbnail grid.
+- Composer: paste and drop produce chips with thumbnails, `+` menu, library picker slide-over, chip removal deletes the staged files.
+- Two real turns: Claude described both attached images correctly; a second turn called `use_attachment` and got `assets/hero.png` (160x120 png), and the file exists in the composition. Bubble thumbnails and lightbox work.
+
+Not verified in the running app (unit tests with fakes only): the native file dialogs, webp/gif thumbnailing and large-image scaling through `nativeImage`, queue/interrupt and queued-card Edit with attachments, trash/restore of a library image and zip export, the light theme, Windows, an image actually placed in a rendered composition.
+
+Known limit: unsent staged files left by an app quit are not swept (they are only removed when the chip is removed).

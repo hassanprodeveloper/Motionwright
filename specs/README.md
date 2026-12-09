@@ -46,7 +46,7 @@ Specs are the source of truth. Code follows the spec, never the reverse.
 | 023 | Chat experience                 | done        |
 | 025 | Chat live activity and queue    | done        |
 | 024 | Harness behaviour               | done        |
-| 026 | Attachments and Reference media | in-progress |
+| 026 | Attachments and Reference media | done |
 
 ## Skills mapped to the workflow (Matt Pocock, in `.claude/skills/`)
 
