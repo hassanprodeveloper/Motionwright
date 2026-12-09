@@ -191,6 +191,7 @@ Each entry: what was decided, why, and how to change it. Owner reviews and may o
 - Clipboard: `navigator.clipboard.writeText` works in the real renderer without a new permission (refused only while the window is unfocused).
 - Real app (real Claude CLI, CDP 9342, separate user-data dir): Reel made (agent called `note_design`), "Copy design" dialog, copy, start a YouTube video from the pasted brief in the start dialog (live validation line), agent built 1920x1080 with the Reel's cream/orange palette and fast pace; chat paste chip applied a brief and recorded one decision. Not driven: Save as .md native dialog; injection with a live model (unit-tested only: no turn or tool runs from a brief, text reaches the agent only as bracket-free marked data).
 - Known: `modules/service.test.ts` and `claude/status.test.ts` time out under machine load (pass alone); unrelated.
+
 ## Slice 17 outcome (needs owner confirmation)
 
 - The six facts stated as rules were re-fetched 2026-12-09 from the official help pages (URL and date in `resources/platforms/youtube/facts.json`). Title-truncation lengths, thumbnail word counts and hook scores are not on an official page: the guide labels them "unverified" or "craft advice".

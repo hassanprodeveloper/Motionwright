@@ -4,17 +4,17 @@ Status: **nothing here has been run.** Spec 018 prepared a release and created n
 
 ## 1. What is ready in the repository
 
-| Item                        | Where                                                           | State                                                                                                                              |
-| --------------------------- | --------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
-| App licence Apache-2.0      | `LICENSE`, `package.json`, ADR 0019                             | Written by delegated decision. **Owner to confirm** (MIT is the accepted alternative).                                            |
-| Notices                     | `NOTICE`, `docs/THIRD-PARTY.md`, `scripts/notices.mjs`          | Generated from the lockfile for darwin-arm64, darwin-x64, win32-x64 (286 production packages). A test keeps them in step.          |
-| Packaging config            | `electron-builder.yml`                                          | Checked against electron-builder 26.18.0's `scheme.json` with ajv. **Never run through electron-builder.**                         |
-| asar plan                   | `asarUnpack` in the config, `scripts/asar-unpack.test.mjs`      | Checked against the installed darwin-x64 tree and the Hyperframes dependency closure. Real packaging behaviour **unverified**.     |
-| Bundled-path helper         | `src/main/modules/bundled-path.ts`                              | Points child processes at `app.asar.unpacked` when packaged. Unit-tested; not run in a package.                                   |
-| Manual CI                   | `.github/workflows/check.yml`, `package.yml`                    | Manual dispatch only, read-only token, no secrets, pinned action versions (tags exist), packaging job `if: false`. Never run.      |
-| Guard test                  | `scripts/no-artifacts.test.mjs`                                 | Fails if scripts or CI run packaging, signing or publishing commands.                                                              |
-| Copy diagnostics            | Settings, `diagnostics:copy`                                    | Redaction unit-tested. **Not driven in the running app** (only `pnpm build` was run).                                              |
-| README, CONTRIBUTING, issue | `README.md`, `CONTRIBUTING.md`, `.github/ISSUE_TEMPLATE/bug.yml` | Written without installer or download claims.                                                                                      |
+| Item                        | Where                                                            | State                                                                                                                          |
+| --------------------------- | ---------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| App licence Apache-2.0      | `LICENSE`, `package.json`, ADR 0019                              | Written by delegated decision. **Owner to confirm** (MIT is the accepted alternative).                                         |
+| Notices                     | `NOTICE`, `docs/THIRD-PARTY.md`, `scripts/notices.mjs`           | Generated from the lockfile for darwin-arm64, darwin-x64, win32-x64 (286 production packages). A test keeps them in step.      |
+| Packaging config            | `electron-builder.yml`                                           | Checked against electron-builder 26.18.0's `scheme.json` with ajv. **Never run through electron-builder.**                     |
+| asar plan                   | `asarUnpack` in the config, `scripts/asar-unpack.test.mjs`       | Checked against the installed darwin-x64 tree and the Hyperframes dependency closure. Real packaging behaviour **unverified**. |
+| Bundled-path helper         | `src/main/modules/bundled-path.ts`                               | Points child processes at `app.asar.unpacked` when packaged. Unit-tested; not run in a package.                                |
+| Manual CI                   | `.github/workflows/check.yml`, `package.yml`                     | Manual dispatch only, read-only token, no secrets, pinned action versions (tags exist), packaging job `if: false`. Never run.  |
+| Guard test                  | `scripts/no-artifacts.test.mjs`                                  | Fails if scripts or CI run packaging, signing or publishing commands.                                                          |
+| Copy diagnostics            | Settings, `diagnostics:copy`                                     | Redaction unit-tested. **Not driven in the running app** (only `pnpm build` was run).                                          |
+| README, CONTRIBUTING, issue | `README.md`, `CONTRIBUTING.md`, `.github/ISSUE_TEMPLATE/bug.yml` | Written without installer or download claims.                                                                                  |
 
 ## 2. Legal review (a lawyer or the owner decides; this is a list, not advice)
 
