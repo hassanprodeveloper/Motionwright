@@ -19,6 +19,7 @@ import { ChatComposerBar } from './ChatComposerBar'
 import { ChatTranscript } from './ChatTranscript'
 import { CopyDesignButton } from './CopyDesignButton'
 import { LibrarySheet } from './LibrarySheet'
+import { MediaPickerSheet } from './MediaPickerSheet'
 import { helpNote } from '../lib/platform-view'
 import { useYoutubeHelp } from '../lib/use-platform'
 import { ResearchSwitch } from './ResearchSwitch'
@@ -39,6 +40,7 @@ export function ChatPage({ id, onBack, onNavigate }: Props) {
   const [draft, setDraft] = useState('')
   const [isDrawerOpen, setDrawerOpen] = useState(false)
   const [sheet, setSheet] = useState<LibraryName | undefined>()
+  const [isPickerOpen, setPickerOpen] = useState(false)
   const research = useGenerationResearch(id)
   const youtubeHelp = useYoutubeHelp()
   const versions = useVersions(id, versionsKey(chat.blocks))
@@ -99,10 +101,17 @@ export function ChatPage({ id, onBack, onNavigate }: Props) {
               onDraftChange={setDraft}
               contextParts={contextParts}
               attach={attach}
+              onOpenLibrary={() => setPickerOpen(true)}
             />
           }
         />
       </div>
+      <MediaPickerSheet
+        isOpen={isPickerOpen}
+        onClose={() => setPickerOpen(false)}
+        already={attach.count}
+        onPick={(ids) => void attach.addFromLibrary(ids)}
+      />
       <LibrarySheet
         library={sheet}
         onClose={() => setSheet(undefined)}

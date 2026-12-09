@@ -4,28 +4,38 @@ import { Stack } from '@astryxdesign/core/Stack'
 import type { LibraryName } from '@shared/library'
 import { libraryTitle } from '../lib/library-view'
 import { useLibrary } from '../lib/use-library'
+import { useMedia } from '../lib/use-media'
+import { MediaLibrary } from './MediaLibrary'
 import { LibraryList } from './LibraryList'
 import { PageHeader } from './PageHeader'
 
-const LIBRARIES: readonly LibraryName[] = ['voices', 'music']
+type Tab = LibraryName | 'media'
+const TABS: readonly Tab[] = ['voices', 'music', 'media']
+const titleOf = (t: Tab): string => (t === 'media' ? 'Reference media' : libraryTitle(t))
 
 /** The voices and music libraries as a page. The slide-over shows the same content. */
-export function LibraryPage({ initial = 'voices' }: { initial?: LibraryName }) {
-  const [library, setLibrary] = useState<LibraryName>(initial)
+export function LibraryPage({ initial = 'voices' }: { initial?: Tab }) {
+  const [tab, setTab] = useState<Tab>(initial)
+  const library: LibraryName = tab === 'media' ? 'voices' : tab
   const data = useLibrary(library)
+  const media = useMedia()
   return (
     <Stack gap={4}>
       <PageHeader title="Library" />
       <SegmentedControl
         label="Library"
-        value={library}
-        onChange={(v) => setLibrary(v === 'music' ? 'music' : 'voices')}
+        value={tab}
+        onChange={(v) => setTab(v === 'music' || v === 'media' ? v : 'voices')}
       >
-        {LIBRARIES.map((l) => (
-          <SegmentedControlItem key={l} value={l} label={libraryTitle(l)} />
+        {TABS.map((t) => (
+          <SegmentedControlItem key={t} value={t} label={titleOf(t)} />
         ))}
       </SegmentedControl>
-      <LibraryList key={library} library={library} data={data} />
+      {tab === 'media' ? (
+        <MediaLibrary data={media} />
+      ) : (
+        <LibraryList key={library} library={library} data={data} />
+      )}
     </Stack>
   )
 }

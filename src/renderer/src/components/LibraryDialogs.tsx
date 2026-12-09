@@ -51,13 +51,21 @@ export function RenameEntryDialog({ initialName, onCancel, onSave }: RenameProps
 type DeleteProps = {
   name: string
   count: number
+  /** Overrides the voices and music wording (the Reference media library has its own). */
+  prompt?: { title: string; body: string }
   onCancel: () => void
   onConfirm: () => Promise<void>
 }
 
-export function DeleteEntryDialog({ name, count, onCancel, onConfirm }: DeleteProps) {
+export function DeleteEntryDialog({
+  name,
+  count,
+  prompt: custom,
+  onCancel,
+  onConfirm,
+}: DeleteProps) {
   const [error, setError] = useState('')
-  const prompt = deleteLibraryPrompt(name, count)
+  const prompt = custom ?? deleteLibraryPrompt(name, count)
   const confirm = async () => {
     try {
       await onConfirm()
