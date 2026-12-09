@@ -1,0 +1,57 @@
+---
+id: 025
+title: Chat live activity, queued messages, running pill, centered column (Orca-like)
+status: in-progress # draft | approved | in-progress | done
+---
+
+## Goal
+
+While Claude works the user can see what it is doing and is never locked out. Behaviour follows the Orca chat (owner screenshots): a live activity timeline inside the assistant message that collapses to "Worked for 59s" when the turn ends, a composer that stays usable (messages wait as queued cards), a "N running" pill, hover actions, and one centered column.
+
+## Prior art (ADR 0018)
+
+- **Orca (stablyai/orca, MIT, researched in `024-orca-chat-and-streaming` scratch file):** reasoning row collapsed by default and keyed by block id, one live activity line at the end of the turn, queued user messages as cards above the composer with "send now", queue pauses when a turn fails, per-turn collapsed status. Patterns only; no code copied (their components are tightly coupled to their store and journals).
+- **Astryx (MIT, dependency):** `ChatLayout`, `ChatMessage`, `ChatMessageBubble`, `ChatComposer`, `Card`, `Badge`, `ProgressBar`, `Spinner`, `Popover`/`Disclosure` style parts; nothing new added.
+- **Considered, not adopted:** assistant-ui and shadcn ai-elements (Tool, Reasoning, Queue components): each brings its own runtime and design language, and Astryx already covers the primitives.
+
+## Scope (renderer only)
+
+- **Live activity:** a current-step line (`Thinking…`, `Searching the web for X`, `Reading page host`, `Calling make_voiceover`, `Rendering draft 40%`, `Writing…`) with ticking elapsed time, above a timeline of the steps so far: streamed thinking, tool rows with running/done/failed and their own elapsed time, research rows. Fed by the existing blocks (`thinking`, `tool`, `research`, `progress`) and the streaming events of spec 023. Never a bare spinner.
+- **Worked row:** when a turn ends the steps fold into `Worked for 59s ›` (real start and end), expandable to the step list; the answer and cards stay visible below. Turns loaded from history have no stored times, so the row reads `Worked · N steps` with no duration (nothing invented).
+- **Never locked composer:** typing and Enter always work. While Claude works a message becomes a queued card above the composer (edit, cancel, `Send now`); Stop is its own control. `lib/chat-queue.ts` + a send port: the port tries `chat:send` with `mode`; the current main process rejects while a turn runs, so the queue is kept locally and the head is sent when the turn ends (paused if the last block is an error). `Send now` cancels the turn and sends that message first.
+- **N running pill** above the composer: the agent turn and every render in `queued`/`running`/`retrying`; expands to the items (with progress where known).
+- **Hover actions** under each assistant message: Copy, and a time only when one is known (block `startedAt` or live arrival time). Reply, fork and jump are not built (no such feature).
+- **Composer:** auto-grow, Enter / Shift+Enter, a context line (kind and destination, brand kit, web research) from real data. No attach button, no model/effort label: the app does not know the model or effort in use (the CLI is started without `--model`; the init event is not parsed).
+- **Result card:** a compact "Created v2 · draft · 0:12 · 1080x1920" line for results (existing result and version data; the duration is shown only when the version data has it).
+- **Layout:** one centered column (max width token `--mw-chat-width`, 16px gutters on narrow windows) for transcript, cards, queued cards, pill and composer; header stays full width. User messages sit on the LEFT of the column in a subtle filled bubble that hugs its content (max 80%). Form fields use two columns for short fields on wide cards.
+- **Attachments UI (presentational only):** `AttachmentThumbs` (row of small rounded thumbnails above a user message) and `AttachmentChips` (composer strip with remove buttons), fed by an optional `attachments` prop. No paste, library or main-process handling.
+
+## Assumed main-process contract (additive, for the harness worker)
+
+- `chat:event` may carry an optional numeric `at` (epoch ms) on `status`, `block`, `patch` and every stream event; the renderer stamps arrival time when absent.
+- Stream blocks `thinking` and `tool` may carry `startedAt` / `endedAt`.
+- `chat:send` input may gain `mode: 'queue' | 'interrupt'`; until then the renderer queues locally.
+
+## Acceptance criteria
+
+- [ ] Pure helpers tested: run and arrival stamps, turn grouping, activity line, elapsed format, queue, running items, context line, created-result line, attachment strip.
+- [ ] Verified in the running app over CDP with the `mw-chat-replay` fixture: live timeline, collapse to Worked row and expand, queued card flow, running pill, hover copy, centered column at wide and narrow widths.
+
+## Out of scope
+
+Attach/paste/library handling, message editing after send, reply/fork, model and effort picker, persisted run times.
+
+## Tasks
+
+- [ ] spec
+- [ ] times in state and stream events
+- [ ] turn grouping, activity line, worked row
+- [ ] queue and send port
+- [ ] running pill, context line, hover actions, created line
+- [ ] centered column, user bubble, form grid
+- [ ] attachments presentational components
+- [ ] verify in the app, mark done
+
+## Open questions
+
+- None.
