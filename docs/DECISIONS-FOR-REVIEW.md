@@ -274,3 +274,11 @@ Each entry: what was decided, why, and how to change it. Owner reviews and may o
 - **Forms.** Defaults prefill the fields and are submitted with the form; the form `note` is shown as written (no per-field "from" hint: the data has none). A superseded form or choices shows as a compact "Answered in chat" card.
 - **Verified in the real app** (fresh data dir, one YouTube Short generation, real Claude CLI): text streams progressively; web search tool rows run then finish with elapsed time; the live line updates ("Searching the web for ...", "Reading page host", "Thinking"); a turn collapses to "Worked for 25s"; a message typed mid-turn shows as a Queued card and then runs; Send now interrupts ("Stopped after 8s") and runs the message; Stop gives "Stopped after 7s"; a typed message turned the open brief form into "Answered in chat". Not verified: a form with prefilled defaults and a note (no real turn asked for one), thinking text (the default model hides it), light theme.
 - **Window hidden:** while the window is hidden Chromium pauses animation frames, so events are applied when it is shown again (seen when driving the app over CDP without focus).
+
+## Slice 30: shell rail (shell-side-nav template; needs owner confirmation)
+
+- Rail is grouped (Create, Assets), iconed, collapsible and resizable, with Setup, Settings and a module-health note in its footer. The note counts only required tools that are missing or broken and opens Setup.
+- Icons are small own-drawn SVGs (no `@heroicons/react`). Nav is config in `lib/nav-view.ts` so Activity and a settings dialog can be added as rows.
+- Kept the `.mw-frame` grid and its `!important` override for the bottom Claude status bar: `AppShell` has no footer slot, so removing it needs a layout decision.
+- `src/main/brand-session/chat.test.ts` (`cancel stops the turn`) failed once under load during `pnpm check`; passes alone (known timing test, see slice 24).
+- Verified in the real app at 1200x800, 1000x500 (collapsed) and 520x700 (mobile nav). Not verified: light theme.
