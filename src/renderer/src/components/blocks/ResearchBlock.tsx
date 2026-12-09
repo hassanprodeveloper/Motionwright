@@ -36,7 +36,7 @@ export function ResearchBlock({ block, generationId, onTurnOff }: Props) {
           <Text type="supporting">{NOTICE_TEXT}</Text>
         </CardShell>
       )}
-      <Stack gap={1}>
+      <Stack gap={1} align="start">
         <Button
           variant="ghost"
           size="sm"
@@ -48,7 +48,7 @@ export function ResearchBlock({ block, generationId, onTurnOff }: Props) {
         />
         {block.state !== 'done' && <Text type="supporting">{researchStatus(block)}</Text>}
         {isOpen && canOpen && (
-          <Stack gap={1}>
+          <Stack gap={1} align="stretch">
             {sources.map((s) => {
               const { title, host } = sourceParts(s)
               return (
