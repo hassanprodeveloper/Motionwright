@@ -99,7 +99,7 @@ Drag to reorder and manual order, nested collections, a generation in several co
 - [x] `collections:*` handlers, create-input field, wiring + tests
 - [x] UI: `lib/collection-view.ts` and `use-collections.ts` + tests
 - [x] UI: nav item and Collections page with cards
-- [ ] UI: create and edit dialog (destination lock, brand select, brief preview)
+- [x] UI: create and edit dialog (destination lock, brand select, brief preview)
 - [ ] UI: collection page grid and "New in this collection"; start dialog "Add to a collection"
 - [ ] UI: move dialog, Gallery badge and collection filter
 - [ ] UI: delete dialog with item choice and undo toast
