@@ -15,6 +15,7 @@ import { ColorStrip } from './BrandVisuals'
 import { CollectionDialog } from './CollectionDialog'
 import { GalleryCard } from './GalleryCard'
 import { GalleryDetailHost } from './GalleryDetailHost'
+import { MoveToCollectionDialog } from './MoveToCollectionDialog'
 import { StartDialog } from './StartDialog'
 
 type Props = {
@@ -31,11 +32,13 @@ export function CollectionPage({ id, api, kits, onBack, onOpenChat }: Props) {
   const { create } = useGenerations()
   const [dialog, setDialog] = useState<'edit' | 'start' | null>(null)
   const [openId, setOpenId] = useState<string | null>(null)
+  const [movingId, setMovingId] = useState<string | null>(null)
   const collection = api.collections.find((c) => c.id === id)
   const items = gallery.items
     .filter((i) => i.collectionId === id)
     .sort((a, b) => a.createdAt.localeCompare(b.createdAt))
   const opened = items.find((i) => i.id === openId)
+  const moving = items.find((i) => i.id === movingId)
   const kit = kits.find((k) => k.id === collection?.brandKitId)
 
   if (!collection) return <Text type="supporting">This collection no longer exists.</Text>
@@ -76,7 +79,15 @@ export function CollectionPage({ id, api, kits, onBack, onOpenChat }: Props) {
       )}
       <Grid columns={{ minWidth: 280, repeat: 'fill' }} gap={4}>
         {items.map((item) => (
-          <GalleryCard key={item.id} item={item} onOpen={() => setOpenId(item.id)} />
+          <Stack key={item.id} gap={2}>
+            <GalleryCard item={item} onOpen={() => setOpenId(item.id)} />
+            <Button
+              label="Move to collection"
+              variant="ghost"
+              size="sm"
+              onClick={() => setMovingId(item.id)}
+            />
+          </Stack>
         ))}
       </Grid>
       {dialog === 'edit' && (
@@ -85,6 +96,17 @@ export function CollectionPage({ id, api, kits, onBack, onOpenChat }: Props) {
           kits={kits}
           onClose={() => setDialog(null)}
           onSave={async (input) => void (await api.update(id, input))}
+        />
+      )}
+      {moving && (
+        <MoveToCollectionDialog
+          item={moving}
+          collections={api.collections}
+          onClose={() => setMovingId(null)}
+          onMove={async (collectionId) => {
+            await api.move(moving.id, collectionId)
+            await gallery.reload()
+          }}
         />
       )}
       <StartDialog
