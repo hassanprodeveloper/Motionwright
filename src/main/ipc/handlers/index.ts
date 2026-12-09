@@ -17,8 +17,12 @@ import type { StorageService } from '../../storage/service'
 import type { VersionStore } from '../../versions/store'
 import type { VoiceoverService } from '../../voiceover/service'
 import type { IpcHandlers } from '../register'
+import type { ActivityService } from '../../activity/service'
+import { activityHandlers } from './activity'
 import { appHandlers } from './app'
 import { attachmentHandlers } from './attachments'
+import { appDataHandlers } from './appdata'
+import type { DataFolder } from './appdata'
 import { brandHandlers } from './brand'
 import { brandSessionHandlers } from './brand-session'
 import { briefHandlers } from './brief'
@@ -62,6 +66,9 @@ type Services = {
   collectionStart: Parameters<typeof generationHandlers>[2]
   diagnostics: DiagnosticsService
   voiceover: VoiceoverService
+  /** The folder the app keeps its data in, and how to show it (spec 036). */
+  dataFolder: DataFolder
+  activity: ActivityService
 }
 
 /** Compose per-domain handler groups here. TypeScript errors if a contract channel is missing. */
@@ -87,8 +94,12 @@ export const createHandlers = ({
   collectionStart,
   diagnostics,
   voiceover,
+  dataFolder,
+  activity,
 }: Services): IpcHandlers => ({
   ...appHandlers,
+  ...activityHandlers(activity),
+  ...appDataHandlers(dataFolder),
   ...claudeHandlers(claude, store, openTerminal),
   ...moduleHandlers(modules, machine),
   ...generationHandlers(generations, briefs, collectionStart),

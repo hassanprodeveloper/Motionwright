@@ -323,3 +323,16 @@ Each entry: what was decided, why, and how to change it. Owner reviews and may o
 - **Typed message** still supersedes the whole card ("Answered in chat", spec 024). Only `questions` cards count for the one-open-card rule; an open brand form does not block a new card.
 - **Limits:** stepper progress is not saved if you leave the chat before the last answer. In a real run the agent showed a questions card and an optional brand form in the same turn; the prompt asks for one card at a time but does not forbid that.
 - **Real Claude turns during verification:** 3 short turns on one scratch generation ("Questions demo") in a throwaway data dir.
+## Slice 36: Settings dialog (settings-dialog template; needs owner confirmation)
+
+- Settings is now a modal dialog opened from the rail (it opens over the current page or chat) with panels General, Claude, Storage and data, Tools, Diagnostics, About. Only settings that persist exist: web research and YouTube help. No theme, voice or captions panel (those are not app settings).
+- Two additive channels, `app:dataFolder` and `app:revealDataFolder` (Show in Finder). The Claude panel's install/sign-in help reuses the Claude setup screen (the status-bar "Claude" button's screen).
+- Licence links open the GitHub blob of LICENSE and docs/THIRD-PARTY.md in the browser (those files are not shipped inside the app).
+- Verified in the real app at 1280x768, 1000x420 and 560x600 (tab strip). Not verified: light theme, a not-ready Claude state, Show in Finder click.
+
+## Slice 37: Activity console (incident-console template; needs owner confirmation)
+
+- New rail item Activity (footer group, above Setup) and page: grouped rows (Active, Failed, Done, Cancelled), status and kind filters, resizable inspector with facts, error text and step timeline, a bottom sheet under 1024px. Actions reuse existing channels: Cancel (`render:cancel`), Retry (`render:retry`), Open generation, and Fix with agent (`chat:send` with the error text, then opens the chat).
+- There is still no queue. New read-only channel `activity:list` derives runs from each generation's saved chat (progress, result, error, tool-call and turn blocks). Not recorded: a turn still running (no block until it ends), start times of chats saved before timestamps (shown as Unknown), voiceover refresh as its own entry. Retry and Cancel only act on the newest render of a generation (the channels cannot target an older one).
+- Verified in the real app with 8 existing generations (13 done runs, 2 agent turns), filters, empty state, inspector, Open generation, 700px (sheet). Not verified: a running, failed or cancelled run with real data, Fix with agent and Retry clicks (unit-tested only; I did not start a render or an agent turn), light theme.
+- `src/main/brand-session/chat.test.ts` timed out once under load in `pnpm check` and passed on re-run (the known timing test).

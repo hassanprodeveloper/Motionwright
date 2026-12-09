@@ -1,6 +1,6 @@
 import { existsSync } from 'node:fs'
 import { join } from 'node:path'
-import { app, BrowserWindow } from 'electron'
+import { app, BrowserWindow, shell } from 'electron'
 import { createRealAttachments } from './attachments/wire'
 import { createRealMedia, createRealMediaStore } from './library/media-wire'
 import { createBrandWiring } from './brand/attach'
@@ -24,6 +24,7 @@ import { createRealRenderer } from './render/wire'
 import { bundledBrain } from './platform'
 import { createPlatformWiring } from './platform/wiring'
 import { createRealResearch } from './research/wire'
+import { createActivityService } from './activity/service'
 import { createSettingsStore } from './settings/store'
 import { createRealStillExporter } from './still/wire'
 import { createRealStorage } from './storage/wire'
@@ -130,6 +131,11 @@ void app.whenReady().then(async () => {
       openSource: async (id, url) => {
         if (!research) throw new Error('Research is not available.')
         await research.openSource(id, url)
+      },
+      activity: createActivityService(generations),
+      dataFolder: {
+        path: join(app.getPath('userData'), 'data'),
+        reveal: (path) => shell.showItemInFolder(path),
       },
       storage,
       collections: collections.service,

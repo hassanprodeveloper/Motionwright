@@ -115,3 +115,45 @@ body,
   max-width: 100%;
   min-width: 0;
 }
+
+/* Settings dialog (spec 036): the panel is the container, so rows stack on its width, not the window's. */
+.mw-settings-panel {
+  container: settings-panel / inline-size;
+}
+.mw-settings-line {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  gap: var(--spacing-3);
+}
+.mw-settings-text {
+  flex: 1 1 auto;
+  min-width: 0;
+  max-width: 26rem;
+}
+.mw-settings-control {
+  margin-inline-start: auto;
+  flex-shrink: 0;
+  max-width: 100%;
+}
+@container settings-panel (max-width: 480px) {
+  .mw-settings-line {
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--spacing-2);
+  }
+  .mw-settings-text {
+    max-width: none;
+  }
+  .mw-settings-control {
+    margin-inline-start: 0;
+  }
+}
+
+.mw-settings-tabs > * {
+  flex-shrink: 0;
+}
+
+.mw-activity-group {
+  background-color: var(--color-background-muted);
+}

@@ -2,7 +2,15 @@ import type { ModuleView } from '@shared/modules'
 
 /** Pages the shell can show. Add an id here and an entry below to add a nav item. */
 export type Page =
-  'home' | 'gallery' | 'collections' | 'library' | 'brand' | 'storage' | 'settings' | 'setup'
+  | 'home'
+  | 'gallery'
+  | 'collections'
+  | 'library'
+  | 'brand'
+  | 'storage'
+  | 'activity'
+  | 'settings'
+  | 'setup'
 
 export type NavItem = { id: Page; label: string }
 export type NavGroup = { title: string; items: NavItem[] }
@@ -29,6 +37,7 @@ export const NAV_GROUPS: NavGroup[] = [
 
 /** Pinned to the bottom of the rail, above the module-health note. */
 export const NAV_FOOTER: NavItem[] = [
+  { id: 'activity', label: 'Activity' },
   { id: 'setup', label: 'Setup' },
   { id: 'settings', label: 'Settings' },
 ]
