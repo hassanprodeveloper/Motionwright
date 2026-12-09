@@ -18,6 +18,7 @@ describe('agentTools', () => {
         'fetch_page',
         'check_platform_metadata',
         'ask_brand_basics',
+        'apply_brand',
         'analyze_logo',
         'read_site_brand',
         'propose_kit',
@@ -69,5 +70,26 @@ describe('agentTools', () => {
     expect(agentTools.show_plan.safeParse({ title: 't', summary: 's', steps: [] }).success).toBe(
       false,
     )
+  })
+})
+
+describe('harness tools (spec 024)', () => {
+  it('ask_brand_basics takes only valid hex defaults', () => {
+    expect(
+      agentTools.ask_brand_basics.safeParse({ defaults: { primary: '#112233', bodyFont: 'Inter' } })
+        .success,
+    ).toBe(true)
+    expect(agentTools.ask_brand_basics.safeParse({ defaults: { primary: 'blue' } }).success).toBe(
+      false,
+    )
+    expect(agentTools.ask_brand_basics.safeParse({}).success).toBe(true)
+  })
+  it('a generation sees read_site_brand and apply_brand but not the kit session tools', async () => {
+    const { toolsForScope } = await import('./agent-tools')
+    const gen = toolsForScope('generation')
+    expect(gen).toContain('read_site_brand')
+    expect(gen).toContain('apply_brand')
+    expect(gen).not.toContain('propose_kit')
+    expect(toolsForScope('brand-kit')).not.toContain('apply_brand')
   })
 })

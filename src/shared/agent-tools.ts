@@ -3,9 +3,21 @@ import { FormField } from './blocks'
 import { Mood, ScriptLine } from './audio'
 import { EditableSettings } from './generation'
 import { brandSessionTools } from './brand-session'
+import { HexColor } from './brand'
 import { NOTE_LINE_MAX } from './design-brief'
 import { ChapterInput } from './platform'
 import { QUERY_MAX, QUERY_MIN } from './research'
+
+/** Brand basics the agent can prefill or apply. Every value is optional; unknown stays absent (spec 024). */
+export const BrandBasicsValues = z.object({
+  primary: HexColor.optional(),
+  accent: HexColor.optional(),
+  headingFont: z.string().trim().min(1).max(60).optional(),
+  bodyFont: z.string().trim().min(1).max(60).optional(),
+  tone: z.string().trim().max(200).optional(),
+  kitName: z.string().trim().max(60).optional(),
+})
+export type BrandBasicsValues = z.infer<typeof BrandBasicsValues>
 
 /**
  * The agent's whole vocabulary (ADR 0011). It can do nothing outside these tools and its generation folder.
@@ -16,6 +28,8 @@ export const agentTools = {
     title: z.string(),
     fields: z.array(FormField).min(1),
     submitLabel: z.string().default('Send'),
+    /** Where prefilled `defaultValue`s came from and how sure you are. */
+    note: z.string().max(300).optional(),
   }),
   show_choices: z.object({
     prompt: z.string(),
@@ -34,7 +48,11 @@ export const agentTools = {
   write_files: z.object({
     files: z.array(z.object({ path: z.string().min(1), content: z.string() })).min(1),
   }),
-  ask_brand_basics: z.object({}),
+  ask_brand_basics: z.object({
+    defaults: BrandBasicsValues.optional(),
+    note: z.string().max(300).optional(),
+  }),
+  apply_brand: z.object({ values: BrandBasicsValues, save: z.boolean().default(false) }),
   render: z.object({}),
   /** Either `lines` (written for the ear, with delivery and pause per line) or a plain `script`; `lines` wins (spec 021). */
   make_voiceover: z.object({
@@ -58,12 +76,13 @@ export type ToolName = keyof typeof agentTools
 export const TOOL_NAMES = Object.keys(agentTools) as ToolName[]
 
 export type ToolScope = 'generation' | 'brand-kit'
-const BRAND_ONLY: readonly ToolName[] = ['analyze_logo', 'read_site_brand', 'propose_kit']
-/** In a brand kit session the agent has only these (spec 012); a generation never sees the brand tools. */
+const BRAND_ONLY: readonly ToolName[] = ['analyze_logo', 'propose_kit']
+/** In a brand kit session the agent has only these (spec 012); a generation never sees the logo and kit tools (it has read_site_brand and apply_brand, spec 024). */
 const BRAND_SCOPE: readonly ToolName[] = [
   'show_form',
   'show_choices',
   'record_decision',
+  'read_site_brand',
   ...BRAND_ONLY,
 ]
 export const toolsForScope = (scope: ToolScope): ToolName[] =>

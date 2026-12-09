@@ -13,12 +13,15 @@ export const FormField = z.discriminatedUnion('kind', [
     name: id,
     label: z.string(),
     placeholder: z.string().optional(),
+    /** Prefilled value the agent found; the user may edit it (spec 024). */
+    defaultValue: z.string().optional(),
   }),
   z.object({
     kind: z.literal('textarea'),
     name: id,
     label: z.string(),
     placeholder: z.string().optional(),
+    defaultValue: z.string().optional(),
   }),
   z.object({
     kind: z.literal('select'),
@@ -64,6 +67,10 @@ export const MessageBlock = z.discriminatedUnion('type', [
     values: FormValues.optional(),
     /** Why the app refused the submitted values; empty or absent when there is no problem. */
     error: z.string().optional(),
+    /** Where the prefilled values came from and how sure the agent is (spec 024). */
+    note: z.string().optional(),
+    /** True when the user answered in the message box instead; the form no longer waits (spec 024). */
+    superseded: z.boolean().optional(),
   }),
   z.object({
     type: z.literal('choices'),
@@ -72,6 +79,8 @@ export const MessageBlock = z.discriminatedUnion('type', [
     options: z.array(z.object({ id, label: z.string() })).min(1),
     allowMultiple: z.boolean(),
     selected: z.array(z.string()).optional(),
+    /** True when the user answered in the message box instead (spec 024). */
+    superseded: z.boolean().optional(),
   }),
   z.object({
     type: z.literal('navigation'),

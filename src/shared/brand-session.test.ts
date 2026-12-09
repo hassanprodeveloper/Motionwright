@@ -68,9 +68,9 @@ describe('toolsForScope', () => {
       ].sort(),
     )
   })
-  it('never offers the brand tools to a generation', () => {
+  it('never offers the logo and kit tools to a generation (it reads sites, spec 024)', () => {
     const g = toolsForScope('generation')
     expect(g).toContain('render')
-    for (const n of ['analyze_logo', 'read_site_brand', 'propose_kit']) expect(g).not.toContain(n)
+    for (const n of ['analyze_logo', 'propose_kit']) expect(g).not.toContain(n)
   })
 })
