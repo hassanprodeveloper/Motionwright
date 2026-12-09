@@ -1,7 +1,7 @@
 ---
 id: 041
 title: Library page on the library template, Reference media grid
-status: in-progress # draft | approved | in-progress | done
+status: done # draft | approved | in-progress | done
 ---
 
 ## Goal
@@ -14,14 +14,14 @@ Astryx page template `library` (MIT, Copyright Meta Platforms), already studied 
 
 ## Acceptance criteria
 
-- [ ] Search matches name and image type, ignoring case; blank keeps all.
-- [ ] Sort: Newest (default), Oldest, A to Z, Z to A; the input is not mutated.
-- [ ] Type filter toggles (All, PNG, JPEG, WebP, GIF) only list types that exist.
-- [ ] Cards show the thumbnail, name and facts; rename and delete live in a `MoreMenu`; clicking the thumbnail opens the lightbox.
-- [ ] Select cards with a checkbox; the selection bar shows the count, Select all, Clear and Delete; bulk delete asks once, with the summed usage count, then deletes all.
-- [ ] Import by dialog, paste and drop, rename, delete with usage check and loading, error and empty states all still work.
-- [ ] No match shows an empty result with "Clear search and filters".
-- [ ] The chat attach picker (Drawer) uses the same cards in a compact grid, selecting with the card checkbox.
+- [x] Search matches name and image type, ignoring case; blank keeps all.
+- [x] Sort: Newest (default), Oldest, A to Z, Z to A; the input is not mutated.
+- [x] Type filter toggles (All, PNG, JPEG, WebP, GIF) only list types that exist.
+- [x] Cards show the thumbnail, name and facts; rename and delete live in a `MoreMenu`; clicking the thumbnail opens the lightbox.
+- [x] Select cards with a checkbox; the selection bar shows the count, Select all, Clear and Delete; bulk delete asks once, with the summed usage count, then deletes all.
+- [x] Import by dialog, paste and drop, rename, delete with usage check and loading, error and empty states all still work.
+- [x] No match shows an empty result with "Clear search and filters".
+- [x] The chat attach picker (Drawer) uses the same cards in a compact grid, selecting with the card checkbox.
 
 ## Design
 
@@ -31,6 +31,6 @@ Astryx page template `library` (MIT, Copyright Meta Platforms), already studied 
 
 ## Tasks
 
-- [ ] Browse logic and bulk prompt with tests
-- [ ] Toolbar, card, grid and selection bar
-- [ ] Media library on the template, picker reuses the cards
+- [x] Browse logic and bulk prompt with tests
+- [x] Toolbar, card, grid and selection bar
+- [x] Media library on the template, picker reuses the cards

@@ -54,6 +54,8 @@ Specs are the source of truth. Code follows the spec, never the reverse.
 | 033 | Gallery detail two-column layout | done        |
 | 034 | Storage tree table               | done        |
 | 035 | Gallery search and sort          | done        |
+| 041 | Library on the library template, Reference media grid | done |
+| 042 | Voices and Music list views and slide-over picker | done |
 
 ## Skills mapped to the workflow (Matt Pocock, in `.claude/skills/`)
 

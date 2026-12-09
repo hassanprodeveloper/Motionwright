@@ -1,7 +1,7 @@
 ---
 id: 042
 title: Voices and Music list views and the slide-over picker
-status: in-progress # draft | approved | in-progress | done
+status: done # draft | approved | in-progress | done
 ---
 
 ## Goal
@@ -14,11 +14,11 @@ Astryx `library` template (MIT, Meta), as in spec 041: toolbar and no-results st
 
 ## Acceptance criteria
 
-- [ ] Rows merge preset voices (language and licence badges, "Preset") and own entries (duration, "Yours").
-- [ ] Search matches name, language and licence; sort Newest (own entries first), Oldest, A to Z, Z to A; filter All, Presets, Yours (only when both exist).
-- [ ] Play preview, rename, delete with usage count and add still work; the actions of an own entry sit in a `MoreMenu`, play stays visible.
-- [ ] Loading, error and empty states unchanged; no match shows "Clear search and filters".
-- [ ] `LibrarySheet` shows the same toolbar and rows in the Drawer and still closes and reports after adding.
+- [x] Rows merge preset voices (language and licence badges, "Preset") and own entries (duration, "Yours").
+- [x] Search matches name, language and licence; sort Newest (own entries first), Oldest, A to Z, Z to A; filter All, Presets, Yours (only when both exist).
+- [x] Play preview, rename, delete with usage count and add still work; the actions of an own entry sit in a `MoreMenu`, play stays visible.
+- [x] Loading, error and empty states unchanged; no match shows "Clear search and filters".
+- [x] `LibrarySheet` shows the same toolbar and rows in the Drawer and still closes and reports after adding.
 
 ## Design
 
@@ -28,6 +28,6 @@ Astryx `library` template (MIT, Meta), as in spec 041: toolbar and no-results st
 
 ## Tasks
 
-- [ ] Audio rows logic with tests
-- [ ] Rows and toolbar in LibraryList
-- [ ] Slide-over check
+- [x] Audio rows logic with tests
+- [x] Rows and toolbar in LibraryList
+- [x] Slide-over check
