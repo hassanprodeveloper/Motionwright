@@ -63,7 +63,7 @@ export function Shell({
   return (
     <div className="mw-frame">
       <AppShell
-        contentPadding={6}
+        contentPadding={openId ? 0 : 6}
         sideNav={
           <AppSideNav
             page={page}

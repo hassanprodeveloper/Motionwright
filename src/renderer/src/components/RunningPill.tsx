@@ -14,7 +14,7 @@ export function RunningPill({ items }: { items: readonly RunningItem[] }) {
   return (
     <div style={{ display: 'grid', gap: 'var(--spacing-2)', justifyItems: 'start' }}>
       {isOpen && (
-        <Card padding={3}>
+        <Card variant="muted" padding={3}>
           <div style={{ display: 'grid', gap: 'var(--spacing-3)', minWidth: '16rem' }}>
             {items.map((item) => (
               <div key={item.id} style={{ display: 'grid', gap: 'var(--spacing-1)' }}>

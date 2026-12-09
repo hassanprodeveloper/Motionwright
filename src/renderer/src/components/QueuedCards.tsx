@@ -31,7 +31,7 @@ export function QueuedCards({ generationId, items, onEdit, onCancel, onSendNow }
   return (
     <div style={{ display: 'grid', gap: 'var(--spacing-2)' }} aria-label="Queued messages">
       {items.map((item) => (
-        <Card key={item.id} padding={2}>
+        <Card key={item.id} variant="muted" padding={2}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--spacing-2)' }}>
             <Text type="supporting" size="sm">
               Queued

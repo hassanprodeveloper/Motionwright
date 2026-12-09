@@ -8,6 +8,7 @@ import {
   versionRows,
   versionsKey,
   playableFile,
+  selectedVersion,
 } from './versions-view'
 
 const v = (n: number, stage: Version['stage'], request?: string): Version => ({
@@ -108,5 +109,14 @@ describe('settingsRows: sound', () => {
   })
   it('falls back to the id for versions made before names were saved', () => {
     expect(settingsRows(s)).toContainEqual({ label: 'Voice', value: 'af_heart', isLocked: false })
+  })
+})
+
+describe('selectedVersion', () => {
+  it('is the picked version, else the newest, else nothing', () => {
+    expect(selectedVersion(list, 'v1')?.id).toBe('v1')
+    expect(selectedVersion(list)?.id).toBe('v3')
+    expect(selectedVersion(list, 'gone')?.id).toBe('v3')
+    expect(selectedVersion([])).toBeUndefined()
   })
 })

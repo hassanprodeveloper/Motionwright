@@ -1,8 +1,8 @@
 import { useState } from 'react'
+import { ChatMessageMetadata } from '@astryxdesign/core/Chat'
 import { Icon } from '@astryxdesign/core/Icon'
 import { IconButton } from '@astryxdesign/core/IconButton'
-import { Text } from '@astryxdesign/core/Text'
-import { clockTime } from '../lib/turn-view'
+import { Timestamp } from '@astryxdesign/core/Timestamp'
 
 type Props = {
   /** The text Copy puts on the clipboard. */
@@ -11,7 +11,7 @@ type Props = {
   at?: number
 }
 
-/** Shown under an assistant message on hover or focus: Copy and, when real, the time. */
+/** The template's message metadata under an assistant answer: the time when real, and Copy in its footer. */
 export function MessageActions({ text, at }: Props) {
   const [isCopied, setCopied] = useState(false)
   const copy = async () => {
@@ -24,19 +24,21 @@ export function MessageActions({ text, at }: Props) {
     }
   }
   return (
-    <div className="mw-actions">
-      <IconButton
-        label={isCopied ? 'Copied' : 'Copy message'}
-        size="sm"
-        variant="ghost"
-        icon={<Icon icon={isCopied ? 'check' : 'copy'} />}
-        onClick={() => void copy()}
-      />
-      {at !== undefined && (
-        <Text type="supporting" size="sm">
-          {clockTime(at)}
-        </Text>
-      )}
-    </div>
+    <ChatMessageMetadata
+      timestamp={
+        at !== undefined ? (
+          <Timestamp value={new Date(at).toISOString()} format="time" />
+        ) : undefined
+      }
+      footer={
+        <IconButton
+          label={isCopied ? 'Copied' : 'Copy message'}
+          size="sm"
+          variant="ghost"
+          icon={<Icon icon={isCopied ? 'check' : 'copy'} />}
+          onClick={() => void copy()}
+        />
+      }
+    />
   )
 }

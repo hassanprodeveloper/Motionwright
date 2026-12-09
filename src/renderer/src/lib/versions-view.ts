@@ -80,3 +80,9 @@ export const versionsKey = (blocks: readonly MessageBlock[]): string =>
           : [],
     )
     .join(',')
+
+/** The version being looked at: the one the user picked, else the newest (versions come newest first). */
+export const selectedVersion = (
+  versions: readonly Version[],
+  pickedId?: string,
+): Version | undefined => versions.find((v) => v.id === pickedId) ?? versions[0]
