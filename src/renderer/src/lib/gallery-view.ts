@@ -1,4 +1,5 @@
 import type { GalleryItem } from '@shared/gallery'
+import { DESTINATIONS } from '@shared/generation'
 import type { Kind } from '@shared/generation'
 import type { Version } from '@shared/version'
 import { mediaUrl } from './build-view'
@@ -54,4 +55,36 @@ export function titleProblem(title: string): string | undefined {
   if (length === 0) return 'Give it a name.'
   if (length > 80) return 'Use 80 characters or fewer.'
   return undefined
+}
+
+export type GallerySort = 'newest' | 'oldest' | 'az' | 'za'
+
+export const SORT_LABELS: Record<GallerySort, string> = {
+  newest: 'Newest',
+  oldest: 'Oldest',
+  az: 'A to Z',
+  za: 'Z to A',
+}
+
+/** Items whose title, collection or destination contain the query (case does not matter). A blank query keeps all. */
+export function searchItems(items: readonly GalleryItem[], query: string): GalleryItem[] {
+  const q = query.trim().toLowerCase()
+  if (!q) return [...items]
+  return items.filter((i) => {
+    const destination = DESTINATIONS.find((d) => d.id === i.destination)?.label ?? i.destination
+    return [i.title, i.collectionName ?? '', destination].some((t) => t.toLowerCase().includes(q))
+  })
+}
+
+/** A sorted copy. Newest and oldest go by creation time. */
+export function sortItems(items: readonly GalleryItem[], sort: GallerySort): GalleryItem[] {
+  const byTitle = (a: GalleryItem, b: GalleryItem) =>
+    a.title.localeCompare(b.title, undefined, { sensitivity: 'base' })
+  const by: Record<GallerySort, (a: GalleryItem, b: GalleryItem) => number> = {
+    newest: (a, b) => b.createdAt.localeCompare(a.createdAt),
+    oldest: (a, b) => a.createdAt.localeCompare(b.createdAt),
+    az: byTitle,
+    za: (a, b) => byTitle(b, a),
+  }
+  return [...items].sort(by[sort])
 }
