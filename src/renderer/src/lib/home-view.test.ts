@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import type { ClaudeStatus } from '@shared/claude'
 import type { ModuleView } from '@shared/modules'
 import type { StorageUsage } from '@shared/storage'
-import { attentionItems, collectionSubtitle, startTiles, storageKpi } from './home-view'
+import { attentionItems, collectionSubtitle, storageKpi } from './home-view'
 
 const mod = (over: Partial<ModuleView>): ModuleView => ({
   id: 'voice',
@@ -16,15 +16,6 @@ const mod = (over: Partial<ModuleView>): ModuleView => ({
   ...over,
 })
 const ready: ClaudeStatus = { state: 'ready', version: '2', path: '/x', checkedAt: 'n' }
-
-describe('startTiles', () => {
-  it('has the four groups with real destination names as detail', () => {
-    const tiles = startTiles()
-    expect(tiles.map((t) => t.title)).toEqual(['Video', 'Image or poster', 'Carousel', 'PDF post'])
-    expect(tiles.map((t) => t.kind)).toEqual(['video', 'image', 'slider', 'pdf'])
-    for (const t of tiles) expect(t.detail.length).toBeGreaterThan(0)
-  })
-})
 
 describe('storageKpi', () => {
   it('shows what the app uses and its share of the disk it is on', () => {

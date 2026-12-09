@@ -1,32 +1,11 @@
 import type { ClaudeStatus } from '@shared/claude'
 import type { CollectionSummary } from '@shared/collection'
-import { DESTINATIONS } from '@shared/generation'
-import type { Kind } from '@shared/generation'
 import type { ModuleView } from '@shared/modules'
 import type { StorageUsage } from '@shared/storage'
 import { itemCountLabel } from './collection-view'
 import { formatBytes } from './modules-view'
 import { readinessView } from './readiness-view'
 import { formatSize } from './storage-view'
-
-const TILE_TITLES: { kind: Kind; title: string }[] = [
-  { kind: 'video', title: 'Video' },
-  { kind: 'image', title: 'Image or poster' },
-  { kind: 'slider', title: 'Carousel' },
-  { kind: 'pdf', title: 'PDF post' },
-]
-
-/** The four "Start something new" tiles; the detail line lists real destinations. */
-export function startTiles(): { kind: Kind; title: string; detail: string }[] {
-  return TILE_TITLES.map(({ kind, title }) => ({
-    kind,
-    title,
-    detail: DESTINATIONS.filter((d) => d.kind === kind)
-      .slice(0, 3)
-      .map((d) => d.label)
-      .join(', '),
-  }))
-}
 
 /** Space the app uses, and that as a share of used plus free space on the disk. */
 export function storageKpi(usage: StorageUsage): { value: string; percent: number } {
