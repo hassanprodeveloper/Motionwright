@@ -6,6 +6,7 @@ import {
   SETTINGS_PANELS,
   claudeFacts,
   storageSummary,
+  videosLabel,
 } from './settings-view'
 
 const ready: ClaudeStatus = {
@@ -61,5 +62,12 @@ describe('storageSummary', () => {
       free: '20.0 GB',
       generations: 1,
     })
+  })
+})
+
+describe('videosLabel', () => {
+  it('counts the videos listed in Storage, not every generation', () => {
+    expect(videosLabel(1)).toBe('1 video')
+    expect(videosLabel(5)).toBe('5 videos')
   })
 })

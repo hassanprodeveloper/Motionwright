@@ -2,7 +2,7 @@ import { useCallback } from 'react'
 import { Button } from '@astryxdesign/core/Button'
 import { Text } from '@astryxdesign/core/Text'
 import { invoke } from '../../lib/ipc'
-import { storageSummary } from '../../lib/settings-view'
+import { storageSummary, videosLabel } from '../../lib/settings-view'
 import { useLoad } from '../../lib/use-load'
 import { ErrorState } from '../states/ErrorState'
 import { LoadingState } from '../states/LoadingState'
@@ -36,7 +36,7 @@ export function StoragePanel({ onOpenStorage }: { onOpenStorage: () => void }) {
       <SettingsCard title="Space">
         <SettingsRow
           title={`${sum.used} used`}
-          description={`${sum.free} free on this disk · ${sum.generations} ${sum.generations === 1 ? 'generation' : 'generations'}`}
+          description={`${sum.free} free on this disk · ${videosLabel(sum.generations)}`}
           control={<Button label="Open Storage" onClick={onOpenStorage} />}
         />
       </SettingsCard>

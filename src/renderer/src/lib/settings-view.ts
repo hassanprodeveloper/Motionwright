@@ -43,3 +43,6 @@ export function storageSummary(usage: StorageUsage): {
     generations: usage.generations.length,
   }
 }
+
+/** Storage lists only generations that have a video, so the count is called videos. */
+export const videosLabel = (n: number): string => `${n} ${n === 1 ? 'video' : 'videos'}`
