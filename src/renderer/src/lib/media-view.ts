@@ -18,6 +18,18 @@ export function mediaDeletePrompt(name: string, count: number): { title: string;
   }
 }
 
+/** Delete confirmation for several images at once; `count` is the summed usage. */
+export function mediaBulkDeletePrompt(n: number, count: number): { title: string; body: string } {
+  const base = 'They move to the trash and can be restored.'
+  return {
+    title: `Delete ${String(n)} images?`,
+    body:
+      count > 0
+        ? `They were sent in ${String(count)} ${count === 1 ? 'message' : 'messages'}. Those chats keep their own copy. ${base}`
+        : base,
+  }
+}
+
 /** One line per refused file; the files that did go in are not repeated. */
 export const batchProblems = (batch: MediaBatch): string[] => batch.rejected.map((r) => r.reason)
 
