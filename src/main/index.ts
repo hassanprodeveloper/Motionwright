@@ -2,6 +2,7 @@ import { existsSync } from 'node:fs'
 import { join } from 'node:path'
 import { app, BrowserWindow } from 'electron'
 import { createBrandWiring } from './brand/attach'
+import { createRealBrief } from './brief/wire'
 import { createRealBrand, createRealBrandStore } from './brand/wire'
 import { createRealChat } from './chat/wire'
 import { createRealGallery } from './gallery/wire'
@@ -49,6 +50,7 @@ void app.whenReady().then(async () => {
     presetsReady: async () => (await speech.voice()) !== undefined,
   })
   const brand = createRealBrand({ store: brandStore, generations })
+  const briefs = createRealBrief({ generations, library: libraryStore, chat })
   registerIpc(
     createHandlers({
       claude,
@@ -62,6 +64,7 @@ void app.whenReady().then(async () => {
       gallery,
       library,
       brand,
+      briefs,
       openSource: async (id, url) => {
         if (!research) throw new Error('Research is not available.')
         await research.openSource(id, url)
