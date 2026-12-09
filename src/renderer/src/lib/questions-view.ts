@@ -5,7 +5,7 @@ import type { SummaryRow } from './chat-view'
 
 type Card = Extract<MessageBlock, { type: 'questions' }>
 
-type Draft = { optionIds: string[]; other: string }
+export type Draft = { optionIds: string[]; other: string }
 /** Where the user is in the stepper and what they have answered so far. */
 export type QState = { step: number; drafts: Record<string, Draft> }
 export type Step = {
@@ -13,14 +13,15 @@ export type Step = {
   /** Set when the last answer was given: the whole card is ready to send. */ submit?: Answer[]
 }
 
-const draftOf = (s: QState, q: Question): Draft => s.drafts[q.id] ?? { optionIds: [], other: '' }
+export const draftOf = (s: QState, q: Question): Draft =>
+  s.drafts[q.id] ?? { optionIds: [], other: '' }
 const isAnswered = (d: Draft): boolean => d.optionIds.length > 0 || d.other.trim().length > 0
 const put = (s: QState, q: Question, d: Draft): QState => ({
   ...s,
   drafts: { ...s.drafts, [q.id]: d },
 })
 
-export const initialState = (_qs: readonly Question[]): QState => ({ step: 0, drafts: {} })
+export const initialState = (): QState => ({ step: 0, drafts: {} })
 
 export const stepLabel = (s: QState, count: number): string => `Question ${s.step + 1} of ${count}`
 

@@ -30,19 +30,19 @@ const qs = AskQuestionsInput.parse({
 
 describe('stepper', () => {
   it('starts at the first question, nothing answered', () => {
-    expect(initialState(qs)).toMatchObject({ step: 0 })
-    expect(stepLabel(initialState(qs), qs.length)).toBe('Question 1 of 3')
+    expect(initialState()).toMatchObject({ step: 0 })
+    expect(stepLabel(initialState(), qs.length)).toBe('Question 1 of 3')
   })
 
   it('a single-select pick answers and moves on', () => {
-    const r = pickOption(qs, initialState(qs), 0, 'b')
+    const r = pickOption(qs, initialState(), 0, 'b')
     expect(r.state.step).toBe(1)
     expect(r.submit).toBeUndefined()
     expect(answersOf(qs, r.state)[0]).toEqual({ questionId: 'q1', optionIds: ['b'] })
   })
 
   it('a multi-select toggles and waits for an explicit advance', () => {
-    let s = pickOption(qs, initialState(qs), 0, 'a').state
+    let s = pickOption(qs, initialState(), 0, 'a').state
     s = toggleOption(qs, s, 1, 'a')
     s = toggleOption(qs, s, 1, 'c')
     expect(s.step).toBe(1)
@@ -53,12 +53,12 @@ describe('stepper', () => {
   })
 
   it('does not advance an unanswered step', () => {
-    const r = advance(qs, initialState(qs))
+    const r = advance(qs, initialState())
     expect(r.state.step).toBe(0)
   })
 
   it('submits when the last question is answered, with every answer', () => {
-    let s = pickOption(qs, initialState(qs), 0, 'a').state
+    let s = pickOption(qs, initialState(), 0, 'a').state
     s = toggleOption(qs, s, 1, 'b')
     s = advance(qs, s).state
     const r = pickOption(qs, s, 2, 'c')
@@ -71,11 +71,11 @@ describe('stepper', () => {
 
   it('a single question submits on the first pick', () => {
     const one = qs.slice(0, 1)
-    expect(pickOption(one, initialState(one), 0, 'a').submit).toHaveLength(1)
+    expect(pickOption(one, initialState(), 0, 'a').submit).toHaveLength(1)
   })
 
   it('free text answers a single-select and replaces a pick', () => {
-    let s = pickOption(qs, initialState(qs), 0, 'a').state
+    let s = pickOption(qs, initialState(), 0, 'a').state
     s = back(s)
     s = setOther(qs, s, 0, 'my own')
     expect(answersOf(qs, s)[0]).toEqual({ questionId: 'q1', optionIds: [], other: 'my own' })
@@ -83,13 +83,13 @@ describe('stepper', () => {
   })
 
   it('picking an option clears free text on a single-select', () => {
-    let s = setOther(qs, initialState(qs), 0, 'mine')
+    let s = setOther(qs, initialState(), 0, 'mine')
     s = pickOption(qs, s, 0, 'b').state
     expect(answersOf(qs, s)[0]).toEqual({ questionId: 'q1', optionIds: ['b'] })
   })
 
   it('editing an earlier answer keeps the later ones and moves on', () => {
-    let s = pickOption(qs, initialState(qs), 0, 'a').state
+    let s = pickOption(qs, initialState(), 0, 'a').state
     s = back(pickOption(qs, advance(qs, toggleOption(qs, s, 1, 'a')).state, 2, 'a').state)
     expect(s.step).toBe(1)
     const edited = pickOption(qs, { ...s, step: 0 }, 0, 'c')
@@ -98,11 +98,11 @@ describe('stepper', () => {
   })
 
   it('back never goes below the first step', () => {
-    expect(back(initialState(qs)).step).toBe(0)
+    expect(back(initialState()).step).toBe(0)
   })
 
   it('jumping to the last answered question and advancing submits when all are answered', () => {
-    let s = pickOption(qs, initialState(qs), 0, 'a').state
+    let s = pickOption(qs, initialState(), 0, 'a').state
     s = advance(qs, toggleOption(qs, s, 1, 'a')).state
     const done = pickOption(qs, s, 2, 'a')
     expect(done.submit).toBeDefined()

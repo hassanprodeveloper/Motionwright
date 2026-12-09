@@ -6,6 +6,7 @@ import { ChoicesBlock } from './ChoicesBlock'
 import { FormBlock } from './FormBlock'
 import { PlanBlock } from './PlanBlock'
 import { ProgressBlock } from './ProgressBlock'
+import { QuestionsBlock } from './QuestionsBlock'
 import { ResearchBlock } from './ResearchBlock'
 import { ResultBlock } from './ResultBlock'
 import { ThinkingBlock } from './ThinkingBlock'
@@ -50,6 +51,13 @@ export function BlockView({
         <ChoicesBlock
           block={block}
           onChoose={(selected) => send({ kind: 'choice', choicesId: block.id, selected })}
+        />
+      )
+    case 'questions':
+      return (
+        <QuestionsBlock
+          block={block}
+          onSubmit={(answers) => send({ kind: 'questions', questionsId: block.id, answers })}
         />
       )
     case 'plan':
