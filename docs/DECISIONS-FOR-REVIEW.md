@@ -323,3 +323,13 @@ Each entry: what was decided, why, and how to change it. Owner reviews and may o
 - **Typed message** still supersedes the whole card ("Answered in chat", spec 024). Only `questions` cards count for the one-open-card rule; an open brand form does not block a new card.
 - **Limits:** stepper progress is not saved if you leave the chat before the last answer. In a real run the agent showed a questions card and an optional brand form in the same turn; the prompt asks for one card at a time but does not forbid that.
 - **Real Claude turns during verification:** 3 short turns on one scratch generation ("Questions demo") in a throwaway data dir.
+
+## Chat on the ai-chat template (specs 043, 044, 045; needs owner confirmation)
+
+- **User messages stay on the left.** They are real `ChatMessage sender="user"`, but the template puts them on the right; the owner's layout keeps them left through the `style` prop in `UserRow.tsx` (not CSS). Drop that style to get the template's right-aligned bubbles.
+- **Thinking, tool calls and research are one `ChatToolCalls` list** ("Thinking" / "Thought", "Searched the web"); "Worked for Xs" is a `Collapsible` around the same list. No separate thinking block.
+- **Column width** is the template's `density="spacious"` (800px, same as the old 50rem token); `--mw-chat-width` and all chat CSS (`:has()`, `.astryx-chat-*`) are gone. `Shell.tsx` got one change: `contentPadding` is 0 while a chat is open.
+- **Stop** stays a labelled button next to Send because the composer never locks (messages queue).
+- **Artifact panel** (spec 045): open by default from 1180px wide, hidden below it (the "vN · Versions" button then opens the Drawer). `GalleryDetail` was not refactored to share `ArtifactBody`. The panel icon is `viewColumns` (no play icon in the Astryx set).
+- **Verified:** real app over CDP with the replay fixture; no real Claude turn run for these slices. Not verified: resize drag, light theme, file paste or drop through `onFiles`.
+- `src/main/storage/service.test.ts` failed once under load (timing); passes alone, unrelated.

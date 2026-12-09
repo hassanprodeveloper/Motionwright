@@ -1,7 +1,7 @@
 ---
 id: 043
 title: Chat message polish (ai-chat template, part A)
-status: in-progress # draft | approved | in-progress | done
+status: done # draft | approved | in-progress | done
 ---
 
 ## Goal
@@ -20,12 +20,12 @@ Astryx page template `ai-chat` (`pnpm exec astryx template ai-chat <path>`, MIT,
 
 ## Acceptance criteria
 
-- [ ] Pure `stepCalls` maps thinking, tool-call and research blocks to `ChatToolCalls` items (name, target, status, duration, detail, error), tested.
-- [ ] User messages are `ChatMessage sender="user"` and stay on the left of the column; `.mw-user-row` is deleted.
-- [ ] Steps render through `ChatToolCalls`; failed shows the error state; results and streamed thinking open inline.
-- [ ] "Worked for Xs" and the live activity line use the same primitives (`ChatToolCalls` group).
-- [ ] Copy action under the answer; time only when real.
-- [ ] `pnpm check` green; verified in the running app.
+- [x] Pure `stepCalls` maps thinking, tool-call and research blocks to `ChatToolCalls` items (name, target, status, duration, detail, error), tested.
+- [x] User messages are `ChatMessage sender="user"` and stay on the left of the column; `.mw-user-row` is deleted.
+- [x] Steps render through `ChatToolCalls`; failed shows the error state; results and streamed thinking open inline.
+- [x] "Worked for Xs" and the live activity line use the same primitives (`ChatToolCalls` group).
+- [x] Copy action under the answer; time only when real.
+- [x] `pnpm check` green; verified in the running app.
 
 ## Design
 
@@ -37,12 +37,16 @@ Layout and composer (spec 044), card restyle and side panel (spec 045).
 
 ## Tasks
 
-- [ ] spec
-- [ ] step-calls mapping (tests first)
-- [ ] user sender
-- [ ] ChatToolCalls for steps, remove ToolBlock/ThinkingBlock
-- [ ] verify in the app, mark done
+- [x] spec
+- [x] step-calls mapping (tests first)
+- [x] user sender
+- [x] ChatToolCalls for steps, remove ToolBlock/ThinkingBlock
+- [x] verify in the app, mark done
 
 ## Open questions
 
 - None.
+
+## Verification
+
+Real app (replay of streaming, tool calls, queue; 1280, 1000x500, 600 wide). Not exercised: copy button click, light theme.

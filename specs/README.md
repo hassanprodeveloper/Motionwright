@@ -54,6 +54,9 @@ Specs are the source of truth. Code follows the spec, never the reverse.
 | 033 | Gallery detail two-column layout | done        |
 | 034 | Storage tree table               | done        |
 | 035 | Gallery search and sort          | done        |
+| 043 | Chat message polish              | done        |
+| 044 | Chat layout cleanup              | done        |
+| 045 | Chat cards and artifact panel    | done        |
 
 ## Skills mapped to the workflow (Matt Pocock, in `.claude/skills/`)
 
