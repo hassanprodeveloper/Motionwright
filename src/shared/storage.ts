@@ -39,7 +39,7 @@ export const ClearPreview = z.object({
 })
 export type ClearPreview = z.infer<typeof ClearPreview>
 
-export const TrashKind = z.enum(['generation', 'version-set', 'library', 'brand-kit'])
+export const TrashKind = z.enum(['generation', 'version-set', 'library', 'brand-kit', 'collection'])
 export type TrashKind = z.infer<typeof TrashKind>
 
 export const TrashItem = z.object({

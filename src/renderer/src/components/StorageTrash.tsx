@@ -13,6 +13,7 @@ const KIND: Record<TrashKind, string> = {
   'version-set': 'Old versions',
   library: 'Library item',
   'brand-kit': 'Brand kit',
+  collection: 'Collection',
 }
 
 type Props = {

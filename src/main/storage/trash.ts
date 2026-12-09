@@ -55,6 +55,13 @@ export function createTrash(deps: TrashDeps, actions?: TrashActions) {
         await mkdir(join(deps.dataRoot, 'brand-kits'), { recursive: true })
         return rename(entry.path, target)
       }
+      if (item.kind === 'collection' && parsed) {
+        const target = join(deps.dataRoot, 'collections', `${parsed.id}.json`)
+        if (await exists(target)) throw new Error('A collection with this id already exists.')
+        await mkdir(join(deps.dataRoot, 'collections'), { recursive: true })
+        await rename(join(entry.path, 'collection.json'), target)
+        return rm(entry.path, { recursive: true, force: true })
+      }
       if (generationId && entry.versions) {
         if (actions.isBusy(generationId))
           throw new Error('Wait for the current work to finish before restoring versions.')

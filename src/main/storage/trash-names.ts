@@ -19,7 +19,7 @@ export function stampToDate(stamp: string): Date | undefined {
 
 /**
  * Reads a folder name in `data/trash/`: `<generation id>-<stamp>`, `library-<name>-<id>-<ms>` or
- * `brand-<id>-<ms>` (the names `generations/trash.ts`, `library/store.ts` and `brand/store.ts` write).
+ * `brand-<id>-<ms>` or `collection-<id>-<ms>` (the names `generations/trash.ts`, `library/store.ts` and `brand/store.ts` write).
  */
 export function parseTrashName(name: string): TrashName | undefined {
   const generation = new RegExp(`^(${UUID})-(${STAMP})$`, 'i').exec(name)
@@ -38,5 +38,8 @@ export function parseTrashName(name: string): TrashName | undefined {
   const brand = new RegExp(`^brand-(${UUID})-(\\d+)$`, 'i').exec(name)
   if (brand?.[1] && brand[2])
     return { kind: 'brand-kit', deletedAt: new Date(Number(brand[2])), id: brand[1] }
+  const collection = new RegExp(`^collection-(${UUID})-(\\d+)$`, 'i').exec(name)
+  if (collection?.[1] && collection[2])
+    return { kind: 'collection', deletedAt: new Date(Number(collection[2])), id: collection[1] }
   return undefined
 }

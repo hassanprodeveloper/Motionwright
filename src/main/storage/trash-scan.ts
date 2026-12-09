@@ -47,6 +47,7 @@ const FILE_OF = {
   generation: ['generation.json', 'title'],
   library: ['entry.json', 'name'],
   'brand-kit': ['kit.json', 'name'],
+  collection: ['collection.json', 'name'],
 } as const
 
 /** Both trashes as one list (ADR 0009): the global `data/trash/` and each generation's `.trash/`. */
