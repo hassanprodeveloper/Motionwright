@@ -48,6 +48,15 @@ describe('agentTools', () => {
   it('make_voiceover needs a script and make_music a sensible length', () => {
     expect(agentTools.make_voiceover.safeParse({ script: '  ' }).success).toBe(false)
     expect(agentTools.make_voiceover.safeParse({ script: 'Hi.' }).success).toBe(true)
+    expect(
+      agentTools.make_voiceover.safeParse({
+        lines: [{ text: "Here's the thing.", delivery: 'warm', pause: 'beat' }],
+      }).success,
+    ).toBe(true)
+    expect(
+      agentTools.make_voiceover.safeParse({ lines: [{ text: 'Hi.', delivery: 'shouting' }] })
+        .success,
+    ).toBe(false)
     expect(agentTools.make_music.safeParse({ seconds: 1 }).success).toBe(false)
     expect(agentTools.make_music.parse({ seconds: 30 }).mood).toBe('calm')
     expect(agentTools.make_music.safeParse({ seconds: 30, mood: 'loud' }).success).toBe(false)

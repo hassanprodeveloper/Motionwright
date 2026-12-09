@@ -82,6 +82,13 @@ describe('system prompt: sound', () => {
     expect(music).toBeGreaterThan(voice)
     expect(SYSTEM_PROMPT).toMatch(/sentence times/i)
   })
+  it('teaches writing for the ear: contractions, short lines, delivery and pause cues', () => {
+    expect(SYSTEM_PROMPT).toMatch(/for the ear/i)
+    expect(SYSTEM_PROMPT).toMatch(/contractions/i)
+    expect(SYSTEM_PROMPT).toMatch(/lines/)
+    expect(SYSTEM_PROMPT).toMatch(/delivery/)
+    expect(SYSTEM_PROMPT).toMatch(/pause/)
+  })
   it('never leaves the user stuck: it offers the library panel and No voiceover', () => {
     expect(SYSTEM_PROMPT).toMatch(/open_panel/)
     expect(SYSTEM_PROMPT).toMatch(/No voiceover/)

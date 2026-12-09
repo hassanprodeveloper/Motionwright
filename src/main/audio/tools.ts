@@ -8,7 +8,7 @@ import type { LibraryStore } from '../library/store'
 import type { ToolHost, ToolResult } from '../agent/port'
 import type { Run } from './mix'
 import type { Music } from './music-port'
-import { prepareNarration } from './narration'
+import { prepareNarration, type NarrationInput } from './narration'
 import type { Transcriber } from './transcriber-port'
 import type { Voice } from './voice-port'
 import { remix, sec } from './soundtrack'
@@ -37,14 +37,14 @@ const seedOf = (id: string): number => Number.parseInt(id.slice(0, 8), 16)
 export function createAudioTools(deps: AudioDeps): AudioTools {
   const work = createAudioWork(join(deps.store.folder(deps.id), 'audio-work'))
 
-  async function voiceover(script: string): Promise<ToolResult> {
+  async function voiceover(input: NarrationInput): Promise<ToolResult> {
     const setting = (await deps.store.readSettings(deps.id)).voice
     if (!setting)
       return fail(
         'No voice is set. Ask the user to choose a voice (or open the voices panel), set it with update_settings, then call this again.',
       )
     await work.ensure()
-    const made = await prepareNarration(setting, script, {
+    const made = await prepareNarration(setting, input, {
       library: deps.library,
       voice: deps.voice,
       transcriber: deps.transcriber,
@@ -106,9 +106,9 @@ export function createAudioTools(deps: AudioDeps): AudioTools {
     call: async (name, raw) => {
       if (name === 'make_voiceover') {
         const parsed = agentTools.make_voiceover.safeParse(raw)
-        return parsed.success
-          ? voiceover(parsed.data.script)
-          : fail('make_voiceover needs a script.')
+        return parsed.success && (parsed.data.lines || parsed.data.script)
+          ? voiceover(parsed.data)
+          : fail('make_voiceover needs lines (or a script) with something to say.')
       }
       if (name === 'make_music') {
         const parsed = agentTools.make_music.safeParse(raw)

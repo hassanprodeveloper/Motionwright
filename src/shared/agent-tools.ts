@@ -1,6 +1,6 @@
 import { z } from 'zod'
 import { FormField } from './blocks'
-import { Mood } from './audio'
+import { Mood, ScriptLine } from './audio'
 import { EditableSettings } from './generation'
 import { brandSessionTools } from './brand-session'
 import { NOTE_LINE_MAX } from './design-brief'
@@ -36,7 +36,11 @@ export const agentTools = {
   }),
   ask_brand_basics: z.object({}),
   render: z.object({}),
-  make_voiceover: z.object({ script: z.string().trim().min(1) }),
+  /** Either `lines` (written for the ear, with delivery and pause per line) or a plain `script`; `lines` wins (spec 021). */
+  make_voiceover: z.object({
+    script: z.string().trim().min(1).optional(),
+    lines: z.array(ScriptLine).min(1).max(120).optional(),
+  }),
   make_music: z.object({ seconds: z.number().min(3).max(600), mood: Mood.default('calm') }),
   search_web: z.object({ query: z.string().trim().min(QUERY_MIN).max(QUERY_MAX) }),
   fetch_page: z.object({ url: z.string().trim().min(1) }),

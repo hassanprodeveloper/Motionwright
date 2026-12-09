@@ -61,6 +61,25 @@ const text = (r: { ok: boolean; message?: string; error?: string }): string =>
   r.ok ? (r.message ?? '') : (r.error ?? '')
 
 describe('make_voiceover', () => {
+  it('speaks lines written for the ear and reports one time per line', async () => {
+    const r = await (
+      await setup({ voice: 'af_heart' })
+    ).call('make_voiceover', {
+      lines: [
+        { text: "Here's the thing.", delivery: 'warm', pause: 'beat' },
+        { text: 'It just works.', delivery: 'emphatic' },
+      ],
+    })
+    expect(r.ok).toBe(true)
+    expect(text(r)).toContain("Here's the thing.")
+    expect(text(r)).toContain('It just works.')
+  })
+
+  it('needs lines or a script', async () => {
+    const r = await (await setup()).call('make_voiceover', {})
+    expect(r.ok).toBe(false)
+  })
+
   it('is a tool error that says so when no voice is set', async () => {
     const r = await (await setup()).call('make_voiceover', { script: SCRIPT })
     expect(r.ok).toBe(false)

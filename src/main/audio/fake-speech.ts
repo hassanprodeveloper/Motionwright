@@ -13,7 +13,8 @@ const PAUSE = 0.25
 export function createFakeVoice(): Voice {
   return {
     name: 'fake',
-    speak: async ({ text, speed, outFile }) => {
+    speak: async ({ text: plain, lines, speed, outFile }) => {
+      const text = lines?.map((l) => l.text).join(' ') ?? plain
       const sentences: Sentence[] = []
       let clock = 0
       for (const s of splitSentences(text)) {

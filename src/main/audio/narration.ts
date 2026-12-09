@@ -1,4 +1,4 @@
-import type { Sentence, Word } from '@shared/audio'
+import type { ScriptLine, Sentence, Word } from '@shared/audio'
 import { voiceIdOf } from '@shared/library'
 import type { LibraryStore } from '../library/store'
 import { alignScript, sentencesFromWords, wordsFromSentences } from './align'
@@ -6,6 +6,8 @@ import type { Transcriber } from './transcriber-port'
 import type { Voice } from './voice-port'
 
 export type Narration = { file: string; seconds: number; sentences: Sentence[]; words: Word[] }
+/** What the agent wrote: lines for the ear (preferred) or a plain script. */
+export type NarrationInput = { script?: string | undefined; lines?: ScriptLine[] | undefined }
 export type NarrationResult =
   { ok: true; narration: Narration; transcript?: string } | { ok: false; error: string }
 
@@ -20,7 +22,7 @@ type Deps = {
 /** Makes (preset voice) or finds (recording) the narration, with word times for captions. */
 export async function prepareNarration(
   setting: string,
-  script: string,
+  input: NarrationInput,
   deps: Deps,
 ): Promise<NarrationResult> {
   const choice = voiceIdOf(setting)
@@ -34,7 +36,8 @@ export async function prepareNarration(
           'The voice module is not installed, so preset voices cannot speak. Tell the user to install it on the Setup page, or to pick "No voiceover" or a narration recording.',
       }
     const spoken = await voice.speak({
-      text: script,
+      text: input.lines?.map((l) => l.text).join(' ') ?? input.script ?? '',
+      ...(input.lines ? { lines: input.lines } : {}),
       voiceId: choice.id,
       speed: 1,
       outFile: deps.narrationFile,
@@ -42,7 +45,7 @@ export async function prepareNarration(
     let words = wordsFromSentences(spoken.sentences) // the narration's own timing
     if (transcriber)
       words = await transcriber.transcribe(spoken.file).then(
-        (heard) => alignScript(heard, script),
+        (heard) => alignScript(heard, spoken.sentences.map((s) => s.text).join(' ')),
         () => words,
       )
     return {
