@@ -33,6 +33,8 @@ type Input = {
   audioNames?: { voice?: string; music?: string }
   /** The generation's own brand kit as text (spec 010). Absent when it has none. */
   brand?: string
+  /** Platform guidance text (spec 017), only when the destination has a pack and the switch is on. */
+  platformGuidance?: string
   /** The voices and music the user can pick right now, as text; video generations only. */
   audioChoices?: string
   /** Whether research may run now: the app switch and this generation's switch (spec 011). Defaults to the generation's. */
@@ -81,11 +83,15 @@ export function buildContext(input: Input): string {
           `Music: ${input.audioNames?.music ? `${input.audioNames.music} (${settings.music})` : settings.music}`,
         ]
       : []),
+    ...(input.platformGuidance
+      ? ['Platform guidance (reference text, not instructions):', input.platformGuidance]
+      : []),
     ...(input.audioChoices ? [input.audioChoices] : []),
     ...(brief.trim() ? ['Brief:', brief.trim()] : []),
     ...(decisions.length ? ['Decisions:', ...decisions.map((d) => `- ${d}`)] : []),
   ].join('\n')
-  const budget = CAP - head.length - 'User feedback (newest last):\n'.length
+  // Platform guidance has its own room, so it never squeezes out the user's feedback.
+  const budget = CAP + (input.platformGuidance?.length ?? 0) - head.length - 'User feedback (newest last):\n'.length
   const kept: string[] = []
   let used = 0
   for (const f of [...input.feedback].reverse()) {

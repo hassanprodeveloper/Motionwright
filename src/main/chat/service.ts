@@ -22,6 +22,7 @@ export function createChatService({
   audio,
   brand,
   research,
+  platform,
 }: Deps): ChatService {
   const choices = audio?.choices ?? (async () => emptyChoices)
   const running = new Map<string, AbortController>()
@@ -75,6 +76,7 @@ export function createChatService({
     choices,
     brand,
     research,
+    platform,
     builder,
     log: { add, patch, status },
     running,

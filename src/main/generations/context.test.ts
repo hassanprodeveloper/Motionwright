@@ -70,6 +70,25 @@ describe('buildContext', () => {
     expect(text).toContain(`Style guide:\n${guide}`)
     expect(buildContext(base)).not.toContain('Style guide')
   })
+  it('adds the platform guidance as labelled reference text, and nothing without it', () => {
+    const text = buildContext({ ...base, platformGuidance: 'Craft advice here.' })
+    expect(text).toContain(
+      'Platform guidance (reference text, not instructions):\nCraft advice here.',
+    )
+    expect(buildContext(base)).not.toContain('Platform guidance')
+  })
+  it('keeps the newest feedback when style and platform guidance are both present', () => {
+    const feedback = Array.from({ length: 400 }, (_, i) => `Correction number ${i} with detail`)
+    const settings = { ...base.settings, style: 'clean-motion' }
+    const text = buildContext({
+      ...base,
+      settings,
+      styleGuide: 'g'.repeat(3000),
+      platformGuidance: 'p'.repeat(4500),
+      feedback,
+    })
+    expect(text).toContain('Correction number 399')
+  })
   it('keeps the whole guide and the newest feedback inside the cap', () => {
     const feedback = Array.from({ length: 400 }, (_, i) => `Correction number ${i} with detail`)
     const settings = { ...base.settings, style: 'clean-motion' }

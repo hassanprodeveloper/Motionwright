@@ -21,6 +21,7 @@ export async function turnContext(
   isNewSession: boolean,
   choices: AudioChoices = emptyChoices,
   research?: { enabled: boolean; recentQueries: readonly string[] },
+  platformGuidance?: string,
 ): Promise<string> {
   const id = generation.id
   const all = await versions.list(id)
@@ -39,6 +40,7 @@ export async function turnContext(
       music: displayName(choices, 'music', settings.music),
     },
     ...(research ? { researchOn: research.enabled, recentQueries: research.recentQueries } : {}),
+    platformGuidance,
     audioChoices: generation.kind === 'video' ? describeChoices(choices) : undefined,
     preset: await readPreset(store.folder(id), generation.destination),
     versions: all,
