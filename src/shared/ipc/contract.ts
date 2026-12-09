@@ -7,6 +7,7 @@ import { MessageBlock, UserMessage } from '../blocks'
 import { ChatEvent } from '../chat'
 import { BRIEF_MAX } from '../design-brief'
 import { briefContract } from './contract-brief'
+import { coreContract } from './contract-core'
 import { diagnosticsContract } from './contract-diagnostics'
 import { DestinationId, Generation, Kind } from '../generation'
 import { GalleryItem, RenameInput, TrashId } from '../gallery'
@@ -21,22 +22,7 @@ import { Version, VersionDetail, VersionId } from '../version'
 
 /** Source of truth for every IPC channel, named `<domain>:<action>`; add one here first. */
 export const ipcContract = {
-  'app:getInfo': {
-    input: z.void(),
-    output: z.object({ name: z.string(), version: z.string(), platform: z.string() }),
-  },
-  'app:ping': {
-    input: z.object({ message: z.string().min(1) }),
-    output: z.object({ reply: z.string() }),
-  },
-  'claude:status': { input: z.void(), output: ClaudeStatus },
-  'claude:recheck': { input: z.void(), output: ClaudeStatus },
-  'claude:login': { input: z.void(), output: ClaudeStatus },
-  'claude:install': { input: z.void(), output: ClaudeStatus },
-  'claude:update': { input: z.void(), output: ClaudeStatus },
-  'claude:openTerminal': { input: z.void(), output: z.void() },
-  'claude:installCommand': { input: z.void(), output: z.string().nullable() },
-  'settings:get': { input: z.void(), output: Settings },
+  ...coreContract,
   'generations:create': {
     input: z.object({
       kind: Kind,
