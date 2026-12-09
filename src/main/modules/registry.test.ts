@@ -58,3 +58,21 @@ describe('loadManifests', () => {
       expect(resolveArtifact(probe!, platform, arch).kind).toBe('download')
   })
 })
+
+describe('voice-pack manifest', () => {
+  it('is an optional voice module with an honest licence, on every platform', () => {
+    const pack = loadManifests().find((m) => m.id === 'voice-pack')
+    expect(pack).toMatchObject({ capability: 'voice', required: false, version: '1.0.0' })
+    expect(pack?.license).toMatch(/^Unconfirmed/)
+    expect(pack?.health.fileOnly).toBe(true)
+    for (const [platform, arch] of [
+      ['darwin', 'arm64'],
+      ['darwin', 'x64'],
+      ['win32', 'x64'],
+    ] as const) {
+      const how = resolveArtifact(pack!, platform, arch)
+      expect(how.kind).toBe('download')
+      if (how.kind === 'download') expect(how.artifact.archive).toBe('zip')
+    }
+  })
+})
