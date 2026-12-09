@@ -35,6 +35,8 @@ export const FormField = z.discriminatedUnion('kind', [
         }),
       )
       .min(1),
+    /** The option chosen when the form opens (a collection's brand kit). */
+    defaultValue: z.string().optional(),
   }),
   z.object({
     kind: z.literal('toggle'),

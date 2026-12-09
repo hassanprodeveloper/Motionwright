@@ -93,7 +93,7 @@ Drag to reorder and manual order, nested collections, a generation in several co
 - [x] Schemas: `Collection`, input, summary, `Generation.collectionId` optional, seven `collections:*` channels and the create field + tests (old generations parse)
 - [x] Collection store (CRUD, atomic, invalid skipped, 50 cap, name rules) + tests
 - [x] Members: `itemsOf`, `move` (same destination only, busy refused), `clearAll` + tests
-- [ ] Inheritance: collection to start settings, kit snapshot and brief apply, missing kit or bad brief notice + tests with fakes
+- [x] Inheritance: collection to start settings, kit snapshot and brief apply, missing kit or bad brief notice + tests with fakes
 - [ ] Delete with item choice, global trash, restore together, half-way failure + tests
 - [ ] Brand usage provider and kit-delete clearing collections + tests (touches 010 code)
 - [ ] `collections:*` handlers, create-input field, wiring + tests

@@ -42,6 +42,8 @@ type Input = {
   recentQueries?: readonly string[]
   /** The generation's applied design brief as Markdown (spec 014). It is cut first when the context is full. */
   designBrief?: string
+  /** The collection this generation belongs to, in one line (spec 015). */
+  collectionName?: string
 }
 
 /** Compact summary of the state files, built by code and sent on every turn so the agent never forgets feedback. */
@@ -51,6 +53,7 @@ export function buildContext(input: Input): string {
     `Generation: ${generation.title}`,
     `Kind: ${settings.kind} (locked)`,
     `Destination: ${settings.destination} (locked)`,
+    ...(input.collectionName ? [`Collection: ${input.collectionName}`] : []),
     ...(input.preset
       ? [destinationBlock(input.preset)]
       : canvas

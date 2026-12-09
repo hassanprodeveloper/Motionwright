@@ -22,6 +22,7 @@ export async function turnContext(
   isNewSession: boolean,
   choices: AudioChoices = emptyChoices,
   research?: { enabled: boolean; recentQueries: readonly string[] },
+  collectionName?: string,
 ): Promise<string> {
   const id = generation.id
   const all = await versions.list(id)
@@ -32,6 +33,7 @@ export async function turnContext(
     settings,
     styleGuide: settings.style ? styleGuide(settings.style) : undefined,
     brand: brand ? brandBlock(brand) : undefined,
+    ...(collectionName ? { collectionName } : {}),
     brief: await store.readBrief(id),
     designBrief: await readAppliedBrief(store.folder(id)),
     decisions: await store.readDecisions(id),
