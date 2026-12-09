@@ -1,12 +1,11 @@
 import { useState } from 'react'
 import { Button } from '@astryxdesign/core/Button'
-import { Dialog } from '@astryxdesign/core/Dialog'
-import { Heading } from '@astryxdesign/core/Heading'
 import { List, ListItem } from '@astryxdesign/core/List'
 import { Stack } from '@astryxdesign/core/Stack'
 import { Text } from '@astryxdesign/core/Text'
 import type { GalleryItem } from '@shared/gallery'
 import { deletePrompt } from '../lib/gallery-view'
+import { AppModal } from './AppModal'
 
 type Props = {
   item: GalleryItem
@@ -34,9 +33,23 @@ export function DeleteDialog({ item, isOpen, onCancel, onConfirm }: Props) {
   }
 
   return (
-    <Dialog isOpen={isOpen} onOpenChange={(open) => !open && onCancel()}>
+    <AppModal
+      isOpen={isOpen}
+      onClose={onCancel}
+      title={prompt.title}
+      footer={
+        <>
+          <Button label="Cancel" variant="ghost" onClick={onCancel} />
+          <Button
+            label="Delete"
+            variant="destructive"
+            isLoading={isBusy}
+            onClick={() => void confirm()}
+          />
+        </>
+      }
+    >
       <Stack gap={4}>
-        <Heading level={2}>{prompt.title}</Heading>
         <Text>{prompt.body}</Text>
         {prompt.dependents.length > 0 && (
           <List hasDividers>
@@ -46,16 +59,7 @@ export function DeleteDialog({ item, isOpen, onCancel, onConfirm }: Props) {
           </List>
         )}
         {error && <Text type="supporting">{error}</Text>}
-        <Stack direction="horizontal" gap={2}>
-          <Button label="Cancel" variant="ghost" onClick={onCancel} />
-          <Button
-            label="Delete"
-            variant="destructive"
-            isLoading={isBusy}
-            onClick={() => void confirm()}
-          />
-        </Stack>
       </Stack>
-    </Dialog>
+    </AppModal>
   )
 }

@@ -1,10 +1,9 @@
 import { useState } from 'react'
 import { Button } from '@astryxdesign/core/Button'
-import { Dialog } from '@astryxdesign/core/Dialog'
-import { Heading } from '@astryxdesign/core/Heading'
 import { Stack } from '@astryxdesign/core/Stack'
 import { Text } from '@astryxdesign/core/Text'
 import { TextInput } from '@astryxdesign/core/TextInput'
+import { AppModal } from './AppModal'
 import { deleteLibraryPrompt, nameProblem } from '../lib/library-view'
 
 type RenameProps = {
@@ -25,12 +24,12 @@ export function RenameEntryDialog({ initialName, onCancel, onSave }: RenameProps
     }
   }
   return (
-    <Dialog isOpen onOpenChange={(open) => !open && onCancel()}>
-      <Stack gap={4}>
-        <Heading level={2}>Rename</Heading>
-        <TextInput label="Name" value={name} onChange={setName} />
-        {(problem || error) && <Text type="supporting">{error || problem}</Text>}
-        <Stack direction="horizontal" gap={2}>
+    <AppModal
+      isOpen
+      onClose={onCancel}
+      title="Rename"
+      footer={
+        <>
           <Button label="Cancel" variant="ghost" onClick={onCancel} />
           <Button
             label="Save"
@@ -38,9 +37,14 @@ export function RenameEntryDialog({ initialName, onCancel, onSave }: RenameProps
             isDisabled={problem !== undefined}
             onClick={() => void save()}
           />
-        </Stack>
+        </>
+      }
+    >
+      <Stack gap={4}>
+        <TextInput label="Name" value={name} onChange={setName} />
+        {(problem || error) && <Text type="supporting">{error || problem}</Text>}
       </Stack>
-    </Dialog>
+    </AppModal>
   )
 }
 
@@ -62,16 +66,21 @@ export function DeleteEntryDialog({ name, count, onCancel, onConfirm }: DeletePr
     }
   }
   return (
-    <Dialog isOpen onOpenChange={(open) => !open && onCancel()}>
-      <Stack gap={4}>
-        <Heading level={2}>{prompt.title}</Heading>
-        <Text>{prompt.body}</Text>
-        {error && <Text type="supporting">{error}</Text>}
-        <Stack direction="horizontal" gap={2}>
+    <AppModal
+      isOpen
+      onClose={onCancel}
+      title={prompt.title}
+      footer={
+        <>
           <Button label="Cancel" variant="ghost" onClick={onCancel} />
           <Button label="Delete" variant="destructive" onClick={() => void confirm()} />
-        </Stack>
+        </>
+      }
+    >
+      <Stack gap={4}>
+        <Text>{prompt.body}</Text>
+        {error && <Text type="supporting">{error}</Text>}
       </Stack>
-    </Dialog>
+    </AppModal>
   )
 }

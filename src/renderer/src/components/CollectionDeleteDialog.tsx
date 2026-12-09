@@ -1,12 +1,11 @@
 import { useState } from 'react'
 import { Button } from '@astryxdesign/core/Button'
-import { Dialog } from '@astryxdesign/core/Dialog'
-import { Heading } from '@astryxdesign/core/Heading'
 import { RadioList, RadioListItem } from '@astryxdesign/core/RadioList'
 import { Stack } from '@astryxdesign/core/Stack'
 import { Text } from '@astryxdesign/core/Text'
 import { ItemsChoice } from '@shared/collection'
 import { deleteCollectionPrompt } from '../lib/collection-view'
+import { AppModal } from './AppModal'
 
 type Props = {
   name: string
@@ -34,9 +33,23 @@ export function CollectionDeleteDialog({ name, itemCount, onCancel, onConfirm }:
   }
 
   return (
-    <Dialog isOpen onOpenChange={(open) => !open && onCancel()}>
+    <AppModal
+      isOpen
+      onClose={onCancel}
+      title={prompt.title}
+      footer={
+        <>
+          <Button label="Cancel" variant="ghost" onClick={onCancel} />
+          <Button
+            label="Delete"
+            variant="destructive"
+            isLoading={isBusy}
+            onClick={() => void confirm()}
+          />
+        </>
+      }
+    >
       <Stack gap={4}>
-        <Heading level={2}>{prompt.title}</Heading>
         <Text>{prompt.body}</Text>
         {prompt.hasItems && (
           <RadioList
@@ -52,16 +65,7 @@ export function CollectionDeleteDialog({ name, itemCount, onCancel, onConfirm }:
           </RadioList>
         )}
         {error && <Text type="supporting">{error}</Text>}
-        <Stack direction="horizontal" gap={2}>
-          <Button label="Cancel" variant="ghost" onClick={onCancel} />
-          <Button
-            label="Delete"
-            variant="destructive"
-            isLoading={isBusy}
-            onClick={() => void confirm()}
-          />
-        </Stack>
       </Stack>
-    </Dialog>
+    </AppModal>
   )
 }

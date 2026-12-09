@@ -1,7 +1,5 @@
 import { useState } from 'react'
 import { Button } from '@astryxdesign/core/Button'
-import { Dialog } from '@astryxdesign/core/Dialog'
-import { Heading } from '@astryxdesign/core/Heading'
 import { Selector } from '@astryxdesign/core/Selector'
 import { Stack } from '@astryxdesign/core/Stack'
 import { Text } from '@astryxdesign/core/Text'
@@ -17,6 +15,7 @@ import { collectionsFor } from '../lib/collection-view'
 import { destinationSections } from '../lib/start-view'
 import { useBriefCheck } from '../lib/use-brief-check'
 import { PresetSummary } from './PresetSummary'
+import { AppModal } from './AppModal'
 
 type Props = {
   isOpen: boolean
@@ -74,9 +73,24 @@ export function StartDialog({
   }
 
   return (
-    <Dialog isOpen={isOpen} onOpenChange={(open) => !open && onClose()}>
+    <AppModal
+      isOpen={isOpen}
+      onClose={onClose}
+      title={collection ? `New in ${collection.name}` : 'New generation'}
+      footer={
+        <>
+          <Button label="Cancel" variant="ghost" onClick={onClose} />
+          <Button
+            label="Start"
+            variant="primary"
+            isDisabled={!destination || (!collection && !collectionId && isBriefBad)}
+            isLoading={isBusy}
+            onClick={() => void start()}
+          />
+        </>
+      }
+    >
       <Stack gap={4}>
-        <Heading level={2}>{collection ? `New in ${collection.name}` : 'New generation'}</Heading>
         {collection ? (
           <Text type="supporting">
             The destination is fixed by the collection ({collection.destinationLabel}).
@@ -128,17 +142,7 @@ export function StartDialog({
             status={status}
           />
         )}
-        <Stack direction="horizontal" gap={2}>
-          <Button label="Cancel" variant="ghost" onClick={onClose} />
-          <Button
-            label="Start"
-            variant="primary"
-            isDisabled={!destination || (!collection && !collectionId && isBriefBad)}
-            isLoading={isBusy}
-            onClick={() => void start()}
-          />
-        </Stack>
       </Stack>
-    </Dialog>
+    </AppModal>
   )
 }

@@ -1,7 +1,5 @@
 import { useState } from 'react'
 import { Button } from '@astryxdesign/core/Button'
-import { Dialog } from '@astryxdesign/core/Dialog'
-import { Heading } from '@astryxdesign/core/Heading'
 import { Selector } from '@astryxdesign/core/Selector'
 import { Stack } from '@astryxdesign/core/Stack'
 import { Text } from '@astryxdesign/core/Text'
@@ -15,6 +13,7 @@ import { briefStatus } from '../lib/brief-view'
 import { collectionProblem, destinationLock } from '../lib/collection-view'
 import { destinationSections } from '../lib/start-view'
 import { useBriefCheck } from '../lib/use-brief-check'
+import { AppModal } from './AppModal'
 
 type Props = {
   /** The collection being edited; absent when creating. */
@@ -63,9 +62,24 @@ export function CollectionDialog({ initial, kits, onClose, onSave }: Props) {
   }
 
   return (
-    <Dialog isOpen onOpenChange={(open) => !open && onClose()}>
+    <AppModal
+      isOpen
+      onClose={onClose}
+      title={initial ? 'Edit collection' : 'New collection'}
+      footer={
+        <>
+          <Button label="Cancel" variant="ghost" onClick={onClose} />
+          <Button
+            label="Save"
+            variant="primary"
+            isDisabled={problem !== undefined}
+            isLoading={isBusy}
+            onClick={() => void save()}
+          />
+        </>
+      }
+    >
       <Stack gap={4}>
-        <Heading level={2}>{initial ? 'Edit collection' : 'New collection'}</Heading>
         <TextInput label="Name" value={name} onChange={setName} />
         <Selector
           label="Destination"
@@ -103,17 +117,7 @@ export function CollectionDialog({ initial, kits, onClose, onSave }: Props) {
         </Text>
         {error && <Text type="supporting">{error}</Text>}
         {problem && <Text type="supporting">{problem}</Text>}
-        <Stack direction="horizontal" gap={2}>
-          <Button label="Cancel" variant="ghost" onClick={onClose} />
-          <Button
-            label="Save"
-            variant="primary"
-            isDisabled={problem !== undefined}
-            isLoading={isBusy}
-            onClick={() => void save()}
-          />
-        </Stack>
       </Stack>
-    </Dialog>
+    </AppModal>
   )
 }

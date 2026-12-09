@@ -42,6 +42,7 @@ Specs are the source of truth. Code follows the spec, never the reverse.
 | 019 | App shell polish              | done   |
 | 020 | Home dashboard                | done   |
 | 021 | Natural voiceover             | done   |
+| 022 | Modal layout                  | done   |
 
 ## Skills mapped to the workflow (Matt Pocock, in `.claude/skills/`)
 

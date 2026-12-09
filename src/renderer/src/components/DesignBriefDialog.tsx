@@ -1,13 +1,12 @@
 import { useEffect, useState } from 'react'
 import { Button } from '@astryxdesign/core/Button'
-import { Dialog } from '@astryxdesign/core/Dialog'
-import { Heading } from '@astryxdesign/core/Heading'
 import { Stack } from '@astryxdesign/core/Stack'
 import { Text } from '@astryxdesign/core/Text'
 import { TextArea } from '@astryxdesign/core/TextArea'
 import { useToast } from '@astryxdesign/core/Toast'
 import { BRIEF_MAX } from '@shared/design-brief'
 import { invoke } from '../lib/ipc'
+import { AppModal } from './AppModal'
 
 type Props = { generationId: string; isOpen: boolean; onClose: () => void }
 
@@ -45,9 +44,20 @@ export function DesignBriefDialog({ generationId, isOpen, onClose }: Props) {
   }
 
   return (
-    <Dialog isOpen={isOpen} onOpenChange={(open) => !open && onClose()} width="min(44rem, 92vw)">
-      <Stack gap={3}>
-        <Heading level={2}>Design brief</Heading>
+    <AppModal
+      isOpen={isOpen}
+      onClose={onClose}
+      title="Design brief"
+      width="min(44rem, 92vw)"
+      footer={
+        <>
+          <Button label="Close" variant="ghost" onClick={onClose} />
+          <Button label="Save as .md" isDisabled={!text} onClick={() => void save()} />
+          <Button label="Copy" variant="primary" isDisabled={!text} onClick={() => void copy()} />
+        </>
+      }
+    >
+      <Stack gap={4}>
         <Text type="supporting">
           The look of this generation as plain text. Edit it if you like, then paste it into
           &quot;Start from a design brief&quot; or into the chat of another generation.
@@ -60,12 +70,7 @@ export function DesignBriefDialog({ generationId, isOpen, onClose }: Props) {
           maxLength={BRIEF_MAX}
           status={error ? { type: 'error', message: error } : undefined}
         />
-        <Stack direction="horizontal" gap={2}>
-          <Button label="Close" variant="ghost" onClick={onClose} />
-          <Button label="Save as .md" isDisabled={!text} onClick={() => void save()} />
-          <Button label="Copy" variant="primary" isDisabled={!text} onClick={() => void copy()} />
-        </Stack>
       </Stack>
-    </Dialog>
+    </AppModal>
   )
 }
