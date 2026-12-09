@@ -26,3 +26,19 @@ export const VoiceoverResult = z.object({
   transcript: z.string().optional(),
 })
 export type VoiceoverResult = z.infer<typeof VoiceoverResult>
+
+/** How a line is delivered. The speech engine maps it to pace; a richer engine may map it to emotion (spec 021). */
+export const Delivery = z.enum(['neutral', 'warm', 'upbeat', 'calm', 'emphatic', 'soft'])
+export type Delivery = z.infer<typeof Delivery>
+
+/** The silence after a line: `none` runs on, `short` is a breath, `beat` lets a point land, `long` is a scene change. */
+export const PauseCue = z.enum(['none', 'short', 'beat', 'long'])
+export type PauseCue = z.infer<typeof PauseCue>
+
+/** One line of narration written for the ear, with how to say it. */
+export const ScriptLine = z.object({
+  text: z.string().trim().min(1),
+  delivery: Delivery.optional(),
+  pause: PauseCue.optional(),
+})
+export type ScriptLine = z.infer<typeof ScriptLine>

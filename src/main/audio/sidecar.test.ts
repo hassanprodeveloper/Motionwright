@@ -17,50 +17,93 @@ const deps = (e: Exec) => ({
 })
 
 describe('KokoroVoice', () => {
-  it('starts the sidecar as its own process with the request as JSON', async () => {
+  it('plans the delivery in code and sends the units to the sidecar as JSON', async () => {
     calls.length = 0
     const voice = createKokoroVoice({
       ...deps(
         exec({
           ok: true,
           stdout: JSON.stringify({
-            seconds: 3.2,
-            sentences: [{ text: 'Hi.', start: 0, end: 3.2 }],
+            seconds: 4.2,
+            units: [
+              { start: 0, end: 1.5 },
+              { start: 1.8, end: 4.2 },
+            ],
           }),
         }),
       ),
       modelDir: async () => '/models/kokoro',
     })
     const r = await voice.speak({
-      text: 'Hi.',
+      text: 'It is fine. Go on.',
       voiceId: 'af_heart',
       speed: 1.1,
       outFile: '/o/n.wav',
     })
     expect(r).toEqual({
       file: '/o/n.wav',
-      seconds: 3.2,
-      sentences: [{ text: 'Hi.', start: 0, end: 3.2 }],
+      seconds: 4.2,
+      sentences: [
+        { text: "It's fine.", start: 0, end: 1.5 },
+        { text: 'Go on.', start: 1.8, end: 4.2 },
+      ],
     })
     expect(calls[0]?.file).toBe('/py/bin/python3')
     expect(calls[0]?.args).toEqual(['-I', '/tools/speech.py', 'speak'])
-    expect(calls[0]?.input).toEqual({
-      modelDir: '/models/kokoro',
-      voice: 'af_heart',
-      speed: 1.1,
-      text: 'Hi.',
-      out: '/o/n.wav',
+    const sent = calls[0]?.input as {
+      modelDir: string
+      voice: string
+      out: string
+      units: object[]
+    }
+    expect([sent.modelDir, sent.voice, sent.out]).toEqual([
+      '/models/kokoro',
+      'af_heart',
+      '/o/n.wav',
+    ])
+    expect(sent.units).toHaveLength(2)
+    expect(sent.units[0]).toMatchObject({ text: "It's fine.", pauseAfter: expect.any(Number) })
+  })
+
+  it('merges the clause units of one line into one sentence span', async () => {
+    const voice = createKokoroVoice({
+      ...deps(
+        exec({
+          ok: true,
+          stdout: JSON.stringify({
+            seconds: 5,
+            units: [
+              { start: 0, end: 2 },
+              { start: 2.2, end: 5 },
+            ],
+          }),
+        }),
+      ),
+      modelDir: async () => '/m',
     })
+    const line =
+      'Teams that switch to Aurora tell us they spend less time in meetings, and they ship faster than ever before.'
+    const r = await voice.speak({
+      text: line,
+      lines: [{ text: line }],
+      voiceId: 'af_heart',
+      speed: 1,
+      outFile: '/o.wav',
+    })
+    expect(r.sentences).toEqual([{ text: line, start: 0, end: 5 }])
   })
 
   it('turns a sidecar failure into a plain error', async () => {
     const voice = createKokoroVoice({
-      ...deps(exec({ ok: false, error: 'ValueError: The script has no words to speak' })),
+      ...deps(exec({ ok: false, error: 'ValueError: boom' })),
       modelDir: async () => '/m',
     })
     await expect(
+      voice.speak({ text: 'Hi.', voiceId: 'af_heart', speed: 1, outFile: '/o.wav' }),
+    ).rejects.toThrow(/could not speak.*boom/i)
+    await expect(
       voice.speak({ text: ' ', voiceId: 'af_heart', speed: 1, outFile: '/o.wav' }),
-    ).rejects.toThrow(/could not speak.*no words/i)
+    ).rejects.toThrow(/no words/i)
   })
 
   it('rejects an answer that is not the expected shape', async () => {

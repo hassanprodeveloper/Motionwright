@@ -1,6 +1,8 @@
 import { spawn } from 'node:child_process'
 import { z } from 'zod'
-import { Sentence, Word } from '@shared/audio'
+import { Word } from '@shared/audio'
+import type { Sentence } from '@shared/audio'
+import { planDelivery } from './delivery'
 import type { Transcriber } from './transcriber-port'
 import type { Voice } from './voice-port'
 
@@ -73,7 +75,10 @@ async function call<T>(
   }
 }
 
-const Spoken = z.object({ seconds: z.number().positive(), sentences: z.array(Sentence) })
+const Spoken = z.object({
+  seconds: z.number().positive(),
+  units: z.array(z.object({ start: z.number(), end: z.number() })),
+})
 const Heard = z.object({ words: z.array(Word) })
 const PRESET = /^[a-z]{2}_[a-z]+$/i
 
@@ -81,16 +86,23 @@ const PRESET = /^[a-z]{2}_[a-z]+$/i
 export function createKokoroVoice(deps: Deps): Voice {
   return {
     name: 'kokoro',
-    speak: async ({ text, voiceId, speed, outFile }) => {
+    speak: async ({ text, lines, voiceId, speed, outFile }) => {
       if (!PRESET.test(voiceId)) throw new Error('Only a preset voice can speak a script.')
+      const plan = planDelivery({ script: text, lines }, speed)
       const r = await call(
         deps,
         'speak',
-        { voice: voiceId, speed, text, out: outFile },
+        { voice: voiceId, units: plan.units, out: outFile },
         Spoken,
         'voice module',
       )
-      return { file: outFile, seconds: r.seconds, sentences: r.sentences }
+      if (r.units.length !== plan.units.length)
+        throw new Error('The voice module gave an unexpected answer.')
+      const sentences = plan.lines.map((line, i): Sentence => {
+        const own = plan.units.flatMap((u, n) => (u.line === i ? [r.units[n]] : []))
+        return { text: line.text, start: own[0]?.start ?? 0, end: own.at(-1)?.end ?? 0 }
+      })
+      return { file: outFile, seconds: r.seconds, sentences }
     },
   }
 }

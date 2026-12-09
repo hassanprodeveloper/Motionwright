@@ -1,18 +1,12 @@
 """Motionwright speech sidecar (ADR 0017). Runs as its own process; the app only talks JSON over stdin/stdout.
 
 Commands:
-  speak       {"modelDir", "voice", "speed", "text", "out"} -> {"seconds", "sentences": [{"text","start","end"}]}
+  speak       {"modelDir", "voice", "units": [{"text","speed","pauseAfter"}], "out"} -> {"seconds", "units": [{"start","end"}]}
   transcribe  {"modelDir", "audio"}                         -> {"words": [{"text","start","end"}]}
 """
 import json
-import re
 import sys
 import wave
-
-
-def sentences_of(text):
-    parts = re.split(r"(?<=[.!?])\s+", text.strip())
-    return [p.strip() for p in parts if p.strip()]
 
 
 def write_wav(path, samples, rate):
@@ -27,22 +21,25 @@ def write_wav(path, samples, rate):
 
 
 def speak(req):
+    """Speaks the planned units (delivery.ts decides text, speed and pause); returns when each one is spoken."""
     import numpy as np
     from kokoro_onnx import Kokoro
 
     kokoro = Kokoro(req["modelDir"] + "/kokoro-v1.0.int8.onnx", req["modelDir"] + "/voices-v1.0.bin")
-    pause, chunks, spans, clock, rate = 0.25, [], [], 0.0, 24000
-    for sentence in sentences_of(req["text"]):
-        audio, rate = kokoro.create(sentence, voice=req["voice"], speed=float(req["speed"]), lang="en-us")
+    chunks, spans, clock, rate = [], [], 0.0, 24000
+    for unit in req["units"]:
+        audio, rate = kokoro.create(
+            unit["text"], voice=req["voice"], speed=float(unit["speed"]), lang="en-us", sentence_pause=0.0, clause_pause=0.0
+        )
         seconds = len(audio) / rate
-        spans.append({"text": sentence, "start": round(clock, 3), "end": round(clock + seconds, 3)})
-        gap = np.zeros(int(rate * pause), dtype="float32")
+        spans.append({"start": round(clock, 3), "end": round(clock + seconds, 3)})
+        gap = np.zeros(int(rate * float(unit["pauseAfter"])), dtype="float32")
         chunks += [audio.astype("float32"), gap]
-        clock += seconds + pause
+        clock += seconds + float(unit["pauseAfter"])
     if not chunks:
         raise ValueError("The script has no words to speak")
     write_wav(req["out"], np.concatenate(chunks), rate)
-    return {"seconds": round(clock - pause, 3), "sentences": spans}
+    return {"seconds": round(clock - float(req["units"][-1]["pauseAfter"]), 3), "units": spans}
 
 
 def transcribe(req):

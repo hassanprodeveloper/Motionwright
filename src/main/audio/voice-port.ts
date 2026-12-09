@@ -1,10 +1,12 @@
-import type { Sentence } from '@shared/audio'
+import type { ScriptLine, Sentence } from '@shared/audio'
 
 export type SpeakRequest = {
   text: string
   /** A preset id such as `af_heart`. */
   voiceId: string
   speed: number
+  /** Optional lines written for the ear with a delivery and pause each; `text` is used when absent (spec 021). */
+  lines?: ScriptLine[]
   /** Where to write the WAV file. */
   outFile: string
 }
