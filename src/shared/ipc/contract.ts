@@ -18,6 +18,7 @@ import { Settings } from '../settings'
 import { ExportProgress } from '../storage'
 import { collectionsContract } from './contract-collections'
 import { storageContract } from './contract-storage'
+import { voiceoverContract } from './contract-voiceover'
 import { Version, VersionDetail, VersionId } from '../version'
 
 /** Source of truth for every IPC channel, named `<domain>:<action>`; add one here first. */
@@ -121,6 +122,7 @@ export const ipcContract = {
   ...modulesContract,
   ...brandSessionContract,
   ...storageContract,
+  ...voiceoverContract,
   ...briefContract,
   ...collectionsContract,
   ...diagnosticsContract,

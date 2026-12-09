@@ -13,6 +13,7 @@ import type { ModuleService } from '../../modules/service'
 import type { SettingsStore } from '../../settings/store'
 import type { StorageService } from '../../storage/service'
 import type { VersionStore } from '../../versions/store'
+import type { VoiceoverService } from '../../voiceover/service'
 import type { IpcHandlers } from '../register'
 import { appHandlers } from './app'
 import { brandHandlers } from './brand'
@@ -32,6 +33,7 @@ import { renderHandlers } from './render'
 import { researchHandlers } from './research'
 import { storageHandlers } from './storage'
 import { versionHandlers } from './versions'
+import { voiceoverHandlers } from './voiceover'
 
 type Services = {
   claude: ClaudeService
@@ -53,6 +55,7 @@ type Services = {
   collections: CollectionService
   collectionStart: Parameters<typeof generationHandlers>[2]
   diagnostics: DiagnosticsService
+  voiceover: VoiceoverService
 }
 
 /** Compose per-domain handler groups here. TypeScript errors if a contract channel is missing. */
@@ -75,6 +78,7 @@ export const createHandlers = ({
   collections,
   collectionStart,
   diagnostics,
+  voiceover,
 }: Services): IpcHandlers => ({
   ...appHandlers,
   ...claudeHandlers(claude, store, openTerminal),
@@ -95,4 +99,5 @@ export const createHandlers = ({
   ...storageHandlers(storage),
   ...collectionHandlers(collections),
   ...diagnosticsHandlers(diagnostics),
+  ...voiceoverHandlers(voiceover),
 })

@@ -26,6 +26,7 @@ import { createSettingsStore } from './settings/store'
 import { createRealStillExporter } from './still/wire'
 import { createRealStorage } from './storage/wire'
 import { createMainWindow } from './window'
+import { createVoiceoverService } from './voiceover/service'
 
 const errorLog = installErrorLog() // recent main-process errors for "Copy diagnostics"
 app.setName('Motionwright')
@@ -116,6 +117,11 @@ void app.whenReady().then(async () => {
       storage,
       collections: collections.service,
       collectionStart: collections.start,
+      voiceover: createVoiceoverService({
+        generations,
+        versions,
+        refresh: (id) => chat.refreshVoiceover(id),
+      }),
       diagnostics: createRealDiagnostics({
         claude,
         modules,
