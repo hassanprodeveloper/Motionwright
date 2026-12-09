@@ -2,36 +2,50 @@ import { useState } from 'react'
 import { Button } from '@astryxdesign/core/Button'
 import { CheckboxInput } from '@astryxdesign/core/CheckboxInput'
 import { Drawer, DrawerHeader } from '@astryxdesign/core/Drawer'
+import { SegmentedControl, SegmentedControlItem } from '@astryxdesign/core/SegmentedControl'
 import { Stack } from '@astryxdesign/core/Stack'
 import { Text } from '@astryxdesign/core/Text'
 import { TextInput } from '@astryxdesign/core/TextInput'
 import { plainReason } from '../lib/library-view'
-import {
-  addProblem,
-  CLIP_HINT,
-  defaultNameOf,
-  fileNameOf,
-  RIGHTS_LABEL,
-  WATERMARK_NOTE,
-} from '../lib/own-voice-form'
+import { addProblem, defaultNameOf, RIGHTS_LABEL, WATERMARK_NOTE } from '../lib/own-voice-form'
+import { RECORD_RIGHTS_LABEL, readyProblem } from '../lib/recording-view'
 import type { OwnVoicesApi } from '../lib/use-own-voices'
+import { useRecorder } from '../lib/use-recorder'
+import { RecordVoicePanel } from './RecordVoicePanel'
+import { VoiceFilePicker } from './VoiceFilePicker'
 
-type Props = { isOpen: boolean; onClose: () => void; voices: Pick<OwnVoicesApi, 'pick' | 'add'> }
+type Props = {
+  isOpen: boolean
+  onClose: () => void
+  voices: Pick<OwnVoicesApi, 'pick' | 'add' | 'addRecording'>
+}
 
-/** The "Add voice" slide-over (ADR 0011): choose a clip, name it, confirm the rights. */
+/** The "Add voice" slide-over (ADR 0011): a file or a recording, a name, and the rights confirmation. */
 export function AddVoiceDrawer({ isOpen, onClose, voices }: Props) {
+  const [mode, setMode] = useState<'file' | 'record'>('file')
   const [path, setPath] = useState<string | undefined>()
   const [name, setName] = useState('')
   const [rights, setRights] = useState(false)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
-  const problem = addProblem({ path, rights })
+  const recorder = useRecorder()
+  const recording = mode === 'record'
+  const problem = recording
+    ? recorder.phase === 'recorded'
+      ? readyProblem({ seconds: recorder.seconds, quiet: recorder.quiet, rights })
+      : 'Record your voice first.'
+    : addProblem({ path, rights })
 
-  const close = () => {
-    setPath(undefined)
-    setName('')
+  const reset = () => {
+    recorder.stop()
+    recorder.discard()
     setRights(false)
     setError('')
+  }
+  const close = () => {
+    reset()
+    setPath(undefined)
+    setName('')
     onClose()
   }
   const choose = async () => {
@@ -40,15 +54,14 @@ export function AddVoiceDrawer({ isOpen, onClose, voices }: Props) {
     if (picked) setPath(picked)
   }
   const save = async () => {
-    if (!path) return
     setBusy(true)
     setError('')
+    const given = name.trim() ? { name: name.trim() } : {}
     try {
-      await voices.add({
-        path,
-        ...(name.trim() ? { name: name.trim() } : {}),
-        rightsConfirmed: rights,
-      })
+      if (recording)
+        await voices.addRecording({ data: recorder.wav(), ...given, rightsConfirmed: rights })
+      else if (path) await voices.add({ path, ...given, rightsConfirmed: rights })
+      else return
       close()
     } catch (e) {
       setError(plainReason(e, 'Could not add this voice.'))
@@ -67,21 +80,30 @@ export function AddVoiceDrawer({ isOpen, onClose, voices }: Props) {
     >
       <DrawerHeader title="Add voice" onOpenChange={(open) => !open && close()} hasDivider />
       <Stack gap={4}>
-        <Text type="supporting">{CLIP_HINT}</Text>
-        <Stack direction="horizontal" gap={2} vAlign="center" wrap="wrap">
-          <Button
-            label={path ? 'Choose another file' : 'Choose a file'}
-            onClick={() => void choose()}
-          />
-          {path && <Text size="sm">{fileNameOf(path)}</Text>}
-        </Stack>
+        <SegmentedControl
+          label="How to add a voice"
+          value={mode}
+          onChange={(v) => (reset(), setMode(v === 'record' ? 'record' : 'file'))}
+        >
+          <SegmentedControlItem value="file" label="Choose a file" />
+          <SegmentedControlItem value="record" label="Record your voice" />
+        </SegmentedControl>
+        {recording ? (
+          <RecordVoicePanel recorder={recorder} quiet={recorder.quiet} />
+        ) : (
+          <VoiceFilePicker path={path} onChoose={() => void choose()} />
+        )}
         <TextInput
           label="Name"
           value={name}
-          placeholder={path ? defaultNameOf(path) : 'My voice'}
+          placeholder={recording ? 'My recording' : path ? defaultNameOf(path) : 'My voice'}
           onChange={setName}
         />
-        <CheckboxInput label={RIGHTS_LABEL} value={rights} onChange={setRights} />
+        <CheckboxInput
+          label={recording ? RECORD_RIGHTS_LABEL : RIGHTS_LABEL}
+          value={rights}
+          onChange={setRights}
+        />
         <Text type="supporting" size="sm">
           {WATERMARK_NOTE}
         </Text>
@@ -93,13 +115,13 @@ export function AddVoiceDrawer({ isOpen, onClose, voices }: Props) {
         <Stack direction="horizontal" gap={2} hAlign="end">
           <Button label="Cancel" variant="ghost" onClick={close} />
           <Button
-            label={busy ? 'Adding' : 'Add voice'}
+            label={busy ? 'Adding' : recording ? 'Use this recording' : 'Add voice'}
             variant="primary"
             isDisabled={problem !== undefined || busy}
             onClick={() => void save()}
           />
         </Stack>
-        {problem && path && (
+        {problem && (recording ? recorder.phase === 'recorded' : path) && (
           <Text type="supporting" size="sm">
             {problem}
           </Text>

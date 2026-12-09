@@ -7,7 +7,10 @@ const ascii = (view: DataView, at: number, text: string): void => {
 }
 
 /** Mono 16-bit PCM wav bytes from float samples (-1 to 1) split in chunks. */
-export function encodeWav(chunks: readonly Float32Array[], sampleRate: number): Uint8Array {
+export function encodeWav(
+  chunks: readonly Float32Array[],
+  sampleRate: number,
+): Uint8Array<ArrayBuffer> {
   const bytes = sampleCount(chunks) * 2
   const out = new Uint8Array(44 + bytes)
   const view = new DataView(out.buffer)

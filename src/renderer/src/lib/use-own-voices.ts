@@ -14,6 +14,14 @@ export function useOwnVoices(voices: ReturnType<typeof useVoices>) {
     },
     [reload],
   )
+  const addRecording = useCallback(
+    async (input: { data: Uint8Array<ArrayBuffer>; name?: string; rightsConfirmed: boolean }) => {
+      const added = await invoke('voices:addOwnFromRecording', input)
+      await reload()
+      return added
+    },
+    [reload],
+  )
   const rename = useCallback(
     async (id: string, name: string) => {
       await invoke('voices:renameOwn', { id, name })
@@ -36,6 +44,15 @@ export function useOwnVoices(voices: ReturnType<typeof useVoices>) {
     (id: string) => invoke('library:previewUrl', { library: 'voices', id }),
     [],
   )
-  return { uploads: voices.data.uploads, pick, add, rename, remove, usage, previewUrl }
+  return {
+    uploads: voices.data.uploads,
+    pick,
+    add,
+    addRecording,
+    rename,
+    remove,
+    usage,
+    previewUrl,
+  }
 }
 export type OwnVoicesApi = ReturnType<typeof useOwnVoices>
