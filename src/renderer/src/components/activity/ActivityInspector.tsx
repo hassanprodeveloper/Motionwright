@@ -78,7 +78,13 @@ export function ActivityInspector({ run, now, onCancel, onRetry, onFix, onOpen }
       <Divider />
       <MetadataList columns="single" label={{ position: 'start', width: 96 }}>
         <MetadataListItem label="Kind">
-          <Text>{run.kind === 'render' ? 'Render' : 'Agent turn'}</Text>
+          <Text>
+            {run.kind === 'render'
+              ? 'Render'
+              : run.kind === 'voiceover'
+                ? 'Voiceover'
+                : 'Agent turn'}
+          </Text>
         </MetadataListItem>
         <MetadataListItem label="Started">
           {run.startedAt === undefined ? (

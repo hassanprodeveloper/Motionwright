@@ -45,6 +45,7 @@ export function BrandSessionPage({ id, onClose }: Props) {
               send={(m) => void chat.send(m)}
               retry={chat.retry}
               cancelRender={nothing}
+              cancelVoiceover={nothing}
               retryRender={nothing}
               onNavigate={nothing}
               onTurnOffResearch={() => void invoke('settings:setResearch', { enabled: false })}
