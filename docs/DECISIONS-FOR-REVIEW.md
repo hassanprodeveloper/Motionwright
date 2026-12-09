@@ -326,7 +326,8 @@ Each entry: what was decided, why, and how to change it. Owner reviews and may o
 
 ## Chat on the ai-chat template (specs 043, 044, 045; needs owner confirmation)
 
-- **User messages stay on the left.** They are real `ChatMessage sender="user"`, but the template puts them on the right; the owner's layout keeps them left through the `style` prop in `UserRow.tsx` (not CSS). Drop that style to get the template's right-aligned bubbles.
+- **SUPERSEDED by spec 046: user messages are on the right** (the owner's reference screenshot of the template). The old decision was:
+  ~~User messages stay on the left.~~ They are real `ChatMessage sender="user"`, but the template puts them on the right; the owner's layout keeps them left through the `style` prop in `UserRow.tsx` (not CSS). Drop that style to get the template's right-aligned bubbles.
 - **Thinking, tool calls and research are one `ChatToolCalls` list** ("Thinking" / "Thought", "Searched the web"); "Worked for Xs" is a `Collapsible` around the same list. No separate thinking block.
 - **Column width** is the template's `density="spacious"` (800px, same as the old 50rem token); `--mw-chat-width` and all chat CSS (`:has()`, `.astryx-chat-*`) are gone. `Shell.tsx` got one change: `contentPadding` is 0 while a chat is open.
 - **Stop** stays a labelled button next to Send because the composer never locks (messages queue).
@@ -356,3 +357,12 @@ Each entry: what was decided, why, and how to change it. Owner reviews and may o
 - **Not taken from the template:** a grid/list toggle (the template does not have one; each library has one fitting view), `OverflowList`, category sections, header `Layout`/`LayoutHeader` (the page keeps `PageHeader` and the shell layout so all pages share a header).
 - **Slide-over pickers stay `Drawer`s.** `LibrarySheet` shows the same toolbar and rows. The chat attach picker (`MediaPickerSheet`) shows the same cards in a compact grid, selects with the card checkbox or thumbnail, and the Attach button moved above the grid so it is always visible. No chat component was changed.
 - **Verified in the real app** (CDP, 1280, 1000x500, 600 wide; seeded images and audio): grid, checkbox select, bulk delete of two images, drop import, MoreMenu, search with no result, type filters, Voices and Music lists with search and Play, chat attach picker attaching two images, `LibrarySheet` for voices. **Not verified:** preset voice rows with language and licence badges (voice module not installed in the test data; covered by unit tests only), native file dialog import, paste import, light theme.
+
+## Chat parity with the ai-chat template (spec 046; needs owner confirmation)
+
+- **User messages are now on the right**, as in the template and the reference screenshot. This supersedes the earlier "user messages on the left" decision (specs 043, 044); the `style` override in `UserRow.tsx` is removed.
+- The newest user message shows "Sent" until Claude answers, then "Delivered", with its time; older ones show only the time.
+- A version note is a centred system notice line between messages (it was a card inside the turn).
+- The "created" card is a clickable artifact card with a chevron; it opens the preview panel (or the Drawer on narrow windows) on that version. The panel header has the title, "Video · Updated <time>", a version menu, a copy icon (opens the design brief, as "Copy design") and close.
+- The attach menu moved to the composer's top row. Not done: Share, the `@` mention button, the Ask/Edit mode menu (no such features in the app), a document icon (not in the Astryx core icon set).
+- Verified in the real app over CDP with a replayed conversation; no real Claude turn.
