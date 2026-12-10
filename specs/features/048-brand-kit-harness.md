@@ -22,6 +22,22 @@ Claude can also **design the logo** with the brand kit, using the open-source lo
 - Adopted: the workflow (brief, 3 concepts in SVG, tests, **checkpoint where Claude shows concepts, recommends and stops**), plus the rules from `references/` (principles, mark types, svg-construction, testing-checklist, color). Condensed into the brand prompt and the shared guidance file in `src/main/brand-session/`; both licences are listed in `docs/THIRD-PARTY.md` (exists already).
 - Not adopted: the 1,432 real-brand SVGs (13 MB, trademarked, and the agent could copy them; a brand kit must never copy another brand, spec 012). Not adopted: the Python scripts as they are (they need Python 3 on the user's computer, which the app does not require, ADR 0015/0017); the few checks that matter (live text, rasters, filters, colour count, tiny details, 16 px legibility) are ported to TypeScript, and previews render in the app's own Chromium.
 
+### Prior art: choosing fonts (checked 2026-12-10, repo landing pages; last-commit dates not checked)
+
+| Need                   | Candidate                                                                                           | Licence                                                                                  | Choice                                                                           |
+| ---------------------- | --------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
+| Font catalog (offline) | `fontsource/fontsource` (about 6.3k stars; npm package per font, API `api.fontsource.org/v1/fonts`) | MIT repo; fonts mostly SIL OFL 1.1, some Apache-2.0 and Ubuntu Font Licence              | **Adopt.** Bundle woff2 files for headless Chrome; check each package's licence. |
+| Catalog fallback       | `google/fonts` (about 20.9k stars; `.ttf`, `METADATA.pb` per family, `tags/`)                       | OFL, Apache and UFL directories; a `cc-by-sa` directory (licence not stated on the page) | **Use as fallback** for category and licence data.                               |
+| Font validation        | `foliojs/fontkit` (about 1.7k stars)                                                                | MIT                                                                                      | **Adopt.** Glyph coverage, variable axes, metrics; reads TTF, OTF, WOFF, WOFF2.  |
+| Validation alternative | `opentypejs/opentype.js` (about 5.1k stars)                                                         | MIT                                                                                      | Alternative; variable-font support unverified.                                   |
+| Pairing data           | `kapishdima/fonttrio` (about 455 stars; `registry.json`)                                            | MIT                                                                                      | **Seed** heading, body and mono pairings.                                        |
+| Mood-to-font mapping   | `nextlevelbuilder/ui-ux-pro-max-skill` (`data/*.csv`, 74 pairings with mood and best-for)           | MIT                                                                                      | **Seed** the mood and industry mapping; the only one found.                      |
+
+- Not usable: `py-ranoid/font2vec` (**AGPL-3.0**, so no linking or copying, ADR 0005/0015; the idea of a font embedding for "find similar" is useful), `ericschulman/fontnet` (CC non-commercial, no derivatives), `cuulee/typefont` (MIT, but no sign of maintenance). Google holds patents on visual-similarity font recognition (US10528649).
+- Not checked: Fontshare, Bunny Fonts, Open Foundry, `leblanck/TypePear` (another pairing showcase), `fonttools/fonttools` (Python, so build-time only).
+- Unverified, test before relying on it: which fields the Fontsource API returns (category, weights, languages); whether fontkit handles OpenType variable fonts (try Inter); whether fontkit reads the licence name records and the OS/2 `fsType` embedding flag.
+- Gaps, build ourselves: a licence gate (allowlist OFL, Apache-2.0, UFL, from Fontsource or google/fonts data), font-similarity search (fontkit metrics plus Google's category, or the LLM), and our own mood and industry tags on top of the MIT pairing data. Every pairing from fonttrio or ui-ux-pro-max must map to a font we can bundle.
+
 ## Findings (today)
 
 - The page `BrandSessionPage.tsx` is a one-off: a "Tell me about the brand" form, a plain Message box and a Send button. It does not use `ChatPage`, `ChatBody`, `ChatTranscript` or `ChatComposerBar`.
@@ -38,6 +54,8 @@ Claude can also **design the logo** with the brand kit, using the open-source lo
 - As a user, the draft kit sits in a resizable side panel (like the preview panel) and updates as Claude proposes; Save and Discard stay there.
 - As a user, I can ask "design a logo for me": Claude briefs, builds 3 SVG concepts, tests them (16 px, one colour), shows the overview with a recommendation and **stops**; after I pick one it becomes the kit's logo.
 - As a user, I can switch web research on or off for this session, like in a generation.
+- As a user, I can add my own exported font files (ttf, otf, woff2) in the brand chat from an "Add font" control next to the attach button, by drop or by paste. The font shows in the draft panel and in the kit preview.
+- As a user, when I add a font Claude asks me whether it is for the **heading**, the **body** or **both** (one pick-style question, recommended first), then uses it in the draft kit.
 
 ## Acceptance criteria
 
@@ -55,6 +73,12 @@ Claude can also **design the logo** with the brand kit, using the open-source lo
 - [x] Locked rules unchanged: every colour from code or the user, contrast check in `propose_kit`, no save tool, no render tools, session never listed in the gallery.
 - [x] Old brand sessions (with the Start form block) still open and read correctly.
 - [x] `pnpm check` green (2,239 tests), `pnpm build` and `pnpm dev` start without errors.
+- [ ] The brand chat composer has an "Add font" control (and accepts dropped or pasted font files). Only ttf, otf and woff2 are accepted, checked by content with `sniffFont`; anything else shows "This is not a font file. Use a ttf, otf or woff2 font." and is not stored.
+- [ ] A font file is stored as a **font candidate** of the session (like a logo candidate): its family name is read from the file (fontkit, MIT, see Prior art), size-capped, and shown as a chip with a live sample in the draft panel.
+- [ ] After a font is added, the agent calls `ask_questions` once: "Use <family> for the heading, the body, or both?" (options Heading, Body, Both; the recommendation reasoned from the font's category, e.g. display fonts for headings). It does not guess silently and does not ask again for the same font.
+- [ ] The answer sets `fonts.heading` and/or `fonts.body` in the draft to that family and links the candidate; the draft panel shows "Your file" next to the family. A later `propose_kit` may not replace a role that holds an uploaded font unless the user asks.
+- [ ] On Save the font files are copied into the kit through the spec 010 asset import (`heading-font` and `body-font` roles), so videos use them the same way as fonts uploaded in the kit editor. "Both" stores the one file for both roles.
+- [ ] A font the user does not have the right to use is the user's responsibility: the control shows the spec 010 line "Use fonts you have the right to use. Files stay on this computer."; files never leave the computer and are not sent to the model (only the family name and category are).
 - [ ] Verified in the running app with a real Claude turn (needs a signed-in Claude; not done in this non-interactive session).
 
 ## Design
@@ -64,6 +88,7 @@ Claude can also **design the logo** with the brand kit, using the open-source lo
 - **Logic (main):** make `createBrandChat` reuse `createInbox`, `applyQuestions`/`supersede` and attachment refs from `chat/` instead of its own send path; stop writing the `brand-start` form for new sessions. Update `brand-kit-prompt.ts` and the scope list in `brand-session/tools.ts`.
 - **IPC:** no new channel (`chat:*`, `attachments:*`, `settings:*` already take a session id); `attachments:*` handlers must resolve brand session ids (to confirm in task 1).
 - **Data:** same `chat.ndjson` in the session folder; no schema change.
+- **Fonts (task 6):** reuse the spec 010 upload path (`sniffFont`, `brand:asset` import) and the logo-candidate store from task 3; add a font candidate kind rather than a second store. Read the family name and category with `fontkit` (MIT, see Prior art; test on a variable font first). IPC: no new channel if `attachments:*` can stage font files for a brand session id, otherwise one `brandsession:add-font` channel in `contract-brandsession.ts` (Zod first; decided in task 6). The agent gets a new brand-scope tool `use_font` (inputs: candidate id, role `heading | body | both`); code writes the draft, the model never writes a file path.
 
 ## Out of scope
 
@@ -77,11 +102,14 @@ Claude can also **design the logo** with the brand kit, using the open-source lo
 - [x] 3. Logo by drop or paste: attachments for brand sessions feed the logo candidate and `analyze_logo`
 - [x] 4. Logo design: `propose_logo`, `audit_logo`, logo guidance in the prompt, checkpoint, SVG sanitiser, panel slot (tests first)
 - [x] 5. Research switch and header; narrow-window drawer for the draft
-- [ ] 6. Verify in the app, docs, mark done, log to Traject
+- [ ] 6. Own fonts in the brand chat: "Add font" control and drop or paste, font candidates with family read by fontkit, heading/body/both question, `use_font`, panel chip and preview, save through the spec 010 import (tests first)
+- [ ] 7. Verify in the app, docs, mark done, log to Traject
 
 ## Open questions
 
 - Logo output is SVG only (matches the skill, crisp at any size). Is that fine, or should a PNG also be exported for the kit? (Proposed: store both: SVG plus a 1024 px PNG from the app renderer.)
 - Should I list the MIT notice in a new `docs/THIRD-PARTY.md` if none exists? (Proposed: yes.)
 - Keep the optional "website address" field somewhere, or is pasting the address in the message enough? (Proposed: enough.)
+- Fonts: one file per role (as spec 010), or several weights per family (regular and bold)? (Proposed: one file per role now; a family with several weights is a later spec, since the kit schema holds one asset per role.)
+- Fonts: accept `woff` and `ttc` too? (Proposed: no, same list as spec 010.)
 - Should "Improve with AI" on an existing kit start with a first message already sent ("Improve this kit"), or the empty state? (Proposed: empty state with the kit summary shown in the draft panel.)

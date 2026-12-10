@@ -1,7 +1,7 @@
 ---
 id: 049
 title: Brand palette tools and colour discovery
-status: draft # draft | approved | in-progress | done
+status: approved # draft | approved | in-progress | done
 ---
 
 ## Goal
