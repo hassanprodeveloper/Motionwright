@@ -40,7 +40,7 @@ System prompt (`src/main/harness/prompt/`)
 - [ ] AC-13 The first turn of a session writes `<sessionDir>/system-prompt.md`; every later turn (including a rebuilt one) uses those exact bytes, even when packs changed.
 
 Bearings (`src/main/harness/turn/bearings.ts`)
-- [ ] AC-14 Bearings list, in order, Brief, Brand kit (the applied kit's text from W5 `kitText`), Plan (`[x]`/`[ ]`), Notes, Loaded tools, Waiting on jobs; missing brief/kit/tools are stated, empty plan/notes/jobs omitted.
+- [ ] AC-14 Bearings list, in order, Brief, Brand kit (the applied kit's text from W5's `brandSummary(dataDir)` adapter), Plan (`[x]`/`[ ]`), Notes, Loaded tools, Waiting on jobs; missing brief/kit/tools are stated, empty plan/notes/jobs omitted.
 - [ ] AC-15 Bearings never exceed `BEARINGS_MAX` (6000 chars): oldest notes go first, then the brief is cut and marked `…(shortened)`.
 - [ ] AC-16 Bearings are rebuilt from `session.json` every turn (brief, loaded tools changes show on the next turn) while the system prompt stays byte-identical, and the saved engine session id is resumed.
 
@@ -55,7 +55,7 @@ Turn lifecycle (`src/main/harness/turn/runner.ts`)
 - [ ] AC-34 Image ids and @-mentions go through `resolveInput` (W7 `elements/turn-input.ts`) (images + reference text to the engine); a resolve error shows a plain error block, runs no engine turn and ends `failed`.
 
 Concurrency
-- [ ] AC-24 At most `maxConcurrentTurns()` turns run across sessions; waiting sessions show `working` with a "waiting" activity label and start in FIFO order; the limit is read at each acquire.
+- [ ] AC-24 At most `settings.current().maxConcurrentTurns` (W4 `AppSettingsService`, sync snapshot) turns run across sessions; waiting sessions show `working` with a "waiting" activity label and start in FIFO order; the limit is read at each acquire.
 - [ ] AC-25 Cancelling a session that waits for a slot removes it from the FIFO without running it; it ends `idle`.
 
 Messages during a turn
@@ -66,8 +66,11 @@ Messages during a turn
 Auto-resume (`src/main/harness/turn/auto-resume.ts`, `background-result.ts`)
 - [ ] AC-29 A terminal job with `waitedOn` that is in `state.waitingOn` is removed from it and, if no turn runs, resumes the session with a `<background-result>` prompt (id, label, status, summary, handles or error) and a chat note "Resumed: … finished"; a resume turn adds no user block.
 - [ ] AC-30 Jobs ending while a turn runs give one resume after it, listing all of them in one `<background-result>` element.
-- [ ] AC-31 A terminal job nobody waits on (or not in `waitingOn`) runs no turn and sets `needs-you` + unread, or only unread while other waited jobs keep the session `working`; during a running turn this happens after it ends. Resumes run whether or not the session has an open tab.
+- [ ] AC-31 A terminal job nobody waits on (or not in `waitingOn`) runs no turn, always sets unread, and keeps `working` while another waited job is pending, else sets `needs-you`; during a running turn this happens after it ends. Resumes run whether or not the session has an open tab.
 - [ ] AC-32 Non-terminal changes and a job seen terminal twice are ignored.
+- [ ] AC-37 Auto-resume starts after `queue.recover()`: terminal (interrupted) jobs still in a session's `waitingOn` are removed and set the session `needs-you` + unread, with no resume at boot; `stop()` (called before `queue.shutdown()` at quit) ignores later job changes.
+
+Status ownership: W1 is the only writer of session `status`/`unread` (W4 keeps only `markRead` and the boot reset). Main always sets unread when a session reaches done, failed or needs-you (AC-19..AC-21, AC-31, AC-37).
 
 Retry, waiting and verify budget
 - [ ] AC-35 `retry` after a failed turn re-runs the last delivered user prompt without a new user block; it rejects when nothing failed or a turn runs.
@@ -80,9 +83,9 @@ IPC
 
 - **Engine port** (kernel, `src/main/engine/port.ts`): unchanged. The Claude adapter no longer registers tools: the runner opens a per-turn `McpEndpoint` with `ToolServer.openTurn` (W2) and passes it in.
 - **Claude adapter** `engine/claude-cli/`: `argv.ts`, `mcp-config.ts`, `stdin.ts`, `stream.ts` (parser → `EngineEvent` + result + limits), `failure.ts` (classify, redact), `adapter.ts` (`createClaudeCliEngine({ claudePath, env, onLimits })`). Behaviour ported from `src/main/agent/claude-*.ts`; differences: per-tool `--allowedTools` instead of `mcp__motionwright__*`; usage in `done`; complete assistant text → `delta`+`block-end` (the kernel event has no `text`).
-- **Setup** `engine/setup.ts` (`EngineSetup` port) over the moved `src/main/claude/**` → `engine/claude-cli/setup/`.
+- **Setup** `engine/setup.ts` (`EngineSetup` port), implemented in `engine/claude-cli/setup.ts` by wrapping the kept `src/main/claude/**` (Phase 0 keeps it; not moved).
 - **System prompt**: `prompt/rules.ts` (fixed rules text), `prompt/system-prompt.ts` (`buildSystemPrompt(packLines)`, `sessionSystemPrompt(sessionDir, build)`). Byte-identity: snapshot file `system-prompt.md` in the session folder, written on first turn, never rewritten. No kernel field needed.
-- **Turn runner** `harness/turn/`: `runner.ts` (`createTurnRunner(deps): TurnRunnerService`), `limiter.ts` (global FIFO), `inbox.ts` (per-session waiting messages), `stream-blocks.ts`, `bearings.ts`, `transcript.ts`, `end-status.ts`, `tool-label.ts`, `background-result.ts`, `auto-resume.ts` (`startAutoResume`). Dependencies injected (`TurnDeps` in `types.ts`): SessionStore, `sessionDir`, kernel `ChatLog` (W4), EventBus, ToolServer, Catalog `packLines` + `manifests` (labels), JobQueue.get, `engineFor`, `brandSummary` (W5 `kitText`), `resolveInput` (W7 `createTurnInputResolver`), `resetVerifyBudget` (W5 `resetVerifyBudgets`), `maxConcurrentTurns` (settings `turns.maxConcurrent`, W4), clock, ids. `TurnRunnerService` = kernel `TurnRunner` (send, cancel, cancelQueued, retry, isRunning, idle) + `resume`, `onTurnEnd`.
+- **Turn runner** `harness/turn/`: `runner.ts` (`createTurnRunner(deps): TurnRunnerService`), `limiter.ts` (global FIFO), `inbox.ts` (per-session waiting messages), `stream-blocks.ts`, `bearings.ts`, `transcript.ts`, `end-status.ts`, `tool-label.ts`, `background-result.ts`, `auto-resume.ts` (`startAutoResume` → `{ stop }`; boot calls it after `queue.recover()`, quit calls `stop()` before `queue.shutdown()`). Dependencies injected (`TurnDeps` in `types.ts`): SessionStore, `sessionDir`, kernel `ChatLog` (W4), EventBus, ToolServer, Catalog `packLines` + `manifests` (labels), JobQueue.get, `engineFor`, `brandSummary` (W5 `brandSummary(dataDir)` adapter), `resolveInput` (W7 `createTurnInputResolver`), `resetVerifyBudget` (W5 `resetVerifyBudgets`), `settings.current().maxConcurrentTurns` (W4 `AppSettingsService`), clock, ids. `TurnRunnerService` = kernel `TurnRunner` (send, cancel, cancelQueued, retry, isRunning, idle) + `resume`, `onTurnEnd`.
 - **Status rules** (lead decision): start/waiting for a slot → `working`; end → `endStatus`: stop → idle; failed → failed + unread; open card → needs-you + unread; waited job pending → working; else done + unread. `send` resolves when the message is accepted (`idle(sessionId)` waits).
 - **IPC**: `src/shared/ipc/harness/contract-engine.ts` (`engineContract`, `engineEvents`, spread into `events.ts` by the lead); handlers `src/main/ipc/harness/handlers/engine.ts` (W4's `register.ts` composes them).
 - **Data**: `<data>/sessions/<id>/system-prompt.md` (new, W1); `session.json` fields `engineSessionId`, `status`, `unread`, `state.waitingOn` written through SessionStore.
@@ -100,7 +103,7 @@ IPC
 
 New (stubs + tests, this phase): `src/main/engine/{fake,contract-suite,setup}.ts`, `src/main/engine/claude-cli/{argv,mcp-config,stdin,stream,failure,adapter}.ts`, `claude-cli/fixtures/partial-text.ndjson`, `src/main/harness/prompt/{rules,system-prompt}.ts`, `src/main/harness/turn/{types,runner,limiter,inbox,stream-blocks,bearings,transcript,end-status,tool-label,background-result,auto-resume}.ts`, test helpers `turn/{test-fakes,test-setup,test-engines}.ts`, `src/shared/ipc/harness/contract-engine.ts`, `src/main/ipc/harness/handlers/engine.ts`; 20 `*.pending.test.ts` files.
 
-Delete in Phase 1 (W1): `src/main/agent/{claude-cli,claude-argv,claude-stream,claude-stream-partial,stdin-message,fake,contract-suite,port,system-prompt,still-prompt,brand-kit-prompt}.ts` and their tests (`claude-cli.real.test.ts` is ported to `engine/claude-cli/adapter.real.test.ts`); `src/main/chat/{turn,send,service,inbox,stream-blocks,turn-context,prompt,types,wire}.ts` and their tests. Move `src/main/claude/**` to `src/main/engine/claude-cli/setup/`. The other `src/main/chat/**` files (apply, apply-brand, chat-kit, open, rollback, refresh-voiceover, site-brand, start-form, supersede, scoped, attachment-note, user-texts, log, tool-labels) are replaced by W2/W4/W5/W7 — lead to assign.
+Old code: Phase 0 deletes it all (`docs/BUILD-PLAN.md`); no W1 task deletes old code. Port behaviour from `git show main:<path>`: `src/main/agent/{claude-cli,claude-argv,claude-stream,claude-stream-partial,stdin-message,fake,contract-suite}.ts` + tests (`claude-cli.real.test.ts` → `engine/claude-cli/adapter.real.test.ts`), `src/main/chat/{turn,send,inbox,stream-blocks,prompt}.ts` + tests.
 
 ## Tasks (Phase 1, one commit each, in order)
 
@@ -108,20 +111,20 @@ Delete in Phase 1 (W1): `src/main/agent/{claude-cli,claude-argv,claude-stream,cl
 2. `feat(engine): claude-cli stream parser and failure classification` (AC-6, AC-7)
 3. `feat(engine): claude-cli adapter on the Engine port` (AC-8, AC-9, AC-10 claude)
 4. `feat(engine): scripted fake engine` (AC-10 fake, AC-11)
-5. `refactor(engine): move claude setup service under engine/claude-cli/setup; engine:* handlers` (AC-33)
+5. `feat(engine): EngineSetup over the kept claude service; engine:* handlers` (AC-33)
 6. `feat(harness): fixed system prompt with per-session snapshot` (AC-12, AC-13)
 7. `feat(harness): bearings builder` (AC-14, AC-15)
 8. `feat(harness): turn limiter, inbox, transcript, end status, tool labels` (AC-24/25 unit, AC-26/28 unit, AC-21/22 helpers)
 9. `feat(harness): stream engine events into chat blocks` (AC-18)
 10. `feat(harness): turn runner lifecycle, concurrency, mid-turn messages, retry and verify reset` (AC-16, AC-17, AC-19..AC-28, AC-34..AC-36)
-11. `feat(harness): auto-resume on job end` (AC-29..AC-32)
-12. `chore: remove old agent and chat turn code` (delete list above); `pnpm check` green.
+11. `feat(harness): auto-resume on job end, boot and quit` (AC-29..AC-32, AC-37)
+12. `test(harness): rename W1 pending tests to *.test.ts`; `pnpm check` green.
 
 ## Kernel change requests
 
 All resolved by kernel v2 (`docs/BUILD-PLAN.md`, "Kernel v2 and lead decisions"): `ChatLog` port (W4), `TurnRunner.cancelQueued/retry/idle`, `ToolServer.openTurn(sessionId, turnId, signal)`, `ToolManifest.label`, `engineEvents` in `events.ts`, settings `turns.maxConcurrent` (W4). No open requests. `SessionStore.folder(id)` was not added; W1 keeps the `sessionDir` dependency (wired as `<data>/sessions/<id>`).
 
-Cross-workstream wiring (Phase 2): `brandSummary` ← W5 `kitText`; `resetVerifyBudget` ← W5 `verify/budget.ts resetVerifyBudgets`; `resolveInput` ← W7 `createTurnInputResolver`; `maxConcurrentTurns` ← W4 settings.
+Cross-workstream wiring (Phase 2): `brandSummary` ← W5 `brandSummary(dataDir)`; `settings` ← W4 `AppSettingsService` (`current()`); boot: `queue.recover()` then `startAutoResume`, quit: `stop()` then `queue.shutdown()`; `resetVerifyBudget` ← W5 `verify/budget.ts resetVerifyBudgets`; `resolveInput` ← W7 `createTurnInputResolver`.
 
 ## Open questions
 

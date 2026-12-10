@@ -78,6 +78,42 @@ Decisions on open questions:
 - Audio: `audio_use_recording` handles user recordings without Kokoro; without Whisper, captions fall back to sentence timing with a warning. Captions are a file inside the video/audio output version, not a new kind. The YouTube platform guide becomes studio skill text. Destination sizes are app defaults marked unverified until checked against official pages.
 - Collections group outputs only (no brand kit or destination). Storage keeps empty-trash and export; "clear history" and "clear caches" are dropped. Old style packs (`knowledge`) are dropped unless a pack skill uses them. `hyperframes lint` stays as a video verify check. Custom canvas sizes: allowed with explicit width/height on image targets. JPEG export: Chrome writes PNG, ffmpeg converts to JPEG. Pack voice elements take file size from the sample file and length from the voice-pack catalogue.
 
-## Phase 0 and Phase 1 task lists
+## Review round 1: lead decisions (2026-12-11, fixes for docs/reviews/contract-review.md)
+
+Seam ownership (one owner each):
+- **Session status and unread: W1 only.** W1 sets `status`/`unread` on every turn and job transition. W4 drops `report`/`nextStatus`; W4 keeps `markRead` (renderer clears unread when the session is viewed) and the boot reset. Rule: main always sets `unread` when a session reaches done/failed/needs-you; a job nobody waited on sets unread and keeps `working` if another waited job is pending, else `needs-you`. Boot reset: `working` → `idle` unless a waited-on job is still queued.
+- **Job tracking: W2 exports `trackJob(sessionId, job)`** (posts the `job` chat block; adds the id to `waitingOn` when `waitedOn`). `ctx.enqueue` and W3's `jobs:retry` handler (injected hook) both use it, so a sheet retry of a waited job resumes the session.
+- **Auto-resume (W1)** subscribes to `queue.onChange` only after `queue.recover()`; jobs interrupted by a restart set the session `needs-you` + unread (no resume at boot). On quit, auto-resume stops before `queue.shutdown()`.
+- **`queue.onChange → EventBus.jobChanged`**: W4 wires it in Phase 2.
+- **Retry rules (W3):** refused for a deleted session and for a job that already has a retry (`retryOf`); the sheet hides Retry in both cases.
+- **Session delete (W4):** clear `state.waitingOn`, cancel turn and jobs, `turns.idle`, then `Trash.put(kind 'session')`. **Session restore (W7):** `Trash.onRestore('session', …)` pushes `sessionsChanged`.
+- **`chat:open`** returns `max(saved lastSeq, bus.currentSeq(id))` (W4) so live-only events never cause reload loops.
+- **`session.json` writes** are serialised per session inside `SessionStore.update` (W4); every workstream writes only through it.
+- **Settings:** `AppSettingsService.current()` is a sync snapshot kept fresh on change (W4); W1 reads the turn limit from it.
+- **Tool rollback:** tools get `Omit<OutputStore, 'rollback'>`; rollback only happens through W7's `OutputService` (marks chat blocks, restores kits).
+- **Brand kits (W5):** export `restoreKit(dataDir, outputs) => (output: Output) => Promise<void>` (reads the current version's `kit.json`, writes `<data>/kits/<id>.json`, sets kit `version = max + 1`). `brand_update` from a session without the kit's output creates a `brand-kit` output there. Kit voice = `{ kind: 'preset', id, speed? } | { kind: 'element', ref: ElementRef }`.
+- **Destinations: one registry, W5's `src/shared/design-targets.ts`** (ids, canvas, safe area, keep-outs, duration limits, `verified` flag). W5 adds the targets W6 had (tiktok-video, instagram-reel, youtube-shorts, instagram-carousel, linkedin-document, ad-square, …). W6 deletes `src/shared/studio-destinations*.ts` and keeps only platform rules (metadata, notes, sources) inside its pack folder, keyed by `DesignTargetId`.
+- **JPEG:** Chrome writes PNG, ffmpeg converts (W5); `image_export` requires `browser` and `ffmpeg`.
+- **Thumbnails for video outputs: W7** (ffmpeg frame grab), not W5.
+- **Pack voice length:** computed from the WAV header of the sample (W7, no ffprobe).
+- **Captions:** W6 writes `captions.json` into the audio output version; W5's `video_write` takes an audio output handle and copies captions into the video version. Caption warning shows when `precision !== 'word'`; `precision: 'none'` returns an error with a fix.
+- **Pages without an owner:** Setup and Settings pages → W4; Voices UI → W7 (part of Library).
+- **Ownership additions:** W7 owns `src/main/assets/**`, `src/shared/assets/**`, renderer `lib/{gallery,library,mentions,storage}/**`. W6 owns nothing in `src/shared/` after the destinations move.
+- **Deletions:** no Phase 1 task deletes old code outside its own new folders. **All old code is deleted in Phase 0** (below). Phase 1 builders port old behaviour from `git show main:<path>`.
+
+## Phase 0: cutover (one builder, serial, before Phase 1)
+
+Goal: the repo contains only the harness contracts, stubs, kept modules and pending tests; `pnpm check` is green; `pnpm dev` starts to an app shell (features may show "not built yet").
+The Phase 0 builder may edit kernel files and any old file.
+
+1. **Keep** (old code still used): `src/main/{modules,voices,settings,claude,machine,diagnostics,media}/**`, `src/main/window.ts`, `src/main/env.d.ts`, `src/main/csp.test.ts`, `src/main/audio/sidecar/**`, `src/shared/{blocks-stream,attachments,stamp,settings,research,questions,claude,claude-install,modules,voice-samples,voice-samples-data,canvas}.ts`, themes, and renderer files for Setup/readiness/modules/settings/voices (`SetupPage`, `ReadinessScreen`, `ModuleRow`, `Voice*`, `components/settings/**`, `lib/{modules,readiness,settings,voices,voice-pack,voice-player,usage}-view.ts`, `use-{modules,claude-status,claude-usage,voices,voice-pack,voice-playback,now,load}.ts`, `nav-view.ts`). Plus anything these import (follow typecheck).
+2. **Delete** every other file that exists on `main` under `src/` (old agent, chat, generations, brand-session, brand, build, still, render, guard, knowledge, voiceover, audio (except sidecar), research, platform, presets, brief, versions, gallery, collections, library, storage, activity, attachments, ipc handlers, old shared schemas, old renderer components/lib and their tests). Exception: if a new (non-old) file imports an old file, `git mv` it into the importing workstream's folder instead.
+3. **Contract:** `src/shared/ipc/contract.ts` = `harnessContract` + kept domains (modules, voices, diagnostics, core/app info only if not duplicated); runtime check in a test that no channel name appears twice. `harnessEvents` + kept events. Delete `contract-{storage,activity,media,attachments,collections,brief,brandsession,voiceover}.ts`.
+4. **Main:** `src/main/index.ts` boots kept services and registers every harness channel through W4's `register.ts`; handlers whose services are stubs return a typed "not built yet" error. Legacy wipe runs at boot.
+5. **Preload/renderer:** preload exposes the new contract; `App.tsx` renders W4's shell stubs; Setup still works.
+6. One commit per step above (5 commits), `pnpm check` green after each.
+
+## Phase 1 and Phase 2 task lists
+
 
 Filled in after review (one task = one Conventional Commit).

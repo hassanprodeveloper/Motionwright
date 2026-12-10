@@ -28,13 +28,13 @@ Tests are named after these ids. `(pass)` = already-passing contract test in `pa
 - [ ] AC-2 (pass): exactly five core tools: `studio_ask_questions`, `studio_show_plan`, `studio_update_brief`, `studio_note`, `studio_update_plan` (the fixed core set of 9 in BUILD-PLAN "Kernel v2"). All studio tools are `local`, not async.
 - [ ] AC-3 (pass): questions input takes 1-4 questions, 2-4 options, first option recommended with a reason, unique ids; "Other" (`allowOther`) defaults on.
 - [ ] AC-4: `studio_ask_questions` emits one `questions` block and returns `needs-input` telling the agent to stop and wait.
-- [ ] AC-5: `studio_ask_questions` and `studio_show_plan` return an error and emit nothing while a questions or plan card is open (`StudioDeps.openCard`).
+- [ ] AC-5: `studio_ask_questions` and `studio_show_plan` return an error, emit nothing and leave `state.plan` unchanged while a questions or plan card is open (`StudioDeps.openCard`).
 - [ ] AC-6: `studio_show_plan` emits a `plan` block, sets `state.plan` to its steps (not done) and returns `needs-input`.
-- [ ] AC-7: `studio_update_brief` writes slots as `Label: value` lines in fixed order (Goal, Audience, Destination, Length, Tone, Must include, Avoid, Other); omitted slots are kept, `""` clears one, `replace` starts over; over 4000 characters is an error and the old brief stays.
+- [ ] AC-7: `studio_update_brief` writes slots as `Label: value` lines in fixed order (Goal, Audience, Destination, Length, Tone, Must include, Avoid, Other); omitted slots are kept, `""` clears one, `replace` starts over; over 4000 characters is an error and the brief stays exactly as before. Destination is a `TargetId` from `@shared/design-targets` or free words.
 - [ ] AC-8: `studio_note` appends a trimmed note (newest last), ignores an exact repeat, drops the oldest after 50.
 - [ ] AC-9: `studio_update_plan` marks steps done/undone by 0-based index and reports "n of m"; `steps` replaces the plan; an out-of-range index or no plan is an error with a `fix` and changes nothing.
-- [ ] AC-10 (pass): destination data covers every `DESTINATION_IDS` entry (incl. youtube-thumbnail, instagram-story, tiktok-video, ad-square) and documented limits cite an https page and a date.
-- [ ] AC-11: `studio_destination_presets` with no id lists one line per destination (id, `WxH`, ratio), filters by `kind`/`platform`, and with an id returns canvas, length, safe area and every limit marked documented (source) or app default.
+- [ ] AC-10 (pass): `PLATFORM_RULES` has an entry for every `TargetId` in W5's `@shared/design-targets` (complete by type), each parses, and documented limits cite an https page and a date.
+- [ ] AC-11: `studio_destination_presets` reads canvas, safe area, length/pages and `verified` from `@shared/design-targets` and limits/notes from `PLATFORM_RULES`: no id → one `id:` line per target with `WxH`; filters by `media` and `platform`; with an id → size, length, safe area and every limit marked documented (source) or app default. Tests derive expected values from the registry.
 - [ ] AC-12: `studio_check_platform_metadata` (YouTube) flags title empty or > 100, description > 5000, chapters < 3, not starting at 0:00, not ascending, shorter than 10 s (last one too with `videoSeconds`), bad timestamps; each issue cites its official page; the tool returns `ok` listing issues or saying the text passes.
 
 **audio** (`src/main/tools/packs/audio`)
@@ -42,17 +42,19 @@ Tests are named after these ids. `(pass)` = already-passing contract test in `pa
 - [ ] AC-14: `audio_voiceover` enqueues one waited-on `audio.voiceover` job (payload valid, label has the title, speed default 1) and returns `queued` telling the agent to end its turn. The pack emits no `job` block (`ctx.enqueue` does).
 - [ ] AC-15: voice = input voice, else the brand kit voice and speed, else an error pointing to `audio_list_voices`, with no job.
 - [ ] AC-16: an unknown preset id is an error; a non-preset id (a recording) is an error whose text points to `audio_use_recording`; without the voice module returns `NO_VOICE_MODULE`. No job in any case.
-- [ ] AC-17: `audio_music` queues generated music with mood, seconds and a seed fixed per session; a library track must exist (`ctx.elements.get`), else an error and no job.
+- [ ] AC-17: `audio_music` queues generated music with mood, seconds and a seed that is the same within a session and differs between sessions; a library track must exist (`ctx.elements.get`), else an error and no job.
 - [ ] AC-18: the voiceover runner speaks (voice, speed), reports "Voice is being generated", creates an `audio` output (`outputs.create` with files) whose v1 holds `voiceover.wav` + `timings.json` (seconds, sentences, words, `precision`), and summarises spoken length and sentence times; a missing voice module fails with a plain message.
 - [ ] AC-19: the music runner generates with mood/seconds/seed (step "Music is being made") or copies a library track resolved with `ctx.elements.resolve`, into a new `audio` output.
-- [ ] AC-20: `audio_captions` builds cues from an audio output's `timings.json` and adds a new version of that output holding the previous files plus `captions.json` (`Cue[]`); returns that version's handle; portrait comes from `portrait` or the destination; with no word times, cues follow sentences and the summary carries `SENTENCE_CAPTIONS_WARNING`; an output without timings or an unknown output is an error.
+- [ ] AC-20: `audio_captions` builds cues from an audio output's `timings.json` and adds a new version of that audio output holding the previous files plus `captions.json` (`Cue[]`); returns that version's handle (W5 copies it into the video version); portrait comes from `portrait` or the target; whenever `precision !== 'word'` (including voiceover-shaped timings) the summary carries `SENTENCE_CAPTIONS_WARNING`; `precision: 'none'` → error `NO_TIMES_ERROR` with fix "pass the script or install Whisper" and no version; an output without timings or an unknown output is an error.
 - [ ] AC-21: `buildCues`: ≤ 2 lines of 32 chars (24 portrait), 0.8-3.5 s, no overlap, split at sentence ends first (spec 008 rules).
 - [ ] AC-22: `audio_list_voices` lists presets with language, library recordings (voice elements via `ctx.elements.search`) pointing to `audio_use_recording`, "No voiceover", marks the brand kit voice; without the module says how to install it and still lists recordings.
 - [ ] AC-33: `audio_use_recording` queues a waited-on `audio.recording` job for a voice element in the library (payload valid); a missing element is an error and queues nothing.
-- [ ] AC-34: the recording runner copies the recording into an `audio` output with `recording.wav` + `timings.json`: word precision with Whisper; without it, sentence timing from `script` spread over the length and `NO_WHISPER_WARNING` in the summary (step "Recording is being timed").
+- [ ] AC-34: the recording runner copies the recording into an `audio` output as `recording<source ext>` (no re-encode, e.g. `.m4a` stays `.m4a`) + `timings.json`: word precision with Whisper; without it, sentence timing from `script` spread over the length and `NO_WHISPER_WARNING` in the summary (step "Recording is being timed").
+- [ ] AC-35: kit voice is `{kind:'preset', id, speed?} | {kind:'element', ref}` (W5 schema). Preset → spoken with Kokoro (speed default 1); element → `audio_voiceover` returns an error with `USE_RECORDING_FIX` ("use audio_use_recording") and queues nothing.
+- [ ] AC-36: voice-pack elements (`source: 'pack'`, id `pack-<id>`) are listed by `audio_list_voices` with the presets as samples, never under `RECORDINGS_HEADING`, and not with `kind: 'recording'`.
 
 **research** (`src/main/tools/packs/research`)
-- [ ] AC-23 (pass): research tools are `network` risk, not core, and require setting `research`.
+- [ ] AC-23 (pass): research tools are `network` risk, not core, and require setting `research`, which maps to W4's `settings.research.enabled` (W2 availability and `ResearchDeps.isEnabled` both read it).
 - [ ] AC-24: `research_search_web` emits one `research` block (searching, then `patchBlock` to done) with sources and returns cleaned results inside `<search_results untrusted="true">`; only the session's first research block carries `notice`.
 - [ ] AC-25: queries with an email, file path, web address or long number are refused before any search, with no block.
 - [ ] AC-26: 3 searches per turn (keyed on `ctx.turnId`), the 4th refused; a repeated query in the session is answered from saved results (`fromCache`) without searching.
@@ -70,7 +72,7 @@ Tests are named after these ids. `(pass)` = already-passing contract test in `pa
   - audio: tools validate and enqueue; runners do the work and create outputs via `JobRunContext.outputs`. Library voices and tracks are `ElementRef` inputs resolved with `ctx.elements`. Ports `Voice`, `Transcriber`, `Music`, `probeSeconds` (Phase 2: built from `ctx.modulePath`). Preset voices only in `audio_voiceover`; user recordings in `audio_use_recording`. Captions are `captions.json` in a new version of the audio output (video tools copy it into the video output version).
   - research: `Searcher` / `PageFetcher` ports; `isEnabled` (W4 setting) and `userTexts` (W4 `ChatLog.read`) as pack deps; cache, saved pages and notice flag under `<sessionDir>/research/`; per-turn counters keyed on `ctx.turnId`; blocks emitted as `searching` and patched with `ctx.patchBlock`. Live fetcher = old fetch guard + robots + extractor moved in.
 - **IPC:** none. Tool calls arrive through W2's tool server.
-- **Data:** `src/shared/studio-destinations.ts` (schema, ids, sources), `studio-destinations-video.ts`, `studio-destinations-still.ts`, `studio-destinations-all.ts` (`DESTINATIONS`, `destinationOf`). New sizes (TikTok, Story, thumbnail, ads) stay app defaults marked unverified. Audio job payloads and `VoiceoverTimings` in `packs/audio/schemas.ts`. Research cache in `<sessionDir>/research/`.
+- **Data:** destinations (ids, canvas, safe area, keep-outs, lengths, `verified`) come only from W5's `src/shared/design-targets.ts`. Studio keeps platform rules (limits with sources, notes, deliverable) in `packs/studio/platform-rules{,-data}.ts`, keyed by `TargetId`. Audio job payloads and `VoiceoverTimings` in `packs/audio/schemas.ts`. Research cache in `<sessionDir>/research/`. W6 owns nothing in `src/shared/`.
 
 ### Tools
 
@@ -93,44 +95,39 @@ Tests are named after these ids. `(pass)` = already-passing contract test in `pa
 
 ### Files (new, owned)
 
-- `src/shared/studio-destinations{,-video,-still,-all}.ts`
-- `src/main/tools/packs/studio/`: `index, deps, skill, skill-youtube, LICENSE-youtube-agent-skill, ask-questions, show-plan, brief, note, plan, destinations, platform-metadata, youtube-rules, fakes, fakes-stores` + tests
+- `src/main/tools/packs/studio/`: `index, deps, skill, skill-youtube, LICENSE-youtube-agent-skill, ask-questions, show-plan, brief, note, plan, targets, platform-rules, platform-rules-data, destinations, platform-metadata, youtube-rules, fakes, fakes-stores` + tests
 - `src/main/tools/packs/audio/`: `index, schemas, ports, skill, voiceover, use-recording, music, captions, cues, list-voices, runners, fakes` + tests
 - `src/main/tools/packs/research/`: `index, ports, text, live-fetcher, search-web, fetch-page, skill, fakes` + tests
 
 ## Prior art
 
-Reuse our own code first (ADR 0018): the old modules below were built on spec 008/011/013/017/021/027 and keep their rules; `robots-parser` (MIT, already a dependency), `defuddle` + `linkedom` (MIT, already used) for page extraction. No new dependency.
+Reuse first (ADR 0018). Port behaviour from `git show main:<path>`; Phase 0 deletes the old files.
+- Speech: **Kokoro** voices (Apache-2.0) and **Whisper** small.en (MIT) through the downloaded speech runtime (ADR 0017), driven by `main:src/main/audio/{sidecar.ts,speech-modules.ts,speech-wire.ts}` and the kept `src/main/audio/sidecar/speech.py`.
+- Audio logic: `main:src/main/audio/{captions,align,delivery,sentences,speakable,synth-music,wav}.ts` and their tests (specs 008, 021).
+- Research: `main:src/main/research/{fetch-guard,robots,guarded-get,http-get,http-page-fetcher,page-extract,sanitize,query-guard,claude-searcher,search-argv,search-parse,store}.ts` (spec 011); `robots-parser`, `defuddle`, `linkedom` (MIT, already dependencies).
+- Studio: `main:src/main/platform/checks.ts` (spec 017), `main:src/shared/questions.ts` card rules (spec 027), `main:resources/platforms/youtube/guide.md` (MIT, "youtube-agent-skill", now `skill-youtube.ts` with its licence file).
+- No new dependency.
 
-## Old files (Phase 1: move, then delete)
-
-- **Move into `packs/research/`** (with tests, fixtures): `src/main/research/{fetch-guard,robots,guarded-get,http-get,http-page-fetcher,page-extract,sanitize,query-guard,claude-searcher,search-argv,search-parse,store}.ts`. Store re-rooted to `<sessionDir>/research/`.
-- **Delete** `src/main/research/{tool,tool-kit,tool-page,tool-search,wire,wiring,port,fake,contract-suite}.ts` and their tests.
-- **Move into `packs/audio/`**: `src/main/audio/{captions(buildCues),align,delivery,sentences,speakable,sidecar.ts,sidecar/speech.py,speech-modules,speech-wire,synth-music,wav,voice-port,music-port,transcriber-port,fake-speech,fake-music,contract-speech,contract-music}.ts`.
-- **Hand to W5** (video mix): `src/main/audio/{mix,soundtrack}.ts`.
-- **Delete** `src/main/audio/{tools,narration,refresh,refresh-fit,refresh-source,work,wire,voice-kind}.ts`, `src/main/voiceover/**`, `src/shared/voiceover.ts`; `src/shared/audio.ts` once renderer/W5 imports are gone.
-- **Delete** `src/main/platform/**` (rules now in `youtube-rules.ts`), `src/shared/platform.ts`, `resources/platforms/youtube/**` (guide now in `skill-youtube.ts`, licence copied).
-- **Delete** `src/main/presets/**`; `src/shared/presets/**` after W5/W7 use `@shared/studio-destinations`.
-- **Delete** `src/main/brief/**`, `src/shared/design-brief.ts`, `design-brief-fixture.ts`, `design-brief.test.ts` (ADR 0014 to be marked superseded by the lead).
-- `src/main/agent/tools-questions.ts`, `tools-audio.test.ts`, `tools-notes.test.ts` go with W1's `src/main/agent/**` removal.
-- Keep `src/shared/questions.ts` and `src/shared/research.ts` (kernel `chat-blocks.ts` imports them).
-
-## Tasks (Phase 1, one commit each)
+## Tasks (Phase 1, one commit each; no task deletes old code, Phase 0 does)
 
 1. feat(studio): note, update_brief, update_plan (AC-7, 8, 9).
-2. feat(studio): ask_questions and show_plan with open-card guard (AC-4, 5, 6).
-3. feat(studio): destination presets tool (AC-11); delete `src/main/presets/**`.
-4. feat(studio): YouTube metadata rules and tool (AC-12); delete `src/main/platform/**`, `src/shared/platform.ts`.
-5. refactor(research): move fetch guard, robots, extractor, sanitize, query guard into the pack (AC-31).
-6. feat(research): search_web with cache, notice, caps (AC-24-28).
-7. feat(research): fetch_page (AC-29, 30); delete rest of `src/main/research/**`.
-8. refactor(audio): move speech, music, alignment, cues into the pack (AC-21).
-9. feat(audio): list_voices and voiceover tool (AC-14, 15, 16, 22).
-10. feat(audio): use_recording tool and recording runner (AC-33, 34).
-11. feat(audio): voiceover runner (AC-18).
-12. feat(audio): music tool and runner (AC-17, 19).
-13. feat(audio): captions as a new audio output version (AC-20); delete old audio/voiceover files.
-14. chore: delete brief and design-brief files; rename all passing pending tests.
+2. feat(studio): ask_questions and show_plan with the open-card guard (AC-4, 5, 6).
+3. feat(studio): destination presets from design-targets plus platform rules (AC-11).
+4. feat(studio): YouTube metadata rules and tool (AC-12).
+5. feat(research): port URL and address guard with redirects (AC-31: scheme, credentials, ports, private addresses, redirects).
+6. feat(research): port robots.txt check and HTML page extraction into `createPageFetcher` (AC-31: robots, non-HTML, Markdown).
+7. feat(research): port text sanitising and query guard (`text.ts`).
+8. feat(research): search_web with cache, notice, per-turn cap and block patching (AC-24-28).
+9. feat(research): fetch_page (AC-29, 30).
+10. feat(audio): port caption cue builder (AC-21).
+11. feat(audio): port speech and transcriber ports and sentence alignment used by runners.
+12. feat(audio): list_voices with pack samples and recordings (AC-22, 36).
+13. feat(audio): voiceover tool with kit voice rules (AC-14, 15, 16, 35).
+14. feat(audio): voiceover runner (AC-18).
+15. feat(audio): use_recording tool and recording runner (AC-33, 34).
+16. feat(audio): music tool and runner (AC-17, 19).
+17. feat(audio): captions tool: new audio output version, warnings and errors (AC-20).
+18. test: rename passing `*.pending.test.ts` of the three packs to `*.test.ts`.
 
 ## Kernel change requests
 
@@ -140,9 +137,9 @@ Resolved by kernel v2: `turnId`, `patchBlock`, `elements`, `modulePath`, `define
 
 - **W2:** add `audio_use_recording` to `eval/expected-tools.ts` (audio) and seed the eval with every tool's `examples`; availability resolves `module` ids `speech-runtime`, `kokoro-voices` and `setting` id `research`.
 - **W3:** register `pack.runners` (`audio.voiceover`, `audio.recording`, `audio.music` on lane `audio`).
-- **W4:** `research` switch in `settings.ts`; `ChatLog.read` for `openCard` / `userTexts` wiring.
-- **W5:** read destinations from `@shared/studio-destinations-all`; take `mix.ts`/`soundtrack.ts`; video tools take audio output handles and copy `captions.json` from the audio version into the video output version; brand kit voice lookup for `brandVoice`.
-- **W7:** `OutputKind 'audio'` for voiceover, recording and music; `Output.destination` uses `DestinationId`; `ElementResolver` for `voice` and `music` elements (with `seconds`).
+- **W4:** setting requirement id `research` = `settings.research.enabled` (default true); `ChatLog.read` for `openCard` / `userTexts` wiring.
+- **W5:** `@shared/design-targets` is the single destination registry (W6 reads `TARGETS`, `TargetId`, `targetOf`); export the kit `voice` union (`{kind:'preset', id, speed?} | {kind:'element', ref}`) so `audio/ports.ts` can import it instead of its mirror; `video_write` copies `captions.json` from the audio output version; brand kit lookup for `brandVoice`.
+- **W7:** `OutputKind 'audio'` for voiceover, recording and music; `Output.destination` uses `TargetId` (`@shared/design-targets`); `ElementResolver` for `voice` and `music` elements (with `seconds`); voice-pack samples as `source: 'pack'`, id `pack-<presetId>`.
 
 ## Out of scope
 

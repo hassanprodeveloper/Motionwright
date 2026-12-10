@@ -48,7 +48,7 @@ Catalog (`src/main/tools/catalog/`)
 - [ ] AC-14 `tombstone(name)` answers for removed names only.
 - [ ] AC-15 `packLines()`: one `"<id>: <summary>"` line per pack except `tools`, sorted by id, byte-stable and independent of availability (cache-safe system prompt).
 - [ ] AC-16 `skillFor(pack)` returns the skill or undefined.
-- [ ] AC-17 `createRequirementChecker(probes)`: module/setting/credential through injected probes; fix text `Install <id> in Settings → Modules.` / `Turn on <id> in Settings.` / `Add your <id> key in Settings.`; a throwing probe counts as unmet.
+- [ ] AC-17 `createRequirementChecker(probes)`: module/setting/credential through injected probes; fix text `Install <id> in Settings → Modules.` / `Turn on <id> in Settings.` / `Add your <id> key in Settings.`; a throwing probe counts as unmet. Setting ids map to W4 settings keys: `research` → `research.enabled` (the `setting` probe is wired by W4).
 - [ ] AC-18 `listPackStatus` answers `tools:list`: packs sorted by id, tools by name, per-tool availability and `deprecated`; a pack is `ready` only when all its tools are.
 
 Discovery pack `tools` (`src/main/tools/discovery/`)
@@ -79,7 +79,8 @@ Labels, composition, eval, IPC
 - [ ] AC-37 `runSearchEval` reports total/hits/recall/misses; on the real packs top-5 recall ≥ 0.9 (runs in `pnpm check` once renamed).
 - [ ] AC-38 IPC `tools:list` (`{}` → `PackStatus[]`, tools carry `label`), handler in `src/main/ipc/harness/handlers/tools.ts`.
 - [ ] AC-39 `createContextFactory` builds the kernel `ToolContext` per call: fresh session, `sessionDir`, `dataDir`, `turnId`, signal; `emit` → `ChatLog.add`, `patchBlock` → `ChatLog.patch`, `updateState` saves and refreshes `ctx.session`; `modulePath`, `elements`, `jobs`, `outputs` passed through.
-- [ ] AC-40 `ctx.enqueue` forces the session id, queues, posts a `job` chat block `{ jobId, lane, label }`, and when `waitedOn` adds the job to `state.waitingOn` once.
+- [ ] AC-40 `ctx.enqueue` forces the session id, queues, then calls `trackJob`; `ctx.outputs` is `Omit<OutputStore, 'rollback'>`.
+- [ ] AC-41 `createJobTracker(...)` exports `trackJob(sessionId, job)`: posts a `job` chat block `{ jobId, lane, label }` and, when `job.waitedOn`, adds the id to `state.waitingOn` once. W3's `jobs:retry` handler gets it as an injected hook.
 
 ## Design
 
@@ -88,7 +89,7 @@ Labels, composition, eval, IPC
   - `registry.ts` — pure validation + index over an injected pack list; `loadDefaultPacks()` is the only place that imports `./packs/<id>` (Phase 1).
   - `catalog/` — `index.ts` MiniSearch index (fields name words ×3, keywords ×2, summary ×1.5, examples ×1; prefix + fuzzy 0.2), `requirements.ts`, `pack-status.ts`, `tombstones.ts` (empty: legacy data is wiped, R9).
   - `discovery/` — pack factory with a deps getter (the registry contains the pack; the catalog is built from the registry).
-  - `mcp/` — `dispatch.ts` (one call → valid `ToolOutcome`), `result.ts` (outcome → MCP content), `server.ts` (HTTP, auth, per-turn listing), `tool-context.ts` (kernel `ToolContext` incl. `enqueue` → job block + `waitingOn`), `platform.ts` (composition root).
+  - `mcp/` — `dispatch.ts` (one call → valid `ToolOutcome`), `result.ts` (outcome → MCP content), `server.ts` (HTTP, auth, per-turn listing), `tool-context.ts` (kernel `ToolContext`), `track-job.ts` (`trackJob`: job block + `waitingOn`, shared with W3's retry), `platform.ts` (composition root).
   - `eval/` — golden cases per pack (`cases-*.ts`), `expected-tools.ts`, `run-eval.ts`.
   - `src/shared/tools/platform.ts` constants (`toolPrefix`, `MCP_SERVER_NAME`, limits), `labels.ts`, `pack-status.ts`.
 - **Decisions:** prefix = first word of pack id (matches packs already written: `brand_*`, and short names); discovery tools are `core` and count toward 10 (9 used); `packLines` ignores availability so the system prompt never changes mid-session; `tools_load` returns the skill of every pack named, every time (lead decision; recovers after compaction); `tools_run` requires a prior `tools_load` so the skill is always delivered first; JSON text (not prose) in MCP results so every engine parses the same shape.
@@ -97,9 +98,9 @@ Labels, composition, eval, IPC
 
 ## Files
 
-New (stubs now): `src/main/tools/registry.ts`, `catalog/{index,requirements,pack-status,tombstones,fakes,catalog-fixture}.ts`, `discovery/{index,manifests,schemas,find,load,run,fixture}.ts`, `mcp/{dispatch,result,server,tool-context,platform,server-fixture}.ts`, `src/main/ipc/harness/handlers/tools.ts`, `eval/{cases,cases-video,cases-image,cases-brand,cases-audio,cases-support,expected-tools,run-eval}.ts`, `src/shared/tools/{platform,labels,pack-status}.ts`, `src/shared/ipc/harness/contract-tools.ts`. Tests: 19 `*.pending.test.ts` files (79 tests).
+New (stubs now): `src/main/tools/registry.ts`, `catalog/{index,requirements,pack-status,tombstones,fakes,catalog-fixture}.ts`, `discovery/{index,manifests,schemas,find,load,run,fixture}.ts`, `mcp/{dispatch,result,server,tool-context,track-job,platform,server-fixture}.ts`, `src/main/ipc/harness/handlers/tools.ts`, `eval/{cases,cases-video,cases-image,cases-brand,cases-audio,cases-support,expected-tools,run-eval}.ts`, `src/shared/tools/{platform,labels,pack-status}.ts`, `src/shared/ipc/harness/contract-tools.ts`. Tests: 20 `*.pending.test.ts` files (81 tests).
 
-Deleted in Phase 1: `src/shared/agent-tools.ts` (+ test), `src/main/agent/mcp-server.ts` (+ test), `src/main/agent/tool-descriptions.ts`, `src/main/chat/tool-labels.ts`. (`src/main/agent/tools*.ts` belong to W1's deletion of `src/main/agent/**`.)
+Old code (`src/shared/agent-tools.ts`, `src/main/agent/mcp-server.ts`, `tool-descriptions.ts`, `src/main/chat/tool-labels.ts`) is deleted in Phase 0, not here; Phase 1 ports ideas from `git show main:<path>`.
 
 ## Out of scope
 
@@ -108,7 +109,7 @@ Embedding search; `list_changed` notifications; Claude-native `ToolSearch`/`alwa
 ## Tasks (Phase 1, one commit each, `pnpm check` green)
 
 1. chore(deps): add `minisearch` (MIT).
-2. feat(tools): shared platform constants and labels (AC-34); delete `chat/tool-labels.ts` once W1 uses the new one.
+2. feat(tools): shared platform constants and labels (AC-34), ported from `git show main:src/main/chat/tool-labels.ts`.
 3. feat(tools): registry validation and index (AC-1..8).
 4. feat(tools): requirement checker and availability (AC-17, AC-13).
 5. feat(tools): catalog search, tombstones, pack lines, skills (AC-10..16).
@@ -116,8 +117,8 @@ Embedding search; `list_changed` notifications; Claude-native `ToolSearch`/`alwa
 7. feat(tools): dispatch (AC-25, AC-26).
 8. feat(tools): discovery pack find/load/run (AC-19..24).
 9. feat(tools): outcome → MCP result (AC-30, AC-31).
-10. feat(tools): MCP tool server with per-turn auth and listing (AC-27..33); delete `agent/mcp-server.ts`, `tool-descriptions.ts`, `shared/agent-tools.ts`.
-11. feat(tools): tool context with enqueue → job block + waitingOn (AC-39, AC-40); platform composition root (AC-35); `tools:list` handler.
+10. feat(tools): MCP tool server with per-turn auth and listing (AC-27..33), ported from `git show main:src/main/agent/mcp-server.ts`.
+11. feat(tools): `trackJob` and the tool context (AC-39..41); platform composition root (AC-35); `tools:list` handler.
 12. feat(tools): default pack list (AC-9) once all packs exist.
 13. test(tools): search eval fixture and ≥ 90 % gate (AC-36, AC-37), tune pack summaries/keywords with pack owners.
 
