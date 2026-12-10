@@ -1,5 +1,5 @@
-import { notImplemented } from '../../../harness/not-implemented'
 import type { ToolCatalog } from '../../../tools/catalog'
+import { listPackStatus } from '../../../tools/catalog/pack-status'
 import type { Registry } from '../../../tools/registry'
 import type { HarnessHandlers } from '../register'
 
@@ -8,5 +8,5 @@ export const toolsHandlers = (platform: {
   registry: Registry
   catalog: ToolCatalog
 }): Pick<HarnessHandlers, 'tools:list'> => ({
-  'tools:list': () => notImplemented(`tools:list (${platform.registry.packs.length} packs)`),
+  'tools:list': () => listPackStatus(platform.registry, platform.catalog),
 })
