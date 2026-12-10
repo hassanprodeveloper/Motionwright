@@ -29,10 +29,7 @@ describe('eval: research (spec 046)', () => {
     ])
     expect(cards[0]?.sources.map((s) => s.url)).toContain('https://example.com/kinetic')
     expect(cards[0]?.notice).toBe(true)
-    expect(calls).toEqual([
-      'search:kinetic typography trends',
-      'fetch:https://example.com/kinetic',
-    ])
+    expect(calls).toEqual(['search:kinetic typography trends', 'fetch:https://example.com/kinetic'])
   })
 
   it('with research turned off the tools are unavailable and no network call is made', async () => {
@@ -44,7 +41,9 @@ describe('eval: research (spec 046)', () => {
 
     expect(calls).toEqual([])
     expect((await kit.blocks(id)).some((b) => b.type === 'research')).toBe(false)
-    const failed = (await kit.blocks(id)).filter((b) => b.type === 'tool-call' && b.state === 'failed')
+    const failed = (await kit.blocks(id)).filter(
+      (b) => b.type === 'tool-call' && b.state === 'failed',
+    )
     expect(failed.length).toBeGreaterThan(0)
   })
 })
