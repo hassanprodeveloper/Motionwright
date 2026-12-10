@@ -5,6 +5,8 @@ import { isoNow } from './clock'
 import { background, ended, messageOf, persist, releaseSlot } from './core'
 import type { QueueCore, RunningEntry } from './core'
 import { pump } from './scheduler'
+import { createReportThrottle } from './throttle'
+import type { JobReport } from './throttle'
 
 type Outcome = { ok: true; result: JobResult } | { ok: false; error: unknown }
 
@@ -38,6 +40,11 @@ export async function startJob(core: QueueCore, id: string): Promise<void> {
     released: false,
     settled: Promise.resolve(),
   }
+  entry.throttle = createReportThrottle(
+    deps.clock,
+    (update) => background(core, () => applyReport(core, entry, update)),
+    deps.throttleMs,
+  )
   core.running.set(id, entry)
   const ctx: JobRunContext = {
     job: running,
@@ -47,7 +54,7 @@ export async function startJob(core: QueueCore, id: string): Promise<void> {
     outputs: deps.outputs,
     elements: deps.elements,
     modulePath: deps.modulePath,
-    report: () => undefined,
+    report: entry.throttle.report,
   }
   let run: Promise<JobResult>
   try {
@@ -93,4 +100,11 @@ function finished(core: QueueCore, job: Job, outcome: Outcome): Job {
   delete done.step
   delete done.error
   return done
+}
+
+/** Saves and pushes a report that passed the throttle, unless the job has ended meanwhile. */
+async function applyReport(core: QueueCore, entry: RunningEntry, update: JobReport): Promise<void> {
+  if (entry.ended) return
+  const job = await core.deps.store.get(entry.id)
+  if (job?.status === 'running') await persist(core, { ...job, ...update })
 }
