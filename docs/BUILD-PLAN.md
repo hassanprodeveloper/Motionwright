@@ -140,5 +140,32 @@ The Phase 0 builder may edit kernel files and any old file.
 
 ## Phase 1 and Phase 2 task lists
 
+The task lists live in each spec ("Tasks" section): one task = one Conventional Commit, each naming the pending test files it turns green. This section sets the order rules across workstreams.
 
-Filled in after review (one task = one Conventional Commit).
+### Phase 1 (parallel, one builder per workstream, after Phase 0 is merged on the branch)
+
+| WS | Spec | Tasks | Notes |
+|---|---|---|---|
+| W1 | 047 | 13 | Task with tool labels goes after W2 builds `src/shared/tools/labels.ts`; until then its 2 adapter tests stay red (allowed). |
+| W2 | 048 | 13 | Build `labels.ts` early (W1 waits on it). Search eval gate is switched on in Phase 2. |
+| W3 | 049 | 17 | Own folders only; the Phase 2 W4 wiring task is not W3's. |
+| W4 | 050 | P1-1..P1-20 | P1-13 `composeHandlers` replaces Phase 0's filler. |
+| W5 | 051 | 16 | |
+| W6 | 052 | 18 | |
+| W7 | 053 | P1-1..P1-28 | |
+
+Rules for every builder:
+1. Work on `feat/agentic-harness` in its own git worktree branch `build/w<N>`; edit only the files the ownership table gives it (kernel files: ask the lead).
+2. Per task: make the named `*.pending.test.ts` tests pass, rename them to `*.test.ts`, run `pnpm check`, commit (Conventional Commit, explicit paths). Port old code with `git show main:<path>`; never import deleted code.
+3. A test that needs another workstream's real code stays pending and is listed in the final report.
+4. Shared seams in `docs/reviews/contract-review.md` "Build order constraints" stay stable; a change goes to the lead first.
+5. Done = all own pending tests renamed (except rule 3), `pnpm check` green, branch rebased on `feat/agentic-harness`.
+
+The lead merges the seven branches one at a time (`pnpm check` after each).
+
+### Phase 2 (one builder, serial)
+
+1. Wire real implementations in `src/main/index.ts` per each spec's "Cross-workstream wiring" / Phase 2 tasks: boot order `wipeLegacyData → queue.recover → bootHarness → startAutoResume`, quit `stop → queue.shutdown`; `queue.onChange → bus.jobChanged`; `afterRetry: (j) => trackJob(j.sessionId, j)`; `createSessionAccess(store)` into W2; W5 `restoreKit`/`brandSummary`/`brandVoice`/`resetVerifyBudgets`; W7 `createTurnInputResolver`, `mentionCounts`, `onRestore('session' | 'brand-kit')`.
+2. Turn on the remaining cross-workstream pending tests; switch on the search eval gate (≥ 90% top-5).
+3. Scenario evals with the fake engine (video, image, logo, brand kit, research, auto-resume, delete/restore, chat context after cancel and after lost session).
+4. `mw-verifier` over specs 046–053; fix, then mark specs done; log the slice to Traject.
