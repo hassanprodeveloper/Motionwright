@@ -1,3 +1,4 @@
+import { escapeTags } from '../../security/escape-tags'
 import type { EngineTurnInput } from '../port'
 
 /** Tag the bearings are wrapped in inside the user message. */
@@ -15,7 +16,7 @@ export const turnText = (
   turn: Pick<EngineTurnInput, 'prompt' | 'bearings' | 'transcript'>,
 ): string => {
   const parts = [wrap(BEARINGS_TAG, turn.bearings)]
-  if (turn.transcript) parts.push(wrap(TRANSCRIPT_TAG, turn.transcript))
+  if (turn.transcript) parts.push(wrap(TRANSCRIPT_TAG, escapeTags(turn.transcript)))
   parts.push(turn.prompt)
   return parts.join('\n\n')
 }
