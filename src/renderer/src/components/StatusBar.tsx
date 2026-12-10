@@ -41,6 +41,7 @@ export function StatusBar({ status, usage, isBusy, tools, onRefresh, onOpenStatu
               <ClaudeUsagePanel
                 view={view}
                 isBusy={isBusy}
+                needsSetup={status !== null && status.state !== 'ready'}
                 onRefresh={onRefresh}
                 onOpenStatus={onOpenStatus}
               />

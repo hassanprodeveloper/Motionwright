@@ -9,12 +9,14 @@ import type { StatusBarView } from '../lib/usage-view'
 type Props = {
   view: StatusBarView
   isBusy: boolean
+  /** True when Claude is not ready (signed out, missing, broken): only then the setup button shows. */
+  needsSetup: boolean
   onRefresh: () => void
   onOpenStatus: () => void
 }
 
 /** The one Claude panel: readiness, plan, each limit with its reset time, refresh and setup. */
-export function ClaudeUsagePanel({ view, isBusy, onRefresh, onOpenStatus }: Props) {
+export function ClaudeUsagePanel({ view, isBusy, needsSetup, onRefresh, onOpenStatus }: Props) {
   return (
     <Stack gap={3}>
       <Stack direction="horizontal" gap={2} vAlign="center" hAlign="between">
@@ -47,7 +49,9 @@ export function ClaudeUsagePanel({ view, isBusy, onRefresh, onOpenStatus }: Prop
       )}
       <Stack direction="horizontal" gap={2}>
         <Button label="Refresh status" size="sm" isLoading={isBusy} onClick={onRefresh} />
-        <Button label="Claude setup" size="sm" variant="ghost" onClick={onOpenStatus} />
+        {needsSetup && (
+          <Button label="Claude setup" size="sm" variant="primary" onClick={onOpenStatus} />
+        )}
       </Stack>
     </Stack>
   )
