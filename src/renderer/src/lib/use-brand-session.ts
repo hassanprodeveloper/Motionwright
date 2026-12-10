@@ -4,6 +4,11 @@ import { shouldReload } from './brand-session-view'
 import { invoke, onEvent } from './ipc'
 import { rasterizeLogo } from './rasterize-logo'
 
+const plainError = (e: unknown): string =>
+  e instanceof Error
+    ? e.message.replace(/^Error invoking remote method '[^']+': (Error: )?/, '')
+    : 'Something went wrong.'
+
 /** One brand kit session: the draft panel's data and its actions. Reloads when the chat changes. */
 export function useBrandSession(id: string, onDone: () => void) {
   const [view, setView] = useState<DraftView | null>(null)
@@ -28,23 +33,39 @@ export function useBrandSession(id: string, onDone: () => void) {
     }
   }, [id])
 
+  /** One font file from the composer. Returns the family main read, or a plain reason (shown in the composer). */
+  const addFont = useCallback(
+    async (file: File): Promise<{ family: string } | { error: string }> => {
+      try {
+        const next = await invoke('brandsession:addFont', {
+          id,
+          name: file.name,
+          data: new Uint8Array(await file.arrayBuffer()),
+        })
+        setView(next)
+        const family = next.candidates.filter((c) => c.kind === 'font').at(-1)?.font?.family
+        return { family: family ?? file.name }
+      } catch (e) {
+        return { error: plainError(e) }
+      }
+    },
+    [id],
+  )
+
   const run = useCallback(async (work: () => Promise<DraftView | void>) => {
     setError(undefined)
     try {
       const next = await work()
       if (next) setView(next)
     } catch (e) {
-      setError(
-        e instanceof Error
-          ? e.message.replace(/^Error invoking remote method '[^']+': (Error: )?/, '')
-          : 'Something went wrong.',
-      )
+      setError(plainError(e))
     }
   }, [])
 
   return {
     view,
     error,
+    addFont,
     edit: (patch: SessionEdit) => run(() => invoke('brandsession:edit', { id, patch })),
     pick: (candidateId: string | null) =>
       run(() => invoke('brandsession:pickCandidate', { id, candidateId })),

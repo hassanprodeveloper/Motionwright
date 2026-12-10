@@ -1,6 +1,7 @@
 import type { Attachments } from '../lib/use-attachments'
 import type { useChat } from '../lib/use-chat'
 import { pendingQuestions } from '../lib/questions-view'
+import { splitFontFiles } from '../lib/font-files'
 import { useFileDrop } from '../lib/use-file-drop'
 import type { BlockHandlers } from './blocks/BlockView'
 import { QuestionsDock } from './blocks/QuestionsDock'
@@ -26,11 +27,18 @@ type Props = {
   isBrandSession?: boolean
   /** Brand kit session only: the chosen logo and how to choose one. */
   logo?: BlockHandlers['logo']
+  /** Brand kit session only: font files dropped, pasted or picked go here instead of becoming attachments. */
+  onFontFiles?: (files: File[]) => void
 }
 
 /** The conversation and its composer; dropping files anywhere on it attaches them. */
 export function ChatBody({ id, chat, attach, draft, onDraftChange, ...rest }: Props) {
-  const drop = useFileDrop((files) => void attach.addFiles(files, 'drop'))
+  const { onFontFiles } = rest
+  const drop = useFileDrop((files) => {
+    const { fonts, others } = onFontFiles ? splitFontFiles(files) : { fonts: [], others: files }
+    if (fonts.length) onFontFiles?.(fonts)
+    if (others.length) void attach.addFiles(others, 'drop')
+  })
   const asking = pendingQuestions(chat.blocks)
   return (
     <div
@@ -69,6 +77,7 @@ export function ChatBody({ id, chat, attach, draft, onDraftChange, ...rest }: Pr
               attach={attach}
               onOpenLibrary={rest.onOpenLibrary}
               isBrandSession={rest.isBrandSession}
+              onFontFiles={onFontFiles}
             />
           )
         }
