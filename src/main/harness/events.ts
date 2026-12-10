@@ -18,6 +18,8 @@ export type EventBusDeps = {
   push: Push
   /** Fresh sidebar rows for `sessions:changed` (newest activity first). */
   summaries: () => Promise<SessionSummary[]>
+  /** Runs the coalesced `sessions:changed` later in this tick; default `queueMicrotask`. Tests pass a manual one. */
+  schedule?: (task: () => void) => void
 }
 
 export type HarnessEventBus = EventBus & {

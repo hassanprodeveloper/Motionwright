@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto'
 import { describe, expect, it } from 'vitest'
 import { fakeCtx } from '../studio/fakes'
-import { fakeToolDeps } from './fakes'
+import { fakeToolDeps, kitVoice } from './fakes'
 import { NO_VOICE_MODULE } from './list-voices'
 import { VoiceoverPayload } from './schemas'
 import { USE_RECORDING_FIX, createVoiceover } from './voiceover'
@@ -32,18 +32,17 @@ describe('audio_voiceover (spec 052)', () => {
     if (out.status === 'queued') expect(out.summary).toMatch(/end your turn|resumed/i)
   })
 
-  it('AC-15: uses the brand kit voice and speed when no voice is given; a given voice wins', async () => {
-    const tool = createVoiceover(
-      fakeToolDeps({
-        brandVoice: async () => ({ kind: 'preset' as const, id: 'bm_george', speed: 1.1 }),
-      }),
-    )
-    const ctx = await fakeCtx({ brandKitId: randomUUID() })
+  it('AC-15: uses the brand kit voice and speed (asked for state.brandKitId) when no voice is given; a given voice wins', async () => {
+    const kit = kitVoice({ kind: 'preset', id: 'bm_george', speed: 1.1 })
+    const tool = createVoiceover(fakeToolDeps({ brandVoice: kit.brandVoice }))
+    const brandKitId = randomUUID()
+    const ctx = await fakeCtx({ brandKitId })
     await tool.run(tool.input.parse({ script: 'Hi.' }), ctx)
     await tool.run(tool.input.parse({ script: 'Hi.', voice: 'af_heart' }), ctx)
     const [brand, given] = ctx.queued.map((j) => VoiceoverPayload.parse(j.payload))
     expect(brand).toMatchObject({ voice: 'bm_george', speed: 1.1 })
     expect(given?.voice).toBe('af_heart')
+    expect(kit.asked[0]).toBe(brandKitId)
   })
 
   it('AC-15: with no voice and no brand kit voice, returns an error pointing to audio_list_voices', async () => {
@@ -72,27 +71,38 @@ describe('audio_voiceover (spec 052)', () => {
     expect(ctx.queued).toHaveLength(0)
   })
 
-  it('AC-35: a brand kit voice that is an element (a recording) is refused with the audio_use_recording fix', async () => {
-    const ref = { id: 'rec-1', kind: 'voice' as const }
-    const tool = createVoiceover(
-      fakeToolDeps({ brandVoice: async () => ({ kind: 'element' as const, ref }) }),
-    )
-    const ctx = await fakeCtx({ brandKitId: randomUUID() })
+  it('AC-35: a brand kit voice that is a recording element is refused with the audio_use_recording fix', async () => {
+    const kit = kitVoice({ kind: 'element', ref: { id: 'rec-1', kind: 'voice' } })
+    const tool = createVoiceover(fakeToolDeps({ brandVoice: kit.brandVoice }))
+    const brandKitId = randomUUID()
+    const ctx = await fakeCtx({ brandKitId })
     const out = await tool.run(tool.input.parse({ script: 'Hi.' }), ctx)
     expect(out.status).toBe('error')
     if (out.status === 'error') expect(`${out.error} ${out.fix ?? ''}`).toContain(USE_RECORDING_FIX)
     expect(ctx.queued).toHaveLength(0)
+    expect(kit.asked).toEqual([brandKitId])
   })
 
   it('AC-35: a brand kit preset voice without a speed speaks at speed 1', async () => {
-    const tool = createVoiceover(
-      fakeToolDeps({ brandVoice: async () => ({ kind: 'preset' as const, id: 'af_heart' }) }),
-    )
+    const tool = createVoiceover(fakeToolDeps(kitVoice({ kind: 'preset', id: 'af_heart' })))
     const ctx = await fakeCtx({ brandKitId: randomUUID() })
     await tool.run(tool.input.parse({ script: 'Hi.' }), ctx)
     expect(VoiceoverPayload.parse(ctx.queued[0]?.payload)).toMatchObject({
       voice: 'af_heart',
       speed: 1,
     })
+  })
+
+  it('AC-35: a pack-<id> voice element (kit voice or given voice) maps to preset <id>', async () => {
+    const tool = createVoiceover(
+      fakeToolDeps(kitVoice({ kind: 'element', ref: { id: 'pack-bm_george', kind: 'voice' } })),
+    )
+    const ctx = await fakeCtx({ brandKitId: randomUUID() })
+    await tool.run(tool.input.parse({ script: 'Hi.' }), ctx)
+    await tool.run(tool.input.parse({ script: 'Hi.', voice: 'pack-af_heart' }), ctx)
+    expect(ctx.queued.map((j) => VoiceoverPayload.parse(j.payload).voice)).toEqual([
+      'bm_george',
+      'af_heart',
+    ])
   })
 })

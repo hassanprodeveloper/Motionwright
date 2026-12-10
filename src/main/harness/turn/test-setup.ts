@@ -56,7 +56,7 @@ export async function createRunnerRig(
     engineFor,
     brandSummary: async () => 'Acme: primary #c2410c, font Poppins',
     resolveInput: async (_id, prompt) => ({ text: prompt.text, images: [] }),
-    resetVerifyBudget: async (dir) => void budgetResets.push(dir),
+    resetVerifyBudgets: async (dir) => void budgetResets.push(dir),
     settings: { current: () => ({ maxConcurrentTurns: 3 }) },
     now: () => (clock += 10),
     newId: () => randomUUID(),

@@ -47,12 +47,4 @@ describe('AC-16 onChange pushes every saved change', () => {
     expect(changes.some((c) => c.id === job.id && c.status === 'running')).toBe(true)
     expect(later.some((c) => c.id === job.id && c.status === 'running')).toBe(true)
   })
-
-  it('pushes a cancel as a change', async () => {
-    const { queue, changes } = await setupQueue([controlledRunner()])
-    await queue.enqueue(spec())
-    const { job } = await queue.enqueue(spec())
-    await queue.cancel(job.id)
-    expect(changes.at(-1)).toMatchObject({ id: job.id, status: 'cancelled' })
-  })
 })

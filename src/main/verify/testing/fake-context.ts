@@ -70,7 +70,8 @@ export async function fakeToolContext(o: FakeOptions = {}): Promise<FakeToolCont
     signal: new AbortController().signal,
     emit: async () => randomUUID(),
     patchBlock: async () => undefined,
-    updateState: async (patch) => {
+    updateState: async (input) => {
+      const patch = typeof input === 'function' ? input(session.state) : input
       statePatches.push(patch)
       session = { ...session, state: { ...session.state, ...patch } }
       ctx.session = session

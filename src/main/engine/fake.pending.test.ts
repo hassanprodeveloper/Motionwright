@@ -62,6 +62,23 @@ describe('fake engine', () => {
   })
 })
 
+describe('fake engine session ids', () => {
+  it('AC-11 reports the id it was given, like the CLI', async () => {
+    const engine = createFakeEngine([{ stream: 'ok' }])
+    const given = await collectEvents(engine, engineTurn({ newEngineSessionId: 'n1' }))
+    expect(given.at(-1)).toMatchObject({ type: 'done', engineSessionId: 'n1' })
+    const resumed = await collectEvents(engine, engineTurn({ engineSessionId: 'r1' }))
+    expect(resumed.at(-1)).toMatchObject({ type: 'done', engineSessionId: 'r1' })
+  })
+
+  it('AC-11 with resume false reports no id and says it cannot resume', async () => {
+    const engine = createFakeEngine([{ stream: 'ok' }], { resume: false })
+    expect(engine.capabilities.resume).toBe(false)
+    const done = (await collectEvents(engine, engineTurn())).at(-1)
+    expect(done).toEqual({ type: 'done' })
+  })
+})
+
 runEngineContract('fake', {
   normal: () => createFakeEngine([{ stream: 'Hello world' }]),
   hanging: () => createFakeEngine([{ hang: true }]),

@@ -19,8 +19,8 @@ export type DestinationPresetsInput = z.infer<typeof DestinationPresetsInput>
 export const destinationLine = (t: Target): string => notImplemented(`destinationLine(${t.id})`)
 
 /**
- * Canvas, ratio, deliverable, length or page count, safe area (design-targets), then each platform limit
- * marked documented (source, date) or app default, and the notes (`PLATFORM_RULES`).
+ * Canvas, ratio, length or page count, byte limit (`<n> MB`), safe area and keep-outs from `targetOf` (W5; `verified: false` → "app default"), then the
+ * deliverable, each platform limit marked documented (source, date) or app default, and notes (`PLATFORM_RULES`).
  */
 export const destinationDetail = (t: Target, rules: PlatformRules): string =>
   notImplemented(`destinationDetail(${t.id}, ${rules.platform})`)

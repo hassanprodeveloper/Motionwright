@@ -9,7 +9,7 @@ export const LEGACY_FOLDERS = ['generations', 'brand-sessions', 'brand-kits'] as
 export const WIPE_MARKER = '.harness-wipe-v1'
 
 /**
- * AC-17: deletes `<data>/{generations,brand-sessions,brand-kits}` (missing folders are fine) and
+ * AC-17 (built in Phase 0, BUILD-PLAN step 4). Runs first at boot, before `queue.recover()`. Deletes `<data>/{generations,brand-sessions,brand-kits}` (missing folders are fine) and
  * writes `<data>/.harness-wipe-v1` with the time. Returns false without touching anything when the
  * marker exists.
  */

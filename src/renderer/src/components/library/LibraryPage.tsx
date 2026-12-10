@@ -24,8 +24,8 @@ export type LibraryPageProps = {
  * cards (image/logo `Thumbnail`, font sample text in that font, audio play button, video poster) with the
  * name, `mentionHint`, `elementFacts` and tags (`Token`s); rename, tags and delete in a `MoreMenu`.
  * `EmptyState` per kind: "No logos yet. Import one, then type @ in a chat to use it." The Voices tab uses
- * `voiceSections`: recordings, then the read-only voice pack (ported `VoiceCard`/`VoiceGrid`/`VoicePackCard`
- * from `git show main:src/renderer/src/components/…`, into `components/library/voices/`).
+ * `voiceSections`: recordings, then the read-only voice pack. The kept `VoiceCard`/`VoiceGrid`/`VoicePackCard`
+ * are imported where Phase 0 keeps them (not moved); only new wrappers live in `components/library/voices/`.
  */
 export function LibraryPage(props: LibraryPageProps): ReactElement {
   return pending('LibraryPage', props)

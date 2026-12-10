@@ -68,6 +68,8 @@ const FONT_FILE = /\.(ttf|otf|woff2)$/
 /**
  * A library element (user image, logo or font, usually an @-mention) to copy into a work folder's assets/.
  * Fonts are placed for CSS @font-face; `as` must match the kind (image name for image/logo, font for font).
+ * Without `as` the tools use `defaultAssetName(element)`: slug of the name + the file's extension
+ * ("Inter Display" + inter.woff2 → inter-display.woff2).
  */
 export const PlacedElement = z
   .strictObject({
@@ -79,7 +81,9 @@ export const PlacedElement = z
       .string()
       .regex(/^[a-z0-9][a-z0-9-]*\.[a-z0-9]+$/, 'A file name like photo.png or heading.woff2')
       .optional()
-      .describe('File name under assets/; defaults to the element name.'),
+      .describe(
+        'File name under assets/; defaults to the element name slugified plus its file extension.',
+      ),
   })
   .refine(
     (p) => !p.as || (p.ref.kind === 'font' ? FONT_FILE : IMAGE_FILE).test(p.as),
@@ -103,3 +107,7 @@ export async function placeElementFile(
   void as
   return notImplemented('placeElementFile')
 }
+
+/** Default `assets/` name of a placed element: slug of its name plus its file's extension, lower case. */
+export const defaultAssetName: (element: { name: string; file: string }) => string = () =>
+  notImplemented('defaultAssetName')

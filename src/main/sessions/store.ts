@@ -4,6 +4,8 @@ import { join } from 'node:path'
 import { Session, TabsState } from '@shared/sessions'
 
 export type SessionPatch = Partial<Omit<Session, 'id' | 'createdAt'>>
+/** A patch, or a function of the fresh session that returns one; the function runs inside the lock. */
+export type SessionUpdate = SessionPatch | ((current: Session) => SessionPatch)
 
 export type SessionStore = {
   create: (title: string) => Promise<Session>
@@ -13,10 +15,12 @@ export type SessionStore = {
   rename: (id: string, title: string) => Promise<Session>
   /**
    * Read-modify-write of `session.json`, serialised per session so concurrent updates never lose
-   * fields. Every workstream writes sessions only through this. `touch: false` keeps `updatedAt`
+   * fields. Every workstream writes sessions only through this. Changes that depend on the current
+   * value (adding to or removing from `state.waitingOn`, `notes`, `plan`, `loadedTools`) must use the
+   * function form, which runs inside the lock on the fresh session. `touch: false` keeps `updatedAt`
    * (markRead, boot reset), so bookkeeping never reorders the sidebar.
    */
-  update: (id: string, patch: SessionPatch, opts?: { touch?: boolean }) => Promise<Session>
+  update: (id: string, patch: SessionUpdate, opts?: { touch?: boolean }) => Promise<Session>
   /** Hard delete. Only undoes a create whose first message was refused; user deletes go to the trash. */
   delete: (id: string) => Promise<void>
   readTabs: () => Promise<TabsState>
@@ -31,8 +35,14 @@ async function writeJson(path: string, value: unknown): Promise<void> {
   await moveFile(tmp, path)
 }
 
-/** Sessions live in `<data>/sessions/<id>/session.json`; tab state in `<data>/ui/tabs.json`. */
-export function createSessionStore(dataDir: string): SessionStore {
+/**
+ * Sessions live in `<data>/sessions/<id>/session.json`; tab state in `<data>/ui/tabs.json`. `now` is
+ * injectable so tests order sessions without real-time pauses.
+ */
+export function createSessionStore(
+  dataDir: string,
+  now: () => Date = () => new Date(),
+): SessionStore {
   const root = join(dataDir, 'sessions')
   const dir = (id: string): string => join(root, id)
   const tabsFile = join(dataDir, 'ui', 'tabs.json')
@@ -59,8 +69,9 @@ export function createSessionStore(dataDir: string): SessionStore {
     serial(id, async () => {
       const current = await get(id)
       if (!current) throw new Error('This session does not exist.')
-      const updatedAt = opts?.touch === false ? current.updatedAt : new Date().toISOString()
-      const next = Session.parse({ ...current, ...patch, updatedAt })
+      const change = typeof patch === 'function' ? patch(current) : patch
+      const updatedAt = opts?.touch === false ? current.updatedAt : now().toISOString()
+      const next = Session.parse({ ...current, ...change, updatedAt })
       await writeJson(join(dir(id), 'session.json'), next)
       return next
     })
@@ -69,8 +80,8 @@ export function createSessionStore(dataDir: string): SessionStore {
     get,
     update,
     create: async (title) => {
-      const now = new Date().toISOString()
-      const session = Session.parse({ id: randomUUID(), title, createdAt: now, updatedAt: now })
+      const at = now().toISOString()
+      const session = Session.parse({ id: randomUUID(), title, createdAt: at, updatedAt: at })
       await mkdir(dir(session.id), { recursive: true })
       await writeJson(join(dir(session.id), 'session.json'), session)
       await writeFile(join(dir(session.id), 'chat.ndjson'), '')

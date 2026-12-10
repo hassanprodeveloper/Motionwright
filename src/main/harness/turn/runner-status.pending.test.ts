@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import type { ChatBlock } from '@shared/chat-blocks'
 import { createFakeEngine } from '../../engine/fake'
-import { statuses } from './test-fakes'
+import { statuses, until } from './test-fakes'
+import { createGatedEngine } from './test-engines'
 import { createRunnerRig } from './test-setup'
 
 const userTexts = (blocks: ChatBlock[]): string[] =>
@@ -30,7 +31,7 @@ describe('turn runner status, retry and verify budget', () => {
     expect(rig.budgetResets).toHaveLength(1)
   })
 
-  it('AC-35 retry re-runs the last user prompt after a failed turn without a new user block', async () => {
+  it('AC-35 AC-39 retry re-runs the last user prompt after a failed turn in the same engine session', async () => {
     const engine = createFakeEngine((_t, i) =>
       i === 0 ? [{ fail: 'network down' }] : [{ stream: 'ok' }],
     )
@@ -42,6 +43,7 @@ describe('turn runner status, retry and verify budget', () => {
     await rig.runner.retry(s.id)
     await rig.runner.idle(s.id)
     expect(engine.turns).toHaveLength(2)
+    expect(engine.turns[1]?.engineSessionId).toBe(engine.turns[0]?.newEngineSessionId)
     expect(engine.turns[1]?.prompt).toContain('make a poster')
     expect(userTexts(rig.chat.blocks(s.id))).toEqual(['make a poster'])
     expect(await rig.sessions.get(s.id)).toMatchObject({ status: 'done' })
@@ -51,5 +53,20 @@ describe('turn runner status, retry and verify budget', () => {
     const rig = await createRunnerRig(() => createFakeEngine([{ stream: 'ok' }]))
     const s = await rig.newSession()
     await expect(rig.runner.retry(s.id)).rejects.toThrow()
+  })
+
+  it('AC-42 a session deleted during its turn ends quietly: no throw, no status event', async () => {
+    const gated = createGatedEngine()
+    const rig = await createRunnerRig(() => gated.engine)
+    const s = await rig.newSession()
+    await rig.runner.send(s.id, { text: 'go' }, 'queue')
+    await until(() => gated.turns.length === 1)
+    await rig.sessions.delete(s.id)
+    const before = statuses(rig.bus, s.id).length
+    gated.finish()
+    await rig.runner.idle(s.id)
+    expect(statuses(rig.bus, s.id)).toHaveLength(before)
+    expect(await rig.sessions.get(s.id)).toBeUndefined()
+    expect(rig.runner.isRunning(s.id)).toBe(false)
   })
 })

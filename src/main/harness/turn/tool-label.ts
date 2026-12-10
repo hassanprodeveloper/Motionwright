@@ -5,9 +5,10 @@ import { notImplemented } from '../not-implemented'
 export type ToolLabeler = (name: string, input?: unknown) => { label: string; detail?: string }
 
 /**
- * Tool labels for the chat (spec 047 AC-18): strips `mcp__<server>__`; the label is the tool's
- * `ToolManifest.label`, or for an unknown name the humanised name (`video_render` → "Video render"); the
- * detail is the first short string field of the input (≤ 80 chars).
+ * Thin adapter over W2's single label source `@shared/tools/labels` (spec 047 AC-18): builds the
+ * `LabelMap` `{ [manifest.name]: manifest.label }` from `manifests()` and returns
+ * `{ label: toolLabel(name, input, map), detail: toolDetail(name, input) }` (detail omitted when undefined).
+ * No stripping, humanising or detail logic of its own.
  */
 export const createToolLabeler: (manifests: () => ToolManifest[]) => ToolLabeler = () =>
   notImplemented('createToolLabeler')

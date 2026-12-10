@@ -6,7 +6,7 @@ import { describe, expect, it } from 'vitest'
 import type { BrandKit } from '@shared/brand-kit'
 import type { Output } from '@shared/outputs'
 import { draftKit, savedKit } from '../../../verify/testing/fixtures'
-import { brandSummary, createBrandKitStore, kitsDir, restoreKit } from './store'
+import { brandSummary, brandVoice, createBrandKitStore, kitsDir, restoreKit } from './store'
 
 const at = '2026-12-11T10:00:00.000Z'
 /** A brand-kit output whose current version v1 holds `kit.json` at `<root>/v1/kit.json`. */
@@ -18,6 +18,7 @@ const fakeOutput = (kind: Output['kind'] = 'brand-kit'): Output => ({
   createdAt: at,
   updatedAt: at,
   current: 'v1',
+  lastVersion: 1,
   versions: [{ id: 'v1', createdAt: at, files: ['v1/kit.json'] }],
   collectionIds: [],
 })
@@ -66,5 +67,19 @@ describe('AC-44 brandSummary adapter for the bearings (W1)', () => {
     const summary = brandSummary(data)
     expect(await summary(kit.id)).toContain('Acme')
     expect(await summary(randomUUID())).toBeUndefined()
+  })
+})
+
+describe('AC-46 brandVoice adapter for audio tools (W6)', () => {
+  it('returns the kit voice, or undefined when the kit has none or is gone', async () => {
+    const data = await mkdtemp(join(tmpdir(), 'mw-data-'))
+    const store = createBrandKitStore(data)
+    const voice = { kind: 'preset', id: 'af_heart', speed: 1.1 } as const
+    const voiced = await store.create(draftKit({ voice }))
+    const silent = await store.create(draftKit())
+    const get = brandVoice(data)
+    expect(await get(voiced.id)).toEqual(voice)
+    expect(await get(silent.id)).toBeUndefined()
+    expect(await get(randomUUID())).toBeUndefined()
   })
 })

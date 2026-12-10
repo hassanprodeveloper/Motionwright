@@ -77,7 +77,7 @@ describe('AC-7 lane limits follow the device at each start', () => {
     await waitFor(() => runner.calls.length === 3) // high-end: still = 3
     device = { ...device, freeMemBytes: 1 * GB } // still drops to 1
     runner.calls[0]?.finish(okResult())
-    await new Promise((r) => setTimeout(r, 30))
+    await queue.idle()
     expect(runner.calls).toHaveLength(3)
     expect(runner.calls.slice(1).every((c) => !c.ctx.signal.aborted)).toBe(true)
   })

@@ -2,6 +2,20 @@ import { describe, expect, it } from 'vitest'
 import { AskQuestionsInput } from '@shared/questions'
 import { MAX_CORE_TOOLS, PackManifest, SUMMARY_MAX, ToolManifest } from '@shared/tools/manifest'
 import { createStudioPack } from './index'
+import { YOUTUBE_GUIDE } from './skill-youtube'
+
+/** The fixed core set (BUILD-PLAN, Kernel v2 decisions). */
+const FIXED_CORE = [
+  'tools_find',
+  'tools_load',
+  'tools_run',
+  'jobs_status',
+  'studio_ask_questions',
+  'studio_show_plan',
+  'studio_update_brief',
+  'studio_note',
+  'studio_update_plan',
+]
 import { liveStudioDeps } from './deps'
 import { PlatformRules } from './platform-rules'
 import { PLATFORM_RULES } from './platform-rules-data'
@@ -23,19 +37,27 @@ describe('studio pack contract (spec 052)', () => {
     }
   })
 
-  it('AC-2: exactly five core tools, leaving room for discovery and jobs tools', () => {
+  it('AC-2: the core set is the fixed 9 (BUILD-PLAN); studio owns five of them, the other two studio tools are not core', () => {
+    expect(FIXED_CORE.length).toBeLessThanOrEqual(MAX_CORE_TOOLS)
     const core = pack.tools.filter((t) => t.manifest.core).map((t) => t.manifest.name)
-    expect(core.sort()).toEqual(
-      [
-        'studio_ask_questions',
-        'studio_note',
-        'studio_show_plan',
-        'studio_update_brief',
-        'studio_update_plan',
-      ].sort(),
-    )
-    expect(core.length + 3 + 1).toBeLessThanOrEqual(MAX_CORE_TOOLS)
+    expect(core.sort()).toEqual(FIXED_CORE.filter((n) => n.startsWith('studio_')).sort())
+    const rest = pack.tools.filter((t) => !t.manifest.core).map((t) => t.manifest.name)
+    expect(rest.sort()).toEqual(['studio_check_platform_metadata', 'studio_destination_presets'])
     expect(pack.tools.every((t) => t.manifest.risk === 'local' && !t.manifest.async)).toBe(true)
+  })
+
+  it('AC-3: each question has 2-4 options', () => {
+    const opts = (n: number) =>
+      Array.from({ length: n }, (_, i) =>
+        i === 0
+          ? { id: 'o0', label: 'A', recommended: true, reason: 'fits' }
+          : { id: `o${i}`, label: `L${i}` },
+      )
+    const ask = (n: number) =>
+      AskQuestionsInput.safeParse({
+        questions: [{ id: 'q', header: 'Pick', question: 'Which?', options: opts(n) }],
+      })
+    expect([1, 2, 4, 5].map((n) => ask(n).success)).toEqual([false, true, true, false])
   })
 
   it('AC-3: questions input takes 1-4 questions, first option recommended with a reason, unique ids', () => {
@@ -74,8 +96,9 @@ describe('studio pack contract (spec 052)', () => {
     }
   })
 
-  it('AC-32: the skill names every core tool', () => {
+  it('AC-32: the skill names every core tool and contains the YouTube guide', () => {
     for (const t of pack.tools.filter((x) => x.manifest.core))
       expect(pack.skill).toContain(t.manifest.name)
+    expect(pack.skill).toContain(YOUTUBE_GUIDE)
   })
 })

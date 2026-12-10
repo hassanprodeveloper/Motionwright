@@ -6,9 +6,3 @@ import { TARGETS, TargetId, targetOf } from '@shared/design-targets'
  */
 export { TARGETS, TargetId, targetOf }
 export type { Target } from '@shared/design-targets'
-
-/** Tall canvases get shorter caption lines. */
-export const isPortrait = (id: TargetId): boolean => {
-  const t = targetOf(id)
-  return t.canvas.height > t.canvas.width
-}

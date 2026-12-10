@@ -26,6 +26,7 @@ describe('AC-18 retry makes a new job from a failed or interrupted one', () => {
     await waitFor(() => runner.calls.length === 1)
     runner.calls[0]?.fail(new Error('boom'))
     await waitFor(async () => (await queue.get(job.id))?.status === 'failed')
+    const before = await queue.get(job.id)
     const again = await queue.retry(job.id)
     expect(again.id).not.toBe(job.id)
     expect(again.retryOf).toBe(job.id)
@@ -38,7 +39,7 @@ describe('AC-18 retry makes a new job from a failed or interrupted one', () => {
       label: job.label,
       waitedOn: job.waitedOn,
     })
-    expect((await queue.get(job.id))?.status).toBe('failed')
+    expect(await queue.get(job.id)).toEqual(before)
     await waitFor(() => runner.calls.length === 2)
   })
 

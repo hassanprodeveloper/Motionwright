@@ -12,7 +12,7 @@ beforeEach(async () => {
 })
 afterEach(() => kit.cleanup())
 
-function setup() {
+function setup(busy = new Set<string>()) {
   const trash = createTrash(kit)
   const outputs = createOutputStore({ ...kit, trash })
   const service = createCollectionService({
@@ -20,6 +20,7 @@ function setup() {
     outputs,
     trash,
     coverOf: async (ref) => `app-media://output/${ref.sessionId}/${ref.outputId}/v1/c.png`,
+    isBusy: (sid) => busy.has(sid),
   })
   const make = async (title: string) => {
     const o = await outputs.create({
@@ -94,5 +95,16 @@ describe('AC-16 deleting a collection keeps or trashes its outputs, and restore 
     await trash.restore(trashId)
     expect((await service.list()).map((x) => x.itemCount)).toEqual([1])
     expect((await outputs.get(SID, ref.outputId))?.collectionIds).toEqual([c.id])
+  })
+  it('trash refuses while the session of a member output is busy; keep still works', async () => {
+    const { service, outputs, make } = setup(new Set([SID]))
+    const c = await service.create('A')
+    const ref = await make('Poster')
+    await service.addOutputs(c.id, [ref])
+    await expect(service.delete(c.id, 'trash')).rejects.toThrow(/busy|working/i)
+    expect(await outputs.get(SID, ref.outputId)).toBeDefined()
+    expect(await service.list()).toHaveLength(1)
+    await service.delete(c.id, 'keep')
+    expect(await service.list()).toEqual([])
   })
 })

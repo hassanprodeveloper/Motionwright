@@ -4,7 +4,7 @@ import type { SettingsStore } from '../settings/store'
 
 /**
  * Where the settings are saved. Production adapts `src/main/settings/store.ts`
- * (`research.enabled`, new `turns.maxConcurrent`), see spec 050 task P1-11 (Phase 0 keeps that store).
+ * (`research.enabled`, `voicePack.skipped`, new `turns.maxConcurrent`), see spec 050 task P1-11 (Phase 0 keeps that store).
  */
 export type SettingsBackend = {
   read: () => Promise<AppSettings>
@@ -17,7 +17,10 @@ export type AppSettingsService = {
   /** Sync snapshot: defaults before `load`, then the last loaded or updated value (W1 reads the turn limit here). */
   current: () => AppSettings
   get: () => Promise<AppSettings>
-  /** AC-30: validates with AppSettingsPatch, saves, then tells listeners (the TurnRunner reads the new limit). */
+  /**
+   * AC-30: validates with AppSettingsPatch (out of range → TURNS_RANGE_MESSAGE), saves, then tells
+   * listeners (the TurnRunner reads the new limit).
+   */
   update: (patch: AppSettingsPatch) => Promise<AppSettings>
   onChange: (listener: (settings: AppSettings) => void) => () => void
 }
@@ -34,7 +37,10 @@ export function createAppSettings(backend: SettingsBackend): AppSettingsService 
   }
 }
 
-/** P1-11: `researchEnabled` ↔ `research.enabled`, `maxConcurrentTurns` ↔ `turns.maxConcurrent` in settings.json. */
+/**
+ * P1-11: `researchEnabled` ↔ `research.enabled`, `maxConcurrentTurns` ↔ `turns.maxConcurrent`,
+ * `voicePackSkipped` ↔ `voicePack.skipped` in settings.json.
+ */
 export function settingsBackend(store: SettingsStore): SettingsBackend {
   const todo = (what: string) => (): never => notImplemented(`settingsBackend.${what}`)
   void store

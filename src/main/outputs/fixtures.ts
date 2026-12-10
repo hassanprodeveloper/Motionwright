@@ -20,6 +20,7 @@ export function outputOf(
     createdAt: '2026-12-11T10:00:00.000Z',
     updatedAt: '2026-12-11T10:00:00.000Z',
     current: `v${String(n)}`,
+    lastVersion: n,
     versions,
     collectionIds: [],
     ...rest,

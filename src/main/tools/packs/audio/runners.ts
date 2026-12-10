@@ -29,7 +29,8 @@ export const createVoiceoverRunner = (deps: AudioRunnerDeps) =>
 /**
  * Resolves the voice element (`ctx.elements.resolve`), copies it as `recording<source ext>` (no re-encode) with `timings.json`:
  * words from the transcriber when installed; else sentences of `script` spread over the length (precision
- * `sentence`) or length only (`none`), and the summary carries `NO_WHISPER_WARNING`.
+ * `sentence`) or length only (`none`), and the summary carries `NO_WHISPER_WARNING`. Length = the element's
+ * `seconds` (W7 resolver), never ffprobe.
  */
 export const createRecordingRunner = (deps: AudioRunnerDeps) =>
   defineRunner({
@@ -42,7 +43,7 @@ export const createRecordingRunner = (deps: AudioRunnerDeps) =>
     },
   })
 
-/** Generates (seeded) or copies a library track (`ctx.elements.resolve`) into a new `audio` output. */
+/** Generates (seeded) `music.wav`, or copies a library track (`ctx.elements.resolve`) as `music<source ext>`, into a new `audio` output. */
 export const createMusicRunner = (deps: AudioRunnerDeps) =>
   defineRunner({
     kind: MUSIC_JOB,

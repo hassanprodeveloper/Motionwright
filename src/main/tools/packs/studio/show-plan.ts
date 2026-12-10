@@ -23,6 +23,7 @@ export const ShowPlanInput = z.object({
 })
 export type ShowPlanInput = z.infer<typeof ShowPlanInput>
 
+/** Writes state only with `ctx.updateState(state => ...)` (runs under the session lock; never read-then-write). */
 export const showPlanManifest = ToolManifest.parse({
   name: 'studio_show_plan',
   pack: 'studio',

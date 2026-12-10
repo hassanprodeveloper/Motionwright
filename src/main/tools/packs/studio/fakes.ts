@@ -17,7 +17,11 @@ export { element, fakeElements, fakeOutputs } from './fakes-stores'
 export type { FakeOutputs } from './fakes-stores'
 
 export type FakeCtx = ToolContext & {
+  /** Current blocks (patches applied). */
   blocks: ChatBlock[]
+  /** Each block as it was when emitted, before any patch. */
+  emitted: ChatBlock[]
+  patches: { id: string; patch: Record<string, unknown> }[]
   queued: JobSpec[]
   outputs: FakeOutputs
   /** Starts a new turn on the same session (new `turnId`). */
@@ -34,7 +38,11 @@ export async function fakeCtx(
   const base = Session.parse({ id: randomUUID(), title: 'Test', createdAt: AT, updatedAt: AT })
   let session: Session = { ...base, state: { ...base.state, ...state } }
   const blocks: ChatBlock[] = []
+  const emitted: ChatBlock[] = []
+  const patches: { id: string; patch: Record<string, unknown> }[] = []
   const queued: JobSpec[] = []
+  /** Like the real session lock: writes run one at a time, a tick apart, on the fresh state. */
+  let lock: Promise<unknown> = Promise.resolve()
   const ctx: FakeCtx = {
     get session() {
       return session
@@ -44,23 +52,33 @@ export async function fakeCtx(
     turnId: randomUUID(),
     signal: new AbortController().signal,
     blocks,
+    emitted,
+    patches,
     queued,
     nextTurn: () => {
       ctx.turnId = randomUUID()
     },
     emit: async (b) => {
       blocks.push(b)
+      emitted.push(structuredClone(b))
       return b.id
     },
     patchBlock: async (id, patch) => {
+      patches.push({ id, patch })
       const i = blocks.findIndex((b) => b.id === id)
       const old = blocks[i]
       if (!old) throw new Error(`no block ${id}`)
       blocks[i] = { ...old, ...patch } as ChatBlock
     },
-    updateState: async (patch) => {
-      session = { ...session, state: { ...session.state, ...patch } }
-      return session
+    updateState: (patch) => {
+      const next = lock.then(async () => {
+        await new Promise((r) => setTimeout(r, 1))
+        const delta = typeof patch === 'function' ? patch(session.state) : patch
+        session = { ...session, state: { ...session.state, ...delta } }
+        return session
+      })
+      lock = next
+      return next
     },
     outputs: fakeOutputs(dir),
     elements: fakeElements(opts.elements),

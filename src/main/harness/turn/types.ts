@@ -30,7 +30,7 @@ export type TurnDeps = {
     prompt: TurnPrompt,
   ) => Promise<{ text: string; images: ModelImage[] }>
   /** W5 `resetVerifyBudgets(sessionDir)` (`verify/budget.ts`); called before each turn that delivers a user message. */
-  resetVerifyBudget: (sessionDir: string) => Promise<void>
+  resetVerifyBudgets: (sessionDir: string) => Promise<void>
   /** W4 `AppSettingsService` (sync `current()` snapshot); `maxConcurrentTurns` is read at every slot request. */
   settings: { current: () => Pick<AppSettings, 'maxConcurrentTurns'> }
   now: () => number

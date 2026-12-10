@@ -22,7 +22,8 @@ export const videoPackManifest: PackManifest = {
     'Motion-graphics videos from HTML and GSAP via HyperFrames: write a composition, render a draft, verify, render the final MP4.',
   tier: 'free',
   version: '1.0.0',
-  requires: RENDER,
+  /** Modules are declared per tool, so writing tools stay available without them (048 AC-13). */
+  requires: [],
 }
 
 export const videoWrite: ToolManifest = {

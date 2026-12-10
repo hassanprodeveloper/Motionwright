@@ -1,6 +1,6 @@
 import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
-import { beforeEach, describe, expect, it } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 import type { SessionSummary } from '@shared/sessions'
 import { blocks, job, tmpData } from '../sessions/fakes'
 import { createEventBus, type Push } from './events'
@@ -96,13 +96,24 @@ describe('AC-22 pushes', () => {
     expect(sent).toMatchObject({ id: j.id, status: j.status, label: j.label })
     expect('payload' in sent).toBe(false)
   })
-  it('AC-22 sessionsChanged calls in one tick coalesce into one push with fresh summaries', async () => {
-    const bs = bus()
+  it('AC-22 sessionsChanged calls before the scheduled task run coalesce into one push', async () => {
+    const tasks: (() => void)[] = []
+    const bs = createEventBus({
+      savedSeq: () => 0,
+      push,
+      summaries: async () => (listCalls++, summaries),
+      schedule: (task) => void tasks.push(task),
+    })
     bs.sessionsChanged()
     bs.sessionsChanged()
     bs.sessionsChanged()
-    await new Promise((r) => setTimeout(r, 20))
+    expect(tasks).toHaveLength(1)
+    tasks[0]?.()
+    await vi.waitFor(() => expect(pushed).toHaveLength(1))
     expect(pushed).toEqual([{ event: 'sessions:changed', payload: { sessions: summaries } }])
     expect(listCalls).toBe(1)
+    bs.sessionsChanged()
+    expect(tasks).toHaveLength(2)
   })
+
 })

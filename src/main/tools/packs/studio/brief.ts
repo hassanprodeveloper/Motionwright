@@ -23,7 +23,7 @@ export const UpdateBriefInput = z
   .object({
     goal: slot.optional(),
     audience: slot.optional(),
-    /** A design target id (`@shared/design-targets`) or free words when none fits. */
+    /** A design target id (`@shared/design-targets`), or free words when no target fits (for example "a 4K wall screen"). */
     destination: z.union([TargetId, slot]).optional(),
     length: slot.optional(),
     tone: slot.optional(),
@@ -37,6 +37,7 @@ export const UpdateBriefInput = z
   })
 export type UpdateBriefInput = z.infer<typeof UpdateBriefInput>
 
+/** Writes state only with `ctx.updateState(state => ...)` (runs under the session lock; never read-then-write). */
 export const updateBriefManifest = ToolManifest.parse({
   name: 'studio_update_brief',
   pack: 'studio',

@@ -1,25 +1,53 @@
 import { randomUUID } from 'node:crypto'
-import { mkdtemp } from 'node:fs/promises'
+import { existsSync } from 'node:fs'
+import { mkdir, mkdtemp, rename } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
-import { join } from 'node:path'
+import { basename, join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { brandContract } from '@shared/ipc/harness/contract-brand'
-import { createBrandKitStore } from '../../../tools/packs/brand-kit/store'
+import { createBrandKitStore, kitsDir } from '../../../tools/packs/brand-kit/store'
 import { draftKit } from '../../../verify/testing/fixtures'
 import { brandHandlers } from './brand'
 
+/** A Trash that moves files into a temp folder and records each put. */
+async function fakeTrash() {
+  const dir = await mkdtemp(join(tmpdir(), 'mw-trash-'))
+  const puts: { path: string; meta: { kind: string; title: string } }[] = []
+  return {
+    puts,
+    put: async (path: string, meta: { kind: string; title: string }) => {
+      await mkdir(dir, { recursive: true })
+      await rename(path, join(dir, basename(path)))
+      puts.push({ path, meta })
+      return randomUUID()
+    },
+  }
+}
+
 describe('AC-27 brand viewer IPC handlers', () => {
   it('list, get and delete go through the store and match the contract', async () => {
-    const store = createBrandKitStore(await mkdtemp(join(tmpdir(), 'mw-data-')))
+    const dataDir = await mkdtemp(join(tmpdir(), 'mw-data-'))
+    const store = createBrandKitStore(dataDir)
     const kit = await store.create(draftKit())
-    const h = brandHandlers(store)
+    const trash = await fakeTrash()
+    const h = brandHandlers({ store, dataDir, trash })
     const list = brandContract['brand:list'].output.parse(await h['brand:list']())
     expect(list).toEqual([expect.objectContaining({ id: kit.id, name: 'Acme' })])
-    expect(brandContract['brand:get'].output.parse(await h['brand:get']({ id: kit.id }))).toEqual(
-      kit,
-    )
+    const got = brandContract['brand:get'].output.parse(await h['brand:get']({ id: kit.id }))
+    expect(got).toEqual(kit)
     expect(await h['brand:get']({ id: randomUUID() })).toBeNull()
+  })
+  it('delete moves the kit file to the Trash as kind brand-kit', async () => {
+    const dataDir = await mkdtemp(join(tmpdir(), 'mw-data-'))
+    const store = createBrandKitStore(dataDir)
+    const kit = await store.create(draftKit())
+    const trash = await fakeTrash()
+    const h = brandHandlers({ store, dataDir, trash })
     expect(await h['brand:delete']({ id: kit.id })).toEqual({ deleted: true })
+    const file = join(kitsDir(dataDir), `${kit.id}.json`)
+    expect(trash.puts).toEqual([{ path: file, meta: { kind: 'brand-kit', title: 'Acme' } }])
+    expect(existsSync(file)).toBe(false)
     expect(await h['brand:delete']({ id: kit.id })).toEqual({ deleted: false })
+    expect(trash.puts).toHaveLength(1)
   })
 })

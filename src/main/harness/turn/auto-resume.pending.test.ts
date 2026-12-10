@@ -6,23 +6,7 @@ import type { Job } from '@shared/jobs'
 import { createSessionStore } from '../../sessions/store'
 import { isTerminal, startAutoResume } from './auto-resume'
 import { createFakeJobs, createRecordingBus, makeJob, statuses, tick } from './test-fakes'
-import type { TurnRunnerService } from './types'
-
-function fakeRunner() {
-  const running = new Set<string>()
-  const resumes: { sessionId: string; prompt: string; note: string }[] = []
-  const listeners = new Set<(id: string) => void>()
-  const runner: Pick<TurnRunnerService, 'isRunning' | 'resume' | 'onTurnEnd'> = {
-    isRunning: (id) => running.has(id),
-    resume: async (sessionId, prompt, note) => void resumes.push({ sessionId, prompt, note }),
-    onTurnEnd: (l) => (listeners.add(l), () => void listeners.delete(l)),
-  }
-  const endTurn = (id: string): void => {
-    running.delete(id)
-    for (const l of listeners) l(id)
-  }
-  return { runner, running, resumes, endTurn }
-}
+import { createFakeRunner as fakeRunner } from './test-runner'
 
 async function rig() {
   const sessions = createSessionStore(await mkdtemp(join(tmpdir(), 'mw-resume-')))
@@ -124,43 +108,5 @@ describe('auto-resume', () => {
       ),
     ).toBe(true)
     expect(isTerminal({ status: 'running' })).toBe(false)
-  })
-})
-
-describe('auto-resume at boot and quit', () => {
-  it('AC-37 jobs interrupted by a restart set needs-you + unread at start, without a resume', async () => {
-    const sessions = createSessionStore(await mkdtemp(join(tmpdir(), 'mw-boot-')))
-    const jobs = createFakeJobs()
-    const bus = createRecordingBus()
-    const r = fakeRunner()
-    const s = await sessions.create('Chat')
-    const job = makeJob({ sessionId: s.id, status: 'interrupted' })
-    jobs.put(job)
-    await sessions.update(s.id, { status: 'working', state: { ...s.state, waitingOn: [job.id] } })
-    await startAutoResume({
-      jobs,
-      sessions,
-      runner: r.runner,
-      bus,
-      now: () => 1,
-      newId: () => 'id',
-    })
-    expect(r.resumes).toHaveLength(0)
-    expect(await sessions.get(s.id)).toMatchObject({
-      status: 'needs-you',
-      unread: true,
-      state: { waitingOn: [] },
-    })
-    expect(statuses(bus, s.id)).toEqual(['needs-you'])
-  })
-
-  it('AC-37 stop() unsubscribes: jobs ending after quit starts are ignored', async () => {
-    const t = await rig()
-    const job = makeJob({ sessionId: t.session.id })
-    await t.waitFor(job.id)
-    t.auto.stop()
-    await t.finish(job)
-    expect(t.resumes).toHaveLength(0)
-    expect((await t.sessions.get(t.session.id))?.state.waitingOn).toEqual([job.id])
   })
 })

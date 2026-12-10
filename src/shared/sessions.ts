@@ -40,6 +40,10 @@ export const Session = z.object({
   createdAt: z.iso.datetime(),
   updatedAt: z.iso.datetime(),
   engine: z.string().min(1).default('claude-cli'),
+  /** Agent profile (system prompt variant + allowed packs). `main` is the chat agent; sub-agents come later. */
+  profile: z.string().regex(/^[a-z][a-z0-9-]*$/).default('main'),
+  /** Set when another session's agent started this one (future sub-agents); top-level sessions have none. */
+  parentSessionId: z.uuid().optional(),
   /** The engine's own session id, used to resume. Cleared when the engine reports it lost. */
   engineSessionId: z.string().optional(),
   status: SessionStatus.default('idle'),

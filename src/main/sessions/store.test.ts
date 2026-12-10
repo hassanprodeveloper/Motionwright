@@ -3,14 +3,14 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { MAX_TABS } from '@shared/sessions'
+import { steppingClock } from './fakes'
 import { createSessionStore, type SessionStore } from './store'
 
-const pause = (): Promise<void> => new Promise((r) => setTimeout(r, 5))
 let data: string
 let store: SessionStore
 beforeEach(async () => {
   data = await mkdtemp(join(tmpdir(), 'mw-sess-'))
-  store = createSessionStore(data)
+  store = createSessionStore(data, steppingClock())
 })
 
 describe('session store', () => {
@@ -24,7 +24,6 @@ describe('session store', () => {
 
   it('lists newest first and returns undefined for unknown ids', async () => {
     const a = await store.create('A')
-    await pause()
     const b = await store.create('B')
     expect((await store.list()).map((s) => s.id)).toEqual([b.id, a.id])
     expect(await store.get('00000000-0000-4000-8000-000000000000')).toBeUndefined()
@@ -58,18 +57,14 @@ describe('session store', () => {
 
   it('sorts by last activity: an update moves a session to the top', async () => {
     const a = await store.create('A')
-    await pause()
     const b = await store.create('B')
-    await pause()
     await store.update(a.id, { status: 'done' })
     expect((await store.list()).map((s) => s.id)).toEqual([a.id, b.id])
   })
 
   it('touch: false keeps updatedAt, so the order does not change', async () => {
     const a = await store.create('A')
-    await pause()
     const b = await store.create('B')
-    await pause()
     const r = await store.update(a.id, { unread: false }, { touch: false })
     expect(r.updatedAt).toBe(a.updatedAt)
     expect((await store.list()).map((s) => s.id)).toEqual([b.id, a.id])
@@ -95,5 +90,17 @@ describe('session store', () => {
     const a = await store.create('A')
     await expect(store.update(a.id, { title: '  ' })).rejects.toThrow()
     expect((await store.update(a.id, { title: 'Ok' })).title).toBe('Ok')
+  })
+
+  it('the function form runs on the fresh session: a parallel add and remove on waitingOn both survive', async () => {
+    const a = await store.create('A')
+    const [j1, j2, j3] = [crypto.randomUUID(), crypto.randomUUID(), crypto.randomUUID()]
+    const withState = (waitingOn: string[]) => ({ state: { ...a.state, waitingOn } })
+    await store.update(a.id, withState([j1, j2]))
+    await Promise.all([
+      store.update(a.id, (s) => withState([...s.state.waitingOn, j3])),
+      store.update(a.id, (s) => withState(s.state.waitingOn.filter((id) => id !== j1))),
+    ])
+    expect((await store.get(a.id))?.state.waitingOn.sort()).toEqual([j2, j3].sort())
   })
 })

@@ -1,5 +1,6 @@
 import { join } from 'node:path'
 import type { BrandKit, BrandKitDraft, BrandKitPatch, BrandKitSummary } from '@shared/brand-kit'
+import type { BrandVoice } from '@shared/brand-voice'
 import type { Output } from '@shared/outputs'
 import { notImplemented } from '../../../harness/not-implemented'
 import type { OutputStore } from '../../../harness/ports'
@@ -49,6 +50,11 @@ export const restoreKit: (
 export const brandSummary: (
   dataDir: string,
 ) => (brandKitId: string) => Promise<string | undefined> = () => notImplemented('brandSummary')
+
+/** Adapter for W6's audio tools: the kit's default narrator, or undefined when the kit is gone or has none. */
+export const brandVoice: (
+  dataDir: string,
+) => (brandKitId: string) => Promise<BrandVoice | undefined> = () => notImplemented('brandVoice')
 
 /** Swatch for a summary: palette hexes in role order primary, secondary, accent, background, text, at most 5. */
 export const kitSummary: (kit: BrandKit) => BrandKitSummary = () => notImplemented('kitSummary')

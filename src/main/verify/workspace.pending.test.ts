@@ -2,7 +2,7 @@ import { mkdir, mkdtemp, readFile, symlink, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { beforeEach, describe, expect, it } from 'vitest'
-import { MAX_FILE_BYTES, placeElementFile, writeWorkFiles } from './workspace'
+import { MAX_FILE_BYTES, defaultAssetName, placeElementFile, writeWorkFiles } from './workspace'
 
 let dir: string
 beforeEach(async () => {
@@ -87,6 +87,12 @@ describe('AC-11 placeElementFile copies a library file into assets/', () => {
     const r = await placeElementFile(dir, src, 'face.png')
     expect(r).toEqual({ ok: true, path: 'assets/face.png', width: 1, height: 1 })
     expect(await readFile(join(dir, 'assets', 'face.png'))).toEqual(PNG)
+  })
+  it('defaults the name to the slugified element name plus its extension', () => {
+    expect(defaultAssetName({ name: 'Inter Display', file: '/lib/x/Inter.WOFF2' })).toBe(
+      'inter-display.woff2',
+    )
+    expect(defaultAssetName({ name: 'Me & you!', file: '/lib/a.png' })).toBe('me-you.png')
   })
   it('places fonts without a pixel size', async () => {
     const src = join(await mkdtemp(join(tmpdir(), 'mw-el-')), 'inter.woff2')

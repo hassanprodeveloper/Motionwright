@@ -3,7 +3,7 @@ import { notImplemented } from '../../../harness/not-implemented'
 
 /** Web text is untrusted data (ADR 0012). Carried over from `src/main/research/{sanitize,query-guard}.ts`. */
 
-/** Per turn, keyed on `ctx.turnId`. */
+/** Per turn, keyed on `ctx.turnId`, counted under the pack's per-session lock (`lock.ts`). */
 export const MAX_SEARCHES_PER_TURN = 3
 export const MAX_PAGES_PER_TURN = 3
 /** Longest page text the agent gets, cut at a paragraph. */

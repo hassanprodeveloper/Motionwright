@@ -1,9 +1,9 @@
 import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
-import type { Element } from '@shared/elements'
 import { createTrash } from '../assets/trash/store'
 import { makeKit } from '../assets/test-kit'
 import type { Kit } from '../assets/test-kit'
+import { packVoice } from './fixtures'
 import { ElementNotFound, createElementResolver } from './resolve'
 import { createElementStore } from './store'
 
@@ -12,16 +12,6 @@ beforeEach(async () => {
   kit = await makeKit()
 })
 afterEach(() => kit.cleanup())
-
-const packVoice: Element = {
-  id: 'pack-arlo',
-  kind: 'voice',
-  name: 'Arlo',
-  file: 'voice-pack/arlo.wav',
-  source: 'pack',
-  tags: [],
-  createdAt: '2026-12-01T00:00:00.000Z',
-}
 
 async function setup() {
   const store = createElementStore({ ...kit, trash: createTrash(kit) })
@@ -50,9 +40,9 @@ describe('AC-25 tools get an absolute file for a reference, never an invented on
     await expect(resolver.resolve({ id: 'gone', kind: 'logo' })).rejects.toBeInstanceOf(
       ElementNotFound,
     )
-    await expect(resolver.resolve({ id: logo.id, kind: 'font' })).rejects.toThrow(
-      /not in the library/i,
-    )
+    const wrongKind = resolver.resolve({ id: logo.id, kind: 'font' })
+    await expect(wrongKind).rejects.toBeInstanceOf(ElementNotFound)
+    await expect(wrongKind).rejects.toThrow(/not in the library/i)
     expect(await resolver.get({ id: 'gone', kind: 'logo' })).toBeUndefined()
   })
 

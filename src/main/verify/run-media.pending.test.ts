@@ -58,7 +58,9 @@ describe('AC-37 verify orchestration: video and logo', () => {
     const o = await verifyVideo({ ctx, outputId, frames: 4 }, story, host)
     expect(o.status === 'ok' && o.summary).toContain('[timing-bounds]')
     expect(host.calls.some((c) => c.args.includes('lint'))).toBe(true)
-    expect(host.calls.filter((c) => c.file === '/fake/ffmpeg')).toHaveLength(4)
+    const grabs = host.calls.filter((c) => c.file === '/fake/ffmpeg')
+    const times = new Set(grabs.map((c) => c.args[c.args.indexOf('-ss') + 1]))
+    expect(times.size).toBe(4)
   })
   it('video: brand check on the composition sources only when a kit is applied', async () => {
     const html = comp('h1{color:#00ff00;font-family:Poppins}')

@@ -13,7 +13,7 @@ const text = (o: ToolOutcome): string =>
 describe('spec 048 tools_load', () => {
   it('AC-20 appends new names once, in order, with one updateState call', async () => {
     const { load } = discoveryFixture()
-    const { ctx, patches } = fakeContext(fakeSession(['video_create']))
+    const { ctx, patches, kinds } = fakeContext(fakeSession(['video_create']))
     const out = await load.run(
       { names: ['video_render_draft', 'video_create', 'image_write'] },
       ctx,
@@ -22,6 +22,7 @@ describe('spec 048 tools_load', () => {
     expect(patches).toEqual([
       { loadedTools: ['video_create', 'video_render_draft', 'image_write'] },
     ])
+    expect(kinds).toEqual(['function'])
   })
 
   it('AC-20 core tools and already-loaded tools change nothing', async () => {
@@ -81,5 +82,16 @@ describe('spec 048 tools_load', () => {
     const out = await load.run({ names: ['video_create'] }, ctx)
     expect(out.status).toBe('error')
     expect(patches).toEqual([])
+  })
+
+  it("AC-20 two parallel loads in one turn keep both packs' tools (function-form update)", async () => {
+    const { load } = discoveryFixture()
+    const a = fakeContext(fakeSession())
+    const b = fakeContext(a.ctx.session, a.store)
+    await Promise.all([
+      load.run({ names: ['video_create'] }, a.ctx),
+      load.run({ names: ['image_write'] }, b.ctx),
+    ])
+    expect([...a.store.current().state.loadedTools].sort()).toEqual(['image_write', 'video_create'])
   })
 })

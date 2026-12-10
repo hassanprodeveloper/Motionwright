@@ -20,7 +20,8 @@ export function fakeOutputs(root = '/outputs'): FakeOutputs {
     return o
   }
   const push = (o: Output, files: string[], meta?: Meta): Output => {
-    const id = `v${o.versions.length + 1}`
+    o.lastVersion = o.versions.length === 0 ? 1 : o.lastVersion + 1
+    const id = `v${o.lastVersion}`
     added.push({ outputId: o.id, files, meta })
     o.versions.push({
       ...meta,
@@ -45,6 +46,7 @@ export function fakeOutputs(root = '/outputs'): FakeOutputs {
         createdAt: now,
         updatedAt: now,
         current: 'v1',
+        lastVersion: 0,
         versions: [],
         collectionIds: [],
       }

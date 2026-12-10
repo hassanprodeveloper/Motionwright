@@ -23,9 +23,18 @@ export type EngineTurnInput = {
   systemPrompt: string
   /** Bearings built from `session.json` every turn: brief, brand kit, plan, notes, loaded tools. */
   bearings: string
-  /** Recent chat text, only when a lost engine session is rebuilt. */
+  /**
+   * Earlier chat, only when the engine cannot continue its own session (lost, or a different engine):
+   * the newest turns that fit `TRANSCRIPT_MAX`, so the agent keeps the session's context.
+   */
   transcript?: string
+  /** Continue this engine session (chat context lives in the engine). */
   engineSessionId?: string
+  /**
+   * Start a new engine session under this id (harness-chosen, saved before the turn runs) so a cancelled or
+   * failed first turn still leaves a session to continue. Ignored when `engineSessionId` is set.
+   */
+  newEngineSessionId?: string
   /** The session folder; stays the same so the engine can resume. */
   workingDir: string
   mcp: McpEndpoint

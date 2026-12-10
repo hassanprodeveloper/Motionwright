@@ -27,4 +27,10 @@ describe('studio_note (spec 052)', () => {
     expect(ctx.session.state.notes[0]).toBe('note 1')
     expect(ctx.session.state.notes.at(-1)).toBe('newest')
   })
+
+  it('AC-8: two notes added at the same time both stay (function-form update under the session lock)', async () => {
+    const ctx = await fakeCtx({ notes: ['first'] })
+    await Promise.all([add(ctx, 'no red'), add(ctx, 'logo bottom right')])
+    expect([...ctx.session.state.notes].sort()).toEqual(['first', 'logo bottom right', 'no red'])
+  })
 })

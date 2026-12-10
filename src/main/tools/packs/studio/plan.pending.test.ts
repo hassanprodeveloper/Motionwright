@@ -38,4 +38,10 @@ describe('studio_update_plan (spec 052)', () => {
     expect(ctx.session.state.plan).toEqual(plan)
     expect((await run(await fakeCtx(), { done: [0] })).status).toBe('error')
   })
+
+  it('AC-9: two steps ticked at the same time both stay done', async () => {
+    const ctx = await fakeCtx({ plan })
+    await Promise.all([run(ctx, { done: [0] }), run(ctx, { done: [2] })])
+    expect(ctx.session.state.plan.map((s) => s.done)).toEqual([true, false, true])
+  })
 })

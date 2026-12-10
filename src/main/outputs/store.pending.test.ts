@@ -38,7 +38,7 @@ describe('AC-1 create copies the first files into v1 and saves output.json', () 
     const { out } = await withVersions(1)
     const dir = dirOf(SID, out.id)
     expect(Output.parse(await readJson(join(dir, 'output.json')))).toEqual(out)
-    expect(out.current).toBe('v1')
+    expect([out.current, out.lastVersion]).toEqual(['v1', 1])
     expect(out.versions[0]?.files).toEqual(['v1/t1.png'])
     expect(await readFile(join(dir, 'v1', 't1.png'), 'utf8')).toBe('content of t1.png')
     expect(await exists(join(kit.srcDir, 't1.png'))).toBe(true)
@@ -49,25 +49,15 @@ describe('AC-2 a revision adds the next version and makes it current', () => {
   it('keeps v1, makes v2 current, saves meta and moves updatedAt', async () => {
     const { store, out: v1 } = await withVersions(1)
     kit.tick(5000)
-    const v2 = await store.addVersion(
-      { sessionId: SID, outputId: v1.id },
-      [await kit.source('b.png')],
-      {
-        width: 1280,
-        height: 720,
-        note: 'Bigger title',
-      },
-    )
+    const ref = { sessionId: SID, outputId: v1.id }
+    const meta = { width: 1280, height: 720, note: 'Bigger title' }
+    const v2 = await store.addVersion(ref, [await kit.source('b.png')], meta)
     expect(v2.current).toBe('v2')
     expect(v2.versions.map((v) => v.id)).toEqual(['v1', 'v2'])
     expect(v2.versions[1]).toMatchObject({ width: 1280, height: 720, note: 'Bigger title' })
-    const v3 = await store.addVersion(
-      { sessionId: SID, outputId: v1.id },
-      [await kit.source('c.png')],
-      {
-        source: ['work/poster.html'],
-      },
-    )
+    const v3 = await store.addVersion(ref, [await kit.source('c.png')], {
+      source: ['work/poster.html'],
+    })
     expect(v3.versions[2]?.source).toEqual(['work/poster.html'])
     expect(Date.parse(v2.updatedAt)).toBeGreaterThan(Date.parse(v1.updatedAt))
   })
@@ -83,13 +73,7 @@ describe('AC-3 get and list read outputs back', () => {
   it('list filters by session, lists all sessions newest first and skips a corrupt file', async () => {
     const a = await withVersions(1, SID)
     const b = await withVersions(1, SID2)
-    const bad = join(
-      kit.dataDir,
-      'sessions',
-      SID,
-      'outputs',
-      '33333333-3333-4333-8333-333333333333',
-    )
+    const bad = dirOf(SID, '33333333-3333-4333-8333-333333333333')
     await mkdir(bad, { recursive: true })
     await writeFile(join(bad, 'output.json'), '{ not json')
     expect((await a.store.list(SID)).map((o) => o.id)).toEqual([a.out.id])
@@ -110,6 +94,16 @@ describe('AC-4 rollback makes an older version current and trashes the newer one
       await kit.source('n.png'),
     ])
     expect(next.current).toBe('v4')
+  })
+
+  it('after a rollback and an emptied trash the next version is lastVersion + 1', async () => {
+    const { store, out } = await withVersions(3)
+    expect((await store.rollback(SID, out.id, 'v1')).lastVersion).toBe(3)
+    await createTrash(kit).empty()
+    const ref = { sessionId: SID, outputId: out.id }
+    const next = await store.addVersion(ref, [await kit.source('n.png')])
+    expect([next.current, next.lastVersion]).toEqual(['v4', 4])
+    expect(next.versions.map((v) => v.id)).toEqual(['v1', 'v4'])
   })
 
   it('refuses the current or an unknown version with a plain reason', async () => {

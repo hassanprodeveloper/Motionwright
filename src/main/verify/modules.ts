@@ -20,7 +20,8 @@ export const requireModule: (
   id: CreativeModule,
 ) => Promise<ModuleLookup> = () => notImplemented('requireModule')
 
-/** The bundled HyperFrames CLI plus the tools it needs; the first missing module is named. */
+/** The bundled HyperFrames CLI plus the tools it needs; looked up in the order hyperframes, browser, ffmpeg,
+ * ffprobe, and the first missing module is named. */
 export type HyperframesTools = { script: string; browser: string; ffmpeg: string; ffprobe: string }
 
 export const hyperframesTools: (

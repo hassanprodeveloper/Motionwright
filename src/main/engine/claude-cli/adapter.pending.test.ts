@@ -1,39 +1,21 @@
-import { access, chmod, mkdtemp, readFile, writeFile } from 'node:fs/promises'
+import { access, mkdtemp, readFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { beforeAll, describe, expect, it, vi } from 'vitest'
-import { collectEvents, engineTurn, runEngineContract } from '../contract-suite'
-import { createClaudeCliEngine } from './adapter'
-import type { ClaudeCliDeps } from './adapter'
+import { collectEvents, engineTurn } from '../contract-suite'
+import { ASSISTANT, createClaudeRig, LIMITS, RECORD, RESULT_OK } from './test-claude'
+import type { ClaudeRig } from './test-claude'
 
 const posix = process.platform === 'win32' ? describe.skip : describe
-const ASSISTANT = `echo '{"type":"assistant","message":{"id":"m1","content":[{"type":"text","text":"Hello"}]}}'`
-const LIMITS = `echo '{"type":"rate_limit_event","rate_limit_info":{"unifiedWindows":{"seven_day":{"utilization":0.2,"resetsAt":9}}}}'`
-const RESULT_OK = `echo '{"type":"result","is_error":false,"result":"Hello","session_id":"sess-9","usage":{"input_tokens":7,"output_tokens":2}}'`
-/** Copies the files named by --mcp-config and --append-system-prompt-file into $LOG. */
-const RECORD = `for a in "$@"; do echo "$a" >> "$LOG/argv.txt"; done
-while [ $# -gt 0 ]; do case "$1" in --mcp-config) cp "$2" "$LOG/mcp.json"; echo "$2" > "$LOG/mcp-path.txt";; --append-system-prompt-file) cp "$2" "$LOG/system.md";; esac; shift; done
-pwd > "$LOG/pwd.txt"; cat > "$LOG/stdin.txt"; env > "$LOG/env.txt"`
 
+let rig: ClaudeRig
 let dir: string
 beforeAll(async () => {
-  dir = await mkdtemp(join(tmpdir(), 'mw-claude-'))
+  rig = await createClaudeRig()
+  dir = rig.dir
 })
-
-async function fakeClaude(name: string, body: string): Promise<string> {
-  const file = join(dir, name)
-  await writeFile(file, `#!/bin/sh\nLOG="${dir}"\n${body}\n`)
-  await chmod(file, 0o755)
-  return file
-}
-
-const engineFor = (bin: string | undefined, more: Partial<ClaudeCliDeps> = {}) =>
-  createClaudeCliEngine({
-    claudePath: async () => bin,
-    env: () => ({ PATH: process.env['PATH'], KEEP_ME: '1' }),
-    home: dir,
-    ...more,
-  })
+const fakeClaude: ClaudeRig['fakeClaude'] = (name, body) => rig.fakeClaude(name, body)
+const engineFor: ClaudeRig['engineFor'] = (bin, more) => rig.engineFor(bin, more)
 
 posix('Claude CLI engine with a fake claude', () => {
   it('AC-7 streams text then done with the engine session id and usage', async () => {
@@ -96,14 +78,6 @@ posix('Claude CLI engine with a fake claude', () => {
     expect(env).not.toContain('ANTHROPIC_API_KEY')
   })
 
-  it('AC-1 resumes the given engine session', async () => {
-    const bin = await fakeClaude('resume', `${RECORD}\n${RESULT_OK}`)
-    await writeFile(join(dir, 'argv.txt'), '')
-    await collectEvents(engineFor(bin), engineTurn({ engineSessionId: 'abc' }))
-    const argv = (await readFile(join(dir, 'argv.txt'), 'utf8')).split('\n')
-    expect(argv[argv.indexOf('--resume') + 1]).toBe('abc')
-  })
-
   it('AC-7 reports a lost engine session', async () => {
     const bin = await fakeClaude(
       'lost',
@@ -142,16 +116,5 @@ posix('Claude CLI engine with a fake claude', () => {
       resume: true,
       images: true,
     })
-  })
-})
-
-posix('Engine contract: Claude CLI (fake claude)', () => {
-  runEngineContract('claude-cli', {
-    normal: () => engineFor(join(dir, 'ok')),
-    hanging: () => engineFor(join(dir, 'hang')),
-  })
-  beforeAll(async () => {
-    await fakeClaude('ok', `cat >/dev/null\n${ASSISTANT}\n${RESULT_OK}`)
-    await fakeClaude('hang', 'cat >/dev/null\nsleep 30')
   })
 })

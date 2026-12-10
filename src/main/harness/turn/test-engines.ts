@@ -20,7 +20,10 @@ export function createGatedEngine(): GatedEngine {
       })
       if (turn.signal.aborted)
         return yield { type: 'error', message: 'Cancelled', code: 'cancelled' }
-      yield { type: 'done', engineSessionId: `gated-${turns.length}` }
+      yield {
+        type: 'done',
+        engineSessionId: turn.engineSessionId ?? turn.newEngineSessionId ?? `gated-${turns.length}`,
+      }
     },
   }
   return { engine, turns, finish: () => gates.shift()?.() }

@@ -49,7 +49,15 @@ export const StorageUsage = z.object({
 export type StorageUsage = z.infer<typeof StorageUsage>
 
 /** What sits in the trash. `versions` = versions a rollback removed. */
-export const TrashKind = z.enum(['session', 'output', 'versions', 'element', 'collection'])
+/** `brand-kit`: W5's `brand:delete` puts a kit here; W5's `onRestore('brand-kit')` hook brings it back. */
+export const TrashKind = z.enum([
+  'session',
+  'output',
+  'versions',
+  'element',
+  'collection',
+  'brand-kit',
+])
 export type TrashKind = z.infer<typeof TrashKind>
 
 export const TrashId = z.string().regex(/^[0-9a-z-]{8,80}$/)

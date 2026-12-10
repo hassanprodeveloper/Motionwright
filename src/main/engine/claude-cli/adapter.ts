@@ -26,7 +26,8 @@ export type ClaudeCliDeps = {
 /**
  * The Engine on top of the user's own `claude` CLI (ADR 0004, 0020; spec 047 AC-7..AC-10). Per turn it
  * writes `mcp.json` (from `turn.mcp`) and `system.md` (exactly `turn.systemPrompt`) to a temp folder, spawns
- * `claude` with `buildArgv` in `turn.workingDir`, writes `stdinMessage(turn)` and maps stdout through
+ * `claude` with `buildArgv` (`engineSessionId` → `resumeId`; else `newEngineSessionId ?? newId()` →
+ * `newSessionId`) in `turn.workingDir`, writes `stdinMessage(turn)` and maps stdout through
  * `createStreamParser`. Ends with one `done` (engineSessionId, usage) or `error`; `cancelled` when the
  * signal aborts (kills the child and stops reading at once); `not-ready` when there is no binary; a crash
  * without a result is `failed` with the stderr tail redacted. Temp files are removed after every turn.

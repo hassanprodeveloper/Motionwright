@@ -11,8 +11,8 @@ export type SessionLog = { id: string; title: string; blocks: readonly ChatBlock
 export type ChatReaders = {
   /** Saved patch `{ removed }` on every `output` block of `ref` whose versionId is listed. */
   markRemoved: (ref: OutputRef, versionIds: VersionId[], removed: boolean) => Promise<void>
-  /** Element ids mentioned in any user text block of any session, without repeats. */
-  mentionedIds: () => Promise<string[]>
+  /** Per element id: how many sent user messages (across all sessions) mention it, one per message. */
+  mentionCounts: () => Promise<Map<string, number>>
   /** True when a user text block of the session lists the attachment. */
   isSent: (sessionId: string, attachmentId: string) => Promise<boolean>
   /** One session, or every session newest activity (`updatedAt`) first, with title and folded blocks. */
@@ -27,7 +27,7 @@ export function createChatReaders(deps: {
   void deps
   return {
     markRemoved: todo('markRemoved'),
-    mentionedIds: todo('mentionedIds'),
+    mentionCounts: todo('mentionCounts'),
     isSent: todo('isSent'),
     logs: todo('logs'),
   }

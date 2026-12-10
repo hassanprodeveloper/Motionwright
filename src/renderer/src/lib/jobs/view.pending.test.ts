@@ -56,6 +56,7 @@ describe('AC-30 status words, waiting text and progress', () => {
     expect(statusTone('running')).toBe('info')
     expect(statusTone('done')).toBe('success')
     expect(statusTone('queued')).toBe('neutral')
+    expect(statusTone('cancelled')).toBe('neutral')
   })
 
   it('says how many jobs are ahead', () => {

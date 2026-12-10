@@ -2,16 +2,16 @@ import type { JobQueue } from '../harness/ports'
 import { notImplemented } from '../harness/not-implemented'
 import type { SessionStore } from '../sessions/store'
 
-export type BootReport = { wiped: boolean; resetIds: string[] }
+export type BootReport = { resetIds: string[] }
 
 /**
- * Runs once before IPC is registered (spec 050): legacy wipe (AC-17), then — after the caller ran
- * `queue.recover()` — stale status reset (AC-16) and tab pruning (AC-18).
+ * Boot order (review round 2, spec 050 P2-2): `wipeLegacyData()` (legacy-wipe.ts) → `queue.recover()`
+ * → `bootHarness()` → W1 `startAutoResume()`. This step resets stale statuses (AC-16), then prunes
+ * tabs of deleted sessions (AC-18).
  */
 export async function bootHarness(
-  dataDir: string,
   store: SessionStore,
   jobs: Pick<JobQueue, 'get'>,
 ): Promise<BootReport> {
-  return notImplemented(`bootHarness(${dataDir}, ${typeof store}, ${typeof jobs})`)
+  return notImplemented(`bootHarness(${typeof store}, ${typeof jobs})`)
 }

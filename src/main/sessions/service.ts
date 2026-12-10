@@ -24,7 +24,7 @@ export type SessionServiceDeps = {
  * only clears unread (`markRead`).
  */
 export type SessionService = {
-  /** Newest activity (`updatedAt`) first, ties by id (AC-1). */
+  /** Top-level sessions only (no `parentSessionId`, AC-51); newest activity first, ties by id (AC-1). */
   list: () => Promise<SessionSummary[]>
   /**
    * AC-2..AC-4: creates, opens as active tab, then `chat.send(id, message, 'queue')` when a first
@@ -38,10 +38,10 @@ export type SessionService = {
   /** AC-5. */
   rename: (id: string, title: string) => Promise<SessionSummary>
   /**
-   * AC-6, in this order: clear `state.waitingOn` (touch: false, so auto-resume cannot start a turn),
-   * `turns.cancel` and cancel every unfinished job, `turns.idle`, close the tab, then
-   * `trash.put(<data>/sessions/<id>, { kind: 'session', title })` (a move, never a hard delete), then
-   * `sessions:changed`. An idle session skips nothing: the same steps are cheap no-ops.
+   * AC-6, in this order: clear `state.waitingOn` with `store.update`'s function form (touch: false, so
+   * auto-resume cannot start a turn), `turns.cancel` and cancel every unfinished job, `turns.idle`, close
+   * the tab, then `trash.put(<data>/sessions/<id>, { kind: 'session', title })` (a move, never a hard
+   * delete), then `sessions:changed`. An idle session goes through the same steps.
    */
   delete: (id: string) => Promise<void>
   /** AC-7: clears unread (touch: false); no write when already read. */

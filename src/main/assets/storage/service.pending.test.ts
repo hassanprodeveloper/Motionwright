@@ -21,7 +21,7 @@ const put = async (rel: string, text = 'x') => {
   await writeFile(path, text)
 }
 
-function setup(target?: string) {
+function setup(target?: string, busy = new Set<string>()) {
   const progress: ExportProgress[] = []
   let free = 1000
   const service = createStorageService({
@@ -29,6 +29,7 @@ function setup(target?: string) {
     now: kit.now,
     freeBytes: async () => free,
     trash: createTrash(kit),
+    isBusy: (sid) => busy.has(sid),
     titles: async () => ({ sessionTitles: new Map(), outputs: new Map() }),
     dialog: async () => target,
     appVersion: '0.1.0',
@@ -84,5 +85,19 @@ describe('AC-33 the storage page sees the same trash', () => {
     expect((await service.usage()).categories.trash).toBe(4)
     expect(await service.trashEmpty({})).toEqual({ bytes: 4 })
     expect((await service.usage()).categories.trash).toBe(0)
+  })
+})
+
+describe('AC-33 restoring rolled-back versions waits while the session is busy', () => {
+  it('refuses a versions item for a busy session, then restores it once idle', async () => {
+    const v2 = join(kit.dataDir, 'sessions', SID, 'outputs', 'o1', 'v2')
+    await put(`data/sessions/${SID}/outputs/o1/v2/a.png`)
+    const id = await createTrash(kit).putMany([v2], { kind: 'versions', title: 'Thumb v2' })
+    await expect(setup(undefined, new Set([SID])).service.trashRestore(id)).rejects.toThrow(
+      /busy|working/i,
+    )
+    expect(await exists(v2)).toBe(false)
+    await setup().service.trashRestore(id)
+    expect(await exists(join(v2, 'a.png'))).toBe(true)
   })
 })

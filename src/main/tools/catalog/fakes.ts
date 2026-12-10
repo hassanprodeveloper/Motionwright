@@ -4,7 +4,7 @@ import { PackManifest, ToolManifest } from '@shared/tools/manifest'
 import type { Requirement, ToolOutcome } from '@shared/tools/manifest'
 import { Session } from '@shared/sessions'
 import type { ElementResolver, OutputStore } from '../../harness/ports'
-import type { JobRunner, PackDefinition, ToolContext, ToolDefinition } from '../types'
+import type { JobRunner, PackDefinition, StatePatch, ToolContext, ToolDefinition } from '../types'
 import type { RequirementChecker } from './requirements'
 
 /** Test fakes for the tool platform (spec 048). No vitest import: plain data and closures. */
@@ -87,29 +87,53 @@ export function fakeSession(loadedTools: string[] = []): Session {
   })
 }
 
-/** A ToolContext whose `updateState` really patches `session` and records each patch. */
-export function fakeContext(session: Session = fakeSession(), sessionDir = '/tmp/mw-fake') {
+/**
+ * A session store like W4's: updates run one at a time on the fresh state (function patches see it),
+ * with a tick in between so stale read-modify-write would lose data. Records each resolved patch.
+ */
+export function fakeSessionStore(initial: Session = fakeSession()) {
+  let session = initial
+  let lock: Promise<unknown> = Promise.resolve()
   const patches: Partial<Session['state']>[] = []
+  const kinds: ('object' | 'function')[] = []
+  const updateState = (_id: string, patch: StatePatch): Promise<Session> => {
+    kinds.push(typeof patch === 'function' ? 'function' : 'object')
+    const run = lock.then(async () => {
+      await new Promise((r) => setTimeout(r, 1))
+      const partial = typeof patch === 'function' ? patch(session.state) : patch
+      patches.push(partial)
+      session = { ...session, state: { ...session.state, ...partial } }
+      return session
+    })
+    lock = run.catch(() => undefined)
+    return run
+  }
+  return { updateState, loadSession: async () => session, current: () => session, patches, kinds }
+}
+export type FakeSessionStore = ReturnType<typeof fakeSessionStore>
+
+/** A ToolContext over a (shared) fake store; `ctx.session` is the snapshot at creation, refreshed on update. */
+export function fakeContext(
+  session: Session = fakeSession(),
+  store: FakeSessionStore = fakeSessionStore(session),
+) {
+  const { patches, kinds } = store
   const ctx: ToolContext = {
     session,
-    sessionDir,
+    sessionDir: '/tmp/mw-fake',
     dataDir: '/tmp/mw-fake-data',
     turnId: 'turn-1',
     signal: new AbortController().signal,
     emit: async () => randomUUID(),
     patchBlock: async () => undefined,
-    updateState: async (patch) => {
-      patches.push(patch)
-      ctx.session = { ...ctx.session, state: { ...ctx.session.state, ...patch } }
-      return ctx.session
-    },
+    updateState: async (patch) => (ctx.session = await store.updateState(session.id, patch)),
     outputs: fakeOutputs(),
     elements: fakeElements(),
     jobs: { get: unused, list: unused, cancel: unused },
     enqueue: async () => ({ jobId: randomUUID(), position: 0 }),
     modulePath: async () => undefined,
   }
-  return { ctx, patches }
+  return { ctx, patches, kinds, store }
 }
 
 export const outcome = (o: ToolOutcome): ToolOutcome => o

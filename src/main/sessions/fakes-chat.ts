@@ -1,3 +1,5 @@
+import { mkdir, rename } from 'node:fs/promises'
+import { basename, join } from 'node:path'
 import type { ChatBlock } from '@shared/chat-blocks'
 import type { ChatLog } from '../harness/ports'
 import type { fakeBus } from './fakes'
@@ -40,8 +42,8 @@ export function fakeChatLog(
   }
 }
 
-/** Records `put` calls; returns a fake trash id. */
-export function fakeTrash(ops: string[] = []): SessionTrash & {
+/** Records `put` calls; with `trashDir` it really moves the path there, like W7's trash. */
+export function fakeTrash(ops: string[] = [], trashDir?: string): SessionTrash & {
   items: { path: string; kind: string; title: string }[]
 } {
   const items: { path: string; kind: string; title: string }[] = []
@@ -50,6 +52,10 @@ export function fakeTrash(ops: string[] = []): SessionTrash & {
     put: async (path, meta) => {
       ops.push('trash.put')
       items.push({ path, ...meta })
+      if (trashDir) {
+        await mkdir(trashDir, { recursive: true })
+        await rename(path, join(trashDir, basename(path)))
+      }
       return crypto.randomUUID()
     },
   }

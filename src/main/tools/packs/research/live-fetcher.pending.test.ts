@@ -9,11 +9,14 @@ type Route = { status: number; location?: string; contentType?: string; body?: s
 /** A fake network: `routes` by full URL; robots.txt is 404 unless given. */
 function net(routes: Record<string, Route>, addresses: Record<string, string> = {}) {
   const hits: string[] = []
+  /** The address each request connected to (must be the checked one, never a fresh lookup). */
+  const connectedTo: string[] = []
   const resolve: Resolver = async (host) => [
     { address: addresses[host] ?? '93.184.216.34', family: 4 },
   ]
-  const transport: Transport = async (url) => {
+  const transport: Transport = async (url, at) => {
     hits.push(url.href)
+    connectedTo.push(at.address)
     const r = routes[url.href] ?? { status: 404, body: '' }
     return {
       status: r.status,
@@ -22,14 +25,20 @@ function net(routes: Record<string, Route>, addresses: Record<string, string> = 
       ...(r.location ? { location: r.location } : {}),
     }
   }
-  return { fetcher: createPageFetcher({ userAgent: 'Motionwright/1.0', resolve, transport }), hits }
+  return {
+    fetcher: createPageFetcher({ userAgent: 'Motionwright/1.0', resolve, transport }),
+    hits,
+    connectedTo,
+  }
 }
 const signal = () => new AbortController().signal
 
 describe('live page fetcher guard (spec 052, rules from spec 011)', () => {
   it('AC-31: reads a public HTML page as Markdown with its title', async () => {
-    const { fetcher } = net({ 'https://example.com/a': { status: 200, body: HTML } })
+    const { fetcher, connectedTo } = net({ 'https://example.com/a': { status: 200, body: HTML } })
     const out = await fetcher.fetch('https://example.com/a', signal())
+    expect(connectedTo.length).toBeGreaterThan(0)
+    expect(new Set(connectedTo)).toEqual(new Set(['93.184.216.34']))
     expect(out).toMatchObject({ ok: true, title: 'Kinetic type', site: 'example.com' })
     if (out.ok) expect(out.markdown).toContain('Words that move')
   })

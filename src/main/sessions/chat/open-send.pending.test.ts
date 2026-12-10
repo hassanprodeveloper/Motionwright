@@ -25,11 +25,17 @@ const chat = () =>
       if (ids.some((i) => goneImages.has(i))) throw new Error('An attached image is gone.')
     },
   })
-const seed = async (list: ChatBlock[]) => log.seed(session.id, list)
+/** Saved lastSeq per session, as `lastSeqSync` reads it from chat.ndjson; the bus continues from it. */
+const savedSeqs = new Map<string, number>()
+const seed = async (list: ChatBlock[]) => {
+  log.seed(session.id, list)
+  savedSeqs.set(session.id, list.length)
+}
 beforeEach(async () => {
   store = createSessionStore(await tmpData())
   session = await store.create('S')
-  bus = fakeBus()
+  savedSeqs.clear()
+  bus = fakeBus((id) => savedSeqs.get(id) ?? 0)
   log = fakeChatLog(bus)
   running = new Set()
   turns = fakeTurns(running)
@@ -61,7 +67,7 @@ describe('AC-23 chat:open', () => {
         transient: true,
       })
     const opened = await chat().open(session.id)
-    expect(opened.lastSeq).toBe(5)
+    expect(opened.lastSeq).toBe(7)
     const next = bus.session({ sessionId: session.id, type: 'status', status: 'working' })
     expect(next.seq).toBe(opened.lastSeq + 1)
   })

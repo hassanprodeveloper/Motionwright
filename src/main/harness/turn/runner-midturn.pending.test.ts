@@ -18,7 +18,7 @@ async function running() {
 }
 
 describe('messages during a turn', () => {
-  it('AC-26 queued messages wait, then run together as the next turn and are recorded on delivery', async () => {
+  it('AC-26 AC-39 queued messages wait, then run together as the next turn and are recorded on delivery', async () => {
     const { gated, rig, s } = await running()
     await rig.runner.send(s.id, { text: 'second' }, 'queue')
     await rig.runner.send(s.id, { text: 'third' }, 'queue')
@@ -29,18 +29,20 @@ describe('messages during a turn', () => {
     await until(() => gated.turns.length === 2)
     expect(gated.turns[1]?.prompt).toContain('second')
     expect(gated.turns[1]?.prompt).toContain('third')
+    expect(gated.turns[1]?.engineSessionId).toBe(gated.turns[0]?.newEngineSessionId)
     expect(userTexts(rig.chat.blocks(s.id))).toEqual(['first', 'second', 'third'])
     gated.finish()
     await rig.runner.idle(s.id)
     expect(gated.turns).toHaveLength(2)
   })
 
-  it('AC-27 interrupt stops the running turn and runs the message at once with the steer note', async () => {
+  it('AC-27 AC-39 interrupt stops the running turn and runs the message at once with the steer note', async () => {
     const { gated, rig, s } = await running()
     await rig.runner.send(s.id, { text: 'make it red instead' }, 'interrupt')
     await until(() => gated.turns.length === 2)
     expect(gated.turns[0]?.signal.aborted).toBe(true)
     expect(gated.turns[1]?.prompt.startsWith(STEER_NOTE)).toBe(true)
+    expect(gated.turns[1]?.engineSessionId).toBe(gated.turns[0]?.newEngineSessionId)
     expect(gated.turns[1]?.prompt).toContain('make it red instead')
     expect(rig.chat.blocks(s.id)).toContainEqual(
       expect.objectContaining({ type: 'turn', state: 'stopped' }),
@@ -90,7 +92,7 @@ describe('messages during a turn', () => {
     gated.finish()
   })
 
-  it('AC-29 a harness resume adds a note, no user block, and sends the prompt as is', async () => {
+  it('AC-29 AC-39 a harness resume adds a note, no user block, sends the prompt as is and continues the engine session', async () => {
     const { gated, rig, s } = await running()
     gated.finish()
     await rig.runner.idle(s.id)
@@ -101,6 +103,7 @@ describe('messages during a turn', () => {
     )
     await until(() => gated.turns.length === 2)
     expect(gated.turns[1]?.prompt).toBe('<background-result>job done</background-result>')
+    expect(gated.turns[1]?.engineSessionId).toBe(gated.turns[0]?.newEngineSessionId)
     expect(rig.chat.blocks(s.id)).toContainEqual(
       expect.objectContaining({ type: 'note', text: 'Resumed: render finished' }),
     )

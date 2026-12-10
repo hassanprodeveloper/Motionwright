@@ -15,8 +15,8 @@ export type ElementServiceDeps = {
   /** Native open dialog for this kind (several files); empty when cancelled. */
   pickFiles: (kind: ElementKind) => Promise<string[]>
   probe: Probe
-  /** Ids of every element mentioned in a sent message, one entry per mention (W4 reads chat.ndjson). */
-  mentionedIds: () => Promise<string[]>
+  /** Element id → number of sent messages that mention it (W4 reads chat.ndjson); absent = 0. */
+  mentionCounts: () => Promise<Map<string, number>>
   /** Writes dropped bytes to a temp file main owns, so add and import share one path. */
   writeTemp: (name: string, data: Uint8Array) => Promise<string>
   /** Pushes `elements:changed`. */

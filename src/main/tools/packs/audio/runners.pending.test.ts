@@ -5,14 +5,7 @@ import { basename, join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { fakeRunCtx } from '../studio/fakes'
 import { fakeRunnerDeps, fakeTranscriber, libraryElements } from './fakes'
-import {
-  MUSIC_STEP,
-  RECORDING_STEP,
-  VOICE_STEP,
-  createMusicRunner,
-  createRecordingRunner,
-  createVoiceoverRunner,
-} from './runners'
+import { RECORDING_STEP, VOICE_STEP, createRecordingRunner, createVoiceoverRunner } from './runners'
 import { VoiceoverTimings } from './schemas'
 import { NO_WHISPER_WARNING } from './use-recording'
 
@@ -100,31 +93,24 @@ describe('audio job runners (spec 052)', () => {
     expect(rb.summary).toContain(NO_WHISPER_WARNING)
   })
 
-  it('AC-19: generated music calls the generator with mood, seconds and seed and saves music.wav', async () => {
-    const calls: string[] = []
-    const runner = createMusicRunner(fakeRunnerDeps(calls))
-    const { ctx, steps, outputs } = fakeRunCtx(await dir(), { kind: 'audio.music' })
-    const source = { kind: 'generated', mood: 'dramatic', seed: 7 }
-    const result = await runner.run(
-      runner.payload.parse({ sessionId: randomUUID(), title: 'Score', seconds: 20, source }),
-      ctx,
-    )
-    expect(calls).toEqual(['music:dramatic:20:7'])
-    expect(steps.some((s) => s.step === MUSIC_STEP)).toBe(true)
-    expect(outputs.added[0]?.files.map((f) => basename(f))).toEqual(['music.wav'])
-    expect(result.handles).toHaveLength(1)
-  })
-
-  it('AC-19: a library track is resolved through ctx.elements and copied into a new audio output', async () => {
+  it('AC-34: the length comes from the element; without Whisper and without a script, precision is none', async () => {
     const d = await dir()
-    const runner = createMusicRunner(fakeRunnerDeps())
-    const { ctx, outputs } = fakeRunCtx(d, { kind: 'audio.music' }, { elements: await library(d) })
-    const source = { kind: 'library', track: { id: 'song-1', kind: 'music' } }
-    await runner.run(
-      runner.payload.parse({ sessionId: randomUUID(), title: 'Song', seconds: 42, source }),
-      ctx,
-    )
-    expect((await outputs.list())[0]?.kind).toBe('audio')
-    expect(outputs.added[0]?.files).toHaveLength(1)
+    const elements = await library(d)
+    const runner = createRecordingRunner(fakeRunnerDeps())
+    const c = fakeRunCtx(d, { kind: 'audio.recording' }, { elements })
+    const payload = {
+      sessionId: randomUUID(),
+      title: 'Take',
+      recording: { id: 'rec-1', kind: 'voice' },
+    }
+    const res = await runner.run(runner.payload.parse(payload), c.ctx)
+    const t = await timingsOf(c.outputs.added[0]?.files ?? [])
+    expect(t).toMatchObject({
+      precision: 'none',
+      seconds: elements[0]?.seconds,
+      sentences: [],
+      words: [],
+    })
+    expect(res.summary).toContain(NO_WHISPER_WARNING)
   })
 })

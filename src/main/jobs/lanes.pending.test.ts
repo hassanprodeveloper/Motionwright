@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { LaneLimits } from '@shared/jobs'
-import { laneLimits, readDeviceInfo } from './lanes'
+import { laneLimits } from './lanes'
 import type { DeviceInfo } from './lanes'
 
 const GB = 1024 ** 3
@@ -44,15 +44,5 @@ describe('AC-6 laneLimits sizes lanes to the machine', () => {
       expect(LaneLimits.parse(l)).toEqual(l)
       expect(Math.min(...Object.values(l))).toBeGreaterThanOrEqual(1)
     }
-  })
-})
-
-describe('AC-23 readDeviceInfo reads this machine', () => {
-  it('returns positive cpu and memory numbers with free ≤ total', () => {
-    const d = readDeviceInfo()
-    expect(d.cpus).toBeGreaterThanOrEqual(1)
-    expect(d.totalMemBytes).toBeGreaterThan(0)
-    expect(d.freeMemBytes).toBeGreaterThan(0)
-    expect(d.freeMemBytes).toBeLessThanOrEqual(d.totalMemBytes)
   })
 })

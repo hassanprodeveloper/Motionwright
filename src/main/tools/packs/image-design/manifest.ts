@@ -19,7 +19,8 @@ export const imagePackManifest: PackManifest = {
     'Thumbnails, posters, ads, social posts, carousels and PDF posts designed as HTML/SVG and exported to PNG, JPG or PDF.',
   tier: 'free',
   version: '1.0.0',
-  requires: BROWSER,
+  /** Modules are declared per tool, so writing tools stay available without them (048 AC-13). */
+  requires: [],
 }
 
 export const imageWrite: ToolManifest = {

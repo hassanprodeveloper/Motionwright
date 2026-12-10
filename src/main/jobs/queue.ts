@@ -32,7 +32,7 @@ export type JobQueueDeps = {
   newId?: () => string
   /** Progress throttle window; defaults to PROGRESS_THROTTLE_MS. */
   throttleMs?: number
-  /** Defaults to CANCEL_GRACE_MS (real timer; tests pass a small value). */
+  /** Defaults to CANCEL_GRACE_MS; timed with `clock.setTimer` (tests advance a fake clock). */
   cancelGraceMs?: number
 }
 
@@ -54,7 +54,15 @@ export type JobQueueDeps = {
  * - A slot freed by the grace timer is not freed again when the late runner finally settles.
  * - Every saved change is pushed to `onChange` listeners after it is written.
  */
-export type JobQueueService = JobQueue
+export type JobQueueService = JobQueue & {
+  /**
+   * Resolves once the queue has no internal work in flight: every save, slot start and listener call
+   * already triggered has run, including the handling of runners that already settled. Runner
+   * promises that have not settled do not count. Lets tests assert
+   * "nothing else started" without sleeping; the app does not need it.
+   */
+  idle: () => Promise<void>
+}
 
 export const defaultNewId = (): string => randomUUID()
 

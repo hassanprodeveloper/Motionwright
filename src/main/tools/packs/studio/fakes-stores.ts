@@ -31,6 +31,7 @@ export function fakeOutputs(dir: string): FakeOutputs {
         createdAt: AT,
         updatedAt: AT,
         current: 'v1',
+        lastVersion: 1,
         versions: [version(1, files)],
         collectionIds: [],
         ...(destination ? { destination } : {}),
@@ -42,8 +43,13 @@ export function fakeOutputs(dir: string): FakeOutputs {
       added.push({ outputId: ref.outputId, files })
       const o = all.get(ref.outputId)
       if (!o) throw new Error('no such output')
-      const v = version(o.versions.length + 1, files)
-      const next: Output = { ...o, current: v.id, versions: [...o.versions, v] }
+      const v = version(o.lastVersion + 1, files)
+      const next: Output = {
+        ...o,
+        current: v.id,
+        lastVersion: o.lastVersion + 1,
+        versions: [...o.versions, v],
+      }
       all.set(o.id, next)
       return next
     },

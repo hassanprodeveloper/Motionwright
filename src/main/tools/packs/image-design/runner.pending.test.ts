@@ -96,7 +96,9 @@ describe('AC-19 image.export runner', () => {
     const page = { 'index.html': '<html><head></head><body></body></html>' }
     const { ctx, payload } = await setup('poster', page, 'jpg', ['ffmpeg'])
     const runner = createImageExportRunner(fakeHost())
-    await expect(runner.run(runner.payload.parse(payload), ctx)).rejects.toThrow(/Setup/)
+    await expect(runner.run(runner.payload.parse(payload), ctx)).rejects.toThrow(
+      /ffmpeg is not installed.*Setup/,
+    )
   })
   it('throws on a missing browser, a bad plan, or a page pointing outside the folder', async () => {
     const ok = await setup(

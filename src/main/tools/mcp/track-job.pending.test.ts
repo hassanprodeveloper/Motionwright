@@ -1,23 +1,21 @@
 import { randomUUID } from 'node:crypto'
 import { describe, expect, it } from 'vitest'
 import type { ChatBlock } from '@shared/chat-blocks'
-import type { Session } from '@shared/sessions'
 import type { SessionEvent } from '@shared/session-events'
-import { fakeSession } from '../catalog/fakes'
+import { fakeSessionStore } from '../catalog/fakes'
 import { createJobTracker } from './track-job'
 
 function setup() {
-  let session: Session = fakeSession()
+  const store = fakeSessionStore()
   const blocks: ChatBlock[] = []
   const trackJob = createJobTracker({
-    loadSession: async () => session,
-    updateState: async (_id, patch) =>
-      (session = { ...session, state: { ...session.state, ...patch } }),
+    loadSession: store.loadSession,
+    updateState: store.updateState,
     chat: { add: async (_id, b) => (blocks.push(b), {} as SessionEvent) },
     now: () => 5,
     newId: () => 'blk-1',
   })
-  return { trackJob, blocks, session: () => session }
+  return { trackJob, blocks, session: store.current, kinds: store.kinds }
 }
 
 describe('spec 048 trackJob', () => {
@@ -47,5 +45,14 @@ describe('spec 048 trackJob', () => {
     })
     expect(blocks).toHaveLength(1)
     expect(session().state.waitingOn).toEqual([])
+  })
+
+  it('AC-41 parallel tracks keep both job ids (function-form update under the store lock)', async () => {
+    const { trackJob, session, kinds } = setup()
+    const a = { id: randomUUID(), lane: 'render', label: 'A', waitedOn: true } as const
+    const b = { id: randomUUID(), lane: 'audio', label: 'B', waitedOn: true } as const
+    await Promise.all([trackJob(session().id, a), trackJob(session().id, b)])
+    expect([...session().state.waitingOn].sort()).toEqual([a.id, b.id].sort())
+    expect(kinds.every((k) => k === 'function')).toBe(true)
   })
 })

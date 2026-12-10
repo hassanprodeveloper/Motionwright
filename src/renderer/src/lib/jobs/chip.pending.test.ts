@@ -36,6 +36,14 @@ describe('AC-36 job chip view in the chat', () => {
     })
   })
 
+  it('shows the error of an interrupted job too', () => {
+    const v = chipView(
+      'x',
+      job({ status: 'interrupted', error: 'The app closed.', endedAt: at(2) }),
+    )
+    expect(v).toMatchObject({ tone: 'warning', detail: 'The app closed.' })
+  })
+
   it('shows Done with no detail when finished', () => {
     expect(chipView('x', job({ status: 'done', endedAt: at(3) }))).toMatchObject({
       statusWord: 'Done',

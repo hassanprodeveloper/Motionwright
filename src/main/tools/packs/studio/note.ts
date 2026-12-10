@@ -10,6 +10,7 @@ export const NOTE_MAX_CHARS = 300
 export const NoteInput = z.object({ text: z.string().trim().min(1).max(NOTE_MAX_CHARS) })
 export type NoteInput = z.infer<typeof NoteInput>
 
+/** Writes state only with `ctx.updateState(state => ...)` (runs under the session lock; never read-then-write). */
 export const noteManifest = ToolManifest.parse({
   name: 'studio_note',
   pack: 'studio',

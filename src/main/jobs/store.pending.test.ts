@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto'
 import { mkdir, readdir, readFile, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
+import { ZodError } from 'zod'
 import type { Job } from '@shared/jobs'
 import { createJobStore } from './store'
 import { sessionA, tmpDataDir } from './test-kit'
@@ -43,7 +44,7 @@ describe('AC-21 job store keeps one JSON file per job', () => {
   it('rejects an invalid job and writes nothing', async () => {
     const dir = await tmpDataDir()
     const store = createJobStore(dir)
-    await expect(store.save({ ...job(), label: '' })).rejects.toThrow()
+    await expect(store.save({ ...job(), label: '' })).rejects.toBeInstanceOf(ZodError)
     expect(await store.list()).toEqual([])
   })
 

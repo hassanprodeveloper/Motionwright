@@ -4,6 +4,9 @@ import { MAX_CONCURRENT_TURNS_LIMIT } from '../../settings'
 
 export { MAX_CONCURRENT_TURNS_LIMIT }
 
+/** Shown when `settings:update` gets a turn limit outside 1..8 (AC-30). */
+export const TURNS_RANGE_MESSAGE = `Choose between 1 and ${MAX_CONCURRENT_TURNS_LIMIT} turns at once.`
+
 /** The app-wide settings the harness UI edits (spec 050). Engine settings live in `engine:*` (spec 047). */
 export const AppSettings = z.object({
   /** Web research tools on or off for every session (PRD R4). */
@@ -15,13 +18,20 @@ export const AppSettings = z.object({
     .min(1)
     .max(MAX_CONCURRENT_TURNS_LIMIT)
     .default(DEFAULT_MAX_CONCURRENT_TURNS),
+  /** The user skipped the voice pack prompt on Setup; the pack stays installable (spec 038, review round 2). */
+  voicePackSkipped: z.boolean().default(false),
 })
 export type AppSettings = z.infer<typeof AppSettings>
 
 export const AppSettingsPatch = z
   .object({
     researchEnabled: z.boolean(),
-    maxConcurrentTurns: z.number().int().min(1).max(MAX_CONCURRENT_TURNS_LIMIT),
+    maxConcurrentTurns: z
+      .number()
+      .int(TURNS_RANGE_MESSAGE)
+      .min(1, TURNS_RANGE_MESSAGE)
+      .max(MAX_CONCURRENT_TURNS_LIMIT, TURNS_RANGE_MESSAGE),
+    voicePackSkipped: z.boolean(),
   })
   .partial()
   .refine((p) => Object.keys(p).length > 0, { message: 'Change at least one setting.' })
@@ -32,7 +42,7 @@ export type AppInfo = z.infer<typeof AppInfo>
 
 /**
  * App info and settings (spec 050). Replaces `app:getInfo`, `app:ping`, `settings:get`,
- * `settings:setResearch` and `settings:setPlatform` of `contract-core.ts`/`contract.ts` at cutover.
+ * `settings:setResearch`, `settings:setPlatform` and `settings:setVoicePackSkipped` (Phase 0).
  */
 export const appContract = {
   'app:getInfo': { input: z.void(), output: AppInfo },

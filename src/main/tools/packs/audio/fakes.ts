@@ -1,4 +1,5 @@
 import { writeFile } from 'node:fs/promises'
+import type { BrandVoice } from '@shared/brand-voice'
 import type { Element } from '@shared/elements'
 import { element } from '../studio/fakes'
 import type { AudioRunnerDeps, AudioToolDeps, Transcriber } from './ports'
@@ -12,6 +13,16 @@ export const fakeToolDeps = (over: Partial<AudioToolDeps> = {}): AudioToolDeps =
   brandVoice: async () => undefined,
   ...over,
 })
+
+/** A `brandVoice` dep that returns `voice` and records each kit id it was asked for. */
+export const kitVoice = (voice: BrandVoice | undefined) => {
+  const asked: string[] = []
+  const brandVoice: AudioToolDeps['brandVoice'] = async (kitId) => {
+    asked.push(kitId)
+    return voice
+  }
+  return { brandVoice, asked }
+}
 
 /** A narration recording (.m4a), a voice-pack sample and a music track in the library. */
 export const libraryElements = (dir = '/library'): Element[] => [
@@ -34,7 +45,7 @@ export const libraryElements = (dir = '/library'): Element[] => [
     id: 'song-1',
     kind: 'music',
     name: 'Intro song',
-    file: `${dir}/song-1.wav`,
+    file: `${dir}/song-1.mp3`,
     seconds: 42,
   }),
 ]
@@ -72,6 +83,5 @@ export const fakeRunnerDeps = (
       return { file: r.outFile }
     },
   },
-  probeSeconds: async () => 6,
   ...over,
 })

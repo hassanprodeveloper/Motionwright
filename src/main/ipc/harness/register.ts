@@ -20,9 +20,11 @@ export type IpcMainLike = {
 export type ContractEntry = { input: z.ZodType; output: z.ZodType }
 
 /**
- * AC-29: registers each channel of `contract` that has a handler. Input is parsed before the handler
- * runs (a bad input rejects and the handler is not called) and the result is parsed with the output
- * schema. In Phase 0 (BUILD-PLAN step 4) `handlers` becomes the full HarnessHandlers and `contract` the harness one.
+ * AC-29 (built in Phase 0, BUILD-PLAN step 4): registers each channel of `contract` that has a handler.
+ * Input is parsed before the handler runs; a bad input rejects with "Invalid input for <channel>: …"
+ * and the handler is not called. The result is parsed with the output schema; a bad result rejects
+ * with "Invalid output from <channel>: …". Phase 0 also fills channels without a handler with a
+ * "not built yet" error (its own filler); `composeHandlers` (P1-13) replaces that filler.
  */
 export function registerHarnessIpc(
   ipc: IpcMainLike,

@@ -1,15 +1,16 @@
 import type { Session } from '@shared/sessions'
 import { notImplemented } from '../../harness/not-implemented'
 import type { ChatLog, ElementResolver, JobQueue, OutputStore } from '../../harness/ports'
-import type { ToolContext } from '../types'
+import type { StatePatch, ToolContext } from '../types'
 
 /** Services the tool context is built from (W4 sessions and chat, W3 queue, W7 outputs/elements, modules). */
 export type ToolContextDeps = {
   dataDir: string
   sessionDir: (sessionId: string) => string
+  /** W4's `loadSession`. */
   loadSession: (sessionId: string) => Promise<Session>
-  /** Saves a bearings patch to `session.json` and returns the new session (W4). */
-  updateState: (sessionId: string, patch: Partial<Session['state']>) => Promise<Session>
+  /** W4's `updateState(sessionId, StatePatch)`: saves under the session write lock, returns the new session. */
+  updateState: (sessionId: string, patch: StatePatch) => Promise<Session>
   chat: ChatLog
   /** Tools never roll back (W7's OutputService does). */
   outputs: Omit<OutputStore, 'rollback'>

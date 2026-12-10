@@ -5,23 +5,17 @@ import { join } from 'node:path'
 import { z } from 'zod'
 import type { Job, JobLane, LaneLimits } from '@shared/jobs'
 import type { JobRunContext, JobRunner, JobSpec } from '../tools/types'
-import type { Clock } from './clock'
 import { createJobQueue } from './queue'
 import type { JobQueueService } from './queue'
 import { createRunnerRegistry } from './registry'
 import { createJobStore } from './store'
-import { highEndDevice, noElements, noModulePath, noOutputs } from './test-fakes'
+import { fakeClock, highEndDevice, noElements, noModulePath, noOutputs } from './test-fakes'
+import type { FakeClock } from './test-fakes'
 import type { JobStore } from './store'
 
 export * from './test-fakes'
 
 /** Test helpers for spec 049: fake clock, controllable runners, tmp data dirs. Not shipped code. */
-
-export type FakeClock = Clock & { advance: (ms: number) => void }
-export const fakeClock = (start = Date.parse('2026-12-11T10:00:00.000Z')): FakeClock => {
-  let t = start
-  return { now: () => t, advance: (ms) => void (t += ms) }
-}
 
 export const tmpDataDir = (): Promise<string> => mkdtemp(join(tmpdir(), 'mw-jobs-'))
 
@@ -106,7 +100,6 @@ export async function setupQueue(
   opts: {
     limits?: Partial<LaneLimits>
     dataDir?: string
-    cancelGraceMs?: number
     deletedSessions?: string[]
   } = {},
 ): Promise<QueueSetup> {
@@ -125,7 +118,6 @@ export async function setupQueue(
     elements: noElements,
     modulePath: noModulePath,
     sessionExists: (id) => Promise.resolve(!(opts.deletedSessions ?? []).includes(id)),
-    cancelGraceMs: opts.cancelGraceMs ?? 60_000,
   })
   const changes: Job[] = []
   queue.onChange((job) => changes.push(job))

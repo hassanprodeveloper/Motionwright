@@ -6,6 +6,7 @@ import { createTrash } from '../assets/trash/store'
 import { SID, makeKit, pngBytes } from '../assets/test-kit'
 import type { Kit } from '../assets/test-kit'
 import { createOutputStore } from '../outputs/store'
+import { packVoice } from './fixtures'
 import { createElementService } from './service'
 import { createElementStore } from './store'
 
@@ -15,32 +16,21 @@ beforeEach(async () => {
 })
 afterEach(() => kit.cleanup())
 
-function setup(picked: string[] = [], mentioned: string[] = []) {
+function setup(picked: string[] = [], counts = new Map<string, number>()) {
   const trash = createTrash(kit)
   const store = createElementStore({ ...kit, trash })
   const outputs = createOutputStore({ ...kit, trash })
   const service = createElementService({
     store,
     packs: {
-      list: async () => [
-        {
-          id: 'pack-arlo',
-          kind: 'voice' as const,
-          name: 'Arlo',
-          file: 'tools:voice-pack/arlo.wav',
-          source: 'pack' as const,
-          seconds: 2.5,
-          tags: [],
-          createdAt: '2026-12-01T00:00:00.000Z',
-        },
-      ],
+      list: async () => [packVoice],
       path: async () => join(kit.srcDir, 'arlo.wav'),
       url: (id) => `app-media://voice-sample/${id.slice(5)}`,
     },
     outputs,
     pickFiles: async () => picked,
     probe: async () => ({ seconds: 30, hasAudio: true, hasVideo: false }),
-    mentionedIds: async () => mentioned,
+    mentionCounts: async () => counts,
     writeTemp: async (name, data) => {
       const path = join(kit.srcDir, `tmp-${name}`)
       await writeFile(path, data)
@@ -83,12 +73,19 @@ describe('AC-18 refusals come back in rejected, never as an error', () => {
 })
 
 describe('AC-22 usage counts the sent messages that mention an element', () => {
-  it('counts each mention once', async () => {
+  it('reads the count from mentionCounts, 0 when absent', async () => {
     const a = await kit.source('a.png', pngBytes())
     const first = await setup([a]).service.import('image')
     const id = first.added[0]?.id ?? ''
-    const { service } = setup([], [id, 'other', id])
+    const { service } = setup(
+      [],
+      new Map([
+        [id, 2],
+        ['other', 5],
+      ]),
+    )
     expect(await service.usage(id)).toEqual({ count: 2 })
+    expect(await service.usage('pack-arlo')).toEqual({ count: 0 })
   })
 })
 

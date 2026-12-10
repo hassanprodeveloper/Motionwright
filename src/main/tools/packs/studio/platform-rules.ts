@@ -1,8 +1,8 @@
 import { z } from 'zod'
 
 /**
- * Platform rules per destination (spec 052): limits with their official source, and notes. Sizes and safe
- * areas are not here; they live in `@shared/design-targets` (W5). Carried over from spec 013 presets.
+ * Platform rules per destination (spec 052): platform text (format, length, API rules) with its official source,
+ * and notes. Canvas, safe area, length caps and byte limits are not here: read them from W5's `targetOf`.
  */
 export const Platform = z.enum(['youtube', 'instagram', 'tiktok', 'linkedin', 'ads', 'print'])
 export type Platform = z.infer<typeof Platform>
@@ -29,7 +29,6 @@ export type PlatformLimit = z.infer<typeof PlatformLimit>
 export const PlatformRules = z.object({
   platform: Platform,
   deliverable: z.string().min(1),
-  maxBytes: z.number().int().positive().optional(),
   limits: z.array(PlatformLimit),
   notes: z.array(z.string().min(1)),
 })

@@ -12,6 +12,8 @@ export type CollectionDeps = {
   trash: Pick<TrashStore, 'put' | 'putMany' | 'onRestore'>
   /** `app-media://` preview of an output, when it has one (shared with the gallery). */
   coverOf: (ref: OutputRef) => Promise<string | undefined>
+  /** A turn or a queued/running job in this session (same rule as `outputs:delete`). */
+  isBusy: (sessionId: string) => boolean
 }
 
 /** Collections on outputs (PRD R8), behind the `collections:*` channels. */
@@ -25,7 +27,8 @@ export type CollectionService = {
   /**
    * `keep`: outputs only leave the collection. `trash`: they go to the trash too. Either way one trash item
    * (kind `collection`) holds the collection and remembers members and trashed outputs, so a restore brings
-   * the collection, its outputs and the membership back together.
+   * the collection, its outputs and the membership back together. `trash` refuses with a plain reason
+   * (nothing moved) while any member output's session is busy; `keep` is always allowed.
    */
   delete: (id: string, items: ItemsChoice) => Promise<{ trashId: string }>
   /** Adding an output twice is a no-op; an unknown collection throws a plain error. */

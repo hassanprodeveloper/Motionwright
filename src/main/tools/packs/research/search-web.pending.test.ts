@@ -20,7 +20,10 @@ describe('research_search_web (spec 052)', () => {
       expect(out.summary).toContain('https://example.com/kinetic')
       expect(out.summary).not.toContain('<b>')
     }
-    expect(ctx.blocks).toHaveLength(1)
+    expect(ctx.emitted).toHaveLength(1)
+    expect(ctx.emitted[0]).toMatchObject({ type: 'research', state: 'searching', sources: [] })
+    expect(ctx.patches).toHaveLength(1)
+    expect(ctx.patches[0]).toMatchObject({ id: ctx.emitted[0]?.id, patch: { state: 'done' } })
     const block = ctx.blocks.at(-1)
     expect(block).toMatchObject({
       type: 'research',
@@ -67,6 +70,28 @@ describe('research_search_web (spec 052)', () => {
     expect(again.status).toBe('ok')
     expect(calls).toHaveLength(3)
     expect(ctx.blocks.at(-1)).toMatchObject({ type: 'research', fromCache: true })
+  })
+
+  it('AC-26: four searches started at once in one turn: exactly three run (per-session lock)', async () => {
+    const { deps, calls } = fakeResearchDeps()
+    const ctx = await fakeCtx()
+    const tool = createSearchWeb(deps)
+    const outs = await Promise.all(
+      ['a topic', 'b topic', 'c topic', 'd topic'].map((q) => search(tool, ctx, q)),
+    )
+    expect(outs.filter((o) => o.status === 'ok')).toHaveLength(3)
+    expect(outs.filter((o) => o.status === 'error')).toHaveLength(1)
+    expect(calls).toHaveLength(3)
+  })
+
+  it('AC-27: the switch is read at every call: on, then off', async () => {
+    const { deps, calls } = fakeResearchDeps({ enabled: [true, false] })
+    const ctx = await fakeCtx()
+    const tool = createSearchWeb(deps)
+    expect((await search(tool, ctx, 'first topic')).status).toBe('ok')
+    const off = await search(tool, ctx, 'second topic')
+    expect(off.status === 'error' && off.error).toBe(OFF_MESSAGE)
+    expect(calls).toEqual(['search:first topic'])
   })
 
   it('AC-27: when research is off, returns the off message with no block and no search', async () => {

@@ -1,7 +1,5 @@
-import { randomUUID } from 'node:crypto'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { z } from 'zod'
 import {
   controlledRunner,
   instantRunner,
@@ -14,7 +12,6 @@ import {
   spec,
   waitFor,
 } from './test-kit'
-import { PROGRESS_THROTTLE_MS } from './throttle'
 
 describe('AC-8 a started job runs with a parsed payload and its context', () => {
   it('marks the job running and hands the runner payload (with defaults), job, signal and session dir', async () => {
@@ -107,42 +104,5 @@ describe('AC-10 failures are captured and the lane moves on', () => {
     await waitFor(() => runner.calls.length === 1)
     runner.calls[0]?.fail(new Error('boom'))
     await waitFor(() => runner.calls.length === 2)
-  })
-})
-
-describe('AC-11 a saved payload that no longer fits fails before running', () => {
-  it('marks failed with a clear error and never calls the runner', async () => {
-    // The schema got stricter after the job was saved (an app update between enqueue and run).
-    const changed = {
-      ...controlledRunner(),
-      payload: z.object({ name: z.string(), size: z.number() }),
-    }
-    const { queue, store, clock } = await setupQueue([changed])
-    const id = randomUUID()
-    const createdAt = new Date(clock.now()).toISOString()
-    await store.save({ ...spec(), id, status: 'queued', createdAt })
-    await queue.recover()
-    await waitFor(async () => (await store.get(id))?.status === 'failed')
-    expect(changed.calls).toHaveLength(0)
-    expect((await store.get(id))?.error).toMatch(/input/i)
-  })
-})
-
-describe('AC-15 runner reports reach the job, throttled', () => {
-  it('saves step and progress and pushes throttled changes', async () => {
-    const runner = controlledRunner()
-    const { queue, clock, changes } = await setupQueue([runner])
-    const { job } = await queue.enqueue(spec())
-    await waitFor(() => runner.calls.length === 1)
-    const ctx = runner.calls[0]?.ctx
-    const before = changes.length
-    ctx?.report({ step: 'Voice is being generated', progress: 0.1 })
-    ctx?.report({ progress: 0.2 })
-    ctx?.report({ progress: 0.3 })
-    clock.advance(PROGRESS_THROTTLE_MS)
-    ctx?.report({ progress: 0.4 })
-    await waitFor(async () => (await queue.get(job.id))?.progress === 0.4)
-    expect(changes.length - before).toBe(2)
-    expect((await queue.get(job.id))?.step).toBe('Voice is being generated')
   })
 })

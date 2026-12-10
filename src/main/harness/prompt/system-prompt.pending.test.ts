@@ -57,4 +57,9 @@ describe('system prompt', () => {
     expect(await sessionSystemPrompt(dir, () => (built++, 'new'))).toBe('pinned\n')
     expect(built).toBe(0)
   })
+
+  it('AC-43 builds the main profile by default and refuses an unknown profile', () => {
+    expect(buildSystemPrompt(lines, 'main')).toBe(buildSystemPrompt(lines))
+    expect(() => buildSystemPrompt(lines, 'researcher')).toThrow('Unknown agent profile')
+  })
 })

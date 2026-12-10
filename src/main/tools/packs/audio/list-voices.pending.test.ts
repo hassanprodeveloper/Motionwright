@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto'
 import { describe, expect, it } from 'vitest'
 import { fakeCtx } from '../studio/fakes'
-import { fakeToolDeps, libraryElements } from './fakes'
+import { fakeToolDeps, kitVoice, libraryElements } from './fakes'
 import { NO_VOICE_MODULE, RECORDINGS_HEADING, createListVoices } from './list-voices'
 
 const text = async (
@@ -32,14 +32,12 @@ describe('audio_list_voices (spec 052)', () => {
   })
 
   it('AC-22: marks the brand kit voice as the default', async () => {
-    const tool = createListVoices(
-      fakeToolDeps({
-        brandVoice: async () => ({ kind: 'preset' as const, id: 'bm_george', speed: 1 }),
-      }),
-    )
-    expect(await text(tool, {}, await fakeCtx({ brandKitId: randomUUID() }))).toMatch(
-      /bm_george.*brand kit/i,
-    )
+    const kit = kitVoice({ kind: 'preset', id: 'bm_george', speed: 1 })
+    const tool = createListVoices(fakeToolDeps({ brandVoice: kit.brandVoice }))
+    const brandKitId = randomUUID()
+    const ctx = await fakeCtx({ brandKitId }, { elements: libraryElements() })
+    expect(await text(tool, {}, ctx)).toMatch(/bm_george.*brand kit/i)
+    expect(kit.asked).toEqual([brandKitId])
   })
 
   it('AC-22: without the voice module says how to install it and still lists recordings', async () => {

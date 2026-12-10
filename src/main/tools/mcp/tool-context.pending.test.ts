@@ -2,13 +2,12 @@ import { randomUUID } from 'node:crypto'
 import { describe, expect, it } from 'vitest'
 import type { ChatBlock } from '@shared/chat-blocks'
 import type { Job } from '@shared/jobs'
-import type { Session } from '@shared/sessions'
 import type { SessionEvent } from '@shared/session-events'
-import { fakeElements, fakeOutputs, fakeSession } from '../catalog/fakes'
+import { fakeElements, fakeOutputs, fakeSessionStore } from '../catalog/fakes'
 import { createContextFactory } from './tool-context'
 
 function setup() {
-  let session: Session = fakeSession()
+  const store = fakeSessionStore()
   const blocks: ChatBlock[] = []
   const patches: { id: string; patch: Record<string, unknown> }[] = []
   const jobId = randomUUID()
@@ -16,9 +15,8 @@ function setup() {
   const factory = createContextFactory({
     dataDir: '/data',
     sessionDir: (id) => `/data/sessions/${id}`,
-    loadSession: async () => session,
-    updateState: async (_id, patch) =>
-      (session = { ...session, state: { ...session.state, ...patch } }),
+    loadSession: store.loadSession,
+    updateState: store.updateState,
     chat: {
       add: async (_id, b) => (blocks.push(b), event),
       patch: async (_id, id, patch) => (patches.push({ id, patch }), event),
@@ -38,7 +36,7 @@ function setup() {
     modulePath: async (id) => (id === 'ffmpeg' ? '/bin/ffmpeg' : undefined),
     now: () => 7,
   })
-  return { factory, blocks, patches, jobId, session: () => session }
+  return { factory, blocks, patches, jobId, session: store.current }
 }
 
 const spec = (waitedOn: boolean) =>

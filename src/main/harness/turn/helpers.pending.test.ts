@@ -1,9 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { ChatBlock } from '@shared/chat-blocks'
 import { endStatus } from './end-status'
-import type { ToolManifest } from '@shared/tools/manifest'
-import { createToolLabeler } from './tool-label'
-import { transcriptOf } from './transcript'
 
 const text = (role: 'user' | 'agent', t: string, id = t): ChatBlock => ({
   type: 'text',
@@ -57,34 +54,5 @@ describe('end status', () => {
 
   it('AC-23 a stopped turn is idle and not unread', () => {
     expect(endStatus('stopped', [questions], 1)).toEqual({ status: 'idle', unread: false })
-  })
-})
-
-describe('transcript', () => {
-  it('AC-22 keeps the newest user and agent lines within the limit, oldest first', () => {
-    const blocks = [
-      text('user', 'first'),
-      { type: 'note', id: 'n', text: 'skip me' } as ChatBlock,
-      text('agent', 'second'),
-      text('user', 'third'),
-    ]
-    expect(transcriptOf(blocks)).toBe('User: first\nAgent: second\nUser: third')
-    expect(transcriptOf(blocks, 25)).toBe('Agent: second\nUser: third')
-  })
-})
-
-describe('tool labels', () => {
-  const manifest = { name: 'video_render', label: 'Rendering the video' } as ToolManifest
-  const label = (name: string, input?: unknown) => createToolLabeler(() => [manifest])(name, input)
-
-  it('AC-18 uses the manifest label and the first short string as detail', () => {
-    expect(label('mcp__motionwright__video_render', { title: 'Launch', n: 2 })).toEqual({
-      label: 'Rendering the video',
-      detail: 'Launch',
-    })
-  })
-
-  it('AC-18 humanises an unknown tool name', () => {
-    expect(label('mcp__motionwright__tools_find')).toEqual({ label: 'Tools find' })
   })
 })

@@ -1,10 +1,10 @@
+import { stat } from 'node:fs/promises'
 import { join } from 'node:path'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { job, tmpData } from './fakes'
 import { serviceRig } from './fakes-service'
 import { SessionErrors } from './types'
 
-const pause = (): Promise<void> => new Promise((r) => setTimeout(r, 5))
 let data: string
 let rig: ReturnType<typeof serviceRig>
 beforeEach(async () => {
@@ -15,7 +15,6 @@ beforeEach(async () => {
 describe('AC-5 rename', () => {
   it('AC-5 trims, saves, bumps updatedAt and pushes sessions:changed', async () => {
     const a = await rig.store.create('A')
-    await pause()
     const r = await rig.service.rename(a.id, '  Launch  ')
     expect(r.title).toBe('Launch')
     expect(r.updatedAt > a.updatedAt).toBe(true)
@@ -43,9 +42,11 @@ describe('AC-6 delete', () => {
     await rig.service.delete(session.id)
     expect(rig.ops.filter((o) => o !== 'store.update:unread')).toEqual([
       'store.update:state',
+      'waitingOn=0',
       'turns.cancel',
       'jobs.cancel',
       'turns.idle',
+      'tabs.write',
       'trash.put',
     ])
     expect(rig.jobs.cancelled).toEqual([live.id])
@@ -53,6 +54,8 @@ describe('AC-6 delete', () => {
     expect(rig.trash.items).toEqual([
       { path: join(data, 'sessions', session.id), kind: 'session', title: session.title },
     ])
+    await expect(stat(join(data, 'sessions', session.id))).rejects.toThrow()
+    expect((await stat(join(data, '.fake-trash', session.id))).isDirectory()).toBe(true)
     expect(rig.bus.changed).toBeGreaterThan(0)
   })
   it('AC-6 an idle session without jobs is trashed the same way', async () => {
@@ -61,6 +64,7 @@ describe('AC-6 delete', () => {
     expect(rig.jobs.cancelled).toEqual([])
     expect(rig.trash.items.map((i) => i.kind)).toEqual(['session'])
     expect(rig.ops.at(-1)).toBe('trash.put')
+    await expect(stat(join(data, 'sessions', a.id))).rejects.toThrow()
   })
   it('AC-6 refuses an unknown session', async () => {
     await expect(rig.service.delete(crypto.randomUUID())).rejects.toThrow(SessionErrors.missing)
@@ -72,7 +76,6 @@ describe('AC-7 markRead', () => {
   it('AC-7 clears unread without moving updatedAt and pushes sessions:changed', async () => {
     const a = await rig.store.create('A')
     const u = await rig.store.update(a.id, { unread: true })
-    await pause()
     await rig.service.markRead(a.id)
     expect(await rig.store.get(a.id)).toMatchObject({ unread: false, updatedAt: u.updatedAt })
     expect(rig.bus.changed).toBe(1)

@@ -10,7 +10,10 @@ import {
 } from './inputs'
 import { brandApply, brandCreate, brandGet, brandList, brandUpdate } from './manifest'
 
-/** All tools use `createBrandKitStore(ctx.dataDir)`. */
+/**
+ * All tools use `createBrandKitStore(ctx.dataDir)`. They only set `brandKitId`, so a plain `ctx.updateState`
+ * patch is fine (no state read-modify-write; derived arrays would need the function form).
+ */
 
 /**
  * brand_create: store.create(draft, { sourceSessionId }) → write `work/brand/<id>/kit.json` → ctx.outputs.create

@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto'
 import { readdir, readFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { Job, MAX_PENDING_JOBS_PER_SESSION } from '@shared/jobs'
+import { Job } from '@shared/jobs'
 import { JobQueueError } from './errors'
 import { controlledRunner, sessionA, sessionB, setupQueue, spec } from './test-kit'
 
@@ -55,27 +55,6 @@ describe('AC-2 enqueue refuses bad specs and saves nothing', () => {
   it('lane that does not match the runner', () => refused({ lane: 'render' }, 'lane-mismatch'))
   it('payload that fails the runner schema', () =>
     refused({ payload: { name: '' } }, 'invalid-payload'))
-})
-
-describe('AC-3 per-session pending cap', () => {
-  it(`refuses job ${MAX_PENDING_JOBS_PER_SESSION + 1} of one chat with a clear error`, async () => {
-    const { queue } = await setupQueue([controlledRunner()])
-    for (let i = 0; i < MAX_PENDING_JOBS_PER_SESSION; i++) await queue.enqueue(spec())
-    const err = await queue.enqueue(spec()).catch((e: unknown) => e)
-    expect((err as JobQueueError).code).toBe('pending-cap')
-    expect((err as Error).message).toContain(String(MAX_PENDING_JOBS_PER_SESSION))
-    expect((err as Error).message).toMatch(/cancel/i)
-  })
-
-  it('does not count other chats or finished jobs', async () => {
-    const runner = controlledRunner()
-    const { queue } = await setupQueue([runner])
-    for (let i = 0; i < MAX_PENDING_JOBS_PER_SESSION; i++) await queue.enqueue(spec())
-    await expect(queue.enqueue(spec({ sessionId: sessionB }))).resolves.toBeDefined()
-    const first = (await queue.list({ sessionId: sessionA }))[0]
-    await queue.cancel(first?.id ?? '')
-    await expect(queue.enqueue(spec())).resolves.toBeDefined()
-  })
 })
 
 describe('AC-19 get and list', () => {

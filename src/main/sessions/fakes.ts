@@ -13,6 +13,12 @@ export * from './fakes-chat'
 /** Test-only fakes for spec 050's pending tests. Not imported by production code. */
 export const tmpData = (): Promise<string> => mkdtemp(join(tmpdir(), 'mw-w4-'))
 
+/** A clock that moves one second per call, so ordering tests need no real-time pauses. */
+export function steppingClock(start = '2026-12-11T10:00:00.000Z'): () => Date {
+  let t = Date.parse(start)
+  return () => new Date((t += 1000))
+}
+
 export type TurnCall = { op: string; sessionId: string; args: unknown[] }
 
 export function fakeTurns(
@@ -52,7 +58,8 @@ export function fakeJobs(jobs: Job[], ops: string[] = []): JobControl & { cancel
 }
 
 /** Records events with a per-session seq; counts sessionsChanged calls. */
-export function fakeBus(): HarnessEventBus & {
+/** `savedSeq` plays `lastSeqSync`: the first event of a session continues from it (AC-21). */
+export function fakeBus(savedSeq: (sessionId: string) => number = () => 0): HarnessEventBus & {
   events: SessionEvent[]
   changed: number
   jobs: Job[]
@@ -65,7 +72,7 @@ export function fakeBus(): HarnessEventBus & {
     changed: 0,
     jobs: [] as Job[],
     session: (input: SessionEventInput): SessionEvent => {
-      const seq = (seqs.get(input.sessionId) ?? 0) + 1
+      const seq = (seqs.get(input.sessionId) ?? savedSeq(input.sessionId)) + 1
       seqs.set(input.sessionId, seq)
       const event = { ...input, seq } as SessionEvent
       bus.events.push(event)
@@ -74,7 +81,7 @@ export function fakeBus(): HarnessEventBus & {
     jobChanged: (job: Job): void => void bus.jobs.push(job),
     sessionsChanged: (): void => void bus.changed++,
     lastQueue: (sessionId: string): QueuedMessage[] => bus.queues.get(sessionId) ?? [],
-    currentSeq: (sessionId: string): number => seqs.get(sessionId) ?? 0,
+    currentSeq: (sessionId: string): number => seqs.get(sessionId) ?? savedSeq(sessionId),
   }
   return bus
 }

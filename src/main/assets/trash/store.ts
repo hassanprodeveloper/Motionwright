@@ -31,7 +31,8 @@ export type RestoreHook = (restoredPath: string, meta: TrashMeta) => Promise<voi
 
 /**
  * The kernel `Trash` port plus what W7 needs. Kernel `put(path, {kind, title})` must use a `TrashKind`
- * (`session`, `output`, `versions`, `element`, `collection`); any other kind throws a plain error.
+ * (`session`, `output`, `versions`, `element`, `collection`, `brand-kit`); any other kind throws a plain
+ * error. `path` may be a folder or one file (W5 puts `<data>/kits/<id>.json` with kind `brand-kit`).
  */
 export type TrashStore = Omit<Trash, 'onRestore'> & {
   /**

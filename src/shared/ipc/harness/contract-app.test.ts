@@ -1,0 +1,20 @@
+import { describe, expect, it } from 'vitest'
+import { AppSettings, AppSettingsPatch, TURNS_RANGE_MESSAGE, appContract } from './contract-app'
+
+describe('spec 050 AC-30 app settings schema', () => {
+  it('defaults: research on, 3 turns, voice pack not skipped', () => {
+    expect(AppSettings.parse({})).toEqual({
+      researchEnabled: true,
+      maxConcurrentTurns: 3,
+      voicePackSkipped: false,
+    })
+  })
+  it('settings:update takes any one key, including voicePackSkipped, and refuses an empty patch', () => {
+    expect(appContract['settings:update'].input.parse({ voicePackSkipped: true })).toEqual({
+      voicePackSkipped: true,
+    })
+    expect(AppSettingsPatch.safeParse({}).success).toBe(false)
+    const out = AppSettingsPatch.safeParse({ maxConcurrentTurns: 9 })
+    expect(out.error?.issues[0]?.message).toBe(TURNS_RANGE_MESSAGE)
+  })
+})

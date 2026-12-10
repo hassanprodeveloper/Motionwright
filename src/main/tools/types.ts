@@ -19,8 +19,11 @@ export type ToolContext = {
   emit: (block: ChatBlock) => Promise<string>
   /** Changes a block this tool added earlier (saved). */
   patchBlock: (blockId: string, patch: Record<string, unknown>) => Promise<void>
-  /** Changes the bearings (brief, plan, notes, brand kit). */
-  updateState: (patch: Partial<Session['state']>) => Promise<Session>
+  /**
+   * Changes the bearings (brief, plan, notes, brand kit). Pass a function to read-modify-write: it runs
+   * inside the session's write lock on the fresh state, so parallel tool calls never lose an edit.
+   */
+  updateState: (patch: StatePatch) => Promise<Session>
   /** No rollback here: rollback goes through the outputs service so chat and kits stay in step. */
   outputs: Omit<OutputStore, 'rollback'>
   elements: ElementResolver
@@ -30,6 +33,11 @@ export type ToolContext = {
   /** Absolute path of an installed module's program or folder, or undefined when missing. */
   modulePath: (moduleId: string) => Promise<string | undefined>
 }
+
+/** A partial bearings change, or a function from the current state to one (applied under the store lock). */
+export type StatePatch =
+  | Partial<Session['state']>
+  | ((state: Session['state']) => Partial<Session['state']>)
 
 export type ToolDefinition<I extends z.ZodType = z.ZodType> = {
   manifest: ToolManifest

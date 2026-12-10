@@ -8,7 +8,7 @@ import { imageExport, imageVerify, imageWrite } from './manifest'
 /**
  * image_write: resolve every element first (ctx.elements.get/resolve; unknown → error naming the id, nothing
  * written), then writeWorkFiles(workDir(sessionDir,'image',name), files) + design.json { target, size? },
- * then placeElementFile(assets/<as ?? slug(element name)>). ok summary: written files, placed assets with
+ * then placeElementFile(assets/<as ?? defaultAssetName(element)>). ok summary: written files, placed assets with
  * pixel sizes, the canvas (custom size or target) and safe area in px.
  */
 export const imageWriteTool: ToolDefinition = defineTool({

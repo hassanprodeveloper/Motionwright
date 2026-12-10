@@ -9,7 +9,7 @@ import { videoRenderDraft, videoRenderFinal, videoVerify, videoWrite } from './m
  * video_write: check first, so a refused call writes nothing: every element resolves (unknown → error naming
  * the id); `audio`, when given, is an output of kind audio whose version exists (else error with fix
  * "pass an audio output handle"). Then writeWorkFiles(workDir(sessionDir,'video',name), files),
- * placeElementFile per element, copy the audio version's main file and its captions.json (when present) to
+ * placeElementFile per element (as ?? defaultAssetName), copy the audio version's main file and its captions.json (when present) to
  * `audio/`, and composition.json { target, audio? }. ok → "Wrote N files: …", placed assets (pixel size for
  * images), audio paths, the canvas and length limit.
  */

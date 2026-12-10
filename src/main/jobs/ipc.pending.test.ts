@@ -10,7 +10,7 @@ describe('AC-25 jobs handlers call the queue and strip payloads', () => {
     const runner = controlledRunner()
     const { queue } = await setupQueue([runner])
     const tracked: Job[] = []
-    const h = jobsHandlers({ queue, afterRetry: (j) => void tracked.push(j) })
+    const h = jobsHandlers({ queue, afterRetry: (j) => void tracked.push(j), log: () => undefined })
     const a = await queue.enqueue(spec())
     await queue.enqueue(spec({ sessionId: sessionB }))
     const all = await h['jobs:list']({})
@@ -34,5 +34,45 @@ describe('AC-25 jobs handlers call the queue and strip payloads', () => {
       [retried.id, a.job.id, true],
     ])
     expect((await h['jobs:cancel']({ jobId: retried.id })).status).toBe('cancelled')
+  })
+})
+
+describe('AC-25 afterRetry is called only for a retry that happened', () => {
+  it('is not called when the queue refuses the retry', async () => {
+    const runner = controlledRunner()
+    const { queue } = await setupQueue([runner])
+    const tracked: Job[] = []
+    const h = jobsHandlers({ queue, afterRetry: (j) => void tracked.push(j), log: () => undefined })
+    const running = await queue.enqueue(spec())
+    await expect(h['jobs:retry']({ jobId: running.job.id })).rejects.toMatchObject({
+      code: 'not-retryable',
+    })
+    await waitFor(() => runner.calls.length === 1)
+    runner.calls[0]?.fail(new Error('boom'))
+    await waitFor(async () => (await queue.get(running.job.id))?.status === 'failed')
+    await h['jobs:retry']({ jobId: running.job.id })
+    await expect(h['jobs:retry']({ jobId: running.job.id })).rejects.toMatchObject({
+      code: 'already-retried',
+    })
+    expect(tracked).toHaveLength(1)
+  })
+
+  it('still returns the new job, logs, and keeps the job when the hook throws', async () => {
+    const runner = controlledRunner()
+    const { queue } = await setupQueue([runner])
+    const logged: string[] = []
+    const h = jobsHandlers({
+      queue,
+      afterRetry: () => Promise.reject(new Error('trackJob failed')),
+      log: (message, error) => void logged.push(`${message}: ${String(error)}`),
+    })
+    const a = await queue.enqueue(spec())
+    await waitFor(() => runner.calls.length === 1)
+    runner.calls[0]?.fail(new Error('boom'))
+    await waitFor(async () => (await queue.get(a.job.id))?.status === 'failed')
+    const retried = await h['jobs:retry']({ jobId: a.job.id })
+    expect(retried.retryOf).toBe(a.job.id)
+    expect((await queue.get(retried.id))?.status).not.toBe('cancelled')
+    expect(logged.join('\n')).toContain('trackJob failed')
   })
 })

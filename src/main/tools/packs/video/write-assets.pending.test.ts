@@ -15,7 +15,7 @@ const index = { path: 'index.html', content: '<div id="root" data-composition-id
 const write = { name: 'launch', target: 'youtube-short', files: [index] }
 const CAPTIONS = '{"words":[{"text":"Hi","start":0,"end":0.4}]}'
 
-/** A context with a font element and an audio output whose v1 holds voice.mp3 + captions.json on disk. */
+/** A font element "Inter Display" and an audio output whose v1 holds voice.mp3, captions.json, timings.json. */
 async function setup(): Promise<{
   ctx: FakeToolContext
   audio: { outputId: string; versionId: string }
@@ -26,7 +26,7 @@ async function setup(): Promise<{
   const font = {
     id: 'f1',
     kind: 'font',
-    name: 'Inter',
+    name: 'Inter Display',
     file: join(lib, 'inter.woff2'),
     source: 'upload',
     tags: [],
@@ -37,29 +37,31 @@ async function setup(): Promise<{
   await mkdir(join(store, 'v1'))
   await writeFile(join(store, 'v1', 'voice.mp3'), 'mp3')
   await writeFile(join(store, 'v1', 'captions.json'), CAPTIONS)
+  await writeFile(join(store, 'v1', 'timings.json'), '{}')
   ctx.outputs.absolutePath = (_s, _o, rel) => join(store, rel)
   const out = await ctx.outputs.create({
     sessionId: ctx.session.id,
     kind: 'audio',
     title: 'Voiceover',
-    files: ['/x/voice.mp3', '/x/captions.json'],
+    files: ['/x/voice.mp3', '/x/captions.json', '/x/timings.json'],
   })
   return { ctx, audio: { outputId: out.id, versionId: 'v1' } }
 }
 
 describe('AC-45 video_write places elements and uses an audio output', () => {
-  it('copies fonts to assets/ and the audio file + captions.json to audio/, recorded in composition.json', async () => {
+  it('copies fonts to assets/ (default name = slug + extension) and the audio main file + captions.json to audio/', async () => {
     const { ctx, audio } = await setup()
-    const elements = [{ ref: { id: 'f1', kind: 'font' }, as: 'inter.woff2' }]
+    const elements = [{ ref: { id: 'f1', kind: 'font' } }]
     const o = await runTool(pack, 'video_write', { ...write, elements, audio }, ctx)
     expect(o).toMatchObject({
       status: 'ok',
-      summary: expect.stringContaining('assets/inter.woff2'),
+      summary: expect.stringContaining('assets/inter-display.woff2'),
     })
     const root = join(ctx.sessionDir, 'work', 'video', 'launch')
-    expect(await readFile(join(root, 'assets', 'inter.woff2'), 'utf8')).toBe('font')
+    expect(await readFile(join(root, 'assets', 'inter-display.woff2'), 'utf8')).toBe('font')
     expect(await readFile(join(root, 'audio', 'voice.mp3'), 'utf8')).toBe('mp3')
     expect(await readFile(join(root, 'audio', 'captions.json'), 'utf8')).toBe(CAPTIONS)
+    expect(existsSync(join(root, 'audio', 'timings.json'))).toBe(false)
     expect(JSON.parse(await readFile(join(root, 'composition.json'), 'utf8'))).toEqual({
       target: 'youtube-short',
       audio,
@@ -106,7 +108,7 @@ describe('AC-45 video.render keeps the captions with the video version', () => {
     const runner = createVideoRenderRunner(host)
     await runner.run(runner.payload.parse(payload), ctx)
     const files = ctx.outputs.added.at(-1)!.files
-    expect(files[0]).toMatch(/\.mp4$/)
-    expect(files).toContain(join(t.sessionDir, 'work', 'video', 'launch', 'audio', 'captions.json'))
+    const work = join(t.sessionDir, 'work', 'video', 'launch')
+    expect(files).toEqual([expect.stringMatching(/\.mp4$/), join(work, 'audio', 'captions.json')])
   })
 })

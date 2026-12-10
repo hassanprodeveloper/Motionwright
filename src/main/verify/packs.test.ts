@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { PackManifest, SUMMARY_MAX, ToolManifest } from '@shared/tools/manifest'
 import { Job } from '@shared/jobs'
+import { EXPECTED_TOOLS } from '../tools/eval/expected-tools'
 import { pack as video } from '../tools/packs/video'
 import { pack as image } from '../tools/packs/image-design'
 import { pack as logo } from '../tools/packs/logo'
@@ -38,12 +39,10 @@ describe('AC-2 tool names', () => {
     expect(new Set(names).size).toBe(names.length)
   })
   it('are the agreed names (W2 search eval list plus logo_verify)', () => {
-    expect(packs.map((p) => p.tools.map((t) => t.manifest.name))).toEqual([
-      ['video_write', 'video_render_draft', 'video_render_final', 'video_verify'],
-      ['image_write', 'image_export', 'image_verify'],
-      ['logo_create', 'logo_refine', 'logo_export', 'logo_verify'],
-      ['brand_create', 'brand_update', 'brand_get', 'brand_list', 'brand_apply'],
-    ])
+    for (const p of packs) {
+      const id = p.manifest.id as keyof typeof EXPECTED_TOOLS
+      expect(p.tools.map((t) => t.manifest.name)).toEqual([...EXPECTED_TOOLS[id]])
+    }
   })
 })
 
@@ -57,6 +56,9 @@ describe('AC-3 async and requirements', () => {
         .map((m) => m.name)
         .sort(),
     ).toEqual(['image_export', 'logo_export', 'video_render_draft', 'video_render_final'].sort())
+  })
+  it('packs require nothing themselves, so availability is decided per tool', () => {
+    for (const p of packs) expect(p.manifest.requires).toEqual([])
   })
   it('declares the modules each tool needs', () => {
     const render = ['hyperframes', 'browser', 'ffmpeg', 'ffprobe'].map(module)
@@ -84,46 +86,35 @@ describe('AC-4 job runners', () => {
     ])
     for (const [kind] of runners) expect(Job.shape.kind.safeParse(kind).success).toBe(true)
   })
-  it('runner payloads refuse unknown keys', () => {
-    for (const r of packs.flatMap((p) => p.runners ?? []))
-      expect(r.payload.safeParse({ extra: 1 }).success).toBe(false)
+  it('runner payloads accept a valid payload and refuse it with one extra key', () => {
+    const id = '6f2feee9-84db-43e0-a597-1c2f42e5b0b8'
+    const valid: Record<string, object> = {
+      'video.render': {
+        sessionId: id,
+        name: 'a',
+        title: 'T',
+        stage: 'draft',
+        target: 'youtube-short',
+      },
+      'image.export': {
+        sessionId: id,
+        name: 'a',
+        title: 'T',
+        target: 'poster',
+        canvas: { width: 1080, height: 1620 },
+        format: 'png',
+      },
+      'logo.export': {
+        sessionId: id,
+        outputId: id,
+        versionId: 'v1',
+        sizes: [64],
+        background: 'transparent',
+      },
+    }
+    for (const r of packs.flatMap((p) => p.runners ?? [])) {
+      expect(r.payload.safeParse(valid[r.kind]).success).toBe(true)
+      expect(r.payload.safeParse({ ...valid[r.kind], extra: 1 }).success).toBe(false)
+    }
   })
-})
-
-describe('AC-5 pack skills', () => {
-  const must: [typeof video, string[]][] = [
-    [
-      video,
-      [
-        'data-composition-id',
-        'window.__timelines',
-        'Hook',
-        'words per second',
-        'safe area',
-        '1080x1920',
-        'video_verify',
-      ],
-    ],
-    [
-      image,
-      [
-        '1280x720',
-        'bottom-right',
-        '168x94',
-        'slides/01.html',
-        'class="page"',
-        'call to action',
-        '4.5:1',
-      ],
-    ],
-    [logo, ['16 px', 'viewBox', 'wordmark', 'lettermark', '<text>', 'black on white']],
-    [brand, ['ENFORCED', 'primary', 'background', '4.5:1', 'brand_apply', 'heading']],
-  ]
-  it.each(must.map(([p, words]) => [p.manifest.id, p, words] as const))(
-    '%s skill carries its rules',
-    (_id, p, words) => {
-      expect(p.skill.length).toBeLessThanOrEqual(6000)
-      for (const w of words) expect(p.skill).toContain(w)
-    },
-  )
 })

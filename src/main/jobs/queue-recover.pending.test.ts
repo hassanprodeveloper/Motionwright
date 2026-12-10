@@ -3,7 +3,10 @@ import { mkdir, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import type { Job } from '@shared/jobs'
-import { controlledRunner, okResult, sessionA, setupQueue, waitFor } from './test-kit'
+import { z } from 'zod'
+import { controlledRunner, okResult, sessionA, setupQueue, spec, waitFor } from './test-kit'
+
+const DAY = 24 * 60 * 60 * 1000
 
 const saved = (over: Partial<Job>): Job => ({
   id: randomUUID(),
@@ -56,7 +59,54 @@ describe('AC-17 recover at boot', () => {
     await store.save(saved({}))
     await queue.recover()
     await queue.recover()
-    await new Promise((r) => setTimeout(r, 30))
+    await queue.idle()
     expect(runner.calls).toHaveLength(1)
+  })
+})
+
+describe('AC-35 recover prunes finished job files older than 30 days', () => {
+  it('deletes old finished jobs and keeps recent and unfinished ones', async () => {
+    const { queue, store, clock } = await setupQueue([controlledRunner()])
+    const iso = (msAgo: number): string => new Date(clock.now() - msAgo).toISOString()
+    const make = (over: Partial<Job>): Job => ({
+      id: randomUUID(),
+      sessionId: sessionA,
+      lane: 'still',
+      kind: 'test.work',
+      payload: { name: 'poster' },
+      label: 'Exporting poster',
+      status: 'done',
+      waitedOn: false,
+      createdAt: iso(40 * DAY),
+      ...over,
+    })
+    const old = make({ endedAt: iso(31 * DAY) })
+    const oldFailed = make({ status: 'failed', error: 'x', endedAt: iso(45 * DAY) })
+    const recent = make({ endedAt: iso(29 * DAY) })
+    const oldQueued = make({ status: 'queued', createdAt: iso(40 * DAY) })
+    for (const j of [old, oldFailed, recent, oldQueued]) await store.save(j)
+    await queue.recover()
+    expect(await store.get(old.id)).toBeUndefined()
+    expect(await store.get(oldFailed.id)).toBeUndefined()
+    expect(await store.get(recent.id)).toBeDefined()
+    expect(await store.get(oldQueued.id)).toBeDefined()
+  })
+})
+
+describe('AC-11 a saved payload that no longer fits fails before running', () => {
+  it('marks failed with a clear error and never calls the runner', async () => {
+    // The schema got stricter after the job was saved (an app update between enqueue and run).
+    const changed = {
+      ...controlledRunner(),
+      payload: z.object({ name: z.string(), size: z.number() }),
+    }
+    const { queue, store, clock } = await setupQueue([changed])
+    const id = randomUUID()
+    const createdAt = new Date(clock.now()).toISOString()
+    await store.save({ ...spec(), id, status: 'queued', createdAt })
+    await queue.recover()
+    await waitFor(async () => (await store.get(id))?.status === 'failed')
+    expect(changed.calls).toHaveLength(0)
+    expect((await store.get(id))?.error).toMatch(/input/i)
   })
 })

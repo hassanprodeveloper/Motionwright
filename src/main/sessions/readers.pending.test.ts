@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 import type { ChatBlock } from '@shared/chat-blocks'
-import { blocks, fakeBus, fakeChatLog, tmpData } from './fakes'
+import { blocks, fakeBus, fakeChatLog, steppingClock, tmpData } from './fakes'
 import { createChatReaders } from './readers'
 import { createSessionStore, type SessionStore } from './store'
 
@@ -9,7 +9,7 @@ let bus: ReturnType<typeof fakeBus>
 let log: ReturnType<typeof fakeChatLog>
 const readers = () => createChatReaders({ store, chat: log })
 beforeEach(async () => {
-  store = createSessionStore(await tmpData())
+  store = createSessionStore(await tmpData(), steppingClock())
   bus = fakeBus()
   log = fakeChatLog(bus)
 })
@@ -34,17 +34,19 @@ describe('AC-44 markRemoved', () => {
   })
 })
 
-describe('AC-45 mentionedIds', () => {
-  it('AC-45 lists element ids mentioned in user messages of every session, once each', async () => {
+describe('AC-45 mentionCounts', () => {
+  it('AC-45 counts sent user messages mentioning each element, across sessions', async () => {
     const a = await store.create('A')
     const b = await store.create('B')
     const m = (id: string) => ({ id, kind: 'logo' as const, name: 'logo' })
     log.seed(a.id, [withExtras('u1', { mentions: [m('e1')] })])
     log.seed(b.id, [
       withExtras('u2', { mentions: [m('e1'), m('e2')] }),
+      withExtras('u3', { mentions: [m('e2'), m('e2')] }),
       blocks.agentText('a1', '@e9'),
     ])
-    expect((await readers().mentionedIds()).sort()).toEqual(['e1', 'e2'])
+    const counts = await readers().mentionCounts()
+    expect(Object.fromEntries(counts)).toEqual({ e1: 2, e2: 2 })
   })
 })
 
@@ -72,7 +74,6 @@ describe('AC-46 isSent', () => {
 describe('AC-47 logs', () => {
   it('AC-47 one session or all (newest activity first), with title and blocks', async () => {
     const a = await store.create('A')
-    await new Promise((r) => setTimeout(r, 5))
     const b = await store.create('B')
     log.seed(a.id, [blocks.userText('u1', 'hi')])
     expect(await readers().logs(a.id)).toEqual([

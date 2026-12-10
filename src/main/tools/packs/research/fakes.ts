@@ -7,15 +7,18 @@ export function fakeResearchDeps(
     results?: SearchResult[]
     search?: SearchOutcome
     page?: PageOutcome
-    enabled?: boolean
+    /** A list is read one value per call (the switch can flip between calls). */
+    enabled?: boolean | boolean[]
     userTexts?: string[]
   } = {},
 ) {
   const calls: string[] = []
+  let enabledReads = 0
   const deps: ResearchDeps = {
     searcher: {
       search: async (q) => {
         calls.push(`search:${q}`)
+        await new Promise((r) => setTimeout(r, 2))
         return o.search ?? { ok: true, results: o.results ?? RESULTS }
       },
     },
@@ -32,7 +35,10 @@ export function fakeResearchDeps(
         )
       },
     },
-    isEnabled: async () => o.enabled ?? true,
+    isEnabled: async () => {
+      if (!Array.isArray(o.enabled)) return o.enabled ?? true
+      return o.enabled[Math.min(enabledReads++, o.enabled.length - 1)] ?? true
+    },
     userTexts: async () => o.userTexts ?? [],
   }
   return { deps, calls }

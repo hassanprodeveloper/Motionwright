@@ -17,6 +17,7 @@ export const UpdatePlanInput = z
   })
 export type UpdatePlanInput = z.infer<typeof UpdatePlanInput>
 
+/** Writes state only with `ctx.updateState(state => ...)` (runs under the session lock; never read-then-write). */
 export const updatePlanManifest = ToolManifest.parse({
   name: 'studio_update_plan',
   pack: 'studio',

@@ -22,8 +22,13 @@ export type FakeToolCall = (
 ) => Promise<{ ok: boolean; text: string }>
 
 export type FakeEngineOptions = {
-  /** Engine session id reported in `done`; defaults to `fake-session`. */
+  /**
+   * Engine session id reported in `done`. Default: the turn's `engineSessionId`, else its
+   * `newEngineSessionId`, else `fake-session` (like the CLI, which keeps the id it was given).
+   */
   engineSessionId?: string
+  /** `capabilities.resume`; default true. When false, `done` carries no engine session id. */
+  resume?: boolean
   /** Reaches the harness tools; defaults to `{ ok: true, text: 'ok' }` without a call. */
   callTool?: FakeToolCall
   usage?: { inputTokens?: number; outputTokens?: number; cachedTokens?: number }
@@ -37,8 +42,8 @@ export type FakeEngine = Engine & {
 /**
  * Scripted engine for tests, demos and scenario evals (spec 047 AC-11). `script` may depend on the turn
  * (for example fail with `session-lost` when `engineSessionId` is set). Ends with exactly one `done` or
- * `error`; reports `cancelled` when the signal aborts; never throws. Capabilities id `fake`, resume true,
- * images true.
+ * `error`; reports `cancelled` when the signal aborts; never throws. Capabilities id `fake`, resume
+ * `options.resume ?? true`, images true.
  */
 export const createFakeEngine: (
   script: FakeStep[] | ((turn: EngineTurnInput, index: number) => FakeStep[]),

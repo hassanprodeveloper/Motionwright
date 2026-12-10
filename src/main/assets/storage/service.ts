@@ -8,7 +8,9 @@ export type StorageDeps = {
   root: string
   now: () => Date
   freeBytes: () => Promise<number>
-  trash: Pick<TrashStore, 'list' | 'restore' | 'drop' | 'sweep'>
+  trash: Pick<TrashStore, 'list' | 'get' | 'restore' | 'drop' | 'sweep'>
+  /** A turn or a queued/running job in this session; a `versions` restore waits until it is not. */
+  isBusy: (sessionId: string) => boolean
   /** Titles and current versions for the tree (W4 sessions, W7 outputs). */
   titles: () => Promise<Pick<UsageDeps, 'sessionTitles' | 'outputs'>>
   /** Save dialog in main; undefined when cancelled. */
@@ -24,6 +26,10 @@ export type StorageService = {
   usage: (fresh?: boolean) => Promise<StorageUsage>
   /** Sweeps expired items first, so the list never shows what is about to go. */
   trashList: () => Promise<TrashItem[]>
+  /**
+   * A `versions` item (rolled-back versions of `sessions/<sid>/outputs/<oid>`) is refused with a plain
+   * reason, nothing moved, while that session is busy, so a running turn's output never changes under it.
+   */
   trashRestore: (trashId: string) => Promise<void>
   trashEmpty: (input: { trashId?: string; dryRun?: boolean }) => Promise<{ bytes: number }>
   /**

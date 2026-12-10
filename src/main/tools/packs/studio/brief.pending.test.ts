@@ -37,4 +37,10 @@ describe('studio_update_brief (spec 052)', () => {
     expect(ctx.session.state.brief).toBe(before)
     expect(before.length).toBeLessThanOrEqual(4000)
   })
+
+  it('AC-7: two slot updates at the same time both stay', async () => {
+    const ctx = await fakeCtx({ brief: 'Goal: Launch' })
+    await Promise.all([run(ctx, { tone: 'Playful' }), run(ctx, { audience: 'Bakers' })])
+    expect(ctx.session.state.brief).toBe('Goal: Launch\nAudience: Bakers\nTone: Playful')
+  })
 })

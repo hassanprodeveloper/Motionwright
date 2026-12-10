@@ -28,8 +28,9 @@ export type OutputFiles = OutputStore & {
 
 /**
  * Writes go to `output.json.tmp` then rename, so a crash never leaves half a file. `list` skips
- * unreadable or invalid `output.json` files instead of failing. Version numbers never repeat, even after
- * a rollback (the next version after a rollback from v3 to v1 is v4).
+ * unreadable or invalid `output.json` files instead of failing. Version numbers never repeat: `create`
+ * sets `lastVersion: 1`, `addVersion` writes `v<lastVersion + 1>` and raises it, and rollback (or emptying
+ * the trash afterwards) never lowers it (after a rollback from v3 to v1 and an emptied trash, next is v4).
  */
 export function createOutputStore(deps: OutputStoreDeps): OutputFiles {
   return {

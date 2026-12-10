@@ -14,6 +14,7 @@ const detail = (kind: OutputKind, urls: string[]): OutputDetail => ({
     createdAt: '2026-12-11T10:00:00.000Z',
     updatedAt: '2026-12-11T10:00:00.000Z',
     current: 'v1',
+    lastVersion: 1,
     versions: [
       {
         id: 'v1',

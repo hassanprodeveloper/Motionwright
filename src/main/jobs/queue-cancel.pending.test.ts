@@ -13,7 +13,7 @@ describe('AC-12 cancelling a queued job', () => {
     expect(cancelled.status).toBe('cancelled')
     expect(cancelled.endedAt).toBeDefined()
     runner.calls[0]?.finish(okResult())
-    await new Promise((r) => setTimeout(r, 30))
+    await queue.idle()
     expect(runner.calls).toHaveLength(1)
   })
 })
@@ -40,7 +40,7 @@ describe('AC-13 cancelling a running job', () => {
     await waitFor(() => runner.calls.length === 2)
     await queue.cancel(b.job.id)
     runner.calls[1]?.fail(new Error('killed'))
-    await new Promise((r) => setTimeout(r, 30))
+    await queue.idle()
     expect((await queue.get(a.job.id))?.status).toBe('cancelled')
     expect((await queue.get(a.job.id))?.result).toBeUndefined()
     expect((await queue.get(b.job.id))?.status).toBe('cancelled')
@@ -53,7 +53,7 @@ describe('AC-13 cancelling a running job', () => {
     await queue.enqueue(spec())
     await waitFor(() => runner.calls.length === 1)
     await queue.cancel(a.job.id)
-    await new Promise((r) => setTimeout(r, 30))
+    await queue.idle()
     expect(runner.calls).toHaveLength(1)
     runner.calls[0]?.fail(new Error('aborted'))
     await waitFor(() => runner.calls.length === 2)
@@ -61,6 +61,14 @@ describe('AC-13 cancelling a running job', () => {
 })
 
 describe('AC-14 cancel is idempotent', () => {
+  it('pushes the first cancel as a change', async () => {
+    const { queue, changes } = await setupQueue([controlledRunner()])
+    await queue.enqueue(spec())
+    const { job } = await queue.enqueue(spec())
+    await queue.cancel(job.id)
+    expect(changes.at(-1)).toMatchObject({ id: job.id, status: 'cancelled' })
+  })
+
   it('returns a finished job unchanged and pushes no change', async () => {
     const runner = controlledRunner()
     const { queue, changes } = await setupQueue([runner])
@@ -69,18 +77,19 @@ describe('AC-14 cancel is idempotent', () => {
     runner.calls[0]?.finish(okResult())
     await waitFor(async () => (await queue.get(job.id))?.status === 'done')
     const before = changes.length
-    expect((await queue.cancel(job.id)).status).toBe('done')
-    const again = await queue.cancel(job.id)
-    expect(again.status).toBe('done')
+    const saved = await queue.get(job.id)
+    expect(await queue.cancel(job.id)).toEqual(saved)
+    expect(await queue.cancel(job.id)).toEqual(saved)
+    expect(await queue.get(job.id)).toEqual(saved)
     expect(changes.length).toBe(before)
   })
 
   it('cancelling twice gives cancelled both times and pushes one change', async () => {
     const { queue, changes } = await setupQueue([controlledRunner()])
     const { job } = await queue.enqueue(spec())
-    await queue.cancel(job.id)
+    const first = await queue.cancel(job.id)
     const before = changes.length
-    expect((await queue.cancel(job.id)).status).toBe('cancelled')
+    expect(await queue.cancel(job.id)).toEqual(first)
     expect(changes.length).toBe(before)
   })
 

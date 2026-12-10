@@ -45,6 +45,11 @@ describe('AC-38 app-media addresses for outputs, elements and attachments', () =
     await put(`sessions/${SID}/outputs/${OID}/output.json`)
     await put(`library/logo/${EID}/element.json`)
     await put('secret.png')
+    // These exist, so only the rules (not a missing file) can refuse them.
+    await put(`sessions/not-a-uuid/outputs/${OID}/v1/a.png`)
+    await put(`sessions/${SID}/attachments/a.json`)
+    await put('library/voice/pack-arlo/arlo.wav')
+    await put(`sessions/${SID}/outputs/${OID}/v1/doc.pdf`)
     await mkdir(join(kit.dataDir, `sessions/${SID}/outputs/${OID}/v1`), { recursive: true })
     await symlink(
       join(kit.dataDir, 'secret.png'),
@@ -58,6 +63,7 @@ describe('AC-38 app-media addresses for outputs, elements and attachments', () =
       `app-media://element/${EID}/element.json`,
       `app-media://attachment/${SID}/a.json`,
       'app-media://element/pack-arlo/arlo.wav',
+      `app-media://output/${SID}/${OID}/v1/doc.pdf`,
     ])
       expect(await resolve(bad)).toBeUndefined()
   })

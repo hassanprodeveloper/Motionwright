@@ -20,7 +20,8 @@ export type TurnInputDeps = {
  *   - @Logo dark: logo element <id>
  *   </references>
  *
- * so the agent passes `elementIds` to image and video tools, which resolve files with `ctx.elements` (kernel `ElementResolver`).
+ * so the agent passes `ElementRef`s (`{ id, kind }`) to image and video tools, which resolve files with
+ * `ctx.elements.resolve(ref)` (kernel `ElementResolver`).
  * Mentioned images are references only, never model images (lead decision).
  * No paths reach the model. Text without images or mentions comes back unchanged.
  */

@@ -3,7 +3,6 @@ import { MAX_TABS, NEW_SESSION_TITLE } from '@shared/sessions'
 import { tmpData } from './fakes'
 import { serviceRig } from './fakes-service'
 
-const pause = (): Promise<void> => new Promise((r) => setTimeout(r, 5))
 let rig: ReturnType<typeof serviceRig>
 beforeEach(async () => {
   rig = serviceRig(await tmpData())
@@ -12,9 +11,7 @@ beforeEach(async () => {
 describe('AC-1 list', () => {
   it('AC-1 lists summaries, newest activity (updatedAt) first', async () => {
     const a = await rig.store.create('A')
-    await pause()
     const b = await rig.store.create('B')
-    await pause()
     await rig.store.update(a.id, { status: 'done' })
     const list = await rig.service.list()
     expect(list.map((s) => s.id)).toEqual([a.id, b.id])
@@ -25,6 +22,13 @@ describe('AC-1 list', () => {
       'unread',
       'updatedAt',
     ])
+  })
+
+  it('AC-51 lists only top-level sessions (no parentSessionId)', async () => {
+    const top = await rig.store.create('Top')
+    const child = await rig.store.create('Child')
+    await rig.store.update(child.id, { parentSessionId: top.id, profile: 'researcher' })
+    expect((await rig.service.list()).map((s) => s.id)).toEqual([top.id])
   })
 })
 
@@ -51,7 +55,6 @@ describe('AC-2..AC-4 create', () => {
   it('AC-3 a full tab strip still creates the session and returns tab-limit', async () => {
     for (let i = 0; i < MAX_TABS; i++) {
       await rig.service.create({})
-      await pause()
     }
     const { session, tabs: res } = await rig.service.create({})
     expect(res).toMatchObject({ kind: 'tab-limit', requested: session.id })

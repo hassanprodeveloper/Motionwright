@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { AppSettings } from '@shared/ipc/harness/contract-app'
+import { AppSettings, TURNS_RANGE_MESSAGE } from '@shared/ipc/harness/contract-app'
 import { createAppSettings, settingsBackend, type SettingsBackend } from './app-settings'
 
 const backend = (): SettingsBackend & { saved: AppSettings[] } => {
@@ -17,6 +17,7 @@ describe('AC-30 settings', () => {
     expect(await createAppSettings(backend()).get()).toEqual({
       researchEnabled: true,
       maxConcurrentTurns: 3,
+      voicePackSkipped: false,
     })
   })
   it('AC-30 update saves and tells listeners', async () => {
@@ -27,6 +28,7 @@ describe('AC-30 settings', () => {
     expect(await s.update({ maxConcurrentTurns: 5 })).toEqual({
       researchEnabled: true,
       maxConcurrentTurns: 5,
+      voicePackSkipped: false,
     })
     expect(b.saved).toHaveLength(1)
     expect(seen).toEqual([5])
@@ -34,8 +36,8 @@ describe('AC-30 settings', () => {
   it('AC-30 refuses values outside 1..8 and saves nothing', async () => {
     const b = backend()
     const s = createAppSettings(b)
-    await expect(s.update({ maxConcurrentTurns: 9 })).rejects.toThrow()
-    await expect(s.update({ maxConcurrentTurns: 0 })).rejects.toThrow()
+    await expect(s.update({ maxConcurrentTurns: 9 })).rejects.toThrow(TURNS_RANGE_MESSAGE)
+    await expect(s.update({ maxConcurrentTurns: 0 })).rejects.toThrow(TURNS_RANGE_MESSAGE)
     expect(b.saved).toEqual([])
   })
 })
@@ -43,26 +45,35 @@ describe('AC-30 settings', () => {
 describe('AC-30 sync snapshot', () => {
   it('AC-30 current() is the defaults before load, the saved value after, and follows update', async () => {
     const b = backend()
-    await b.write({ researchEnabled: false, maxConcurrentTurns: 2 })
+    await b.write({ researchEnabled: false, maxConcurrentTurns: 2, voicePackSkipped: true })
     const s = createAppSettings(b)
-    expect(s.current()).toEqual({ researchEnabled: true, maxConcurrentTurns: 3 })
+    expect(s.current()).toEqual(AppSettings.parse({}))
     await s.load()
-    expect(s.current()).toEqual({ researchEnabled: false, maxConcurrentTurns: 2 })
+    expect(s.current()).toEqual({
+      researchEnabled: false,
+      maxConcurrentTurns: 2,
+      voicePackSkipped: true,
+    })
     await s.update({ maxConcurrentTurns: 7 })
     expect(s.current().maxConcurrentTurns).toBe(7)
   })
 })
 
 describe('AC-30 settings.json backend', () => {
-  it('AC-30 maps research.enabled and turns.maxConcurrent both ways', async () => {
+  it('AC-30 maps research.enabled, voicePack.skipped and turns.maxConcurrent both ways', async () => {
     const { createSettingsStore } = await import('../settings/store')
     const { tmpData } = await import('../sessions/fakes')
     const store = createSettingsStore(await tmpData())
     const b = settingsBackend(store)
-    expect(await b.read()).toEqual({ researchEnabled: true, maxConcurrentTurns: 3 })
-    await b.write({ researchEnabled: false, maxConcurrentTurns: 6 })
+    expect(await b.read()).toEqual({
+      researchEnabled: true,
+      maxConcurrentTurns: 3,
+      voicePackSkipped: false,
+    })
+    await b.write({ researchEnabled: false, maxConcurrentTurns: 6, voicePackSkipped: true })
     expect(await store.load()).toMatchObject({
       research: { enabled: false },
+      voicePack: { skipped: true },
       turns: { maxConcurrent: 6 },
     })
   })

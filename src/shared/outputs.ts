@@ -33,6 +33,8 @@ export const Output = z.object({
   createdAt: z.iso.datetime(),
   updatedAt: z.iso.datetime(),
   current: VersionId,
+  /** Highest version number ever given; the next version is `lastVersion + 1`, so numbers are never reused. */
+  lastVersion: z.number().int().min(1),
   versions: z.array(OutputVersion).min(1),
   collectionIds: z.array(z.uuid()).default([]),
 })
