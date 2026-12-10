@@ -1,4 +1,3 @@
-import { notImplemented } from '../../harness/not-implemented'
 import type { ToolCatalog } from '../catalog'
 
 /** Required share of cases whose expected tool is in the top 5 (ADR 0021). */
@@ -17,8 +16,12 @@ export async function runSearchEval(
   cases: readonly { request: string; expected: readonly string[] }[],
   k = SEARCH_EVAL_K,
 ): Promise<EvalReport> {
-  void catalog
-  void cases
-  void k
-  return notImplemented('runSearchEval')
+  const misses: EvalMiss[] = []
+  for (const c of cases) {
+    const got = (await catalog.find(c.request, { loaded: [], limit: k })).map((card) => card.name)
+    if (!c.expected.some((n) => got.includes(n))) misses.push({ request: c.request, expected: c.expected, got })
+  }
+  const total = cases.length
+  const hits = total - misses.length
+  return { total, hits, recall: total === 0 ? 0 : hits / total, misses }
 }

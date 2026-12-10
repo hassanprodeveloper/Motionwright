@@ -24,4 +24,12 @@ describe('spec 048 search eval fixture against the real packs', () => {
     expect(core).toEqual(expected)
     expect(core.size).toBe(9)
   })
+
+  it('AC-36 the real packs ship no non-core tools beyond EXPECTED_TOOLS (review m6)', () => {
+    const live = loadDefaultPacks()
+      .flatMap((p) => p.tools.map((t) => t.manifest))
+      .filter((m) => !m.core)
+      .map((m) => m.name)
+    expect(new Set(live)).toEqual(new Set(Object.values(EXPECTED_TOOLS).flat()))
+  })
 })
