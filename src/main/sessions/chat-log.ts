@@ -1,14 +1,29 @@
-import type { ChatBlock } from '@shared/chat-blocks'
-import type { SessionEvent } from '@shared/session-events'
+import { readFileSync } from 'node:fs'
+import { appendFile, mkdir, readFile } from 'node:fs/promises'
+import { dirname, join } from 'node:path'
+import { ChatBlock } from '@shared/chat-blocks'
+import { SessionEvent } from '@shared/session-events'
 import type { ChatLog, EventBus } from '../harness/ports'
-import { notImplemented } from '../harness/not-implemented'
 
 /** The two event kinds written to `chat.ndjson` (one SessionEvent JSON per line). */
 export type LoggedEvent = Extract<SessionEvent, { type: 'block' | 'patch' }>
 
 /** Path of a session's audit log: `<data>/sessions/<id>/chat.ndjson`. */
 export function chatLogPath(dataDir: string, sessionId: string): string {
-  return notImplemented(`chatLogPath(${dataDir}, ${sessionId})`)
+  return join(dataDir, 'sessions', sessionId, 'chat.ndjson')
+}
+
+/** Parses one line; undefined for corrupt, partial or non-logged events. Keeps the raw objects. */
+function parseLine(text: string): (LoggedEvent & Record<string, unknown>) | undefined {
+  let raw: unknown
+  try {
+    raw = JSON.parse(text)
+  } catch {
+    return undefined
+  }
+  const ok = SessionEvent.safeParse(raw)
+  if (!ok.success || (ok.data.type !== 'block' && ok.data.type !== 'patch')) return undefined
+  return raw as LoggedEvent & Record<string, unknown>
 }
 
 /**
@@ -17,12 +32,34 @@ export function chatLogPath(dataDir: string, sessionId: string): string {
  * on unknown ids and corrupt or partial lines are skipped. `lastSeq` is the highest seq read (0 if none).
  */
 export function foldChatLog(text: string): { blocks: ChatBlock[]; lastSeq: number } {
-  return notImplemented(`foldChatLog(${text.length})`)
+  const byId = new Map<string, ChatBlock>()
+  let lastSeq = 0
+  for (const l of text.split('\n')) {
+    if (!l.trim()) continue
+    const ev = parseLine(l)
+    if (!ev) continue
+    lastSeq = Math.max(lastSeq, ev.seq)
+    if (ev.type === 'block') {
+      const raw = (ev as { block: ChatBlock }).block
+      if (!byId.has(raw.id)) byId.set(raw.id, raw)
+      continue
+    }
+    if (ev.transient) continue
+    const current = byId.get(ev.id)
+    if (!current) continue
+    const merged = { ...current, ...ev.patch }
+    if (ChatBlock.safeParse(merged).success) byId.set(ev.id, merged as ChatBlock)
+  }
+  return { blocks: [...byId.values()], lastSeq }
 }
 
 /** Highest seq in the log, read synchronously (the bus seeds its counter on first use, AC-21). */
 export function lastSeqSync(dataDir: string, sessionId: string): number {
-  return notImplemented(`lastSeqSync(${dataDir}, ${sessionId})`)
+  try {
+    return foldChatLog(readFileSync(chatLogPath(dataDir, sessionId), 'utf8')).lastSeq
+  } catch {
+    return 0
+  }
 }
 
 /** Appends events in order; one line each. */
@@ -31,7 +68,10 @@ export async function appendChatLog(
   sessionId: string,
   events: LoggedEvent[],
 ): Promise<void> {
-  return notImplemented(`appendChatLog(${dataDir}, ${sessionId}, ${events.length})`)
+  if (events.length === 0) return
+  const path = chatLogPath(dataDir, sessionId)
+  await mkdir(dirname(path), { recursive: true })
+  await appendFile(path, events.map((e) => `${JSON.stringify(e)}\n`).join(''), 'utf8')
 }
 
 /**
@@ -41,7 +81,37 @@ export async function appendChatLog(
  * `read` folds the file (missing file → empty chat).
  */
 export function createChatLog(deps: { dataDir: string; bus: EventBus }): ChatLog {
-  const todo = (what: string) => (): never => notImplemented(`chatLog.${what}`)
-  void deps
-  return { add: todo('add'), patch: todo('patch'), read: todo('read') }
+  const chains = new Map<string, Promise<void>>()
+  const save = (sessionId: string, event: LoggedEvent): Promise<void> => {
+    const prev = chains.get(sessionId) ?? Promise.resolve()
+    const next = prev.catch(() => undefined).then(() => appendChatLog(deps.dataDir, sessionId, [event]))
+    chains.set(sessionId, next)
+    return next
+  }
+  return {
+    add: async (sessionId, block) => {
+      const event = deps.bus.session({ sessionId, type: 'block', block })
+      await save(sessionId, event as LoggedEvent)
+      return event
+    },
+    patch: async (sessionId, id, patch, opts) => {
+      const transient = opts?.transient === true
+      const event = deps.bus.session({
+        sessionId,
+        type: 'patch',
+        id,
+        patch,
+        ...(transient ? { transient: true } : {}),
+      })
+      if (!transient) await save(sessionId, event as LoggedEvent)
+      return event
+    },
+    read: async (sessionId) => {
+      try {
+        return foldChatLog(await readFile(chatLogPath(deps.dataDir, sessionId), 'utf8'))
+      } catch {
+        return { blocks: [], lastSeq: 0 }
+      }
+    },
+  }
 }
