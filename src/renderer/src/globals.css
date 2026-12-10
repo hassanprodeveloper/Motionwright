@@ -64,3 +64,41 @@ body,
 .mw-activity-group {
   background-color: var(--color-background-muted);
 }
+
+/* Claude usage in the status bar: "Used ✳ ▬▬ 11% 2h 52m · 33% 4d 4h" (reference design). */
+.mw-usage {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-3);
+  padding: var(--spacing-1) var(--spacing-2);
+  border: 0;
+  border-radius: var(--radius-element);
+  background: transparent;
+  color: var(--color-text-primary);
+  font: inherit;
+  font-size: var(--font-size-sm, 0.875rem);
+  cursor: pointer;
+}
+.mw-usage:hover {
+  background: var(--color-background-hover, rgb(255 255 255 / 0.06));
+}
+.mw-usage-label {
+  color: var(--color-text-secondary);
+}
+.mw-usage-spark {
+  display: inline-flex;
+  color: var(--color-icon-accent);
+}
+.mw-usage-track {
+  width: calc(var(--spacing-6) * 4);
+  height: var(--spacing-2);
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--color-border);
+}
+.mw-usage-fill {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: var(--color-text-secondary);
+}
