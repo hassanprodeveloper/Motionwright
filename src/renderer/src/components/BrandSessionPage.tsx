@@ -3,6 +3,8 @@ import { Button } from '@astryxdesign/core/Button'
 import { useMediaQuery } from '@astryxdesign/core/hooks'
 import { Layout, LayoutContent, LayoutHeader } from '@astryxdesign/core/Layout'
 import { Stack, StackItem } from '@astryxdesign/core/Stack'
+import { FONT_RIGHTS_NOTICE } from '../lib/font-files'
+import { fontsAddedMessage } from '../lib/font-message'
 import { useAttachments } from '../lib/use-attachments'
 import { useBrandSession } from '../lib/use-brand-session'
 import { useChat } from '../lib/use-chat'
@@ -44,6 +46,16 @@ export function BrandSessionPage({ id, onClose }: Props) {
       onUpload={() => void session.uploadLogo()}
     />
   )
+  /** Fonts go to the draft; then Claude is told, so it can ask heading, body or both (spec 048). */
+  const addFonts = async (files: File[]): Promise<void> => {
+    const added: string[] = []
+    for (const file of files) {
+      const out = await session.addFont(file)
+      if ('error' in out) attach.report(out.error)
+      else added.push(out.family)
+    }
+    if (added.length) void chat.submit(fontsAddedMessage(added))
+  }
   const enabled = research.settings?.research.enabled ?? true
   return (
     <>
@@ -82,7 +94,8 @@ export function BrandSessionPage({ id, onClose }: Props) {
                   attach={attach}
                   draft={draft}
                   onDraftChange={setDraft}
-                  contextParts={[]}
+                  contextParts={[FONT_RIGHTS_NOTICE]}
+                  onFontFiles={(files) => void addFonts(files)}
                   onTurnOffResearch={() => void research.setResearch(false)}
                   onNavigate={nothing}
                   empty={EMPTY}

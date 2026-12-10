@@ -29,6 +29,9 @@ importers:
       extract-zip:
         specifier: 2.0.1
         version: 2.0.1
+      fontkit:
+        specifier: 2.0.4
+        version: 2.0.4
       hyperframes:
         specifier: 0.10.25
         version: 0.10.25(@types/node@26.6.11)

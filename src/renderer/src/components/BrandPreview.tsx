@@ -7,10 +7,15 @@ import { useVoices } from '../lib/use-voices'
 import { describeVoiceSetting } from '../lib/voices-view'
 import { BrandLogo, useAssetUrl } from './BrandVisuals'
 
-type Props = { draft: KitDraft; kit?: BrandKit }
+type Props = {
+  draft: KitDraft
+  kit?: BrandKit
+  /** Extra @font-face rules, for fonts added in a brand chat that are not in a kit yet. */
+  extraCss?: string
+}
 
 /** What the kit looks like: name, heading and body sample in the chosen fonts and colours, and the logo. */
-export function BrandPreview({ draft, kit }: Props) {
+export function BrandPreview({ draft, kit, extraCss }: Props) {
   const voices = useVoices()
   const version = kit?.updatedAt ?? ''
   const headingUrl = useAssetUrl(
@@ -22,6 +27,7 @@ export function BrandPreview({ draft, kit }: Props) {
   const css = [
     headingUrl && fontFaceCss(draft.headingFamily, headingUrl),
     bodyUrl && fontFaceCss(draft.bodyFamily, bodyUrl),
+    extraCss,
   ]
     .filter(Boolean)
     .join('\n')

@@ -1,4 +1,4 @@
-import { LOGO_GUIDANCE, STRATEGY_GUIDANCE } from '../brand-session/guidance'
+import { FONT_GUIDANCE, LOGO_GUIDANCE, STRATEGY_GUIDANCE } from '../brand-session/guidance'
 
 /**
  * Session prompt for a brand kit session (spec 012). Soft layer of ADR 0011; the hard layer is the tool list
@@ -20,5 +20,7 @@ Rules:
 - Keep replies brief and plain. Do not use jargon.
 
 ${STRATEGY_GUIDANCE}
+
+${FONT_GUIDANCE}
 
 ${LOGO_GUIDANCE}`

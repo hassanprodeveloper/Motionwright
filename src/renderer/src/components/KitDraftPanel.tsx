@@ -7,9 +7,11 @@ import { Stack } from '@astryxdesign/core/Stack'
 import type { DraftView, SessionEdit } from '@shared/brand-session'
 import { previewDraft } from '../lib/brand-session-view'
 import { colorFields } from '../lib/brand-view'
+import { draftFontCss, fontChips, logoCandidates } from '../lib/font-chips'
 import { BrandPreview } from './BrandPreview'
 import { CandidateGrid } from './CandidateGrid'
 import { DraftColorField, DraftTextField } from './DraftFields'
+import { FontChips } from './FontChips'
 import { SwatchRow } from './SwatchRow'
 
 type Props = {
@@ -23,6 +25,7 @@ type Props = {
 /** The draft kit next to the chat: every value with where it came from, editable by hand, saved as you go. */
 export function KitDraftPanel({ view, error, onEdit, onPick, onUpload }: Props) {
   const { draft } = view
+  const chips = fontChips(view.candidates, draft)
   return (
     <Card>
       <Stack gap={4}>
@@ -55,9 +58,11 @@ export function KitDraftPanel({ view, error, onEdit, onPick, onUpload }: Props) 
             field={`fonts.${role}`}
             value={draft.fonts[role] ?? ''}
             source={draft.sources[`fonts.${role}`]}
+            hasFile={Boolean(draft.fontFiles?.[role])}
             onCommit={(family) => onEdit({ fonts: { [role]: family } })}
           />
         ))}
+        {chips.length > 0 && <FontChips chips={chips} />}
         <DraftTextField
           label="Tone"
           field="tone"
@@ -70,9 +75,17 @@ export function KitDraftPanel({ view, error, onEdit, onPick, onUpload }: Props) 
           <Heading level={4}>Logo</Heading>
           <Button label="Add a logo" size="sm" onClick={onUpload} />
         </Stack>
-        <CandidateGrid candidates={view.candidates} chosen={draft.logo} onPick={onPick} />
+        <CandidateGrid
+          candidates={logoCandidates(view.candidates)}
+          chosen={draft.logo}
+          onPick={onPick}
+        />
         <Divider />
-        <BrandPreview draft={previewDraft(draft)} kit={view.kit ?? undefined} />
+        <BrandPreview
+          draft={previewDraft(draft)}
+          kit={view.kit ?? undefined}
+          extraCss={draftFontCss(view.candidates)}
+        />
         {error && <Banner status="error" title={error} />}
       </Stack>
     </Card>

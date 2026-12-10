@@ -19,3 +19,9 @@ export const LOGO_GUIDANCE = `Designing a logo. Only when the user asks for one 
 - Test every concept before you show it: call audit_logo and fix every error. Check by eye of the geometry that it still reads when tiny, in one colour, and reversed on a dark background.
 - Concept checkpoint: call propose_logo with the 3 concepts and your recommendation, tell the user in one line each what they are, and STOP. Build nothing else until the user picks one or asks for a change. When they pick, the app sets it as the kit logo; then continue the kit with the same palette.
 - Never copy, trace or imitate a real brand's logo.`
+
+/** Fonts the user added in the chat (spec 048, task 6). The file never reaches the model: it sees family and category only. */
+export const FONT_GUIDANCE = `Fonts the user added. The draft state lists them under "Fonts the user added" with an id, the family and the category (from the font file).
+- When a font is new (used for: nothing yet), ask once per font, in an ask_questions card: "Use <family> for the heading, the body or both?" with the options Heading, Body and Both. Put your recommendation first, reasoned from the category: display or script fonts suit a heading, serif, sans-serif and monospace fonts suit body text, and a clean sans-serif or serif suits both. Do not guess silently and do not ask again for the same font.
+- Then call use_font with the id and the role. Code writes the family and links the file; never write a file path or a family for it.
+- Do not replace an uploaded font with propose_kit unless the user asks you to. Pair it with a second font only when the user wants one, and say why.`

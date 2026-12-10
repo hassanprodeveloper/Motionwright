@@ -30,6 +30,7 @@
     "css-tree": "3.2.1",
     "defuddle": "0.19.13",
     "extract-zip": "2.0.1",
+    "fontkit": "2.0.4",
     "hyperframes": "0.10.25",
     "linkedom": "0.18.15",
     "node-vibrant": "4.0.4",

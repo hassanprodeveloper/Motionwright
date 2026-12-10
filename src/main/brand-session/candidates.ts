@@ -6,13 +6,14 @@ import { Candidate } from '@shared/brand-session'
 
 export type NewCandidate = {
   kind: Candidate['kind']
-  ext: 'png' | 'jpg' | 'webp' | 'svg'
+  ext: 'png' | 'jpg' | 'webp' | 'svg' | 'ttf' | 'otf' | 'woff2'
   bytes: Uint8Array
   host?: string
   width?: number
   height?: number
   label?: string
   idea?: string
+  font?: Candidate['font']
 }
 
 const ID = /^[0-9a-f-]{36}$/
@@ -44,6 +45,7 @@ export function createCandidates(
         ...(c.width ? { width: c.width, height: c.height } : {}),
         ...(c.label ? { label: c.label } : {}),
         ...(c.idea ? { idea: c.idea } : {}),
+        ...(c.font ? { font: c.font } : {}),
       }
       await mkdir(folder(id), { recursive: true })
       await writeFile(join(folder(id), record.file), c.bytes)

@@ -1,19 +1,18 @@
-import { readFile, stat } from 'node:fs/promises'
-import { BrandKitInput, MAX_ASSET_BYTES } from '@shared/brand'
+import { BrandKitInput } from '@shared/brand'
 import type { BrandKit } from '@shared/brand'
 import { MAX_RASTER_BYTES, draftProblems } from '@shared/brand-session'
 import type { BrandSessionListItem, DraftView, SessionEdit } from '@shared/brand-session'
-import { sniffLogo } from '../brand/sniff'
 import type { BrandService } from '../brand/service'
 import { applyEdit, draftOfKit, inputOf } from './draft-ops'
+import { addFontFile } from './font-add'
+import { storeLogoUpload } from './logo-upload'
+import type { ImportFont } from './save-files'
 import type { BrandSessionStore } from './store'
 
-const MIME = {
-  png: 'image/png',
-  jpg: 'image/jpeg',
-  webp: 'image/webp',
-  svg: 'image/svg+xml',
-} as const
+const FONT_ROLES = [
+  ['heading', 'heading-font'],
+  ['body', 'body-font'],
+] as const
 
 export type BrandSessionService = ReturnType<typeof createBrandSessionService>
 
@@ -22,12 +21,20 @@ type Deps = {
   brand: Pick<BrandService, 'get' | 'create' | 'update' | 'remove'>
   /** Copies a file into a kit as its logo through the spec 010 asset import (size and content rules). */
   importLogo: (kitId: string, path: string) => Promise<BrandKit | null>
+  /** The same import for a font file (spec 010 `heading-font` and `body-font` roles). */
+  importFont: ImportFont
   /** The native open dialog, shown by main. Undefined when the user cancels. */
   pickLogo: () => Promise<string | undefined>
 }
 
 /** What the renderer can do with brand kit sessions (spec 012). Saving is automatic; discard is a user button, never an agent tool. */
-export function createBrandSessionService({ store, brand, importLogo, pickLogo }: Deps) {
+export function createBrandSessionService({
+  store,
+  brand,
+  importLogo,
+  importFont,
+  pickLogo,
+}: Deps) {
   const need = async (id: string) => {
     const s = await store.get(id)
     if (!s || s.status !== 'open') throw new Error('That draft no longer exists.')
@@ -62,8 +69,18 @@ export function createBrandSessionService({ store, brand, importLogo, pickLogo }
       await importLogo(saved.id, file)
       logo = d.logo
     }
-    if (saved.id !== s.kitId || logo !== s.syncedLogo)
-      await store.touch(id, { kitId: saved.id, syncedLogo: logo })
+    let fonts = s.syncedFonts
+    const wanted = JSON.stringify(d.fontFiles ?? {})
+    if (d.fontFiles && wanted !== s.syncedFonts) {
+      for (const [role, assetRole] of FONT_ROLES) {
+        const fid = d.fontFiles[role]
+        const path = fid ? await store.candidatePath(id, fid) : undefined
+        if (path) await importFont(saved.id, assetRole, path)
+      }
+      fonts = wanted
+    }
+    if (saved.id !== s.kitId || logo !== s.syncedLogo || fonts !== s.syncedFonts)
+      await store.touch(id, { kitId: saved.id, syncedLogo: logo, syncedFonts: fonts })
   }
   /** One sync at a time per session, so two quick reads never make two kits. A failure waits for the next read. */
   const queue = new Map<string, Promise<void>>()
@@ -112,25 +129,12 @@ export function createBrandSessionService({ store, brand, importLogo, pickLogo }
       await need(id)
       const path = await pickLogo()
       if (!path) return null
-      if ((await stat(path)).size > MAX_ASSET_BYTES)
-        throw new Error('This file is larger than 5 MB.')
-      const bytes = await readFile(path)
-      const found = sniffLogo(bytes)
-      if ('error' in found) throw new Error(found.error)
-      const c = await store.addCandidate(id, {
-        kind: 'upload',
-        ext: found.ext,
-        bytes,
-        width: found.width,
-        height: found.height,
-      })
-      await store.writeDraft(id, { ...(await store.readDraft(id)), logo: c.id })
-      // The renderer draws the bytes it is given (a data address needs no cross-origin access to the media scheme).
-      return {
-        candidateId: c.id,
-        previewUrl: c.previewUrl,
-        dataUrl: `data:${MIME[found.ext]};base64,${bytes.toString('base64')}`,
-      }
+      return storeLogoUpload(store, id, path)
+    },
+    addFont: async (id: string, name: string, data: Uint8Array): Promise<DraftView> => {
+      await need(id)
+      await addFontFile(store, id, name, Buffer.from(data))
+      return view(id)
     },
     submitRaster: async (id: string, candidateId: string, png: Uint8Array): Promise<DraftView> => {
       await need(id)

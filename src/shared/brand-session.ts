@@ -1,5 +1,6 @@
 import { z } from 'zod'
 import { BrandColors, BrandKit, BrandName, HexColor } from './brand'
+import { FontFiles, FontInfo, UseFontInput } from './brand-font'
 
 /** AI-assisted brand kit (spec 012). A session is a chat scope with its own folder; it is never a generation. */
 
@@ -23,6 +24,7 @@ export const BrandSession = z.object({
   sessionId: z.string().optional(),
   /** The logo candidate already copied into the kit this session made, so a later sync copies it only when it changes. */
   syncedLogo: z.string().optional(),
+  syncedFonts: z.string().optional(),
   status: z.enum(['open', 'saved', 'discarded']),
 })
 export type BrandSession = z.infer<typeof BrandSession>
@@ -58,6 +60,8 @@ export const BrandDraft = z.object({
   style: z.string().nullable().optional(),
   /** Candidate id of the chosen logo. */
   logo: z.string().optional(),
+  /** Candidate ids of uploaded font files, per role (spec 048). */
+  fontFiles: FontFiles.optional(),
   /** Keys: name, tone, style, colors.<role>, fonts.<role>. */
   sources: z.record(z.string(), DraftSource),
 })
@@ -86,7 +90,9 @@ export type SiteCues = z.infer<typeof SiteCues>
 
 export const Candidate = z.object({
   id: z.string(),
-  kind: z.enum(['upload', 'icon', 'apple-touch-icon', 'og-image', 'designed']),
+  kind: z.enum(['upload', 'icon', 'apple-touch-icon', 'og-image', 'designed', 'font']),
+  /** An uploaded font: family and category read from the file (spec 048). */
+  font: FontInfo.optional(),
   /** A logo Claude designed: its short name and the idea behind it (spec 048). */
   label: z.string().max(40).optional(),
   idea: z.string().max(200).optional(),
@@ -137,6 +143,8 @@ export const brandSessionTools = {
   propose_kit: z.object({ patch: ProposePatch }),
   /** Checks an SVG logo against the logo rules without saving it (spec 048). */
   audit_logo: z.object({ svg: LogoSvg }),
+  /** Uses a font file the user added (by candidate id) as the heading font, the body font or both. */
+  use_font: UseFontInput,
   /** Shows 1 to 3 checked logo concepts in the chat as the concept checkpoint; the user picks one. */
   propose_logo: z.object({
     concepts: z.array(LogoConceptInput).min(1).max(3),

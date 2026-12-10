@@ -99,6 +99,16 @@ export function proposeKit(patch: ProposePatch, c: ProposeContext): ProposeResul
   for (const role of ['heading', 'body'] as const) {
     const wanted = patch.fonts?.[role]
     if (!wanted) continue
+    if (draft.fontFiles?.[role]) {
+      // An uploaded font stays unless the user asked for the other one (spec 048).
+      if (lower(draft.fonts[role] ?? '') === lower(wanted)) continue
+      if (!mentions(c.userTexts, wanted)) {
+        notes.push(`The ${role} font is the user's uploaded font; it was not replaced.`)
+        continue
+      }
+      draft.fontFiles = { ...draft.fontFiles }
+      delete draft.fontFiles[role]
+    }
     const onSite = c.site?.fonts.find((f) => lower(f.family) === lower(wanted))
     draft.fonts[role] = onSite?.family ?? wanted
     sources[`fonts.${role}`] = onSite ? 'site' : mentions(c.userTexts, wanted) ? 'user' : 'model'
