@@ -112,24 +112,24 @@ export function ChatComposerBar({
           ) : undefined
         }
         headerActions={
-          <>
-            <AttachMenu
-              isDisabled={view.isDisabled}
-              onUpload={() => void attach.pick()}
-              onFromLibrary={onOpenLibrary}
+          !isBrandSession && looksLikeBrief(draft) ? (
+            <ApplyBriefChip
+              generationId={generationId}
+              draft={draft}
+              isBusy={chat.status === 'thinking'}
+              onApplied={(message) => {
+                onDraftChange('')
+                void chat.submit(message)
+              }}
             />
-            {!isBrandSession && looksLikeBrief(draft) && (
-              <ApplyBriefChip
-                generationId={generationId}
-                draft={draft}
-                isBusy={chat.status === 'thinking'}
-                onApplied={(message) => {
-                  onDraftChange('')
-                  void chat.submit(message)
-                }}
-              />
-            )}
-          </>
+          ) : undefined
+        }
+        footerActions={
+          <AttachMenu
+            isDisabled={view.isDisabled}
+            onUpload={() => void attach.pick()}
+            onFromLibrary={onOpenLibrary}
+          />
         }
       />
       {contextParts.length > 0 && (
