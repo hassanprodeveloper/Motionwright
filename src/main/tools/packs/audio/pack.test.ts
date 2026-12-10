@@ -60,7 +60,7 @@ describe('audio pack contract (spec 052)', () => {
       false,
     )
     expect(
-      VoiceoverInput.safeParse({ lines: Array.from({ length: 121 }, () => ({ text: 'a' })) })
+      VoiceoverInput.safeParse({ lines: Array.from({ length: 601 }, () => ({ text: 'a' })) })
         .success,
     ).toBe(false)
   })
