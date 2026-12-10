@@ -1,7 +1,11 @@
-import { join } from 'node:path'
+import { copyFile, mkdir, stat } from 'node:fs/promises'
+import { dirname, extname, join } from 'node:path'
 import { z } from 'zod'
 import { ElementRef } from '@shared/elements'
-import { notImplemented } from '../harness/not-implemented'
+import { imageSize } from './image-size'
+import { MAX_FILE_BYTES, checkInside, cleanPath, writeFilesInside } from './work-write'
+
+export { MAX_CALL_BYTES, MAX_FILE_BYTES } from './work-write'
 
 /**
  * The creative packs' working folders (spec 051): `<sessionDir>/work/<area>/<name>/`. Source files the agent
@@ -17,8 +21,6 @@ export const WorkName = z
   .max(40)
 export type WorkName = z.infer<typeof WorkName>
 
-export const MAX_FILE_BYTES = 200_000
-export const MAX_CALL_BYTES = 1_000_000
 export const TEXT_EXTENSIONS = [
   '.html',
   '.css',
@@ -51,19 +53,25 @@ export const workDir = (sessionDir: string, area: WorkArea, name: WorkName): str
  * nothing: no absolute paths, `..`, backslashes, NUL, links (file or parent) leading out, or other extensions.
  * Ports `src/main/agent/write-files.ts`.
  */
-export async function writeWorkFiles(
+export const writeWorkFiles = (
   root: string,
   files: readonly FileWrite[],
   extensions: readonly string[] = TEXT_EXTENSIONS,
-): Promise<WriteResult> {
-  void root
-  void files
-  void extensions
-  return notImplemented('writeWorkFiles')
-}
+): Promise<WriteResult> => writeFilesInside(root, files, extensions)
 
 const IMAGE_FILE = /\.(png|jpe?g|webp|gif|svg)$/
 const FONT_FILE = /\.(ttf|otf|woff2)$/
+const ASSET_EXTENSIONS = [
+  '.png',
+  '.jpg',
+  '.jpeg',
+  '.webp',
+  '.gif',
+  '.svg',
+  '.ttf',
+  '.otf',
+  '.woff2',
+]
 
 /**
  * A library element (user image, logo or font, usually an @-mention) to copy into a work folder's assets/.
@@ -102,12 +110,29 @@ export async function placeElementFile(
 ): Promise<
   { ok: true; path: string; width?: number; height?: number } | { ok: false; error: string }
 > {
-  void root
-  void source
-  void as
-  return notImplemented('placeElementFile')
+  const c = cleanPath(`assets/${as}`, ASSET_EXTENSIONS)
+  if ('error' in c || !c.path.startsWith('assets/') || c.path.split('/').length !== 2)
+    return {
+      ok: false,
+      error: `The asset name ${JSON.stringify(as)} must be a plain file name like photo.png.`,
+    }
+  const found = await stat(source).catch(() => undefined)
+  if (!found?.isFile()) return { ok: false, error: `The element's file is missing: ${source}` }
+  const refused = await checkInside(root, c.path)
+  if (refused) return { ok: false, error: refused }
+  const target = join(root, c.path)
+  await mkdir(dirname(target), { recursive: true })
+  await copyFile(source, target)
+  if (FONT_FILE.test(c.path)) return { ok: true, path: c.path }
+  const size = await imageSize(target).catch(() => undefined)
+  return { ok: true, path: c.path, ...(size ?? {}) }
 }
 
 /** Default `assets/` name of a placed element: slug of its name plus its file's extension, lower case. */
-export const defaultAssetName: (element: { name: string; file: string }) => string = () =>
-  notImplemented('defaultAssetName')
+export function defaultAssetName(element: { name: string; file: string }): string {
+  const slug = element.name
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+  return `${slug || 'asset'}${extname(element.file).toLowerCase()}`
+}
