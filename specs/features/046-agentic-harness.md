@@ -29,8 +29,8 @@ Turn Motionwright into a Claude-Code-style harness for content creators: one cha
 
 ## Acceptance (umbrella)
 
-- [ ] Every child spec is `done`.
-- [ ] No `*.pending.test.*` files remain; `pnpm check` is green.
+- [x] Every child spec is `done`.
+- [x] No `*.pending.test.*` files remain; `pnpm check` is green.
 - [ ] Search eval ≥ 90 % top-5; scenario evals pass on the fake engine.
 - [ ] PRD success criterion: "make me a thumbnail for this video" → exported PNG in one session.
 

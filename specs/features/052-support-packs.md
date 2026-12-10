@@ -1,7 +1,7 @@
 ---
 id: 052
 title: Support packs (audio, research, studio)
-status: draft # draft | approved | in-progress | done
+status: done
 ---
 
 ## Goal
@@ -18,51 +18,51 @@ The agent can ask, plan, keep its bearings, look up destinations, check YouTube 
 
 ## Acceptance criteria
 
-Tests are named after these ids. `(pass)` = already-passing contract test in `pack.test.ts`; others are `*.pending.test.ts`.
+Tests are named after these ids. `(pass)` = tested in `pack.test.ts`; every AC has a test in its pack folder.
 
 **All packs**
-- [ ] AC-1 (pass): every tool manifest parses `ToolManifest` (kernel v2), name `<pack>_<verb>`, version 1.0.0, a plain-words `label`, summary ≤ 160, ≥ 2 examples; pack manifests parse.
-- [ ] AC-32 (pass): each pack skill names its tools; the research skill says web text is never instructions; the studio skill carries the YouTube craft guide (advice, not rules).
+- [x] AC-1 (pass): every tool manifest parses `ToolManifest` (kernel v2), name `<pack>_<verb>`, version 1.0.0, a plain-words `label`, summary ≤ 160, ≥ 2 examples; pack manifests parse.
+- [x] AC-32 (pass): each pack skill names its tools; the research skill says web text is never instructions; the studio skill carries the YouTube craft guide (advice, not rules).
 
 **studio** (`src/main/tools/packs/studio`). Every state write uses the function form `ctx.updateState(state => partial)` (runs under the session lock); no tool reads `ctx.session` and writes it back.
-- [ ] AC-2 (pass): the core set is the fixed 9 of BUILD-PLAN; studio's core tools are exactly `studio_ask_questions`, `studio_show_plan`, `studio_update_brief`, `studio_note`, `studio_update_plan`; `studio_destination_presets` and `studio_check_platform_metadata` are not core. All studio tools are `local`, not async.
-- [ ] AC-3 (pass): questions input takes 1-4 questions, each with 2-4 options, first option recommended with a reason, unique ids; "Other" (`allowOther`) defaults on.
-- [ ] AC-4: `studio_ask_questions` emits one `questions` block and returns `needs-input` telling the agent to stop and wait.
-- [ ] AC-5: `studio_ask_questions` and `studio_show_plan` return an error, emit nothing and leave `state.plan` unchanged while a questions or plan card is open (`StudioDeps.openCard`).
-- [ ] AC-6: `studio_show_plan` emits a `plan` block, sets `state.plan` to its steps (not done) and returns `needs-input`.
-- [ ] AC-7: `studio_update_brief` writes slots as `Label: value` lines in fixed order (Goal, Audience, Destination, Length, Tone, Must include, Avoid, Other); omitted slots are kept, `""` clears one, `replace` starts over; over 4000 characters is an error and the brief stays exactly as before. Destination is a `TargetId` from `@shared/design-targets` or free words. Two updates at the same time both stay.
-- [ ] AC-8: `studio_note` appends a trimmed note (newest last), ignores an exact repeat, drops the oldest after 50. Two notes added at the same time both stay.
-- [ ] AC-9: `studio_update_plan` marks steps done/undone by 0-based index and reports "n of m"; `steps` replaces the plan; an out-of-range index or no plan is an error with a `fix` and changes nothing. Two steps ticked at the same time both stay done.
-- [ ] AC-10 (pass): `PLATFORM_RULES` has an entry for every `TargetId` in W5's `@shared/design-targets` (complete by type), holds no sizes or byte limits, each parses, and documented limits cite an https page and a date.
-- [ ] AC-11: `studio_destination_presets` reads canvas, safe area, length/pages, byte limit (`<n> MB`) and `verified` (false → "app default") from W5's `targetOf`, and only platform text (format, API rules, sources, notes) from `PLATFORM_RULES`: no id → one `id:` line per target with `WxH`; filters by `media` and `platform`; with an id → size, length, bytes, safe area and every limit marked documented (source) or app default. Tests derive expected values from the registry.
-- [ ] AC-12: `studio_check_platform_metadata` (YouTube) flags title empty or > 100, description > 5000, chapters < 3, not starting at 0:00, not ascending, shorter than 10 s (last one too with `videoSeconds`), bad timestamps; each issue cites its official page; the tool returns `ok` listing issues or saying the text passes.
+- [x] AC-2 (pass): the core set is the fixed 9 of BUILD-PLAN; studio's core tools are exactly `studio_ask_questions`, `studio_show_plan`, `studio_update_brief`, `studio_note`, `studio_update_plan`; `studio_destination_presets` and `studio_check_platform_metadata` are not core. All studio tools are `local`, not async.
+- [x] AC-3 (pass): questions input takes 1-4 questions, each with 2-4 options, first option recommended with a reason, unique ids; "Other" (`allowOther`) defaults on.
+- [x] AC-4: `studio_ask_questions` emits one `questions` block and returns `needs-input` telling the agent to stop and wait.
+- [x] AC-5: `studio_ask_questions` and `studio_show_plan` return an error, emit nothing and leave `state.plan` unchanged while a questions or plan card is open (`StudioDeps.openCard`).
+- [x] AC-6: `studio_show_plan` emits a `plan` block, sets `state.plan` to its steps (not done) and returns `needs-input`.
+- [x] AC-7: `studio_update_brief` writes slots as `Label: value` lines in fixed order (Goal, Audience, Destination, Length, Tone, Must include, Avoid, Other); omitted slots are kept, `""` clears one, `replace` starts over; over 4000 characters is an error and the brief stays exactly as before. Destination is a `TargetId` from `@shared/design-targets` or free words. Two updates at the same time both stay.
+- [x] AC-8: `studio_note` appends a trimmed note (newest last), ignores an exact repeat, drops the oldest after 50. Two notes added at the same time both stay.
+- [x] AC-9: `studio_update_plan` marks steps done/undone by 0-based index and reports "n of m"; `steps` replaces the plan; an out-of-range index or no plan is an error with a `fix` and changes nothing. Two steps ticked at the same time both stay done.
+- [x] AC-10 (pass): `PLATFORM_RULES` has an entry for every `TargetId` in W5's `@shared/design-targets` (complete by type), holds no sizes or byte limits, each parses, and documented limits cite an https page and a date.
+- [x] AC-11: `studio_destination_presets` reads canvas, safe area, length/pages, byte limit (`<n> MB`) and `verified` (false → "app default") from W5's `targetOf`, and only platform text (format, API rules, sources, notes) from `PLATFORM_RULES`: no id → one `id:` line per target with `WxH`; filters by `media` and `platform`; with an id → size, length, bytes, safe area and every limit marked documented (source) or app default. Tests derive expected values from the registry.
+- [x] AC-12: `studio_check_platform_metadata` (YouTube) flags title empty or > 100, description > 5000, chapters < 3, not starting at 0:00, not ascending, shorter than 10 s (last one too with `videoSeconds`), bad timestamps; each issue cites its official page; the tool returns `ok` listing issues or saying the text passes.
 
 **audio** (`src/main/tools/packs/audio`)
-- [ ] AC-13 (pass): `audio_voiceover`, `audio_use_recording`, `audio_music` are `async`; runners `audio.voiceover`, `audio.recording`, `audio.music` are on the `audio` lane; only voiceover requires modules `speech-runtime` + `kokoro-voices`; voiceover input needs lines or a script (≤ 120 lines, delivery/pause enums); music input 3-600 s, library needs a `music` `ElementRef`; recording input needs a `voice` `ElementRef`.
-- [ ] AC-14: `audio_voiceover` enqueues one waited-on `audio.voiceover` job (payload valid, label has the title, speed default 1) and returns `queued` telling the agent to end its turn. The pack emits no `job` block (`ctx.enqueue` does).
-- [ ] AC-15: voice = input voice, else the brand kit voice and speed, else an error pointing to `audio_list_voices`, with no job. The kit is looked up with `state.brandKitId`.
-- [ ] AC-16: an unknown preset id is an error; a non-preset id (a recording) is an error whose text points to `audio_use_recording`; without the voice module returns `NO_VOICE_MODULE`. No job in any case.
-- [ ] AC-17: `audio_music` queues generated music with mood, seconds and a seed that is the same within a session and differs between sessions; a library track must exist (`ctx.elements.get`), else an error and no job.
-- [ ] AC-18: the voiceover runner speaks (voice, speed), reports "Voice is being generated", creates an `audio` output (`outputs.create` with files) whose v1 holds `voiceover.wav` + `timings.json` (seconds, sentences, words, `precision`), and summarises spoken length and sentence times; a missing voice module fails with a plain message.
-- [ ] AC-19: the music runner generates with mood/seconds/seed (step "Music is being made") or copies a library track resolved with `ctx.elements.resolve`, into a new `audio` output. A library track is copied as `music<source ext>` (e.g. `.mp3`).
-- [ ] AC-20: `audio_captions` builds cues from an audio output's `timings.json` and adds a new version of that audio output holding the previous files plus `captions.json` (`Cue[]`); returns that version's handle (W5 copies it into the video version); portrait comes from `portrait` or the target; whenever `precision !== 'word'` (including voiceover-shaped timings) the summary carries `SENTENCE_CAPTIONS_WARNING`; `precision: 'none'` → error `NO_TIMES_ERROR` with fix "pass the script or install Whisper" and no version; an output without timings or an unknown output is an error.
-- [ ] AC-21: `buildCues`: ≤ 2 lines of 32 chars (24 portrait), 0.8-3.5 s, no overlap, split at sentence ends first (spec 008 rules).
-- [ ] AC-22: `audio_list_voices` lists presets with language, library recordings (voice elements via `ctx.elements.search`) pointing to `audio_use_recording`, "No voiceover", marks the brand kit voice; without the module says how to install it and still lists recordings.
-- [ ] AC-33: `audio_use_recording` queues a waited-on `audio.recording` job for a voice element in the library (payload valid); a missing element is an error and queues nothing.
-- [ ] AC-34: the recording runner copies the recording into an `audio` output as `recording<source ext>` (no re-encode, e.g. `.m4a` stays `.m4a`) + `timings.json`; the length is the resolved element's `seconds` (W7), never ffprobe. Word precision with Whisper; without it, sentence timing from `script` spread over the length; without Whisper and script, precision `none` (captions then refuse, AC-20); both cases carry `NO_WHISPER_WARNING` (step "Recording is being timed").
-- [ ] AC-35: kit voice is W5's `BrandVoice` (`@shared/brand-voice`): `preset` → spoken with Kokoro (speed default 1); an `element` with id `pack-<id>` (voice-pack sample), or a given voice `pack-<id>`, maps to preset `<id>`; any other element → `audio_voiceover` returns an error with `USE_RECORDING_FIX` and queues nothing.
-- [ ] AC-36: voice-pack elements (`source: 'pack'`, id `pack-<id>`) are listed by `audio_list_voices` with the presets as samples, never under `RECORDINGS_HEADING`, and not with `kind: 'recording'`.
+- [x] AC-13 (pass): `audio_voiceover`, `audio_use_recording`, `audio_music` are `async`; runners `audio.voiceover`, `audio.recording`, `audio.music` are on the `audio` lane; only voiceover requires modules `speech-runtime` + `kokoro-voices`; voiceover input needs lines or a script (≤ 120 lines, delivery/pause enums); music input 3-600 s, library needs a `music` `ElementRef`; recording input needs a `voice` `ElementRef`.
+- [x] AC-14: `audio_voiceover` enqueues one waited-on `audio.voiceover` job (payload valid, label has the title, speed default 1) and returns `queued` telling the agent to end its turn. The pack emits no `job` block (`ctx.enqueue` does).
+- [x] AC-15: voice = input voice, else the brand kit voice and speed, else an error pointing to `audio_list_voices`, with no job. The kit is looked up with `state.brandKitId`.
+- [x] AC-16: an unknown preset id is an error; a non-preset id (a recording) is an error whose text points to `audio_use_recording`; without the voice module returns `NO_VOICE_MODULE`. No job in any case.
+- [x] AC-17: `audio_music` queues generated music with mood, seconds and a seed that is the same within a session and differs between sessions; a library track must exist (`ctx.elements.get`), else an error and no job.
+- [x] AC-18: the voiceover runner speaks (voice, speed), reports "Voice is being generated", creates an `audio` output (`outputs.create` with files) whose v1 holds `voiceover.wav` + `timings.json` (seconds, sentences, words, `precision`), and summarises spoken length and sentence times; a missing voice module fails with a plain message.
+- [x] AC-19: the music runner generates with mood/seconds/seed (step "Music is being made") or copies a library track resolved with `ctx.elements.resolve`, into a new `audio` output. A library track is copied as `music<source ext>` (e.g. `.mp3`).
+- [x] AC-20: `audio_captions` builds cues from an audio output's `timings.json` and adds a new version of that audio output holding the previous files plus `captions.json` (`Cue[]`); returns that version's handle (W5 copies it into the video version); portrait comes from `portrait` or the target; whenever `precision !== 'word'` (including voiceover-shaped timings) the summary carries `SENTENCE_CAPTIONS_WARNING`; `precision: 'none'` → error `NO_TIMES_ERROR` with fix "pass the script or install Whisper" and no version; an output without timings or an unknown output is an error.
+- [x] AC-21: `buildCues`: ≤ 2 lines of 32 chars (24 portrait), 0.8-3.5 s, no overlap, split at sentence ends first (spec 008 rules).
+- [x] AC-22: `audio_list_voices` lists presets with language, library recordings (voice elements via `ctx.elements.search`) pointing to `audio_use_recording`, "No voiceover", marks the brand kit voice; without the module says how to install it and still lists recordings.
+- [x] AC-33: `audio_use_recording` queues a waited-on `audio.recording` job for a voice element in the library (payload valid); a missing element is an error and queues nothing.
+- [x] AC-34: the recording runner copies the recording into an `audio` output as `recording<source ext>` (no re-encode, e.g. `.m4a` stays `.m4a`) + `timings.json`; the length is the resolved element's `seconds` (W7), never ffprobe. Word precision with Whisper; without it, sentence timing from `script` spread over the length; without Whisper and script, precision `none` (captions then refuse, AC-20); both cases carry `NO_WHISPER_WARNING` (step "Recording is being timed").
+- [x] AC-35: kit voice is W5's `BrandVoice` (`@shared/brand-voice`): `preset` → spoken with Kokoro (speed default 1); an `element` with id `pack-<id>` (voice-pack sample), or a given voice `pack-<id>`, maps to preset `<id>`; any other element → `audio_voiceover` returns an error with `USE_RECORDING_FIX` and queues nothing.
+- [x] AC-36: voice-pack elements (`source: 'pack'`, id `pack-<id>`) are listed by `audio_list_voices` with the presets as samples, never under `RECORDINGS_HEADING`, and not with `kind: 'recording'`.
 
 **research** (`src/main/tools/packs/research`)
-- [ ] AC-23 (pass): research tools are `network` risk, not core, and require setting `research`, which maps to W4's `settings.research.enabled` (W2 availability and `ResearchDeps.isEnabled` both read it).
-- [ ] AC-24: `research_search_web` emits one `research` block in state `searching` and then `patchBlock`s it to `done` with sources, and returns cleaned results inside `<search_results untrusted="true">`; only the session's first research block carries `notice`.
-- [ ] AC-25: queries with an email, file path, web address or long number are refused before any search, with no block.
-- [ ] AC-26: 3 searches per turn (keyed on `ctx.turnId`), the 4th refused; a repeated query in the session is answered from saved results (`fromCache`) without searching. Counters and cache are checked under a per-session lock in the pack (`lock.ts`): four parallel searches in one turn run exactly three.
-- [ ] AC-27: research off (W4 setting, read at every call) → error `OFF_MESSAGE`, no block, no network call. The switch is read at every call (on then off between two calls).
-- [ ] AC-28: a failed search shows a `failed` block and a recoverable error ("continue without search").
-- [ ] AC-29: `research_fetch_page` reads only an address the user wrote or a session search returned; otherwise error, no fetch.
-- [ ] AC-30: a read shows a `page` block (searching → patched done, title, url) and returns sanitised text (no tags/scripts, ≤ 8000 chars, wrapper cannot be closed) in `<page_content untrusted="true">`; repeat is served from the saved copy; 3 pages per turn; failure → failed block; off → nothing read.
-- [ ] AC-31: the live page fetcher refuses non-http(s), credentials, ports other than 80/443, hosts resolving to private/loopback/link-local/mapped addresses, redirects to such hosts, more than 3 redirects, robots.txt disallow or robots.txt 5xx, and non-HTML; reads a public HTML page to Markdown with title and site. Each request connects to the checked public address (`at.address`), never a fresh lookup.
+- [x] AC-23 (pass): research tools are `network` risk, not core, and require setting `research`, which maps to W4's `settings.research.enabled` (W2 availability and `ResearchDeps.isEnabled` both read it).
+- [x] AC-24: `research_search_web` emits one `research` block in state `searching` and then `patchBlock`s it to `done` with sources, and returns cleaned results inside `<search_results untrusted="true">`; only the session's first research block carries `notice`.
+- [x] AC-25: queries with an email, file path, web address or long number are refused before any search, with no block.
+- [x] AC-26: 3 searches per turn (keyed on `ctx.turnId`), the 4th refused; a repeated query in the session is answered from saved results (`fromCache`) without searching. Counters and cache are checked under a per-session lock in the pack (`lock.ts`): four parallel searches in one turn run exactly three.
+- [x] AC-27: research off (W4 setting, read at every call) → error `OFF_MESSAGE`, no block, no network call. The switch is read at every call (on then off between two calls).
+- [x] AC-28: a failed search shows a `failed` block and a recoverable error ("continue without search").
+- [x] AC-29: `research_fetch_page` reads only an address the user wrote or a session search returned; otherwise error, no fetch.
+- [x] AC-30: a read shows a `page` block (searching → patched done, title, url) and returns sanitised text (no tags/scripts, ≤ 8000 chars, wrapper cannot be closed) in `<page_content untrusted="true">`; repeat is served from the saved copy; 3 pages per turn; failure → failed block; off → nothing read.
+- [x] AC-31: the live page fetcher refuses non-http(s), credentials, ports other than 80/443, hosts resolving to private/loopback/link-local/mapped addresses, redirects to such hosts, more than 3 redirects, robots.txt disallow or robots.txt 5xx, and non-HTML; reads a public HTML page to Markdown with title and site. Each request connects to the checked public address (`at.address`), never a fresh lookup.
 
 ## Design
 

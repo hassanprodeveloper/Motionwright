@@ -1,7 +1,7 @@
 ---
 id: 049
 title: Job queue and queue sheet (W3 Jobs)
-status: draft
+status: done
 ---
 
 ## Goal
@@ -111,8 +111,8 @@ Each task = one Conventional Commit and turns only its own test files green (ren
 13. [x] `feat(jobs): jobs pack status and cancel tools` (AC-27, AC-28) — `packs/jobs/tools`; AC-26 already green in `pack.test.ts`
 14. [x] `feat(jobs): queue and chip view-models` (AC-29 to AC-33, AC-36) — `lib/jobs/{view,counts,chip}`, `components/jobs/{Queue,JobChip}` (the view components already exist; AC-33's click test is already green in `QueueRow.test.tsx`)
 15. [x] `feat(jobs): live queue hooks` — `useQueue`, `useJob` on W4's `invokeHarness`/`onHarnessEvent`; remove `lib/jobs/stub.ts`
-16. [ ] Phase 2 (W3): `feat(jobs): boot the queue` — in `src/main/index.ts` create the queue (`sessionExists` from W4's session store, `systemClock`, `readDeviceInfo`), call `recover()` before W1 subscribes auto-resume, call `shutdown()` on quit after W1 stops auto-resume, and pass the queue to W2's tool context as `ctx.jobs`.
-17. [ ] Phase 2 (W4): compose `jobsHandlers({ queue, afterRetry: (j) => trackJob(j.sessionId, j), log })` into `register.ts`, and wire `queue.onChange → EventBus.jobChanged` in `src/main/index.ts`.
+16. [x] Phase 2 (W3): `feat(jobs): boot the queue` — in `src/main/index.ts` create the queue (`sessionExists` from W4's session store, `systemClock`, `readDeviceInfo`), call `recover()` before W1 subscribes auto-resume, call `shutdown()` on quit after W1 stops auto-resume, and pass the queue to W2's tool context as `ctx.jobs`.
+17. [x] Phase 2 (W4): compose `jobsHandlers({ queue, afterRetry: (j) => trackJob(j.sessionId, j), log })` into `register.ts`, and wire `queue.onChange → EventBus.jobChanged` in `src/main/index.ts`.
 
 ## Kernel change requests
 

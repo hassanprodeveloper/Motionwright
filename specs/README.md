@@ -24,13 +24,13 @@ Earlier specs (001–045) described the generation-based app and were removed on
 | ID  | Feature | Status |
 | --- | ------- | ------ |
 | 046 | Creator harness (umbrella) | approved |
-| 047 | Engine and turn runner | draft |
-| 048 | Tool platform | draft |
-| 049 | Job queue and queue sheet | draft |
-| 050 | Sessions, tabs, shell and chat UI | draft |
-| 051 | Creative packs | draft |
-| 052 | Support packs | draft |
-| 053 | Outputs, elements and asset pages | draft |
+| 047 | Engine and turn runner | done |
+| 048 | Tool platform | done |
+| 049 | Job queue and queue sheet | done |
+| 050 | Sessions, tabs, shell and chat UI | done |
+| 051 | Creative packs | done |
+| 052 | Support packs | done |
+| 053 | Outputs, elements and asset pages | done |
 
 ## Skills mapped to the workflow (Matt Pocock, in `.claude/skills/`)
 

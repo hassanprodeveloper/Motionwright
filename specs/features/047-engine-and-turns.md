@@ -1,7 +1,7 @@
 ---
 id: 047
 title: Engine and turns (W1)
-status: draft # contract phase
+status: done
 ---
 
 ## Goal

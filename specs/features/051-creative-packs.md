@@ -1,7 +1,7 @@
 ---
 id: 051
 title: Creative packs (video, image design, logo, brand kit) and the verify loop
-status: done # draft | approved | in-progress | done
+status: done
 ---
 
 ## Goal

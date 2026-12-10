@@ -1,7 +1,7 @@
 ---
 id: 050
 title: Sessions, tabs, shell, chat UI, Setup and Settings (W4)
-status: draft
+status: done
 ---
 
 ## Goal

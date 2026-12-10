@@ -1,7 +1,7 @@
 ---
 id: 053
 title: Outputs, element library, @-mentions, gallery, collections, storage, activity
-status: draft # draft | approved | in-progress | done
+status: done
 ---
 
 ## Goal

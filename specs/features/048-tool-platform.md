@@ -1,7 +1,7 @@
 ---
 id: 048
 title: Tool platform — registry, catalog, discovery, MCP server, search eval
-status: draft # contract phase (docs/BUILD-PLAN.md)
+status: done
 ---
 
 ## Goal
