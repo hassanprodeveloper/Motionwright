@@ -1,5 +1,4 @@
-import type { AppSettings, AppSettingsPatch } from '@shared/ipc/harness/contract-app'
-import { notImplemented } from '../harness/not-implemented'
+import { AppSettings, AppSettingsPatch } from '@shared/ipc/harness/contract-app'
 import type { SettingsStore } from '../settings/store'
 
 /**
@@ -26,14 +25,36 @@ export type AppSettingsService = {
 }
 
 export function createAppSettings(backend: SettingsBackend): AppSettingsService {
-  const todo = (what: string) => (): never => notImplemented(`appSettings.${what}`)
-  void backend
+  let snapshot: AppSettings = AppSettings.parse({})
+  const listeners = new Set<(settings: AppSettings) => void>()
+  let chain: Promise<unknown> = Promise.resolve()
+
+  const load = async (): Promise<AppSettings> => {
+    snapshot = AppSettings.parse(await backend.read())
+    return snapshot
+  }
+
   return {
-    load: todo('load'),
-    current: todo('current'),
-    get: todo('get'),
-    update: todo('update'),
-    onChange: todo('onChange'),
+    load,
+    current: () => snapshot,
+    get: load,
+    update: (patch) => {
+      const run = chain.then(async () => {
+        const parsed = AppSettingsPatch.safeParse(patch)
+        if (!parsed.success) throw new Error(parsed.error.issues[0]?.message ?? 'Invalid settings.')
+        const next = AppSettings.parse({ ...(await backend.read()), ...parsed.data })
+        await backend.write(next)
+        snapshot = next
+        for (const l of listeners) l(next)
+        return next
+      })
+      chain = run.catch(() => undefined)
+      return run
+    },
+    onChange: (listener) => {
+      listeners.add(listener)
+      return () => void listeners.delete(listener)
+    },
   }
 }
 
@@ -42,7 +63,22 @@ export function createAppSettings(backend: SettingsBackend): AppSettingsService 
  * `voicePackSkipped` ↔ `voicePack.skipped` in settings.json.
  */
 export function settingsBackend(store: SettingsStore): SettingsBackend {
-  const todo = (what: string) => (): never => notImplemented(`settingsBackend.${what}`)
-  void store
-  return { read: todo('read'), write: todo('write') }
+  return {
+    read: async () => {
+      const s = await store.load()
+      return {
+        researchEnabled: s.research.enabled,
+        maxConcurrentTurns: s.turns.maxConcurrent,
+        voicePackSkipped: s.voicePack.skipped,
+      }
+    },
+    write: async (next) => {
+      await store.update((s) => ({
+        ...s,
+        research: { ...s.research, enabled: next.researchEnabled },
+        turns: { ...s.turns, maxConcurrent: next.maxConcurrentTurns },
+        voicePack: { ...s.voicePack, skipped: next.voicePackSkipped },
+      }))
+    },
+  }
 }

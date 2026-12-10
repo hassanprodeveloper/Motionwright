@@ -2,11 +2,13 @@ import { existsSync } from 'node:fs'
 import { join } from 'node:path'
 import { app, BrowserWindow, ipcMain, shell } from 'electron'
 import { harnessContract } from '@shared/ipc/harness/contract'
+import { createAppSettings, settingsBackend } from './boot/app-settings'
 import { wipeLegacyData } from './boot/legacy-wipe'
 import { createRealClaudeService, openTerminal } from './claude/wire'
 import { installErrorLog } from './diagnostics/error-log'
 import { createRealDiagnostics } from './diagnostics/wire'
 import { createKeptHandlers } from './ipc/handlers'
+import { appHandlers } from './ipc/harness/handlers/app'
 import { registerHarnessIpc } from './ipc/harness/register'
 import { registerKeptIpc } from './ipc/register'
 import { registerMediaProtocol, registerMediaScheme } from './media/protocol'
@@ -33,12 +35,14 @@ void app.whenReady().then(async () => {
   await wipeLegacyData(dataDir).catch((e: unknown) => errorLog.add(`legacy wipe failed: ${e}`))
   const claude = createRealClaudeService(store)
   const { modules, machine, voices } = createRealModules()
+  const appSettings = createAppSettings(settingsBackend(store))
+  await appSettings.load()
   registerHarnessIpc(ipcMain, harnessContract, {
-    'app:getInfo': () => ({
+    ...appHandlers(appSettings, () => ({
       name: app.getName(),
       version: app.getVersion(),
       platform: process.platform,
-    }),
+    })),
   })
   registerKeptIpc(
     createKeptHandlers({
