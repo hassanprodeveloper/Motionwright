@@ -131,3 +131,11 @@ export function deleteBrandPrompt(
 /** An @font-face rule that makes an uploaded font available under the kit's family name (preview only). */
 export const fontFaceCss = (family: string, url: string): string =>
   `@font-face { font-family: "${family.replace(/["\\;{}]/g, '').trim()}"; src: url("${encodeURI(url)}"); }`
+
+/** "Updated Dec 01, 2026" for the kit card footer; an unreadable date gives an empty string. */
+export function updatedLabel(iso: string): string {
+  const d = new Date(iso)
+  if (Number.isNaN(d.getTime())) return ''
+  const text = d.toLocaleDateString('en-US', { month: 'short', day: '2-digit', year: 'numeric' })
+  return `Updated ${text}`
+}
