@@ -6,6 +6,7 @@ import type { BrandSessionListItem, DraftView, SessionEdit } from '@shared/brand
 import { sniffLogo } from '../brand/sniff'
 import type { BrandService } from '../brand/service'
 import { applyEdit, draftOfKit } from './draft-ops'
+import { addFontFile } from './font-add'
 import type { BrandSessionStore } from './store'
 
 const MIME = {
@@ -104,6 +105,11 @@ export function createBrandSessionService({ store, brand, importLogo, pickLogo }
       if (candidateId) draft.logo = candidateId
       else delete draft.logo
       await store.writeDraft(id, draft)
+      return view(id)
+    },
+    addFont: async (id: string, name: string, data: Uint8Array): Promise<DraftView> => {
+      await need(id)
+      await addFontFile(store, id, name, Buffer.from(data))
       return view(id)
     },
     edit: async (id: string, patch: SessionEdit): Promise<DraftView> => {

@@ -28,6 +28,7 @@ describe('brand session schemas', () => {
         'uploadLogo',
         'submitRaster',
         'pickCandidate',
+        'addFont',
         'edit',
         'save',
         'discard',

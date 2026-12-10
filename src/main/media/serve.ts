@@ -95,7 +95,9 @@ export async function serveMedia(
       typeOf(file) ?? imageTypeOf(file) ?? brandTypeOf(file) ?? sessionTypeOf(file) ?? 'video/mp4',
     'accept-ranges': 'bytes',
     // Fonts are fetched cross-origin from the app window; only brand files are open this way.
-    ...(isBrand ? { 'access-control-allow-origin': '*' } : {}),
+    ...(isBrand || sessionTypeOf(file)?.startsWith('font/')
+      ? { 'access-control-allow-origin': '*' }
+      : {}),
   }
   const wanted = request.headers.get('range')
   const range = wanted ? parseRange(wanted, size) : { start: 0, end: size - 1 }
