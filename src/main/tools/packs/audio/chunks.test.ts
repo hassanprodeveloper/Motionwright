@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { chunkSeconds, chunkTimeoutMs, estimateSeconds, splitIntoChunks, splitLong } from './chunks'
+import { chunkSeconds, chunkTimeoutMs, estimateSeconds, splitIntoChunks } from './chunks'
 
 const sentence = 'This is a sentence of about sixty characters, give or take one.'
 const many = (n: number) => Array.from({ length: n }, () => ({ text: sentence }))
@@ -27,20 +27,11 @@ describe('voiceover chunks (spec 054)', () => {
     expect(splitIntoChunks(many(60), 2).length).toBeLessThan(splitIntoChunks(many(60), 1).length)
   })
 
-  it('AC-1: one sentence longer than a chunk is split at a comma or a word, losing no text', () => {
-    const long = Array.from({ length: 40 }, (_, i) => `word${String(i)}`).join(' ')
-    const withCommas = `${long.slice(0, 200)}, ${long.slice(200)}`
-    for (const text of [long, withCommas]) {
-      const parts = splitLong(text, 100)
-      expect(parts.every((p) => p.length <= 100 && p.length > 0)).toBe(true)
-      expect(parts.join(' ').replace(/\s+/g, ' ')).toBe(text.replace(/\s+/g, ' '))
-    }
-    expect(splitLong(withCommas, 250)[0]?.endsWith(',')).toBe(true)
-    const chunks = splitIntoChunks([{ text: long, pause: 'beat' }], 1, 5)
-    const pieces = chunks.flatMap((c) => c.pieces)
-    expect(pieces.length).toBeGreaterThan(1)
-    expect(pieces.slice(0, -1).every((p) => p.pause === 'none' && p.line === 0)).toBe(true)
-    expect(pieces.at(-1)?.pause).toBe('beat')
+  it('AC-1: a sentence longer than a chunk is a chunk of its own, never cut', () => {
+    const long = Array.from({ length: 200 }, (_, i) => `word${String(i)}`).join(' ')
+    const lines = [{ text: sentence }, { text: long, pause: 'beat' as const }, { text: sentence }]
+    const chunks = splitIntoChunks(lines, 1, 5)
+    expect(chunks.map((c) => c.pieces.map((p) => p.text))).toEqual([[sentence], [long], [sentence]])
   })
 
   it('AC-2: the time limit scales with length, between 60 s and 300 s', () => {

@@ -7,13 +7,15 @@ export type CallOptions = { signal?: AbortSignal | undefined; timeoutMs?: number
 
 /** Speaks preset voices only (ADR 0007). Writes a WAV file and measures each sentence from the audio. */
 export type Voice = {
-  speak: (r: {
-    text: string
-    lines?: ScriptLine[]
-    voiceId: string
-    speed: number
-    outFile: string
-  } & CallOptions) => Promise<{ file: string; seconds: number; sentences: Sentence[] }>
+  speak: (
+    r: {
+      text: string
+      lines?: ScriptLine[]
+      voiceId: string
+      speed: number
+      outFile: string
+    } & CallOptions,
+  ) => Promise<{ file: string; seconds: number; sentences: Sentence[] }>
 }
 /** Word times from audio (Whisper module); used for recordings and to sharpen caption timing. */
 export type Transcriber = { transcribe: (file: string, opts?: CallOptions) => Promise<Word[]> }

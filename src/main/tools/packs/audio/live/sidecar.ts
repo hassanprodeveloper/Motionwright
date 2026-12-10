@@ -61,6 +61,7 @@ export const execWithInput =
             : { ok: false, error: line || `exited with code ${String(code)}` },
         )
       })
+      child.stdin.on('error', () => undefined) // a killed process closes its pipe; `close` reports the result
       child.stdin.end(input)
     })
 

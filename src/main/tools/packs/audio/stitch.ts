@@ -67,7 +67,7 @@ export async function joinWavs(
     parts.push(w.pcm)
     samples += w.pcm.length / 2
     if (i < wavs.length - 1) {
-      const gap = Math.round((gaps[i] ?? 0) * rate)
+      const gap = Math.floor((gaps[i] ?? 0) * rate + 1e-6) // the sidecar's int(rate * pause)
       parts.push(Buffer.alloc(gap * 2))
       samples += gap
     }
