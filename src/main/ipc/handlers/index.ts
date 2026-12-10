@@ -6,6 +6,7 @@ import type { BriefService } from '../../brief/service'
 import type { CollectionService } from '../../collections/service'
 import type { ChatService } from '../../chat/types'
 import type { DiagnosticsService } from '../../diagnostics/service'
+import type { FontsService } from '../../fonts/service'
 import type { GalleryService } from '../../gallery/service'
 import type { GenerationStore } from '../../generations/store'
 import type { ClaudeService } from '../../claude/service'
@@ -32,6 +33,7 @@ import { chatHandlers } from './chat'
 import { collectionHandlers } from './collections'
 import { claudeHandlers } from './claude'
 import { diagnosticsHandlers } from './diagnostics'
+import { fontsHandlers } from './fonts'
 import { galleryHandlers } from './gallery'
 import { generationHandlers } from './generations'
 import { libraryHandlers } from './library'
@@ -61,6 +63,7 @@ type Services = {
   library: LibraryService
   brand: BrandService
   brandSession: BrandSessionService
+  fonts: FontsService
   briefs: BriefService
   /** Opens a saved research source in the browser (spec 011). */
   openSource: (id: string, url: string) => Promise<void>
@@ -92,6 +95,7 @@ export const createHandlers = ({
   library,
   brand,
   brandSession,
+  fonts,
   briefs,
   openSource,
   storage,
@@ -119,6 +123,7 @@ export const createHandlers = ({
   ...mediaHandlers(media),
   ...brandHandlers(brand),
   ...brandSessionHandlers(brandSession),
+  ...fontsHandlers(fonts, brandSession),
   ...briefHandlers(briefs),
   ...researchHandlers({ settings: store, generations, openSource }),
   ...presetHandlers(generations),

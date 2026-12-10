@@ -1,4 +1,6 @@
 import { MIN_CONTRAST } from '@shared/brand-session'
+import { fontStateText } from '@shared/fonts'
+import type { FontCheck } from '@shared/fonts'
 import type { BrandDraft, DraftSource, ProposePatch, SiteCues, Swatch } from '@shared/brand-session'
 import { contrastRatio } from './contrast'
 import { hexesIn, isNeutral } from './swatches'
@@ -10,6 +12,8 @@ export type ProposeContext = {
   /** Text the user wrote in this session's chat. */
   userTexts: readonly string[]
   knownStyles: readonly string[]
+  /** The usable check of each font in the patch (spec 048, task 7); an unusable one refuses the patch. */
+  fontChecks?: Partial<Record<'heading' | 'body', FontCheck>>
 }
 
 export type ProposeResult =
@@ -82,6 +86,13 @@ export function proposeKit(patch: ProposePatch, c: ProposeContext): ProposeResul
       error: `Unknown style "${patch.style}". Known styles: ${c.knownStyles.join(', ')}.`,
     }
 
+  for (const check of Object.values(c.fontChecks ?? {}))
+    if (check.state === 'unusable')
+      return {
+        ok: false,
+        error: `${fontStateText(check)} The draft was not changed. Use an installed font, a catalogue font, or ask the user to add the font file.`,
+      }
+
   const draft: BrandDraft = { ...c.draft, colors, fonts: { ...c.draft.fonts }, sources }
   if (patch.name) {
     draft.name = patch.name
@@ -100,9 +111,11 @@ export function proposeKit(patch: ProposePatch, c: ProposeContext): ProposeResul
     const wanted = patch.fonts?.[role]
     if (!wanted) continue
     const onSite = c.site?.fonts.find((f) => lower(f.family) === lower(wanted))
-    draft.fonts[role] = onSite?.family ?? wanted
+    const check = c.fontChecks?.[role]
+    draft.fonts[role] = check?.family ?? onSite?.family ?? wanted
     sources[`fonts.${role}`] = onSite ? 'site' : mentions(c.userTexts, wanted) ? 'user' : 'model'
-    if (!onSite)
+    if (check) notes.push(fontStateText(check))
+    else if (!onSite)
       notes.push(
         `${wanted} was not found on the site: the user must have it installed or upload the file.`,
       )
