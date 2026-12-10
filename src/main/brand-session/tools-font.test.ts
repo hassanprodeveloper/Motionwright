@@ -26,13 +26,12 @@ async function withFont(family = 'Inter') {
 }
 
 describe('use_font', () => {
-  it('writes the family and the file link into the draft for the chosen role', async () => {
+  it('writes the family into the draft for the chosen role', async () => {
     const { id, cid } = await withFont()
     const out = await useFont({ id, store }, { candidateId: cid, role: 'heading' })
     expect(out.ok).toBe(true)
     const d = await store.readDraft(id)
     expect(d.fonts).toEqual({ heading: 'Inter' })
-    expect(d.fontFiles).toEqual({ heading: cid })
     expect(d.sources['fonts.heading']).toBe('user')
   })
   it('sets both roles from one file', async () => {
@@ -40,7 +39,6 @@ describe('use_font', () => {
     await useFont({ id, store }, { candidateId: cid, role: 'both' })
     const d = await store.readDraft(id)
     expect(d.fonts).toEqual({ heading: 'Inter', body: 'Inter' })
-    expect(d.fontFiles).toEqual({ heading: cid, body: cid })
   })
   it('refuses an id that is not a font candidate of this session', async () => {
     const { id } = await withFont()

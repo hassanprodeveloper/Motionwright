@@ -26,9 +26,15 @@ const BAD = 'This font file could not be read. Export it again as ttf, otf or wo
 /** Family name, category and variable flag of a font file, read by fontkit. Only these go to the model. */
 export function readFontInfo(bytes: Uint8Array): FontRead {
   try {
-    const font = create(bytes)
-    const family = font.familyName?.trim()
-    if (!family) return { ok: false, error: BAD }
+    const parsed = create(Buffer.from(bytes))
+    const first = 'fonts' in parsed ? parsed.fonts[0] : parsed
+    const family = first?.familyName?.trim()
+    if (!first || !family) return { ok: false, error: BAD }
+    // @types/fontkit does not describe these two tables, which hold the category hints.
+    const font = first as typeof first & {
+      post?: { isFixedPitch?: number }
+      'OS/2'?: { panose?: number[]; sFamilyClass?: number }
+    }
     return {
       ok: true,
       info: {

@@ -6,13 +6,8 @@ import type { BrandService } from '../brand/service'
 import { applyEdit, draftOfKit, inputOf } from './draft-ops'
 import { addFontFile } from './font-add'
 import { storeLogoUpload } from './logo-upload'
-import type { ImportFont } from './save-files'
+import type { FontActions } from './service-fonts'
 import type { BrandSessionStore } from './store'
-
-const FONT_ROLES = [
-  ['heading', 'heading-font'],
-  ['body', 'body-font'],
-] as const
 
 export type BrandSessionService = ReturnType<typeof createBrandSessionService>
 
@@ -21,20 +16,14 @@ type Deps = {
   brand: Pick<BrandService, 'get' | 'create' | 'update' | 'remove'>
   /** Copies a file into a kit as its logo through the spec 010 asset import (size and content rules). */
   importLogo: (kitId: string, path: string) => Promise<BrandKit | null>
-  /** The same import for a font file (spec 010 `heading-font` and `body-font` roles). */
-  importFont: ImportFont
   /** The native open dialog, shown by main. Undefined when the user cancels. */
   pickLogo: () => Promise<string | undefined>
+  /** Checks, chooses and stores fonts, and copies embedded ones into the kit (spec 048, task 7). */
+  fonts?: FontActions
 }
 
 /** What the renderer can do with brand kit sessions (spec 012). Saving is automatic; discard is a user button, never an agent tool. */
-export function createBrandSessionService({
-  store,
-  brand,
-  importLogo,
-  importFont,
-  pickLogo,
-}: Deps) {
+export function createBrandSessionService({ store, brand, importLogo, pickLogo, fonts }: Deps) {
   const need = async (id: string) => {
     const s = await store.get(id)
     if (!s || s.status !== 'open') throw new Error('That draft no longer exists.')
@@ -69,18 +58,10 @@ export function createBrandSessionService({
       await importLogo(saved.id, file)
       logo = d.logo
     }
-    let fonts = s.syncedFonts
-    const wanted = JSON.stringify(d.fontFiles ?? {})
-    if (d.fontFiles && wanted !== s.syncedFonts) {
-      for (const [role, assetRole] of FONT_ROLES) {
-        const fid = d.fontFiles[role]
-        const path = fid ? await store.candidatePath(id, fid) : undefined
-        if (path) await importFont(saved.id, assetRole, path)
-      }
-      fonts = wanted
-    }
-    if (saved.id !== s.kitId || logo !== s.syncedLogo || fonts !== s.syncedFonts)
-      await store.touch(id, { kitId: saved.id, syncedLogo: logo, syncedFonts: fonts })
+    const syncedFonts = fonts ? await fonts.sync(s, d, saved) : s.syncedFonts
+    const fontsChanged = JSON.stringify(syncedFonts) !== JSON.stringify(s.syncedFonts)
+    if (saved.id !== s.kitId || logo !== s.syncedLogo || fontsChanged)
+      await store.touch(id, { kitId: saved.id, syncedLogo: logo, syncedFonts })
   }
   /** One sync at a time per session, so two quick reads never make two kits. A failure waits for the next read. */
   const queue = new Map<string, Promise<void>>()
@@ -93,9 +74,11 @@ export function createBrandSessionService({
     await need(id)
     await sync(id)
     const session = await need(id)
+    const draft = await store.readDraft(id)
     return {
       session,
-      draft: await store.readDraft(id),
+      draft,
+      fontChecks: await fonts?.checks(id, draft),
       swatches: await store.readSwatches(id),
       site: await store.readSite(id),
       candidates: await store.candidates(id),
@@ -110,6 +93,7 @@ export function createBrandSessionService({
       for (const old of await store.list()) if (old.kitId) await store.close(old.id, 'saved')
       const s = await store.create({ kitId })
       if (kit) await store.writeDraft(s.id, draftOfKit(kit))
+      if (kit) await fonts?.seed(s.id, kit)
       return { id: s.id }
     },
     /** Only unfinished drafts: once a draft has all its required values it is a kit and leaves the list. */
@@ -133,7 +117,9 @@ export function createBrandSessionService({
     },
     addFont: async (id: string, name: string, data: Uint8Array): Promise<DraftView> => {
       await need(id)
-      await addFontFile(store, id, name, Buffer.from(data))
+      await (fonts
+        ? fonts.addBytes(id, name, Buffer.from(data))
+        : addFontFile({ store }, id, name, Buffer.from(data)))
       return view(id)
     },
     submitRaster: async (id: string, candidateId: string, png: Uint8Array): Promise<DraftView> => {
@@ -158,8 +144,27 @@ export function createBrandSessionService({
     },
     edit: async (id: string, patch: SessionEdit): Promise<DraftView> => {
       await need(id)
-      await store.writeDraft(id, applyEdit(await store.readDraft(id), patch))
+      for (const role of ['heading', 'body'] as const) {
+        const family = patch.fonts?.[role]
+        const check = family && fonts ? await fonts.use(id, role, family) : undefined
+        if (check?.state === 'unusable') throw new Error(check.message)
+      }
+      const rest = fonts ? { ...patch, fonts: undefined } : patch
+      await store.writeDraft(id, applyEdit(await store.readDraft(id), rest))
       return view(id)
+    },
+    /** A family from the font picker: installed, or a catalogue font downloaded into the session; otherwise refused with a message. */
+    useFont: async (id: string, role: 'heading' | 'body', family: string) => {
+      await need(id)
+      const check = fonts
+        ? await fonts.use(id, role, family)
+        : { family, state: 'installed' as const }
+      return { view: await view(id), check }
+    },
+    addFontFile: async (id: string, role: 'heading' | 'body') => {
+      await need(id)
+      const check = await fonts?.addFile(id, role)
+      return check ? { view: await view(id), check } : null
     },
     /** Leaving the page: a draft that became a kit is closed, an unfinished one stays in the list. */
     leave: async (id: string): Promise<void> => {

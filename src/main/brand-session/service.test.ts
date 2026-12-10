@@ -38,7 +38,6 @@ beforeEach(async () => {
       picked = path
       return assets.importAsset(id, 'logo')
     },
-    importFont: async () => null,
     pickLogo: async () => picked,
   })
 })

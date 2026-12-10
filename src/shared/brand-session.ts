@@ -1,6 +1,7 @@
 import { z } from 'zod'
 import { BrandColors, BrandKit, BrandName, HexColor } from './brand'
-import { FontFiles, FontInfo, UseFontInput } from './brand-font'
+import { FontInfo, UseFontInput } from './brand-font'
+import { FontCheck } from './fonts'
 
 /** AI-assisted brand kit (spec 012). A session is a chat scope with its own folder; it is never a generation. */
 
@@ -24,7 +25,8 @@ export const BrandSession = z.object({
   sessionId: z.string().optional(),
   /** The logo candidate already copied into the kit this session made, so a later sync copies it only when it changes. */
   syncedLogo: z.string().optional(),
-  syncedFonts: z.string().optional(),
+  /** The font file (by id) already copied into the kit for each role, so a later sync copies it only when it changes (spec 048). */
+  syncedFonts: z.object({ heading: z.string().optional(), body: z.string().optional() }).optional(),
   status: z.enum(['open', 'saved', 'discarded']),
 })
 export type BrandSession = z.infer<typeof BrandSession>
@@ -60,8 +62,6 @@ export const BrandDraft = z.object({
   style: z.string().nullable().optional(),
   /** Candidate id of the chosen logo. */
   logo: z.string().optional(),
-  /** Candidate ids of uploaded font files, per role (spec 048). */
-  fontFiles: FontFiles.optional(),
   /** Keys: name, tone, style, colors.<role>, fonts.<role>. */
   sources: z.record(z.string(), DraftSource),
 })
@@ -114,6 +114,8 @@ export const DraftView = z.object({
   candidates: z.array(Candidate),
   /** The kit being improved, so the panel can show what changes. */
   kit: BrandKit.nullable(),
+  /** Whether the draft's fonts can be used in a video: installed, embedded, or refused (spec 048, task 7). */
+  fontChecks: z.object({ heading: FontCheck.optional(), body: FontCheck.optional() }).optional(),
 })
 export type DraftView = z.infer<typeof DraftView>
 

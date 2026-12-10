@@ -5,6 +5,7 @@ import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import type { MessageBlock } from '@shared/blocks'
 import { SiteCues } from '@shared/brand-session'
+import type { FontGate } from '../fonts/gate'
 import type { SiteRead } from './site-read'
 import { createBrandTools } from './tools'
 import { createBrandSessionStore } from './store'
@@ -29,7 +30,12 @@ const cues = SiteCues.parse({
 })
 
 async function setup(
-  opts: { research?: boolean; userTexts?: string[]; read?: () => Promise<SiteRead> } = {},
+  opts: {
+    research?: boolean
+    userTexts?: string[]
+    read?: () => Promise<SiteRead>
+    fonts?: Pick<FontGate, 'ensure'>
+  } = {},
 ) {
   const s = await store.create({ kitId: null })
   const blocks: MessageBlock[] = []
@@ -60,6 +66,7 @@ async function setup(
       },
     },
     signal: new AbortController().signal,
+    fonts: opts.fonts,
   })
   return { id: s.id, tools, blocks, reads }
 }
@@ -246,5 +253,34 @@ describe('logo tools (spec 048)', () => {
     expect(r).toMatchObject({ ok: false, error: expect.stringContaining('Bad') })
     expect(await store.candidates(id)).toEqual([])
     expect(blocks).toEqual([])
+  })
+})
+
+describe('brand session tools: fonts (spec 048, task 7)', () => {
+  const ensure = (state: 'embedded' | 'unusable') => async (_id: string, family: string) =>
+    state === 'embedded'
+      ? { family, state, origin: 'catalogue' as const }
+      : {
+          family,
+          state,
+          message: `${family} is not installed on this computer. Install it, then press Refresh, or add the font file.`,
+        }
+
+  it('propose_kit accepts a catalogue font and tells the model it is included with the kit', async () => {
+    const { tools, id } = await setup({ fonts: { ensure: ensure('embedded') } })
+    const r = await tools.call('propose_kit', {
+      patch: { name: 'Acme', fonts: { heading: 'Lora' } },
+    })
+    expect(r).toMatchObject({ ok: true })
+    expect(r.ok && r.message).toContain('Lora: included with the kit')
+    expect((await store.readDraft(id)).fonts.heading).toBe('Lora')
+  })
+
+  it('propose_kit refuses an unusable font so it never reaches the draft', async () => {
+    const { tools, id } = await setup({ fonts: { ensure: ensure('unusable') } })
+    const r = await tools.call('propose_kit', { patch: { fonts: { body: 'Zed' } } })
+    expect(r.ok).toBe(false)
+    expect(!r.ok && r.error).toContain('Zed is not installed on this computer')
+    expect((await store.readDraft(id)).fonts.body).toBeUndefined()
   })
 })

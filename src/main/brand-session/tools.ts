@@ -4,7 +4,9 @@ import { agentTools } from '@shared/agent-tools'
 import type { MessageBlock } from '@shared/blocks'
 import type { ToolHost, ToolResult } from '../agent/port'
 import { askQuestions } from '../agent/tools-questions'
+import type { FontGate } from '../fonts/gate'
 import { useFont } from './tools-font'
+import { checkFonts, ownFonts } from './tools-fonts'
 import { auditLogo, proposeLogo } from './tools-logo'
 import { createSiteTool } from './tools-site'
 import type { SiteReader } from './tools-site'
@@ -23,6 +25,8 @@ type Deps = {
   knownStyles: readonly string[]
   reader: SiteReader
   signal: AbortSignal
+  /** The usable-font check (spec 048, task 7); without it a font is not checked. */
+  fonts?: Pick<FontGate, 'ensure'> & Partial<Pick<FontGate, 'check'>>
 }
 
 const fail = (error: string): ToolResult => ({ ok: false, error })
@@ -94,8 +98,12 @@ export function createBrandTools(d: Deps): Pick<ToolHost, 'call'> {
         case 'read_site_brand':
           return siteTool(agentTools.read_site_brand.parse(raw).url)
         case 'propose_kit': {
-          const out = proposeKit(agentTools.propose_kit.parse(raw).patch, {
-            draft: await d.store.readDraft(d.id),
+          const patch = agentTools.propose_kit.parse(raw).patch
+          const draft = await d.store.readDraft(d.id)
+          const out = proposeKit(patch, {
+            fontChecks: await checkFonts(d, patch.fonts, patch.name ?? draft.name ?? ''),
+            ownFonts: await ownFonts(d, draft),
+            draft,
             swatches: await d.store.readSwatches(d.id),
             site: await d.store.readSite(d.id),
             userTexts: await d.userTexts(),

@@ -23,7 +23,9 @@ export function fontChips(candidates: readonly Candidate[], draft: BrandDraft): 
             id: c.id,
             family: c.font.family,
             category: c.font.category,
-            roles: (['heading', 'body'] as const).filter((r) => draft.fontFiles?.[r] === c.id),
+            roles: (['heading', 'body'] as const).filter(
+              (r) => draft.fonts[r]?.toLowerCase() === c.font?.family.toLowerCase(),
+            ),
             url: c.previewUrl,
           },
         ]

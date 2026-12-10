@@ -2,7 +2,7 @@ import { join } from 'node:path'
 import { readFile } from 'node:fs/promises'
 import { app, dialog, BrowserWindow, nativeImage } from 'electron'
 import { LOGO_EXTENSIONS } from '@shared/brand'
-import type { BrandKit } from '@shared/brand'
+import type { BrandAssetRole } from '@shared/brand'
 import type { Agent } from '../agent/port'
 import { createBrandAssets } from '../brand/assets'
 import type { BrandService } from '../brand/service'
@@ -21,6 +21,7 @@ import { brandSessionsRoot } from './paths'
 import { brandSessionContext } from './context'
 import { createBrandSessionService } from './service'
 import { createSiteReader } from './site-read'
+import { createRealFontActions, createRealFontGate } from './wire-fonts'
 import { createBrandSessionStore } from './store'
 import { createBrandTools } from './tools'
 
@@ -54,6 +55,7 @@ export function createRealBrandSession(d: Deps) {
   })
   const get = createGuardedGet({ userAgent: `Motionwright/${app.getVersion()}` })
   const styles = listStyles().map((s) => s.id)
+  const { gate, files, list: fonts } = createRealFontGate(store)
   const researchOn = async (): Promise<boolean> => (await d.settings.load()).research.enabled
 
   const userTexts = async (id: string): Promise<string[]> =>
@@ -101,6 +103,7 @@ export function createRealBrandSession(d: Deps) {
         store,
         ...io,
         isResearchOn: researchOn,
+        fonts: gate,
         userTexts: () => userTexts(id),
         knownStyles: styles,
         reader: createSiteReader({ get, addCandidate: (c) => store.addCandidate(id, c) }),
@@ -109,11 +112,7 @@ export function createRealBrandSession(d: Deps) {
 
   let chosen: string | undefined
   const assets = createBrandAssets({ store: d.brandStore, pickFile: async () => chosen })
-  const importWith = async (
-    kitId: string,
-    role: 'logo' | 'heading-font' | 'body-font',
-    path: string,
-  ): Promise<BrandKit | null> => {
+  const importFile = async (kitId: string, role: BrandAssetRole, path: string) => {
     chosen = path
     try {
       return await assets.importAsset(kitId, role)
@@ -121,15 +120,24 @@ export function createRealBrandSession(d: Deps) {
       chosen = undefined
     }
   }
+  const fontActions = createRealFontActions({
+    store,
+    brandStore: d.brandStore,
+    gate,
+    files,
+    assets,
+    importFile,
+  })
   const service = createBrandSessionService({
     store,
     brand: d.brand,
     pickLogo,
-    importLogo: (kitId, path) => importWith(kitId, 'logo', path),
-    importFont: importWith,
+    importLogo: (kitId, path) => importFile(kitId, 'logo', path),
+    fonts: fontActions,
   })
   return {
     service,
+    fonts,
     chat: scopedChat(d.generationChat, chat, async (id) => (await store.get(id)) !== undefined),
   }
 }

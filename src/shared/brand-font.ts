@@ -24,10 +24,6 @@ export const FontInfo = z.object({
 })
 export type FontInfo = z.infer<typeof FontInfo>
 
-/** Candidate id of the uploaded file behind each role of the draft. */
-export const FontFiles = z.object({ heading: z.string().optional(), body: z.string().optional() })
-export type FontFiles = z.infer<typeof FontFiles>
-
 /** use_font: the model names a candidate and a role; code writes the draft. No path, no family. */
 export const UseFontInput = z.object({ candidateId: z.string().min(1), role: FontRole })
 export type UseFontInput = z.infer<typeof UseFontInput>

@@ -99,3 +99,30 @@ describe('proposeKit', () => {
     expect(b.ok && b.draft.sources.name).toBe('user')
   })
 })
+
+describe('proposeKit fonts (spec 048, task 7)', () => {
+  const installed = { family: 'Arial', state: 'installed' as const }
+  const embedded = { family: 'Lora', state: 'embedded' as const, origin: 'catalogue' as const }
+  const refused = {
+    family: 'Zed',
+    state: 'unusable' as const,
+    message:
+      'Zed is not installed on this computer. Install it, then press Refresh, or add the font file.',
+  }
+
+  it('puts a usable font in the draft and tells the model which state it is in', () => {
+    const out = proposeKit(
+      { fonts: { heading: 'Lora', body: 'Arial' } },
+      ctx({ fontChecks: { heading: embedded, body: installed } }),
+    )
+    expect(out.ok && out.draft.fonts).toEqual({ heading: 'Lora', body: 'Arial' })
+    expect(out.ok && out.message).toContain('Lora: included with the kit')
+    expect(out.ok && out.message).toContain('Arial: installed on this computer')
+  })
+
+  it('refuses an unusable font and leaves the draft alone', () => {
+    const out = proposeKit({ fonts: { heading: 'Zed' } }, ctx({ fontChecks: { heading: refused } }))
+    expect(out.ok).toBe(false)
+    expect(!out.ok && out.error).toContain('Zed: refused. Zed is not installed on this computer')
+  })
+})

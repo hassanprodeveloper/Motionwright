@@ -12,6 +12,7 @@ import { appDataContract } from './contract-appdata'
 import { briefContract } from './contract-brief'
 import { coreContract } from './contract-core'
 import { diagnosticsContract } from './contract-diagnostics'
+import { fontsContract } from './contract-fonts'
 import { DestinationId, Generation, Kind } from '../generation'
 import { GalleryItem, RenameInput, TrashId } from '../gallery'
 import { EntryName, LibraryEntry, LibraryName, LibraryRef, LibraryView } from '../library'
@@ -144,6 +145,7 @@ export const ipcContract = {
   ...attachmentsContract,
   ...mediaContract,
   ...diagnosticsContract,
+  ...fontsContract,
 } as const
 
 /** Events pushed from main to the renderer. Naming: `<domain>:<event>`. */

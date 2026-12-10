@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import type { DraftView, SessionEdit } from '@shared/brand-session'
+import type { FontCheck } from '@shared/fonts'
 import { shouldReload } from './brand-session-view'
 import { invoke, onEvent } from './ipc'
 import { rasterizeLogo } from './rasterize-logo'
@@ -8,11 +9,14 @@ const plainError = (e: unknown): string =>
   e instanceof Error
     ? e.message.replace(/^Error invoking remote method '[^']+': (Error: )?/, '')
     : 'Something went wrong.'
+type FontRole = 'heading' | 'body'
 
 /** One brand kit session: the draft panel's data and its actions. Reloads when the chat changes. */
 export function useBrandSession(id: string, onDone: () => void) {
   const [view, setView] = useState<DraftView | null>(null)
   const [error, setError] = useState<string | undefined>()
+  /** The last refused font of each role, with the message and whether Retry can help. */
+  const [fontIssues, setFontIssues] = useState<Partial<Record<FontRole, FontCheck>>>({})
 
   useEffect(() => {
     let isCurrent = true
@@ -62,10 +66,29 @@ export function useBrandSession(id: string, onDone: () => void) {
     }
   }, [])
 
+  /** Runs a font action; a refused font is shown at its field (not as the page error) and the draft stays as it was. */
+  const fontAction = (
+    role: FontRole,
+    work: () => Promise<{ view: DraftView; check: FontCheck } | null>,
+  ) =>
+    run(async () => {
+      const done = await work()
+      if (!done) return
+      setFontIssues((now) => ({
+        ...now,
+        [role]: done.check.state === 'unusable' ? done.check : undefined,
+      }))
+      return done.view
+    })
+
   return {
     view,
     error,
     addFont,
+    fontIssues,
+    useFont: (role: FontRole, family: string) =>
+      fontAction(role, () => invoke('fonts:use', { id, role, family })),
+    addFontFile: (role: FontRole) => fontAction(role, () => invoke('fonts:addFile', { id, role })),
     edit: (patch: SessionEdit) => run(() => invoke('brandsession:edit', { id, patch })),
     pick: (candidateId: string | null) =>
       run(() => invoke('brandsession:pickCandidate', { id, candidateId })),

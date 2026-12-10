@@ -16,10 +16,9 @@ const logo: Candidate = {
   file: 'l.png',
   previewUrl: 'app-media://x/l.png',
 }
-const draft = (fontFiles: BrandDraft['fontFiles']): BrandDraft => ({
+const draft = (family: string): BrandDraft => ({
   colors: {},
-  fonts: { heading: 'Lora', body: 'Lora' },
-  fontFiles,
+  fonts: { heading: family, body: family },
   sources: {},
 })
 
@@ -28,7 +27,7 @@ describe('font chips of the draft panel', () => {
     expect(logoCandidates([logo, font('f1', 'Lora')])).toEqual([logo])
   })
   it('lists each added font with its category and the roles it fills', () => {
-    const chips = fontChips([logo, font('f1', 'Lora')], draft({ heading: 'f1', body: 'f1' }))
+    const chips = fontChips([logo, font('f1', 'Lora')], draft('lora'))
     expect(chips).toEqual([
       {
         id: 'f1',
@@ -38,15 +37,14 @@ describe('font chips of the draft panel', () => {
         url: 'app-media://brand-session/s/f1.woff2',
       },
     ])
-    expect(fontChips([font('f1', 'Lora')], draft(undefined))[0]?.roles).toEqual([])
+    expect(fontChips([font('f1', 'Lora')], draft('Georgia'))[0]?.roles).toEqual([])
   })
   it('makes a font-face for every added font so the sample and the preview show the real file', () => {
     const css = draftFontCss([font('f1', 'Lora')])
     expect(css).toContain('font-family: "Lora"')
     expect(css).toContain('app-media://brand-session/s/f1.woff2')
   })
-  it('labels a role that holds an uploaded file "Your file"', () => {
-    expect(sourceLabel('fonts.heading', 'user', true)).toBe('Your file')
-    expect(sourceLabel('fonts.heading', 'user')).toBe('Typed by you')
+  it('shows no source badge on a font field: the picker badge says how it will be used', () => {
+    expect(sourceLabel('fonts.heading', 'user')).toBe('')
   })
 })
