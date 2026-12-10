@@ -45,6 +45,19 @@ A Claude-Code-style harness for content creators: one chat agent that discusses 
 - Each pack ships its own internal `skill` (specialised guidance), appended to the system prompt only when the pack is available.
 - Session start: the user's first message drives a discussion; the agent clarifies and then chooses packs. No "flow picker".
 
+## Decisions (from review, 2026-12-10)
+
+- **Images without keys:** posters, thumbnails, ads, logos and illustrations are designed as HTML/SVG and rendered (existing Chrome/Hyperframes frames). Users supply their own images as inputs. Specialised internal skills per type (YouTube thumbnail, poster, ad). No diffusion model in v1.
+- **Element library:** the existing library (uploaded images etc.) is first-class. In the prompt box, a shortcut (`@`) lists elements; chosen ones are attached as references for that turn and usable in image and video tools.
+- **Engines:** Claude CLI only for now, behind an `Engine` interface so Codex, Gemini, DeepSeek-style harnesses can be added later.
+- **Dynamic tool loading (critical):** sessions start with a small core set. Tools/skills are discovered and loaded on demand from a versioned catalog; design is pending the research in `docs/research/tool-context-management.md`. Replaces "append every skill to the prompt".
+- **Concurrency:** many sessions/tabs are fine (tab cap stays). One global **job queue** for render, voice, still and later model calls, with worker count sized to the machine. Users see when a job waits.
+- **Generation queue UI:** a bottom-bar button opens a sheet listing every job (session, step, status). A session waits for its job; on completion an event resumes the agent turn.
+- **Permissions:** full access by default, no approvals. Tools declare `risk` (`local | network | publish`) in the pack type so approvals can be added later. No tool sends user data to third parties until paid packs exist.
+- **Licences:** only MIT/Apache in the app. Separately downloaded tools show a licence-accept dialog before install; anything else needs the owner's permission first.
+- **Brand kit:** guidance data (colours, fonts, voice, logo) kept consistent across a series (e.g. a YouTube playlist). Agent-created, strict Zod schema.
+- **Slice order:** big-bang rewrite is accepted on this branch.
+
 ## Prior art
 
 Full notes: `docs/research/harness-prior-art.md`.
