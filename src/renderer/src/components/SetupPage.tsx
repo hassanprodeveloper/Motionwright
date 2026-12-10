@@ -4,16 +4,20 @@ import { Heading } from '@astryxdesign/core/Heading'
 import { Stack } from '@astryxdesign/core/Stack'
 import { Text } from '@astryxdesign/core/Text'
 import { formatBytes } from '../lib/modules-view'
+import { useEngine } from '../lib/sessions/use-engine'
 import { useModules } from '../lib/use-modules'
 import { useVoicePack } from '../lib/use-voice-pack'
 import { voicePackView } from '../lib/voice-pack-view'
 import { ModuleRow } from './ModuleRow'
 import { PageHeader } from './PageHeader'
 import { VoicePackCard } from './VoicePackCard'
+import { EngineSetupCard } from './shell/EngineSetupCard'
 import { ErrorState } from './states/ErrorState'
 import { LoadingState } from './states/LoadingState'
 
+/** Setup (spec 050 AC-49): the engine card on `engine:*`, the machine, the kept modules list and the voice pack. */
 export function SetupPage() {
+  const engine = useEngine()
   const { modules, machine, error, retry, install, repair, cancel, recheckAll, installRequired } =
     useModules()
   const needsInstall = modules.some((m) => m.required && m.state === 'missing')
@@ -41,6 +45,12 @@ export function SetupPage() {
             )}
           </>
         }
+      />
+      <EngineSetupCard
+        status={engine.status}
+        isBusy={engine.isBusy}
+        onAction={(a) => void engine.act(a)}
+        installCommand={engine.installCommand}
       />
       {packView?.isProminent && packCard}
       <Card>
