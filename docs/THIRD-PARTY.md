@@ -27,7 +27,7 @@ One row per open-source project Motionwright uses or adapts: name, URL, licence 
 
 <!-- generated:start (node scripts/notices.mjs) -->
 
-## Production dependency tree (286 packages)
+## Production dependency tree (287 packages)
 
 Generated from `pnpm licenses list --prod --json` (packages installed on the generating machine) plus npm registry data for the packages that only other supported machines install (`scripts/platform-licences.json`). The set is the lockfile closure filtered to darwin-arm64, darwin-x64 and win32-x64. Whether `pnpm licenses` itself honours another platform is not relied on.
 
@@ -215,6 +215,7 @@ Generated from `pnpm licenses list --prod --json` (packages installed on the gen
 | merge-descriptors | 2.0.0 | MIT | bundled npm dependency (transitive) |
 | mime-db | 1.54.0 | MIT | bundled npm dependency (transitive) |
 | mime-types | 3.0.2 | MIT | bundled npm dependency (transitive) |
+| minisearch | 7.2.0 | MIT | bundled npm dependency (direct) |
 | mitt | 3.0.1 | MIT | bundled npm dependency (transitive) |
 | modern-tar | 0.8.7 | MIT | bundled npm dependency (transitive) |
 | ms | 2.1.3 | MIT | bundled npm dependency (transitive) |
@@ -331,6 +332,7 @@ Taken from the module manifests in `src/main/modules/manifests/`. The user downl
 | ffprobe (ffprobe) | 6.1.1 | GPL-3.0-or-later | downloaded program, source https://github.com/eugeneware/ffmpeg-static/releases/tag/b6.1.1 |
 | Kokoro voices (kokoro-voices) | 1.0.0 | Apache-2.0 | downloaded program, source https://github.com/thewh1teagle/kokoro-onnx/releases/tag/model-files-v1.0 |
 | Speech runtime (speech-runtime) | 3.11.18.1 | PSF-2.0 (Python); MIT, BSD, Apache-2.0 and MPL-2.0 packages; GPL-3.0 phonemizer and eSpeak NG (espeakng-loader) run only as separate downloaded programs | downloaded program, source https://github.com/astral-sh/python-build-standalone/releases/tag/20261201 |
+| Voice pack (voice-pack) | 1.0.0 | Unconfirmed: sample provenance pending owner | downloaded program, source https://github.com/hassanprodeveloper/Motionwright/releases/tag/voice-pack-1.0.0 |
 | Whisper small (English) (whisper-small-en) | 1.0.0 | MIT | downloaded program, source https://huggingface.co/Systran/faster-whisper-small.en/tree/d1d751a5f8271d482d14ca55d9e2deeebbae577f |
 
 Speech runtime wheels (name version, from the manifest; per-wheel licences are NOT recorded in the manifest and are unverified): anyio 4.16.0, attrs 26.1.0, av 18.1.1, click 8.5.1, cloudpickle 3.1.3, coloredlogs 15.0.1, ctranslate2 4.9.2, dlinfo 2.0.0, espeakng_loader 0.2.4, faster_whisper 1.2.1, filelock 4.3.3, flatbuffers 25.12.19, fsspec 2026.9.0, h11 0.16.0, hf_xet 1.8.2, httpcore2 2.18.1, httpx2 2.18.1, huggingface_hub 2.6.0, humanfriendly 10.1, idna 3.21, joblib 1.6.0, kokoro_onnx 0.6.1, mpmath 1.3.0, numpy 2.2.6, onnxruntime 1.23.2, packaging 26.4, phonemizer 3.6.0, protobuf 7.36.2, pyyaml 6.0.4, sympy 1.14.0, tokenizers 0.23.3, tqdm 4.70.1, truststore 0.10.5, typing_extensions 4.16.0.
