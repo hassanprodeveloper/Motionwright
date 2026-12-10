@@ -21,6 +21,10 @@ const make = (d: string): ComponentType<P> =>
     )
   }
 
+/** The sidebar glyph: a window with its left panel marked; the collapse button of the rail. */
+export const SIDEBAR_ICON = make(
+  'M6 4h12a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zM9.5 4v16',
+)
 export const NEW_ICON = make('M12 5v14M5 12h14')
 
 export const NAV_ICONS: Record<Page, ComponentType<P>> = {
