@@ -3,6 +3,7 @@ import type { MessageBlock } from '@shared/blocks'
 import type { PaletteOption, SuggestPaletteInput } from '@shared/brand-session'
 import type { ToolResult } from '../agent/port'
 import { suggestPalettes } from './palette-gen/suggest'
+import { warningNote } from './palette-gen/warning-note'
 import { colourSource } from './propose'
 import type { ProposeContext } from './propose'
 import type { BrandSessionStore } from './store'
@@ -37,6 +38,6 @@ export async function suggestPalette(
   const best = palettes.find((p) => p.recommended)
   return {
     ok: true,
-    message: `${palettes.length} checked palettes are shown in the chat (all pass the contrast checks). This is the checkpoint: tell the user in one line each what the palettes are, say that "${best?.name}" is your recommendation and why, and stop. The user applies one with a button. Never write a hex code yourself and do not call propose_kit with these colours.`,
+    message: `${palettes.length} checked palettes are shown in the chat (all pass the contrast checks). This is the checkpoint: tell the user in one line each what the palettes are, say that "${best?.name}" is your recommendation and why, and stop. The user applies one with a button. Never write a hex code yourself and do not call propose_kit with these colours.${warningNote(palettes)}`,
   }
 }
