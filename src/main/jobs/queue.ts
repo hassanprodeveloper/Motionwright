@@ -5,14 +5,14 @@ import { lanesOf } from './core'
 import type { JobQueueDeps, QueueCore } from './core'
 import { cancelLocked } from './cancel'
 import { enqueueLocked } from './enqueue'
+import { recover } from './recover'
 import { createSerial } from './serial'
 import { shutdown } from './shutdown'
 
 export { CANCEL_GRACE_MS } from './core'
 export type { JobQueueDeps } from './core'
 export { defaultNewId } from './enqueue'
-/** Finished job files older than this are deleted by `recover()` at boot. */
-export const PRUNE_AFTER_MS = 30 * 24 * 60 * 60 * 1000
+export { PRUNE_AFTER_MS } from './recover'
 
 /**
  * The kernel `JobQueue` (spec 049, ADR 0022):
@@ -65,7 +65,7 @@ export function createJobQueue(deps: JobQueueDeps): JobQueueService {
       const all = (await store.list()).sort(byCreated)
       return filter?.sessionId ? all.filter((j) => j.sessionId === filter.sessionId) : all
     },
-    recover: () => notImplemented('recover'),
+    recover: () => recover(core),
     shutdown: () => shutdown(core),
     onChange: (fn) => {
       const entry = { fn }
