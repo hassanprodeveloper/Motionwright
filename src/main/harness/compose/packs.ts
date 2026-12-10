@@ -1,17 +1,18 @@
 import { randomUUID } from 'node:crypto'
 import type { PackDefinition } from '../../tools/types'
 import { createAudioPack } from '../../tools/packs/audio'
-import { liveAudioRunnerDeps, liveAudioToolDeps } from '../../tools/packs/audio/ports'
+import { createLiveAudio } from '../../tools/packs/audio/live'
 import { pack as brandKit } from '../../tools/packs/brand-kit'
 import { brandVoice } from '../../tools/packs/brand-kit/store'
 import { createImageDesignPack } from '../../tools/packs/image-design'
 import { pack as jobs } from '../../tools/packs/jobs'
 import { createLogoPack } from '../../tools/packs/logo'
 import { createResearchPack } from '../../tools/packs/research'
-import { liveResearchDeps } from '../../tools/packs/research/ports'
+import { createLiveResearch } from '../../tools/packs/research/live'
 import { createStudioPack } from '../../tools/packs/studio'
 import type { OpenCard } from '../../tools/packs/studio/deps'
 import { createVideoPack } from '../../tools/packs/video'
+import { childEnv } from '../../claude/probe'
 import type { ChatLog } from '../ports'
 import type { Core } from './core'
 import type { HarnessDeps } from './types'
@@ -29,8 +30,8 @@ const openCardOf =
 
 /**
  * The default packs in `DEFAULT_PACK_IDS` order, built from their ports. Studio, creative and brand
- * packs are wired for real. Audio engines and the research searcher and page reader are W6's adapters
- * (`live*` deps, still stubs until W6 lands); their other ports are wired here.
+ * packs are wired for real, and so are W6's audio engines (Kokoro, Whisper, synth music from the installed
+ * modules) and the research searcher (the user's `claude`) and page reader (guarded Node http).
  */
 export function composePacks(deps: HarnessDeps, core: Core): PackDefinition[] {
   const { host } = deps
@@ -39,12 +40,21 @@ export function composePacks(deps: HarnessDeps, core: Core): PackDefinition[] {
     newId: deps.newId ?? randomUUID,
     now: deps.now ?? Date.now,
   })
+  const liveAudio = createLiveAudio({ modulePath: deps.modules.pathOf, root: deps.root })
   const audio = createAudioPack(
-    { ...liveAudioToolDeps, brandVoice: brandVoice(deps.dataDir) },
-    liveAudioRunnerDeps,
+    { presetVoices: liveAudio.presetVoices, brandVoice: brandVoice(deps.dataDir) },
+    liveAudio.runners,
   )
+  const liveResearch = createLiveResearch({
+    claudePath: async () => {
+      const status = await deps.engineSetup.getStatus()
+      return status.state === 'ready' ? status.path : undefined
+    },
+    env: () => childEnv(),
+    appVersion: deps.appVersion,
+  })
   const research = createResearchPack({
-    ...liveResearchDeps,
+    ...liveResearch,
     isEnabled: async () => deps.settings.current().researchEnabled,
     userTexts: async (sessionId) => {
       const { blocks } = await core.chat.read(sessionId)
