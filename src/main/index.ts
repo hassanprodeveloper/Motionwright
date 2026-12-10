@@ -93,13 +93,14 @@ void app.whenReady().then(async () => {
     generations,
   })
   const brand = createRealBrand({ store: brandStore, generations, collections: collectionStore })
-  const { service: brandSession, chat } = createRealBrandSession({
+  const { service: brandSession, chat, fonts } = createRealBrandSession({
     agent,
     claude,
     settings: store,
     brand,
     brandStore,
     generationChat,
+    attachments,
   })
   anyBusy = async () => (await generations.list()).some((g) => chat.isBusy(g.id))
   const storage = createRealStorage({
@@ -135,6 +136,7 @@ void app.whenReady().then(async () => {
       library,
       brand,
       brandSession,
+      fonts,
       briefs,
       openSource: async (id, url) => {
         if (!research) throw new Error('Research is not available.')

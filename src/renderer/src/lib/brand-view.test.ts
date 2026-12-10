@@ -10,6 +10,8 @@ import {
   kitProblems,
   previewStyle,
   styleLabel,
+  updatedLabel,
+  lastChangeLabel,
   voiceUnavailable,
 } from './brand-view'
 
@@ -123,5 +125,23 @@ describe('fontFaceCss', () => {
       '@font-face { font-family: "Inter"; src: url("app-media://brand/x/heading.woff2"); }',
     )
     expect(fontFaceCss('A"}body{x', 'app-media://b/f.woff2')).not.toContain('}body')
+  })
+})
+
+describe('updatedLabel', () => {
+  it('formats the update date like the card design', () => {
+    expect(updatedLabel('2026-12-01T12:00:00.000Z')).toBe('Updated Dec 01, 2026')
+  })
+  it('gives nothing for a date it cannot read', () => {
+    expect(updatedLabel('not a date')).toBe('')
+  })
+})
+
+describe('lastChangeLabel', () => {
+  it('formats the last change date for a draft card', () => {
+    expect(lastChangeLabel('2026-12-10T12:00:00.000Z')).toBe('Last change Dec 10, 2026')
+  })
+  it('gives nothing for a date it cannot read', () => {
+    expect(lastChangeLabel('nope')).toBe('')
   })
 })

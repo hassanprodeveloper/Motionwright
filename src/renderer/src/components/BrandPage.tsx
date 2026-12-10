@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Button } from '@astryxdesign/core/Button'
 import { Grid } from '@astryxdesign/core/Grid'
 import { Stack } from '@astryxdesign/core/Stack'
@@ -8,7 +8,7 @@ import { useBrand } from '../lib/use-brand'
 import { useBrandDrafts } from '../lib/use-brand-drafts'
 import { BrandCard } from './BrandCard'
 import { BrandDeleteDialog } from './BrandDeleteDialog'
-import { BrandDraftsList } from './BrandDraftsList'
+import { BrandDraftCard } from './BrandDraftCard'
 import { BrandEditor } from './BrandEditor'
 import { BrandSessionPage } from './BrandSessionPage'
 import { PageHeader } from './PageHeader'
@@ -16,13 +16,24 @@ import { DataState } from './states/DataState'
 import { screenState } from '../lib/screen-state'
 
 /** Brand kits: cards to edit, duplicate or delete, and the editor with its live preview. */
-export function BrandPage() {
+type Props = {
+  /** Tells the shell when a brand kit session is open, so it can give the session the whole area. */
+  onSessionChange?: (isOpen: boolean) => void
+}
+
+export function BrandPage({ onSessionChange }: Props) {
   const api = useBrand()
   const ai = useBrandDrafts(api.reload)
   const [editing, setEditing] = useState<BrandKit | 'new' | null>(null)
   const [deleting, setDeleting] = useState<
     { kit: BrandKit; count: number; collections: number } | undefined
   >()
+
+  const isSessionOpen = Boolean(ai.openId) || editing !== null
+  useEffect(() => {
+    onSessionChange?.(isSessionOpen)
+    return () => onSessionChange?.(false)
+  }, [isSessionOpen, onSessionChange])
 
   if (ai.openId)
     return <BrandSessionPage key={ai.openId} id={ai.openId} onClose={() => void ai.close()} />
@@ -39,6 +50,11 @@ export function BrandPage() {
     <Stack gap={4}>
       <PageHeader
         title="Brand kits"
+        subtitle={
+          ai.drafts.length > 0
+            ? "Drafts are still being made and can't be used in a video until you finish them."
+            : undefined
+        }
         actions={
           <>
             <Button label="Create with AI" onClick={() => void ai.start(null)} />
@@ -47,13 +63,12 @@ export function BrandPage() {
         }
       />
       {ai.error && <Text type="supporting">{ai.error}</Text>}
-      <BrandDraftsList
-        drafts={ai.drafts}
-        onContinue={ai.open}
-        onDiscard={(id) => void ai.discard(id)}
-      />
       <DataState
-        state={screenState({ isLoaded: api.isLoaded, error: api.error, count: api.kits.length })}
+        state={screenState({
+          isLoaded: api.isLoaded,
+          error: api.error,
+          count: api.kits.length + ai.drafts.length,
+        })}
         error={api.error}
         onRetry={() => void api.retry()}
         empty={{
@@ -63,7 +78,15 @@ export function BrandPage() {
           actions: <Button label="New kit" variant="primary" onClick={() => setEditing('new')} />,
         }}
       >
-        <Grid columns={{ minWidth: 280 }} gap={4}>
+        <Grid columns={{ minWidth: 260, max: 4 }} gap={4}>
+          {ai.drafts.map((d) => (
+            <BrandDraftCard
+              key={d.id}
+              draft={d}
+              onContinue={() => ai.open(d.id)}
+              onDiscard={() => void ai.discard(d.id)}
+            />
+          ))}
           {api.kits.map((kit) => (
             <BrandCard
               key={kit.id}

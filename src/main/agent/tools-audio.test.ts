@@ -53,7 +53,9 @@ describe('update_settings with sound', () => {
   })
 
   it('rejects ids that are not in the libraries or the catalog and says what exists', async () => {
-    const voice = await host.call('update_settings', { patch: { voice: 'rec:deadbeef-0000-0000-0000-000000000000' } })
+    const voice = await host.call('update_settings', {
+      patch: { voice: 'rec:deadbeef-0000-0000-0000-000000000000' },
+    })
     expect(voice).toMatchObject({ ok: false, error: expect.stringMatching(/voice.*sample:arlo/is) })
     const gone = await host.call('update_settings', {
       patch: { music: 'track:deadbeef-0000-0000-0000-000000000000' },

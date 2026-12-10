@@ -13,6 +13,7 @@ beforeEach(async () => {
   await mkdir(join(sessions, ID, 'candidates'), { recursive: true })
   await writeFile(join(sessions, ID, 'candidates', `${C}.png`), 'png-bytes')
   await writeFile(join(sessions, ID, 'candidates', `${C}.svg`), '<svg/>')
+  await writeFile(join(sessions, ID, 'candidates', `${C}.woff2`), 'font-bytes')
   await writeFile(join(sessions, ID, 'candidates', `${C}.raster.png`), 'raster')
   await writeFile(join(sessions, ID, 'candidates', 'index.json'), '[]')
   await writeFile(join(sessions, ID, 'draft.json'), '{}')
@@ -40,6 +41,13 @@ describe('serveMedia brand session candidates', () => {
     expect(png.headers.get('content-type')).toBe('image/png')
     expect(await png.text()).toBe('png-bytes')
     expect((await get(`${ID}/${C}.svg`)).headers.get('content-type')).toBe('image/svg+xml')
+  })
+  it('serves an uploaded font with its type, open to the app window for the live sample', async () => {
+    const font = await get(`${ID}/${C}.woff2`)
+    expect(font.status).toBe(200)
+    expect(font.headers.get('content-type')).toBe('font/woff2')
+    expect(font.headers.get('access-control-allow-origin')).toBe('*')
+    expect((await get(`${ID}/${C}.png`)).headers.get('access-control-allow-origin')).toBeNull()
   })
   it('refuses the index, the draft, the raster, other types, traversal, symlinks, bad ids and no root', async () => {
     expect((await get(`${ID}/index.json`)).status).toBe(404)

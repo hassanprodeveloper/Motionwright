@@ -29,6 +29,7 @@ type FieldProps = {
   field: string
   source: DraftSource | undefined
   onCommit: (value: string) => void
+  /** The value is an uploaded font file. */
 }
 
 const notEmpty = (v: string): boolean => v.trim().length > 0

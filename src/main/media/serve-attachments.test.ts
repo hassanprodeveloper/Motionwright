@@ -31,6 +31,32 @@ beforeEach(async () => {
 
 const get = (url: string) => serveMedia(gens, new Request(url), libs)
 
+describe('serveMedia attachments of a brand kit session', () => {
+  it('serves an image sent in a brand chat from the session folder, and nothing else there', async () => {
+    const sessions = await mkdtemp(join(tmpdir(), 'mw-s-'))
+    await mkdir(join(sessions, GEN, 'attachments'), { recursive: true })
+    await writeFile(join(sessions, GEN, 'attachments', 'a.png'), 'logo-bytes')
+    await writeFile(join(sessions, GEN, 'chat.ndjson'), 'secret')
+    const r = await serveMedia(
+      join(gens, 'none'),
+      new Request(`app-media://${GEN}/attachments/a.png`),
+      libs,
+      undefined,
+      sessions,
+    )
+    expect(r.status).toBe(200)
+    expect(await r.text()).toBe('logo-bytes')
+    const other = await serveMedia(
+      join(gens, 'none'),
+      new Request(`app-media://${GEN}/attachments/chat.ndjson`),
+      libs,
+      undefined,
+      sessions,
+    )
+    expect(other.status).toBe(404)
+  })
+})
+
 describe('serveMedia attachments', () => {
   it('serves a generation attachment and its thumbnail with image types', async () => {
     const a = await get(`app-media://${GEN}/attachments/a.png`)

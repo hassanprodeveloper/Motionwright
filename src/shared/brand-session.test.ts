@@ -28,8 +28,9 @@ describe('brand session schemas', () => {
         'uploadLogo',
         'submitRaster',
         'pickCandidate',
+        'addFont',
         'edit',
-        'save',
+        'leave',
         'discard',
       ]
         .map((n) => `brandsession:${n}`)
@@ -45,6 +46,11 @@ describe('brand session schemas', () => {
       'analyze_logo',
       'read_site_brand',
       'propose_kit',
+      'audit_logo',
+      'use_font',
+      'propose_logo',
+      'suggest_palette',
+      'tint_scale',
     ])
     expect(TOOL_NAMES.some((n) => /save/.test(n))).toBe(false)
   })
@@ -61,10 +67,16 @@ describe('toolsForScope', () => {
       [
         'show_form',
         'show_choices',
+        'ask_questions',
         'record_decision',
         'analyze_logo',
         'read_site_brand',
         'propose_kit',
+        'audit_logo',
+        'propose_logo',
+        'use_font',
+        'suggest_palette',
+        'tint_scale',
       ].sort(),
     )
   })

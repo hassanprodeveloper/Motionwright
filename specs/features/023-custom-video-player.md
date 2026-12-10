@@ -12,14 +12,14 @@ Every video in the app plays in one branded, size-adaptive player instead of the
 
 Searched GitHub on 2026-12-09 (`mw-researcher`).
 
-| Library | Stars | Licence | Result |
-|---|---|---|---|
-| **Video.js 10** (`@videojs/react`) | 40.3k | Apache-2.0 | **Chosen.** React 19 peer (`^18 \|\| ^19`), ships types, v10 GA 2026-10-01, release 10.8.0 on 2026-12-05. Composable parts (`PlayButton`, `TimeSlider`, `FullscreenButton`), CSS-variable skins, minimal Scaffold skin. |
-| Vidstack | 3.7k | MIT | Rejected: security-only maintenance. |
-| Plyr | 30k | MIT | Rejected: no React wrapper, slow, points to Video.js 10. |
-| media-chrome | 2.8k | MIT | Rejected: React 19 unconfirmed, points to Video.js for new projects. |
-| ReactPlayer | 10.3k | MIT | Rejected: custom UI unverified. |
-| Remotion player | 78.6k | Custom, non-OSI | Rejected: licence (ADR 0005/0015). |
+| Library                            | Stars | Licence         | Result                                                                                                                                                                                                                  |
+| ---------------------------------- | ----- | --------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Video.js 10** (`@videojs/react`) | 40.3k | Apache-2.0      | **Chosen.** React 19 peer (`^18 \|\| ^19`), ships types, v10 GA 2026-10-01, release 10.8.0 on 2026-12-05. Composable parts (`PlayButton`, `TimeSlider`, `FullscreenButton`), CSS-variable skins, minimal Scaffold skin. |
+| Vidstack                           | 3.7k  | MIT             | Rejected: security-only maintenance.                                                                                                                                                                                    |
+| Plyr                               | 30k   | MIT             | Rejected: no React wrapper, slow, points to Video.js 10.                                                                                                                                                                |
+| media-chrome                       | 2.8k  | MIT             | Rejected: React 19 unconfirmed, points to Video.js for new projects.                                                                                                                                                    |
+| ReactPlayer                        | 10.3k | MIT             | Rejected: custom UI unverified.                                                                                                                                                                                         |
+| Remotion player                    | 78.6k | Custom, non-OSI | Rejected: licence (ADR 0005/0015).                                                                                                                                                                                      |
 
 Apache-2.0 is allowed (ADR 0005/0015). Unverified and to be settled by the spike (first task): in-app fullscreen, a download button in default skins, speed/shortcuts/captions/loop support, import paths, and playback of our `mediaUrl` files in Electron. Pin the exact version.
 

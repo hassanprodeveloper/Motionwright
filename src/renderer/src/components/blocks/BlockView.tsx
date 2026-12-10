@@ -4,6 +4,9 @@ import type { MessageBlock, UserMessage } from '@shared/blocks'
 import { CardShell } from './CardShell'
 import { ChoicesBlock } from './ChoicesBlock'
 import { FormBlock } from './FormBlock'
+import { LogoConceptsBlock } from './LogoConceptsBlock'
+import type { LogoPick } from './LogoConceptsBlock'
+import { PaletteOptionsBlock } from './PaletteOptionsBlock'
 import { PlanBlock } from './PlanBlock'
 import { ProgressBlock } from './ProgressBlock'
 import { QuestionsBlock } from './QuestionsBlock'
@@ -25,6 +28,8 @@ export type BlockHandlers = {
   onTurnOffResearch: () => void
   /** Opens the preview on a version (the artifact card). */
   onOpenArtifact?: (versionId: string) => void
+  /** Brand kit session only: the chosen logo and how to choose one (spec 048). */
+  logo?: LogoPick
 }
 type Props = BlockHandlers & { block: MessageBlock }
 
@@ -39,6 +44,7 @@ export function BlockView({
   retryRender,
   onNavigate,
   onTurnOffResearch,
+  logo,
 }: Props) {
   switch (block.type) {
     case 'text':
@@ -81,6 +87,15 @@ export function BlockView({
           onDecide={(decision, note) =>
             send({ kind: 'result-decision', resultId: block.id, decision, note })
           }
+        />
+      )
+    case 'logo-concepts':
+      return <LogoConceptsBlock block={block} pick={logo} />
+    case 'palette-options':
+      return (
+        <PaletteOptionsBlock
+          block={block}
+          onUse={(paletteId) => send({ kind: 'palette', optionsId: block.id, paletteId })}
         />
       )
     case 'research':

@@ -3,10 +3,18 @@ import { z } from 'zod'
 import { agentTools } from '@shared/agent-tools'
 import type { MessageBlock } from '@shared/blocks'
 import type { ToolHost, ToolResult } from '../agent/port'
+import { askQuestions } from '../agent/tools-questions'
+import type { FontGate } from '../fonts/gate'
+import { useFont } from './tools-font'
+import { checkFonts, ownFonts } from './tools-fonts'
+import { auditLogo, proposeLogo } from './tools-logo'
+import { suggestPalette } from './tools-palette'
 import { createSiteTool } from './tools-site'
+import { tintScaleTool } from './tools-tint'
 import type { SiteReader } from './tools-site'
 import { paletteOf } from './palette'
 import { proposeKit } from './propose'
+import type { ProposeContext } from './propose'
 import type { BrandSessionStore } from './store'
 
 type Deps = {
@@ -20,6 +28,8 @@ type Deps = {
   knownStyles: readonly string[]
   reader: SiteReader
   signal: AbortSignal
+  /** The usable-font check (spec 048, task 7); without it a font is not checked. */
+  fonts?: Pick<FontGate, 'ensure'> & Partial<Pick<FontGate, 'check'>>
 }
 
 const fail = (error: string): ToolResult => ({ ok: false, error })
@@ -72,6 +82,21 @@ export function createBrandTools(d: Deps): Pick<ToolHost, 'call'> {
           })
           return ok('Choices shown. Wait for the user to answer.')
         }
+        case 'ask_questions':
+          return askQuestions(
+            { id: d.id, store: d.store, emit: d.add },
+            agentTools.ask_questions.parse(raw),
+          )
+        case 'audit_logo':
+          return auditLogo(d, agentTools.audit_logo.parse(raw).svg)
+        case 'propose_logo':
+          return proposeLogo(d, agentTools.propose_logo.parse(raw))
+        case 'use_font':
+          return useFont(d, agentTools.use_font.parse(raw))
+        case 'suggest_palette':
+          return suggestPalette(d, agentTools.suggest_palette.parse(raw), await proposeContext(d))
+        case 'tint_scale':
+          return tintScaleTool(d, agentTools.tint_scale.parse(raw), await proposeContext(d))
         case 'record_decision':
           await d.store.appendDecision(d.id, agentTools.record_decision.parse(raw).text)
           return ok('Decision recorded.')
@@ -80,12 +105,12 @@ export function createBrandTools(d: Deps): Pick<ToolHost, 'call'> {
         case 'read_site_brand':
           return siteTool(agentTools.read_site_brand.parse(raw).url)
         case 'propose_kit': {
-          const out = proposeKit(agentTools.propose_kit.parse(raw).patch, {
-            draft: await d.store.readDraft(d.id),
-            swatches: await d.store.readSwatches(d.id),
-            site: await d.store.readSite(d.id),
-            userTexts: await d.userTexts(),
-            knownStyles: d.knownStyles,
+          const patch = agentTools.propose_kit.parse(raw).patch
+          const ctx = await proposeContext(d)
+          const out = proposeKit(patch, {
+            ...ctx,
+            fontChecks: await checkFonts(d, patch.fonts, patch.name ?? ctx.draft.name ?? ''),
+            ownFonts: await ownFonts(d, ctx.draft),
           })
           if (!out.ok) return fail(out.error)
           await d.store.writeDraft(d.id, out.draft)
@@ -95,6 +120,18 @@ export function createBrandTools(d: Deps): Pick<ToolHost, 'call'> {
           return fail(`Unknown tool: ${name}`)
       }
     },
+  }
+}
+
+/** What counts as a given colour right now: the draft, the logo, the site, the user's words and generated palettes. */
+async function proposeContext(d: Deps): Promise<ProposeContext> {
+  return {
+    draft: await d.store.readDraft(d.id),
+    swatches: await d.store.readSwatches(d.id),
+    site: await d.store.readSite(d.id),
+    userTexts: await d.userTexts(),
+    knownStyles: d.knownStyles,
+    generated: (await d.store.readPalettes(d.id)).flatMap((p) => p.swatches.map((s) => s.hex)),
   }
 }
 
