@@ -1,22 +1,14 @@
-import { readFile, stat } from 'node:fs/promises'
-import { BrandKitInput, MAX_ASSET_BYTES } from '@shared/brand'
+import { BrandKitInput } from '@shared/brand'
 import type { BrandKit } from '@shared/brand'
 import { MAX_RASTER_BYTES, draftProblems } from '@shared/brand-session'
 import type { BrandSessionListItem, DraftView, SessionEdit } from '@shared/brand-session'
-import { sniffLogo } from '../brand/sniff'
 import type { BrandService } from '../brand/service'
 import { applyEdit, draftOfKit } from './draft-ops'
 import { addFontFile } from './font-add'
+import { storeLogoUpload } from './logo-upload'
 import { importDraftFiles } from './save-files'
 import type { ImportFont } from './save-files'
 import type { BrandSessionStore } from './store'
-
-const MIME = {
-  png: 'image/png',
-  jpg: 'image/jpeg',
-  webp: 'image/webp',
-  svg: 'image/svg+xml',
-} as const
 
 export type BrandSessionService = ReturnType<typeof createBrandSessionService>
 
@@ -77,25 +69,7 @@ export function createBrandSessionService({
       await need(id)
       const path = await pickLogo()
       if (!path) return null
-      if ((await stat(path)).size > MAX_ASSET_BYTES)
-        throw new Error('This file is larger than 5 MB.')
-      const bytes = await readFile(path)
-      const found = sniffLogo(bytes)
-      if ('error' in found) throw new Error(found.error)
-      const c = await store.addCandidate(id, {
-        kind: 'upload',
-        ext: found.ext,
-        bytes,
-        width: found.width,
-        height: found.height,
-      })
-      await store.writeDraft(id, { ...(await store.readDraft(id)), logo: c.id })
-      // The renderer draws the bytes it is given (a data address needs no cross-origin access to the media scheme).
-      return {
-        candidateId: c.id,
-        previewUrl: c.previewUrl,
-        dataUrl: `data:${MIME[found.ext]};base64,${bytes.toString('base64')}`,
-      }
+      return storeLogoUpload(store, id, path)
     },
     submitRaster: async (id: string, candidateId: string, png: Uint8Array): Promise<DraftView> => {
       await need(id)
