@@ -29,22 +29,32 @@ type FieldProps = {
   field: string
   source: DraftSource | undefined
   onCommit: (value: string) => void
+  /** The value is an uploaded font file. */
+  hasFile?: boolean
 }
 
 const notEmpty = (v: string): boolean => v.trim().length > 0
 const isHex = (v: string): boolean => HexColor.safeParse(v).success
 
-const Source = ({ field, source }: { field: string; source: DraftSource | undefined }) => {
-  const label = sourceLabel(field, source)
+const Source = ({
+  field,
+  source,
+  hasFile,
+}: {
+  field: string
+  source: DraftSource | undefined
+  hasFile?: boolean
+}) => {
+  const label = sourceLabel(field, source, hasFile)
   return label ? <Badge label={label} variant={source === 'model' ? 'warning' : 'neutral'} /> : null
 }
 
-export function DraftTextField({ label, value, field, source, onCommit }: FieldProps) {
+export function DraftTextField({ label, value, field, source, onCommit, hasFile }: FieldProps) {
   const [local, setLocal] = useCommit(value, notEmpty, onCommit)
   return (
     <Stack gap={1}>
       <TextInput label={label} value={local} onChange={setLocal} />
-      <Source field={field} source={source} />
+      <Source field={field} source={source} hasFile={hasFile} />
     </Stack>
   )
 }
