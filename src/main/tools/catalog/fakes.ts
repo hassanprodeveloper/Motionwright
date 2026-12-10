@@ -22,7 +22,7 @@ export function fakeTool(name: string, pack: string, opts: ToolOpts = {}): ToolD
     name,
     pack,
     version: '1.0.0',
-    label: `Running ${name}`,
+    label: `Running ${name}`.slice(0, 60),
     summary: `${name.replaceAll('_', ' ')} for tests`,
     description: `Test tool ${name}.`,
     keywords: [name.replaceAll('_', ' ')],

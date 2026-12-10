@@ -1,5 +1,13 @@
 import type { Tombstone } from '@shared/tools/manifest'
-import { notImplemented } from '../harness/not-implemented'
+import { checkAcrossPacks, checkPack, checkReplacements } from './registry-checks'
+import { pack as audio } from './packs/audio'
+import { pack as brandKit } from './packs/brand-kit'
+import { pack as imageDesign } from './packs/image-design'
+import { pack as jobs } from './packs/jobs'
+import { pack as logo } from './packs/logo'
+import { pack as research } from './packs/research'
+import { pack as studio } from './packs/studio'
+import { pack as video } from './packs/video'
 import type { JobRunner, PackDefinition, ToolDefinition } from './types'
 
 /**
@@ -55,9 +63,11 @@ export function validatePacks(
   packs: readonly PackDefinition[],
   tombstones: readonly Tombstone[] = [],
 ): string[] {
-  void packs
-  void tombstones
-  return notImplemented('validatePacks')
+  return [
+    ...packs.flatMap(checkPack),
+    ...checkAcrossPacks(packs),
+    ...checkReplacements(packs, tombstones),
+  ]
 }
 
 /** Validates (throws RegistryError) and indexes the packs. */
@@ -65,15 +75,26 @@ export function createRegistry(
   packs: readonly PackDefinition[],
   opts: { tombstones?: readonly Tombstone[] } = {},
 ): Registry {
-  void packs
-  void opts
-  return notImplemented('createRegistry')
+  const tombstones = opts.tombstones ?? []
+  const problems = validatePacks(packs, tombstones)
+  if (problems.length > 0) throw new RegistryError(problems)
+  const byName = new Map<string, RegisteredTool>()
+  for (const pack of packs) for (const tool of pack.tools) byName.set(tool.manifest.name, { tool, pack })
+  const sorted = [...byName.values()].sort((a, b) =>
+    a.tool.manifest.name.localeCompare(b.tool.manifest.name),
+  )
+  const byId = new Map(packs.map((p) => [p.manifest.id, p]))
+  return {
+    packs,
+    tools: () => [...sorted],
+    tool: (name) => byName.get(name),
+    pack: (id) => byId.get(id),
+    tombstones,
+    runners: packs.flatMap((p) => p.runners ?? []),
+  }
 }
 
-/**
- * The real packs, in DEFAULT_PACK_IDS order. Phase 1 replaces the body with static imports of
- * `./packs/<id>` (the folders do not exist during the contract phase).
- */
+/** The real packs, in DEFAULT_PACK_IDS order. */
 export function loadDefaultPacks(): PackDefinition[] {
-  return notImplemented('loadDefaultPacks')
+  return [studio, jobs, video, imageDesign, logo, brandKit, audio, research]
 }
