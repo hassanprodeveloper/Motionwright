@@ -26,6 +26,7 @@ describe('agentTools', () => {
         'audit_logo',
         'propose_logo',
         'use_font',
+        'suggest_palette',
         'note_design',
         'list_attachments',
         'use_attachment',

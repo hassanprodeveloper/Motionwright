@@ -8,10 +8,12 @@ import type { FontGate } from '../fonts/gate'
 import { useFont } from './tools-font'
 import { checkFonts, ownFonts } from './tools-fonts'
 import { auditLogo, proposeLogo } from './tools-logo'
+import { suggestPalette } from './tools-palette'
 import { createSiteTool } from './tools-site'
 import type { SiteReader } from './tools-site'
 import { paletteOf } from './palette'
 import { proposeKit } from './propose'
+import type { ProposeContext } from './propose'
 import type { BrandSessionStore } from './store'
 
 type Deps = {
@@ -90,6 +92,8 @@ export function createBrandTools(d: Deps): Pick<ToolHost, 'call'> {
           return proposeLogo(d, agentTools.propose_logo.parse(raw))
         case 'use_font':
           return useFont(d, agentTools.use_font.parse(raw))
+        case 'suggest_palette':
+          return suggestPalette(d, agentTools.suggest_palette.parse(raw), await proposeContext(d))
         case 'record_decision':
           await d.store.appendDecision(d.id, agentTools.record_decision.parse(raw).text)
           return ok('Decision recorded.')
@@ -99,15 +103,11 @@ export function createBrandTools(d: Deps): Pick<ToolHost, 'call'> {
           return siteTool(agentTools.read_site_brand.parse(raw).url)
         case 'propose_kit': {
           const patch = agentTools.propose_kit.parse(raw).patch
-          const draft = await d.store.readDraft(d.id)
+          const ctx = await proposeContext(d)
           const out = proposeKit(patch, {
-            fontChecks: await checkFonts(d, patch.fonts, patch.name ?? draft.name ?? ''),
-            ownFonts: await ownFonts(d, draft),
-            draft,
-            swatches: await d.store.readSwatches(d.id),
-            site: await d.store.readSite(d.id),
-            userTexts: await d.userTexts(),
-            knownStyles: d.knownStyles,
+            ...ctx,
+            fontChecks: await checkFonts(d, patch.fonts, patch.name ?? ctx.draft.name ?? ''),
+            ownFonts: await ownFonts(d, ctx.draft),
           })
           if (!out.ok) return fail(out.error)
           await d.store.writeDraft(d.id, out.draft)
@@ -117,6 +117,18 @@ export function createBrandTools(d: Deps): Pick<ToolHost, 'call'> {
           return fail(`Unknown tool: ${name}`)
       }
     },
+  }
+}
+
+/** What counts as a given colour right now: the draft, the logo, the site, the user's words and generated palettes. */
+async function proposeContext(d: Deps): Promise<ProposeContext> {
+  return {
+    draft: await d.store.readDraft(d.id),
+    swatches: await d.store.readSwatches(d.id),
+    site: await d.store.readSite(d.id),
+    userTexts: await d.userTexts(),
+    knownStyles: d.knownStyles,
+    generated: (await d.store.readPalettes(d.id)).flatMap((p) => p.swatches.map((s) => s.hex)),
   }
 }
 

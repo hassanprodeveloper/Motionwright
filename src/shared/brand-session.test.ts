@@ -49,6 +49,7 @@ describe('brand session schemas', () => {
       'audit_logo',
       'use_font',
       'propose_logo',
+      'suggest_palette',
     ])
     expect(TOOL_NAMES.some((n) => /save/.test(n))).toBe(false)
   })
@@ -73,6 +74,7 @@ describe('toolsForScope', () => {
         'audit_logo',
         'propose_logo',
         'use_font',
+        'suggest_palette',
       ].sort(),
     )
   })

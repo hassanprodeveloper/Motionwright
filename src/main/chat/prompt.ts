@@ -28,6 +28,8 @@ export function describeUserMessage(msg: UserMessage, blocks: readonly MessageBl
     )
     return `The user answered your questions:\n${answersText(qs, msg.answers)}\nStructured answers: ${json}\nUse these answers, never ask them again and continue the work.`
   }
+  if (msg.kind === 'palette')
+    return 'The user applied one of the palettes you showed; its colours are now in the draft. Carry on with the rest of the kit; do not suggest palettes again unless asked.'
   if (msg.kind === 'result-decision') {
     const shown = blocks.find((b) => b.type === 'result' && b.id === msg.resultId)
     const what = shown?.type === 'result' && shown.stage === 'final' ? 'final video' : 'draft'

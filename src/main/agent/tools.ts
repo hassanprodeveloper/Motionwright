@@ -178,6 +178,7 @@ export function createToolHost({
         case 'audit_logo':
         case 'propose_logo':
         case 'use_font':
+        case 'suggest_palette':
           return fail('That tool exists only while making a brand kit.')
       }
     },

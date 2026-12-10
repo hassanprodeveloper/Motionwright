@@ -8,6 +8,7 @@ import { Swatch } from './style'
 import { ATTACH_LIMITS, AttachmentRef } from './attachments'
 import { ThinkingBlock, ToolCallBlock, TurnBlock } from './blocks-stream'
 import { Answer, Question } from './questions'
+import { PaletteOption } from './brand-session'
 
 const id = z.string().min(1)
 
@@ -136,6 +137,15 @@ export const MessageBlock = z.discriminatedUnion('type', [
     recommended: z.string().optional(),
   }),
   z.object({
+    type: z.literal('palette-options'),
+    at: Stamp,
+    id,
+    /** 1 to 3 checked palettes of a brand kit session (spec 049); the colours are stored server side by palette id. */
+    palettes: z.array(PaletteOption).min(1).max(3),
+    /** The id of the palette the user applied. */
+    chosen: z.string().optional(),
+  }),
+  z.object({
     type: z.literal('navigation'),
     at: Stamp,
     id,
@@ -224,6 +234,8 @@ export const UserMessage = z.discriminatedUnion('kind', [
   z.object({ kind: z.literal('form'), formId: id, values: FormValues }),
   z.object({ kind: z.literal('choice'), choicesId: id, selected: z.array(z.string()) }),
   z.object({ kind: z.literal('questions'), questionsId: id, answers: z.array(Answer).min(1) }),
+  /** Brand kit session: apply a palette of a palette-options card. Colours are read from the session, never sent. */
+  z.object({ kind: z.literal('palette'), optionsId: id, paletteId: id }),
   z.object({
     kind: z.literal('plan-decision'),
     planId: id,

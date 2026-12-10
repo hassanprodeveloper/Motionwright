@@ -73,6 +73,7 @@ export function createApply(
       return patch(id, card.id, { answers: msg.answers, error: '' })
     }
     if (msg.kind === 'choice') return patch(id, msg.choicesId, { selected: msg.selected })
+    if (msg.kind === 'palette') return false // brand kit sessions only (spec 049)
     const [target, label] =
       msg.kind === 'result-decision' ? [msg.resultId, 'Draft'] : [msg.planId, 'Plan']
     await patch(id, target, { decision: msg.decision })

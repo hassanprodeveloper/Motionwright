@@ -7,6 +7,7 @@ import {
   BrandDraft,
   BrandSession,
   MAX_OPEN_SESSIONS,
+  PaletteOption,
   SiteCues,
   Swatch,
 } from '@shared/brand-session'
@@ -104,6 +105,13 @@ export function createBrandSessionStore({ root, trashRoot }: Options) {
     readSwatches: (id: string): Promise<Swatch[]> =>
       readJson(id, 'swatches.json', (r) => z.array(Swatch).parse(r), []),
     writeSwatches: (id: string, swatches: Swatch[]) => writeAtomic(id, 'swatches.json', swatches),
+    /** Palettes made by suggest_palette (spec 049): the card only carries ids; the colours are read from here. */
+    readPalettes: (id: string): Promise<PaletteOption[]> =>
+      readJson(id, 'palettes.json', (r) => z.array(PaletteOption).parse(r), []),
+    addPalettes: async (id: string, palettes: PaletteOption[]): Promise<void> => {
+      const old = await readJson(id, 'palettes.json', (r) => z.array(PaletteOption).parse(r), [])
+      await writeAtomic(id, 'palettes.json', [...old, ...palettes])
+    },
     readSite: (id: string): Promise<SiteCues | null> =>
       readJson(id, 'site.json', (r) => SiteCues.parse(r), null),
     writeSite: (id: string, site: SiteCues) => writeAtomic(id, 'site.json', site),
