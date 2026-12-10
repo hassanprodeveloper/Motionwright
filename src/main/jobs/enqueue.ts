@@ -18,6 +18,7 @@ export async function enqueueLocked(
   spec: JobSpec,
   retryOf?: string,
 ): Promise<{ job: Job; position: number }> {
+  if (core.closed) throw new JobQueueError('closed')
   const runner = core.deps.runners.get(spec.kind)
   if (!runner) throw new JobQueueError('unknown-kind', spec.kind)
   if (runner.lane !== spec.lane) throw new JobQueueError('lane-mismatch', `Use ${runner.lane}.`)

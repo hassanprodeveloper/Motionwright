@@ -6,6 +6,7 @@ import type { JobQueueDeps, QueueCore } from './core'
 import { cancelLocked } from './cancel'
 import { enqueueLocked } from './enqueue'
 import { createSerial } from './serial'
+import { shutdown } from './shutdown'
 
 export { CANCEL_GRACE_MS } from './core'
 export type { JobQueueDeps } from './core'
@@ -65,7 +66,7 @@ export function createJobQueue(deps: JobQueueDeps): JobQueueService {
       return filter?.sessionId ? all.filter((j) => j.sessionId === filter.sessionId) : all
     },
     recover: () => notImplemented('recover'),
-    shutdown: () => notImplemented('shutdown'),
+    shutdown: () => shutdown(core),
     onChange: (fn) => {
       const entry = { fn }
       core.listeners.push(entry)
