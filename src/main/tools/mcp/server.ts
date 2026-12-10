@@ -1,4 +1,4 @@
-import { randomBytes, randomUUID, timingSafeEqual } from 'node:crypto'
+import { randomBytes, randomUUID } from 'node:crypto'
 import { createServer } from 'node:http'
 import type { IncomingMessage, ServerResponse } from 'node:http'
 import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/streamableHttp.js'
@@ -9,6 +9,7 @@ import type { ToolServer } from '../../harness/ports'
 import type { ToolCatalog } from '../catalog'
 import type { Registry } from '../registry'
 import type { ToolContext } from '../types'
+import { BodyTooLargeError, allowedFor, authorized, readBody } from './server-http'
 import { buildMcpServer, listingOf } from './server-mcp'
 import type { TurnTools } from './server-mcp'
 import { SessionGoneError } from './tool-context'
@@ -34,37 +35,6 @@ export type HarnessToolServer = ToolServer & {
 }
 
 type OpenTurn = { tools: TurnTools; listing: Tool[]; token: Buffer; stop: () => void }
-
-/** Largest request body the server reads (security review L1). */
-export const MAX_BODY_BYTES = 1_000_000
-
-class BodyTooLargeError extends Error {}
-
-const readBody = async (req: IncomingMessage): Promise<unknown> => {
-  const chunks: Buffer[] = []
-  let size = 0
-  for await (const c of req) {
-    size += (c as Buffer).length
-    if (size > MAX_BODY_BYTES) throw new BodyTooLargeError()
-    chunks.push(c as Buffer)
-  }
-  const text = Buffer.concat(chunks).toString('utf8')
-  return text ? JSON.parse(text) : undefined
-}
-
-const authorized = (header: string | undefined, token: Buffer): boolean => {
-  const given = Buffer.from(header?.replace(/^Bearer /, '') ?? '')
-  return given.length === token.length && timingSafeEqual(given, token)
-}
-
-/** Core (discovery included) + live loaded tools, sorted; unknown or tombstoned loaded names dropped. */
-const allowedFor = (catalog: ToolCatalog, session: Session): string[] =>
-  [
-    ...new Set([
-      ...catalog.core().map((m) => m.name),
-      ...session.state.loadedTools.filter((n) => catalog.get(n) !== undefined),
-    ]),
-  ].sort()
 
 /**
  * `openTurn(sessionId, turnId, signal)` returns `{ serverName: 'motionwright', url, token, allowedTools, close }`:

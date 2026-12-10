@@ -1,6 +1,7 @@
 import { writeFile } from 'node:fs/promises'
 import type { Music } from '../ports'
 import type { Mood } from '../schemas'
+import { STYLES } from './synth-styles'
 import { encodeWav } from './wav'
 
 /** Pure-code music (spec 008, `main:src/main/audio/synth-music.ts`): no model, no download, seeded. */
@@ -8,58 +9,6 @@ import { encodeWav } from './wav'
 const RATE = 44_100
 const TARGET_RMS = 0.1 // -20 dBFS
 const MAX_PEAK = 0.9
-
-type Style = {
-  bpm: number
-  chords: number[][]
-  arp: boolean
-  kick: boolean
-  bass: boolean
-  attack: number
-}
-
-// MIDI notes, four chords of four beats each.
-const STYLES: Record<Mood, Style> = {
-  calm: {
-    bpm: 66,
-    chords: [
-      [57, 60, 64],
-      [53, 57, 60],
-      [48, 52, 55],
-      [55, 59, 62],
-    ],
-    arp: false,
-    kick: false,
-    bass: false,
-    attack: 0.6,
-  },
-  upbeat: {
-    bpm: 112,
-    chords: [
-      [60, 64, 67],
-      [55, 59, 62],
-      [57, 60, 64],
-      [53, 57, 60],
-    ],
-    arp: true,
-    kick: true,
-    bass: false,
-    attack: 0.05,
-  },
-  dramatic: {
-    bpm: 78,
-    chords: [
-      [50, 53, 57],
-      [46, 50, 53],
-      [43, 46, 50],
-      [45, 49, 52],
-    ],
-    arp: false,
-    kick: false,
-    bass: true,
-    attack: 0.3,
-  },
-}
 
 const hz = (midi: number): number => 440 * 2 ** ((midi - 69) / 12)
 

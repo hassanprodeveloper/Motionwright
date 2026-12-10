@@ -1,11 +1,9 @@
 import { randomUUID } from 'node:crypto'
-import { mkdir, statfs, writeFile } from 'node:fs/promises'
+import { mkdir, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import type { ElementView } from '@shared/assets/library'
 import { createAttachmentService } from '../../assets/attachments/service'
 import { createAttachmentStore } from '../../assets/attachments/store'
-import { createActivityService } from '../../assets/activity/derive'
-import { createStorageService } from '../../assets/storage/service'
 import { createTrash, registerSessionRestore } from '../../assets/trash/store'
 import { createElementResolver } from '../../elements/resolve'
 import { createPackVoices } from '../../elements/pack-voices'
@@ -19,6 +17,7 @@ import { createOutputStore } from '../../outputs/store'
 import { createThumbnailer } from '../../outputs/thumbnail'
 import { restoreKit } from '../../tools/packs/brand-kit/store'
 import { registerBrandKitRestore } from './brand-restore'
+import { composeStorage } from './assets-storage'
 import type { JobQueue } from '../ports'
 import type { Busy } from './busy'
 import type { Core } from './core'
@@ -119,30 +118,11 @@ export function composeAssets(
   const resolveInput =
     deps.overrides?.resolveInput ?? createTurnInputResolver({ attachments, elements })
 
-  const storage = createStorageService({
-    root: deps.root,
+  const { storage, activity } = composeStorage(deps, core, busy, jobs, {
     now,
-    freeBytes: async () => {
-      const s = await statfs(deps.root)
-      return s.bavail * s.bsize
-    },
     trash,
-    isBusy: busy.isBusy,
-    titles: async () => ({
-      sessionTitles: await sessionTitles(),
-      outputs: new Map(
-        (await outputFiles.list()).map(
-          (o) => [`${o.sessionId}/${o.id}`, { title: o.title, current: o.current }] as const,
-        ),
-      ),
-    }),
-    dialog: native.exportTarget,
-    appVersion: deps.appVersion,
-    emit: (progress) => deps.push('storage:exportProgress', progress),
-  })
-  const activity = createActivityService({
-    logs: core.readers.logs,
-    jobs: (filter) => jobs().list(filter),
+    outputFiles,
+    sessionTitles,
   })
   return {
     trash,
