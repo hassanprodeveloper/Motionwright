@@ -1,8 +1,10 @@
+import { TERMINAL_JOB_STATUSES } from '@shared/jobs'
 import type { Job } from '@shared/jobs'
 import type { SessionStore } from '../../sessions/store'
 import type { TurnRunnerService } from './types'
 import type { EventBus, JobQueue } from '../ports'
-import { notImplemented } from '../not-implemented'
+import { backgroundResultPrompt, resumeNote } from './background-result'
+import { createSessionWriter } from './session-writer'
 
 export type AutoResumeDeps = {
   jobs: Pick<JobQueue, 'onChange' | 'list'>
@@ -18,25 +20,109 @@ export type AutoResume = {
   stop: () => void
 }
 
+/** True for `done`, `failed`, `cancelled`, `interrupted`. */
+export const isTerminal = (job: Pick<Job, 'status'>): boolean =>
+  TERMINAL_JOB_STATUSES.includes(job.status)
+
+const without = (ids: readonly string[], drop: (id: string) => boolean): string[] =>
+  ids.filter((id) => !drop(id))
+
 /**
  * Wakes sessions when jobs end (ADR 0022, spec 047 AC-29..AC-32, AC-37). Boot order: `wipeLegacyData()` →
- * `queue.recover()` → `bootHarness()` → `startAutoResume()`. Start: every terminal job (typically `interrupted` by the restart) still listed in a
- * session's `state.waitingOn` is removed from it and the session set `needs-you` + unread, without a resume;
- * then it subscribes to `queue.onChange`. On a job reaching a terminal status:
+ * `queue.recover()` → `bootHarness()` → `startAutoResume()`. Start: every terminal job (typically
+ * `interrupted` by the restart) still listed in a session's `state.waitingOn` is removed from it and the
+ * session set `needs-you` + unread, without a resume; then it subscribes to `queue.onChange`. On a job
+ * reaching a terminal status:
  * - `waitedOn` and listed in `session.state.waitingOn`: remove it from `waitingOn`; when no turn runs, call
  *   `runner.resume` with `backgroundResultPrompt([job])` and `resumeNote([job])`; when a turn runs, keep it
  *   and, after that turn ends, resume once with every job that finished meanwhile.
- * - otherwise: no turn; unread, and status `working` while another waited job is pending, else `needs-you`
- *   (store, `status` event, `sessionsChanged`); while a turn runs this happens after it ends.
- * W1 is the only writer of session `status`/`unread` besides W4's `markRead` and boot reset.
- * Every `waitingOn` change uses the function form of `sessions.update` (fresh state under the session lock,
- * never read-then-write), so a tool adding a job at the same time is never lost. A missing (deleted) session
- * makes every write a no-op: no throw, no event, no resume.
- * Resumes run whether or not the session has an open tab. Non-terminal changes and a job seen terminal
- * before are ignored.
+ * - otherwise: no turn; unread, and status `working` while another waited job is pending, else `needs-you`;
+ *   while a turn runs this happens after it ends.
+ * Every `waitingOn` change uses the function form of `sessions.update`; a missing (deleted) session makes
+ * every write a no-op: no throw, no event, no resume. Resumes run whether or not the session has an open tab.
+ * Non-terminal changes and a job seen terminal before are ignored.
  */
-export const startAutoResume: (deps: AutoResumeDeps) => Promise<AutoResume> = () =>
-  notImplemented('startAutoResume')
+export async function startAutoResume(deps: AutoResumeDeps): Promise<AutoResume> {
+  const writer = createSessionWriter(deps)
+  const seen = new Set<string>()
+  const waiting = new Map<string, Job[]>() // finished during a running turn, resumed after it
+  const marks = new Set<string>() // unread marks deferred until the running turn ends
+  let stopped = false
 
-/** True for `done`, `failed`, `cancelled`, `interrupted`. */
-export const isTerminal: (job: Pick<Job, 'status'>) => boolean = () => notImplemented('isTerminal')
+  /** Unread, and `working` while another waited job is pending, else `needs-you` (decided under the lock). */
+  const mark = async (sessionId: string): Promise<void> => {
+    const session = await writer.update(sessionId, (s) => ({
+      status: s.state.waitingOn.length > 0 ? 'working' : 'needs-you',
+      unread: true,
+    }))
+    if (!session) return
+    deps.bus.session({ sessionId, type: 'status', status: session.status })
+    deps.bus.sessionsChanged()
+  }
+  const resume = (sessionId: string, jobs: Job[]): Promise<void> =>
+    deps.runner.resume(sessionId, backgroundResultPrompt(jobs), resumeNote(jobs))
+
+  const onEnded = async (job: Job): Promise<void> => {
+    const sessionId = job.sessionId
+    const session = await deps.sessions.get(sessionId)
+    if (!session) return
+    const listed = job.waitedOn && session.state.waitingOn.includes(job.id)
+    if (listed) {
+      const drop = (id: string): boolean => id === job.id
+      const updated = await writer.update(sessionId, (s) => ({
+        state: { ...s.state, waitingOn: without(s.state.waitingOn, drop) },
+      }))
+      if (!updated) return
+    }
+    const running = deps.runner.isRunning(sessionId)
+    if (listed && running) waiting.set(sessionId, [...(waiting.get(sessionId) ?? []), job])
+    else if (listed) await resume(sessionId, [job])
+    else if (running) marks.add(sessionId)
+    else await mark(sessionId)
+  }
+
+  const offTurnEnd = deps.runner.onTurnEnd((sessionId) => {
+    if (stopped) return
+    const jobs = waiting.get(sessionId)
+    const marked = marks.delete(sessionId)
+    waiting.delete(sessionId)
+    if (jobs?.length) void resume(sessionId, jobs).catch(() => undefined)
+    else if (marked) void mark(sessionId).catch(() => undefined)
+  })
+
+  await recoverAtBoot(deps, writer, seen)
+
+  const offChange = deps.jobs.onChange((job) => {
+    if (stopped || !isTerminal(job) || seen.has(job.id)) return
+    seen.add(job.id)
+    void onEnded(job).catch(() => undefined)
+  })
+  return {
+    stop: () => {
+      stopped = true
+      offChange()
+      offTurnEnd()
+    },
+  }
+}
+
+/** AC-37: waited jobs that ended while the app was closed (interrupted, or gone) set needs-you, no resume. */
+async function recoverAtBoot(
+  deps: AutoResumeDeps,
+  writer: ReturnType<typeof createSessionWriter>,
+  seen: Set<string>,
+): Promise<void> {
+  const jobs = new Map((await deps.jobs.list()).map((j) => [j.id, j]))
+  const ended = (id: string): boolean => {
+    const job = jobs.get(id)
+    return !job || isTerminal(job)
+  }
+  for (const job of jobs.values()) if (isTerminal(job)) seen.add(job.id)
+  for (const session of await deps.sessions.list()) {
+    if (!session.state.waitingOn.some(ended)) continue
+    const updated = await writer.update(session.id, (s) => ({
+      state: { ...s.state, waitingOn: without(s.state.waitingOn, ended) },
+    }))
+    if (updated) await writer.status(session.id, { status: 'needs-you', unread: true })
+  }
+}
