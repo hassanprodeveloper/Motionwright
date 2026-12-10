@@ -1,11 +1,11 @@
 import type { Job } from '@shared/jobs'
 import type { JobQueue } from '../harness/ports'
-import { notImplemented } from '../harness/not-implemented'
 import { lanesOf } from './core'
 import type { JobQueueDeps, QueueCore } from './core'
 import { cancelLocked } from './cancel'
 import { enqueueLocked } from './enqueue'
 import { recover } from './recover'
+import { retryLocked } from './retry'
 import { createSerial } from './serial'
 import { shutdown } from './shutdown'
 
@@ -59,7 +59,7 @@ export function createJobQueue(deps: JobQueueDeps): JobQueueService {
   return {
     enqueue: (spec) => core.serial.run(() => enqueueLocked(core, spec)),
     cancel: (jobId) => core.serial.run(() => cancelLocked(core, jobId)),
-    retry: (jobId) => notImplemented(`retry(${jobId})`),
+    retry: (jobId) => core.serial.run(() => retryLocked(core, jobId)),
     get: (jobId) => store.get(jobId),
     list: async (filter) => {
       const all = (await store.list()).sort(byCreated)
