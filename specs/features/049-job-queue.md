@@ -96,21 +96,21 @@ From `docs/research/harness-apps-and-media.md` ("Queues" and "Sizing workers"): 
 ## Tasks
 
 Each task = one Conventional Commit and turns only its own test files green (renamed `*.pending.test.*` → `*.test.*`). Order matters: each task's tests use only what earlier tasks built.
-1. [ ] `feat(jobs): lane limits and device info` (AC-6, AC-23) — `lanes`, `device`
-2. [ ] `feat(jobs): job store with atomic writes` (AC-21) — `store`
-3. [ ] `feat(jobs): runner registry and report throttle` (AC-22, AC-15 unit) — `registry`, `throttle`
-4. [ ] `feat(jobs): enqueue and lane scheduler` (AC-1, AC-2, AC-4, AC-5, AC-7, AC-19) — `queue-enqueue`, `queue-lanes`. Includes `idle()` and plain `onChange` registration (`setupQueue` subscribes), starting a runner and freeing its slot when it settles.
-5. [ ] `feat(jobs): job execution, results and failures` (AC-8, AC-9, AC-10) — `queue-run`
-6. [ ] `feat(jobs): change events` (AC-16: order, saved-before-push, unsubscribe, throwing listener) — `queue-events`
-7. [ ] `feat(jobs): throttled runner reports reach the job` (AC-15 queue) — `queue-reports`
-8. [ ] `feat(jobs): cancel, grace and pending cap` (AC-12, AC-13, AC-14, AC-34, AC-3) — `queue-cancel`, `queue-grace`, `queue-cap`
-9. [ ] `feat(jobs): shutdown` (AC-20) — `queue-shutdown`
-10. [ ] `feat(jobs): recover and prune at boot` (AC-17, AC-35, AC-11) — `queue-recover`
-11. [ ] `feat(jobs): retry with retryOf and refusals` (AC-18) — `queue-retry`
-12. [ ] `feat(jobs): jobs IPC handlers with afterRetry hook` (AC-25) — `ipc`; AC-24 already green in `contract-jobs.test.ts`
-13. [ ] `feat(jobs): jobs pack status and cancel tools` (AC-27, AC-28) — `packs/jobs/tools`; AC-26 already green in `pack.test.ts`
-14. [ ] `feat(jobs): queue and chip view-models` (AC-29 to AC-33, AC-36) — `lib/jobs/{view,counts,chip}`, `components/jobs/{Queue,JobChip}` (the view components already exist; AC-33's click test is already green in `QueueRow.test.tsx`)
-15. [ ] `feat(jobs): live queue hooks` — `useQueue`, `useJob` on W4's `invokeHarness`/`onHarnessEvent`; remove `lib/jobs/stub.ts`
+1. [x] `feat(jobs): lane limits and device info` (AC-6, AC-23) — `lanes`, `device`
+2. [x] `feat(jobs): job store with atomic writes` (AC-21) — `store`
+3. [x] `feat(jobs): runner registry and report throttle` (AC-22, AC-15 unit) — `registry`, `throttle`
+4. [x] `feat(jobs): enqueue and lane scheduler` (AC-1, AC-2, AC-4, AC-5, AC-7, AC-19) — `queue-enqueue`, `queue-lanes`. Includes `idle()` and plain `onChange` registration (`setupQueue` subscribes), starting a runner and freeing its slot when it settles.
+5. [x] `feat(jobs): job execution, results and failures` (AC-8, AC-9, AC-10) — `queue-run`
+6. [x] `feat(jobs): change events` (AC-16: order, saved-before-push, unsubscribe, throwing listener) — `queue-events`
+7. [x] `feat(jobs): throttled runner reports reach the job` (AC-15 queue) — `queue-reports`
+8. [x] `feat(jobs): cancel, grace and pending cap` (AC-12, AC-13, AC-14, AC-34, AC-3) — `queue-cancel`, `queue-grace`, `queue-cap`
+9. [x] `feat(jobs): shutdown` (AC-20) — `queue-shutdown`
+10. [x] `feat(jobs): recover and prune at boot` (AC-17, AC-35, AC-11) — `queue-recover`
+11. [x] `feat(jobs): retry with retryOf and refusals` (AC-18) — `queue-retry`
+12. [x] `feat(jobs): jobs IPC handlers with afterRetry hook` (AC-25) — `ipc`; AC-24 already green in `contract-jobs.test.ts`
+13. [x] `feat(jobs): jobs pack status and cancel tools` (AC-27, AC-28) — `packs/jobs/tools`; AC-26 already green in `pack.test.ts`
+14. [x] `feat(jobs): queue and chip view-models` (AC-29 to AC-33, AC-36) — `lib/jobs/{view,counts,chip}`, `components/jobs/{Queue,JobChip}` (the view components already exist; AC-33's click test is already green in `QueueRow.test.tsx`)
+15. [x] `feat(jobs): live queue hooks` — `useQueue`, `useJob` on W4's `invokeHarness`/`onHarnessEvent`; remove `lib/jobs/stub.ts`
 16. [ ] Phase 2 (W3): `feat(jobs): boot the queue` — in `src/main/index.ts` create the queue (`sessionExists` from W4's session store, `systemClock`, `readDeviceInfo`), call `recover()` before W1 subscribes auto-resume, call `shutdown()` on quit after W1 stops auto-resume, and pass the queue to W2's tool context as `ctx.jobs`.
 17. [ ] Phase 2 (W4): compose `jobsHandlers({ queue, afterRetry: (j) => trackJob(j.sessionId, j), log })` into `register.ts`, and wire `queue.onChange → EventBus.jobChanged` in `src/main/index.ts`.
 
