@@ -10,6 +10,7 @@ Desktop app: Electron + React 19 + TypeScript (electron-vite), UI via Astryx des
 ## Folder map
 
 - `src/main/` Electron main process (Node). `ipc/harness/register.ts` registers harness channels (Zod-checked; unhandled ones reject "Not built yet"); `ipc/harness/handlers/<domain>.ts` one file per domain, composed by `composeHandlers` in `ipc/harness/handlers/index.ts`. Kept domains (claude, app data, modules, voices, diagnostics): `ipc/register.ts` + `ipc/handlers/<domain>.ts`.
+- `src/main/harness/compose/` **composition root**: builds and wires every harness service (core, assets, jobs, tools, packs, turns, handlers); `index.ts` returns handlers + `boot`/`stop`. Wiring goes here, not in feature folders.
 - `src/preload/` contextBridge only (`window.api.invoke`, `window.api.on`). Keep tiny.
 - `src/renderer/src/` React UI. `lib/ipc.ts` typed invoke. `components/` small UI pieces.
 - `src/themes/` Astryx themes (brand theme `motionwright`); `src/astryx-themes.ts` is generated.

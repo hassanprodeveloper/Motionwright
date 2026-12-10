@@ -24,6 +24,10 @@ Main:
   Library          element library, @-mention resolution
 ```
 
+## Composition root
+
+`src/main/harness/compose/` is the one place that builds every service and wires the ports together (core, assets, jobs, tools, packs, turns, handlers, engine). `createHarness` in `compose/index.ts` returns the IPC handlers plus `boot` (`wipeLegacyData → queue.recover → bootHarness → startAutoResume`) and `stop`. Other folders import only ports, never each other's concrete services.
+
 ## Kernel contracts
 
 The cross-cutting schemas and ports are listed in `docs/BUILD-PLAN.md` (Kernel). Code paths: `src/shared/{sessions,engine,jobs,outputs,elements,chat-blocks,session-events}.ts`, `src/shared/tools/manifest.ts`, `src/main/engine/port.ts`, `src/main/tools/types.ts`, `src/main/harness/ports.ts`.
