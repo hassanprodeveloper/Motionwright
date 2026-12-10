@@ -52,7 +52,8 @@ export function BrandSessionPage({ id, onClose }: Props) {
         header={
           <LayoutHeader hasDivider>
             <PageHeader
-              title="Make a brand kit with AI"
+              title={session.view?.draft.name?.trim() || 'Make a brand kit with AI'}
+              subtitle={session.view?.draft.name?.trim() ? 'Brand kit with AI' : undefined}
               actions={
                 <>
                   <ResearchSwitch
@@ -61,7 +62,11 @@ export function BrandSessionPage({ id, onClose }: Props) {
                     onChange={research.setResearch}
                   />
                   {!isWide && <Button label="Draft kit" onClick={() => setDrawerOpen(true)} />}
-                  <Button label="Back to brand kits" variant="ghost" onClick={() => void session.leave()} />
+                  <Button
+                    label="Back to brand kits"
+                    variant="ghost"
+                    onClick={() => void session.leave()}
+                  />
                 </>
               }
             />
