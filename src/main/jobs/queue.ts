@@ -3,6 +3,7 @@ import type { JobQueue } from '../harness/ports'
 import { notImplemented } from '../harness/not-implemented'
 import { lanesOf } from './core'
 import type { JobQueueDeps, QueueCore } from './core'
+import { cancelLocked } from './cancel'
 import { enqueueLocked } from './enqueue'
 import { createSerial } from './serial'
 
@@ -56,7 +57,7 @@ export function createJobQueue(deps: JobQueueDeps): JobQueueService {
   const { store } = deps
   return {
     enqueue: (spec) => core.serial.run(() => enqueueLocked(core, spec)),
-    cancel: (jobId) => notImplemented(`cancel(${jobId})`),
+    cancel: (jobId) => core.serial.run(() => cancelLocked(core, jobId)),
     retry: (jobId) => notImplemented(`retry(${jobId})`),
     get: (jobId) => store.get(jobId),
     list: async (filter) => {

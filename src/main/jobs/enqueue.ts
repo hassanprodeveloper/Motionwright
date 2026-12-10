@@ -1,4 +1,5 @@
 import { randomUUID } from 'node:crypto'
+import { MAX_PENDING_JOBS_PER_SESSION } from '@shared/jobs'
 import type { Job } from '@shared/jobs'
 import type { JobSpec } from '../tools/types'
 import { isoNow } from './clock'
@@ -22,6 +23,10 @@ export async function enqueueLocked(
   if (runner.lane !== spec.lane) throw new JobQueueError('lane-mismatch', `Use ${runner.lane}.`)
   const parsed = runner.payload.safeParse(spec.payload)
   if (!parsed.success) throw new JobQueueError('invalid-payload', parsed.error.message)
+  const pending = (await core.deps.store.list()).filter(
+    (j) => j.sessionId === spec.sessionId && (j.status === 'queued' || j.status === 'running'),
+  )
+  if (pending.length >= MAX_PENDING_JOBS_PER_SESSION) throw new JobQueueError('pending-cap')
   const job = await persist(core, {
     id: (core.deps.newId ?? defaultNewId)(),
     sessionId: spec.sessionId,
