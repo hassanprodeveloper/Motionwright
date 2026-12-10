@@ -12,6 +12,7 @@ export function limitOf(core: QueueCore, lane: JobLane): number {
 
 /** Starts queued jobs, FIFO per lane, while each lane has a free worker. Call inside the serial. */
 export async function pump(core: QueueCore): Promise<void> {
+  if (core.pausedAll) return
   for (const lane of JobLane.options) {
     const queue = core.waiting[lane]
     while (!core.closed && core.busy[lane] < limitOf(core, lane)) {

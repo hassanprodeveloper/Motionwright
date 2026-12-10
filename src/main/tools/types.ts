@@ -74,6 +74,10 @@ export type JobRunContext = {
   modulePath: (moduleId: string) => Promise<string | undefined>
   /** Reports step text and progress to the queue sheet. */
   report: (update: { step?: string; progress?: number }) => void
+  /** True once the user paused this job's chat or the queue; a resumable runner throws `JobPaused` at its next part boundary (spec 054 AC-21). */
+  pauseRequested?: () => boolean
+  /** The id of the first job of a retry chain: stable across automatic re-runs, so a runner can reuse one scratch folder (spec 054 AC-13). */
+  rootJobId?: string
 }
 
 export type JobResult = { summary: string; handles: { outputId: string; versionId: string }[] }
