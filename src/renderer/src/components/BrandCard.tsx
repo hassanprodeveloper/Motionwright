@@ -45,8 +45,12 @@ export function BrandCard({ kit, styles, onEdit, onDuplicate, onDelete, onImprov
           </div>
           <div style={{ flex: 1, minWidth: 0 }}>
             <Stack gap={1}>
-              <Heading level={3}>{kit.name}</Heading>
-              <Text type="supporting">{style}</Text>
+              <Heading level={3} maxLines={2}>
+                {kit.name}
+              </Heading>
+              <Text type="supporting" maxLines={1}>
+                {style}
+              </Text>
             </Stack>
           </div>
           <DropdownMenu
