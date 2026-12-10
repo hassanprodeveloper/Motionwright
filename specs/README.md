@@ -57,6 +57,7 @@ Specs are the source of truth. Code follows the spec, never the reverse.
 | 043 | Chat message polish              | done        |
 | 044 | Chat layout cleanup              | done        |
 | 045 | Chat cards and artifact panel    | done        |
+| 046 | Single agentic harness           | approved    |
 | 036 | Settings dialog                 | done        |
 | 037 | Activity console                | done        |
 | 038 | Voice samples and cloning       | draft       |

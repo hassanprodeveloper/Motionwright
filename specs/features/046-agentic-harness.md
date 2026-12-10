@@ -1,7 +1,7 @@
 ---
 id: 046
 title: Single agentic harness with sessions sidebar and chat tabs
-status: draft
+status: approved
 ---
 
 ## Goal
@@ -22,7 +22,7 @@ One chat-driven agent harness does all content creation (images, video, logos, b
 - [ ] A brand kit can be created and edited by harness tools (`brand_*`), from chat, with no separate screen needed.
 - [ ] A unified **Session** (id, title, createdAt, updatedAt, claude sessionId, chat log, outputs) is the only chat unit.
 - [ ] The sidebar lists every session (newest first), with rename, delete and "New chat".
-- [ ] Open sessions show as tabs above the chat; tabs can be closed and reordered; open tabs survive restart.
+- [ ] Open sessions show as tabs above the chat; tabs can be closed and reordered; open tabs survive restart. At most 8 tabs (`MAX_TABS`); opening a 9th asks to close one.
 - [ ] Every tool works with no API key. Tools needing a downloaded module (Chrome, ffmpeg, speech) say so and offer install.
 - [ ] Tools exist for: still image/poster/PDF, video render, logo (SVG), brand kit, voiceover, music, web research.
 - [ ] A session's outputs (files) are listed in the artifact panel and the gallery.
@@ -62,5 +62,4 @@ Slice E, Outputs: [ ] artifact panel + gallery read from session outputs.
 
 ## Open questions
 
-- Max open tabs, or unlimited?
-- Should skills be markdown files the harness loads on demand (e.g. `skills/logo.md`), or code-only tools?
+- None. Decided: tab cap is a constant (8). Each tool ships its own internal specialised skill (prompt guidance bundled in the tool module, `src/main/tools/<domain>/skill.ts`, maintained in-repo, surfaced via the tool description), not user-facing skill files.
