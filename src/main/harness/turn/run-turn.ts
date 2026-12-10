@@ -1,5 +1,5 @@
 import type { Activity } from '@shared/blocks-stream'
-import type { InboxItem } from './inbox'
+import type { ChatBlock } from '@shared/chat-blocks'
 import type { TurnLimiter, Release } from './limiter'
 import type { SessionWriter } from './session-writer'
 import type { ToolLabeler } from './tool-label'
@@ -8,6 +8,7 @@ import type { TurnOutcome } from './end-status'
 import { batchPrompt } from './batch-prompt'
 import type { Batch } from './batch-prompt'
 import { runEngine } from './run-engine'
+import { recordBatch } from './record-batch'
 import { createStreamBlocks } from './stream-blocks'
 import { turnContext } from './turn-context'
 
@@ -23,26 +24,6 @@ export type TurnEnv = {
 }
 
 const message = (err: unknown): string => (err instanceof Error ? err.message : String(err))
-
-/** Records what the batch delivers: user `text` blocks and harness `note` blocks (not for a retry). */
-async function record(env: TurnEnv, sessionId: string, batch: Batch): Promise<void> {
-  const { deps } = env
-  if (batch.retry) return
-  if (batch.items.some((i) => i.source === 'user'))
-    await deps.resetVerifyBudgets(deps.sessionDir(sessionId))
-  for (const i of batch.items) await deps.chat.add(sessionId, blockOf(i, deps.now()))
-}
-const blockOf = (i: InboxItem, at: number) =>
-  i.source === 'user'
-    ? ({
-        type: 'text',
-        at,
-        id: i.id,
-        role: 'user',
-        text: i.text,
-        ...(i.mentions?.length ? { mentions: i.mentions } : {}),
-      } as const)
-    : ({ type: 'note', at, id: i.id, text: i.note ?? 'Resumed' } as const)
 
 /**
  * One turn of a session (spec 047 AC-16..AC-22, AC-34): record the batch, status `working`, wait for a slot,
@@ -62,22 +43,21 @@ export async function runTurn(
     ...a,
     queued: env.queued(sessionId),
   })
+  const turnClock = { startedAt }
   const working = (a: Omit<Activity, 'queued'>) =>
     writer.status(sessionId, {
       status: 'working',
       unread: false,
       activity: activity(a),
-      turn: { startedAt },
+      turn: turnClock,
     })
-  // Status first, so a session waiting for a slot shows it at once (AC-24).
+  // The FIFO place is taken synchronously, before any await, so slots go in the order turns were
+  // started (AC-24) however long the steps below take for each session.
   const full =
     env.limiter.waiting().length > 0 ||
     env.limiter.running() >= deps.settings.current().maxConcurrentTurns
-  await working(
-    full ? { kind: 'idle', label: 'Waiting for another chat to finish' } : { kind: 'thinking' },
-  )
-  const before = (await deps.chat.read(sessionId)).blocks
-  await record(env, sessionId, batch)
+  const slot = env.limiter.acquire(sessionId, signal)
+  slot.catch(() => undefined) // awaited below; an abort while waiting must not count as unhandled
   let release: Release | undefined
   let outcome: TurnOutcome = 'stopped'
   let error: { message: string; canRetry: boolean } | undefined
@@ -97,8 +77,14 @@ export async function runTurn(
     newId: deps.newId,
     throttleMs: deps.throttleMs ?? 50,
   })
+  let before: ChatBlock[]
   try {
-    release = await env.limiter.acquire(sessionId, signal)
+    await working(
+      full ? { kind: 'idle', label: 'Waiting for another chat to finish' } : { kind: 'thinking' },
+    )
+    before = (await deps.chat.read(sessionId)).blocks
+    await recordBatch(deps, sessionId, batch)
+    release = await slot
     if (full) await working({ kind: 'thinking' })
     const prompt = await batchPrompt(deps, sessionId, batch).catch((err: unknown) => {
       error = { message: message(err), canRetry: false }
@@ -139,7 +125,8 @@ export async function runTurn(
     const turn = { type: 'turn', at, id: turnId, startedAt, endedAt: at, state: outcome } as const
     await deps.chat.add(sessionId, turn).catch(() => undefined)
     await close?.().catch(() => undefined)
-    release?.()
+    if (release) release()
+    else void slot.then((r) => r()).catch(() => undefined) // granted after an early failure
     env.setRunning(sessionId, false)
   }
   return outcome
