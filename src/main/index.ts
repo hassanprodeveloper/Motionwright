@@ -15,6 +15,7 @@ import { registerMediaProtocol, registerMediaScheme } from './media/protocol'
 import { createRealModules } from './modules/wire'
 import { createSettingsStore } from './settings/store'
 import { createMainWindow } from './window'
+import { isAppUrl } from './window-guards'
 
 const errorLog = installErrorLog() // recent main-process errors for "Copy diagnostics"
 app.setName('Motionwright')
@@ -37,13 +38,25 @@ void app.whenReady().then(async () => {
   const { modules, machine, voices } = createRealModules()
   const appSettings = createAppSettings(settingsBackend(store))
   await appSettings.load()
-  registerHarnessIpc(ipcMain, harnessContract, {
-    ...appHandlers(appSettings, () => ({
-      name: app.getName(),
-      version: app.getVersion(),
-      platform: process.platform,
-    })),
-  })
+  // Only the app's own page may call IPC (security review L5).
+  const trusted = (url: string): boolean =>
+    isAppUrl(
+      url,
+      process.env['ELECTRON_RENDERER_URL'],
+      join(import.meta.dirname, '../renderer/index.html'),
+    )
+  registerHarnessIpc(
+    ipcMain,
+    harnessContract,
+    {
+      ...appHandlers(appSettings, () => ({
+        name: app.getName(),
+        version: app.getVersion(),
+        platform: process.platform,
+      })),
+    },
+    trusted,
+  )
   registerKeptIpc(
     createKeptHandlers({
       claude,
@@ -54,6 +67,7 @@ void app.whenReady().then(async () => {
       dataFolder: { path: dataDir, reveal: (path) => shell.showItemInFolder(path) },
       diagnostics: createRealDiagnostics({ claude, modules, machine, errors: errorLog }),
     }),
+    trusted,
   )
   createMainWindow()
   void modules.recheckAll()
