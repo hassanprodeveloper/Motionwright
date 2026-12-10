@@ -8,7 +8,7 @@ export const SESSION_TITLE_MAX = 80
 export const NEW_SESSION_TITLE = 'New chat'
 
 /** One status set for sidebar rows and tabs (Orca model). */
-export const SessionStatus = z.enum(['working', 'needs-you', 'done', 'failed', 'idle'])
+export const SessionStatus = z.enum(['working', 'needs-you', 'done', 'failed', 'idle', 'paused'])
 export type SessionStatus = z.infer<typeof SessionStatus>
 
 export const PlanStep = z.object({
@@ -16,6 +16,15 @@ export const PlanStep = z.object({
   done: z.boolean().default(false),
 })
 export type PlanStep = z.infer<typeof PlanStep>
+
+/** Why and when a session continues by itself after a failed turn (spec 054 AC-16). */
+export const ResumeAt = z.object({
+  kind: z.enum(['offline', 'usage-limit', 'backoff']),
+  at: z.iso.datetime().optional(),
+  /** Back-off retries used for the original turn (offline and usage-limit waits do not count). */
+  attempt: z.number().int().min(0).default(0),
+})
+export type ResumeAt = z.infer<typeof ResumeAt>
 
 /**
  * The bearings: what the harness injects into every turn from `session.json`, so the agent keeps its
@@ -31,6 +40,12 @@ export const SessionState = z.object({
   loadedTools: z.array(z.string()).default([]),
   /** Jobs the agent waits on; when one ends the session resumes (ADR 0022). */
   waitingOn: z.array(z.uuid()).default([]),
+  /** A pending automatic continue after a break (spec 054 AC-16). */
+  resumeAt: ResumeAt.optional(),
+  /** The user paused this session (spec 054 AC-21); no automatic turn runs while true. */
+  paused: z.boolean().optional(),
+  /** "Don't use memory in this chat" (spec 055 AC-12). */
+  memoryOff: z.boolean().optional(),
 })
 export type SessionState = z.infer<typeof SessionState>
 

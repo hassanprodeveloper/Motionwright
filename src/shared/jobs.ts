@@ -5,11 +5,13 @@ import { OutputHandle } from './tools/manifest'
 export const JobLane = z.enum(['render', 'still', 'audio', 'model'])
 export type JobLane = z.infer<typeof JobLane>
 
-export const JobStatus = z.enum(['queued', 'running', 'done', 'failed', 'cancelled', 'interrupted'])
+export const JobStatus = z.enum(['queued', 'paused', 'running', 'done', 'failed', 'cancelled', 'interrupted'])
 export type JobStatus = z.infer<typeof JobStatus>
 export const TERMINAL_JOB_STATUSES: readonly JobStatus[] = ['done', 'failed', 'cancelled', 'interrupted']
 
 export const MAX_PENDING_JOBS_PER_SESSION = 5
+/** Most automatic re-runs of an interrupted resumable job (spec 054 AC-13). */
+export const MAX_AUTO_ATTEMPTS = 2
 
 /** Saved at `<data>/jobs/<id>.json`. `kind` + `payload` let a queued job be re-created after a restart. */
 export const Job = z.object({
@@ -36,6 +38,8 @@ export const Job = z.object({
   error: z.string().max(2000).optional(),
   /** The job this one retries (a retry gets a new id). */
   retryOf: z.uuid().optional(),
+  /** Automatic re-runs after a break (spec 054 AC-13); capped at MAX_AUTO_ATTEMPTS. */
+  attempt: z.number().int().min(0).optional(),
 })
 export type Job = z.infer<typeof Job>
 

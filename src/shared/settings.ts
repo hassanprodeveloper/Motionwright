@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { MemoryMode } from './memory'
 
 /** Most agent turns at once the user may choose (spec 050); default DEFAULT_MAX_CONCURRENT_TURNS (3). */
 export const MAX_CONCURRENT_TURNS_LIMIT = 8
@@ -22,6 +23,10 @@ export const Settings = z.object({
       maxConcurrent: z.number().int().min(1).max(MAX_CONCURRENT_TURNS_LIMIT).default(DEFAULT_TURNS),
     })
     .default({ maxConcurrent: DEFAULT_TURNS }),
+  /** Continue by itself after a crash, lost internet or usage limit (spec 054 AC-17). */
+  continueAfterBreak: z.boolean().default(true),
+  /** User memory (spec 055 AC-11). */
+  memory: MemoryMode.default('on'),
 })
 
 export type Settings = z.infer<typeof Settings>
@@ -33,4 +38,6 @@ export const defaultSettings: Settings = {
   platforms: { youtube: { enabled: true } },
   voicePack: { skipped: false },
   turns: { maxConcurrent: DEFAULT_TURNS },
+  continueAfterBreak: true,
+  memory: 'on',
 }

@@ -3,6 +3,7 @@ import type { ActivityRun, RunStatus } from '@shared/assets/activity'
 export const STATUS_LABEL: Record<RunStatus, string> = {
   running: 'Running',
   queued: 'Queued',
+  paused: 'Paused',
   done: 'Done',
   stopped: 'Stopped',
   failed: 'Failed',
@@ -15,6 +16,7 @@ export type Tone = 'neutral' | 'progress' | 'success' | 'danger'
 const TONE: Record<RunStatus, Tone> = {
   running: 'progress',
   queued: 'progress',
+  paused: 'neutral',
   done: 'success',
   stopped: 'neutral',
   failed: 'danger',

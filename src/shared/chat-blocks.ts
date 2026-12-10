@@ -67,6 +67,34 @@ export const ChatBlock = z.discriminatedUnion('type', [
   ResearchBlock,
   /** A line from the harness, for example "Resumed: render finished". */
   z.object({ type: z.literal('note'), at: Stamp, id, text: z.string() }),
+  /**
+   * A harness line with an optional action (spec 054 waits and recovery, spec 055 memory). `action.token`
+   * is single use; the main process resolves it.
+   */
+  z.object({
+    type: z.literal('notice'),
+    at: Stamp,
+    id,
+    topic: z.enum(['wait', 'recovery', 'pause', 'memory']),
+    text: z.string(),
+    action: z
+      .object({ label: z.string(), kind: z.enum(['cancel-wait', 'undo-memory']), token: z.string() })
+      .optional(),
+    done: z.boolean().optional(),
+  }),
+  /** The agent asks before a sensitive app action (spec 056); runs only from the user's click. */
+  z.object({
+    type: z.literal('confirm'),
+    at: Stamp,
+    id,
+    title: z.string(),
+    description: z.string(),
+    token: z.string(),
+    state: z.enum(['pending', 'done', 'cancelled', 'expired', 'failed']),
+    /** The turn had read web pages or files when it asked (spec 056 AC-13). */
+    outsideContent: z.boolean().optional(),
+    result: z.string().optional(),
+  }),
   z.object({ type: z.literal('error'), at: Stamp, id, message: z.string(), canRetry: z.boolean() }),
 ])
 export type ChatBlock = z.infer<typeof ChatBlock>

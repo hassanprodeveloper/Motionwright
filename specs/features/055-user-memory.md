@@ -1,7 +1,7 @@
 ---
 id: 055
 title: User memory (the agent remembers you across chats)
-status: draft
+status: approved
 ---
 
 ## Goal

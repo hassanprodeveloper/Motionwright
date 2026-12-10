@@ -5,6 +5,7 @@ export type JobTone = 'neutral' | 'info' | 'success' | 'warning' | 'error'
 
 const WORDS: Record<JobStatus, string> = {
   queued: 'Waiting',
+  paused: 'Paused',
   running: 'Running',
   done: 'Done',
   failed: 'Failed',
@@ -14,6 +15,7 @@ const WORDS: Record<JobStatus, string> = {
 
 const TONES: Record<JobStatus, JobTone> = {
   queued: 'neutral',
+  paused: 'neutral',
   running: 'info',
   done: 'success',
   failed: 'error',

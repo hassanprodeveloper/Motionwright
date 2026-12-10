@@ -9,6 +9,7 @@ const VIEWS: Record<SessionStatus, StatusView> = {
   done: { label: 'Done', variant: 'success', isPulsing: false },
   failed: { label: 'Failed', variant: 'error', isPulsing: false },
   idle: { label: 'Idle', variant: 'neutral', isPulsing: false },
+  paused: { label: 'Paused', variant: 'neutral', isPulsing: false },
 }
 
 /**

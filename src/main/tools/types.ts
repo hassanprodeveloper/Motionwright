@@ -83,6 +83,8 @@ export type JobRunner<P extends z.ZodType = z.ZodType> = {
   kind: string
   lane: JobLane
   payload: P
+  /** Safe to re-run after a break: keeps checkpoints and skips finished parts (spec 054 AC-13). */
+  resumable?: boolean
   run: (payload: z.output<P>, ctx: JobRunContext) => Promise<JobResult>
 }
 

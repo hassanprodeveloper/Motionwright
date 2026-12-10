@@ -41,6 +41,7 @@ describe('AC-30 status words, waiting text and progress', () => {
   it('uses plain words for every status', () => {
     const words: Record<JobStatus, string> = {
       queued: 'Waiting',
+      paused: 'Paused',
       running: 'Running',
       done: 'Done',
       failed: 'Failed',

@@ -1,7 +1,7 @@
 ---
 id: 056
 title: The agent controls the app
-status: draft
+status: approved
 ---
 
 ## Goal

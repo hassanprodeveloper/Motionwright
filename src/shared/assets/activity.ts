@@ -4,6 +4,7 @@ import { JobLane } from '../jobs'
 export const RunStatus = z.enum([
   'running',
   'queued',
+  'paused',
   'done',
   'stopped',
   'failed',
