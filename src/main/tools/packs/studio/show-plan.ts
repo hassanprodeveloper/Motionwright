@@ -1,7 +1,7 @@
 import { z } from 'zod'
 import { ToolManifest } from '@shared/tools/manifest'
-import { notImplemented } from '../../../harness/not-implemented'
 import { defineTool } from '../../types'
+import { CARD_OPEN } from './ask-questions'
 import type { StudioDeps } from './deps'
 
 export const SHOW_PLAN_STOP =
@@ -47,8 +47,20 @@ export const createShowPlan = (deps: StudioDeps) =>
   defineTool({
     manifest: showPlanManifest,
     input: ShowPlanInput,
-    run: async () => {
-      void deps
-      return notImplemented('studio_show_plan')
+    run: async (input, ctx) => {
+      if (await deps.openCard(ctx.session.id))
+        return { status: 'error', error: CARD_OPEN, fix: 'Wait for the user to answer first.' }
+      await ctx.emit({
+        type: 'plan',
+        at: deps.now(),
+        id: deps.newId(),
+        title: input.title,
+        summary: input.summary,
+        steps: input.steps,
+      })
+      await ctx.updateState(() => ({
+        plan: input.steps.map((s) => ({ title: s.title, done: false })),
+      }))
+      return { status: 'needs-input', summary: SHOW_PLAN_STOP }
     },
   })

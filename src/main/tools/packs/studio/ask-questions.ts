@@ -1,6 +1,5 @@
 import { AskQuestionsInput } from '@shared/questions'
 import { ToolManifest } from '@shared/tools/manifest'
-import { notImplemented } from '../../../harness/not-implemented'
 import { defineTool } from '../../types'
 import type { StudioDeps } from './deps'
 
@@ -32,8 +31,16 @@ export const createAskQuestions = (deps: StudioDeps) =>
   defineTool({
     manifest: askQuestionsManifest,
     input: AskQuestionsInput,
-    run: async () => {
-      void deps
-      return notImplemented('studio_ask_questions')
+    run: async (input, ctx) => {
+      if (await deps.openCard(ctx.session.id))
+        return { status: 'error', error: CARD_OPEN, fix: 'Wait for the user to answer first.' }
+      await ctx.emit({
+        type: 'questions',
+        at: deps.now(),
+        id: deps.newId(),
+        ...(input.title ? { title: input.title } : {}),
+        questions: input.questions,
+      })
+      return { status: 'needs-input', summary: ASK_QUESTIONS_STOP }
     },
   })
