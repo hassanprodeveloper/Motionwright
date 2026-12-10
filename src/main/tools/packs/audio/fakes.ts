@@ -1,0 +1,69 @@
+import { writeFile } from 'node:fs/promises'
+import type { Element } from '@shared/elements'
+import { element } from '../studio/fakes'
+import type { AudioRunnerDeps, AudioToolDeps, Transcriber } from './ports'
+
+/** Test fakes for the audio pack (spec 052). */
+export const fakeToolDeps = (over: Partial<AudioToolDeps> = {}): AudioToolDeps => ({
+  presetVoices: async () => [
+    { id: 'af_heart', name: 'Heart', language: 'en-US' },
+    { id: 'bm_george', name: 'George', language: 'en-GB' },
+  ],
+  brandVoice: async () => undefined,
+  ...over,
+})
+
+/** A narration recording (voice) and a music track in the library. */
+export const libraryElements = (dir = '/library'): Element[] => [
+  element({
+    id: 'rec-1',
+    kind: 'voice',
+    name: 'My narration',
+    file: `${dir}/rec-1.wav`,
+    seconds: 6,
+  }),
+  element({
+    id: 'song-1',
+    kind: 'music',
+    name: 'Intro song',
+    file: `${dir}/song-1.wav`,
+    seconds: 42,
+  }),
+]
+
+export const fakeTranscriber: Transcriber = {
+  transcribe: async () => [
+    { text: 'Hello', start: 0, end: 0.5 },
+    { text: 'there.', start: 0.5, end: 1.2 },
+  ],
+}
+
+export const fakeRunnerDeps = (
+  calls: string[] = [],
+  over: Partial<AudioRunnerDeps> = {},
+): AudioRunnerDeps => ({
+  voice: async () => ({
+    speak: async (r) => {
+      calls.push(`speak:${r.voiceId}:${r.speed}`)
+      await writeFile(r.outFile, 'RIFF')
+      return {
+        file: r.outFile,
+        seconds: 4,
+        sentences: [
+          { text: 'Hello there.', start: 0, end: 1.5 },
+          { text: 'Welcome to the launch.', start: 1.8, end: 4 },
+        ],
+      }
+    },
+  }),
+  transcriber: async () => undefined,
+  music: {
+    generate: async (r) => {
+      calls.push(`music:${r.mood}:${r.seconds}:${r.seed}`)
+      await writeFile(r.outFile, 'RIFF')
+      return { file: r.outFile }
+    },
+  },
+  probeSeconds: async () => 6,
+  ...over,
+})
