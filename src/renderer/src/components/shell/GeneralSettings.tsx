@@ -47,6 +47,19 @@ export function GeneralSettings({ settings, onChange, isSaving = false }: Props)
           />
         }
       />
+      <SettingsRow
+        title="Carry on after a break"
+        description="If the app closes, the internet drops or your Claude usage limit is reached, the agent carries on by itself when it can. It uses your Claude usage without you asking."
+        control={
+          <Switch
+            label="Carry on after a break"
+            isLabelHidden
+            value={settings.continueAfterBreak}
+            isDisabled={isSaving}
+            onChange={(on) => onChange({ continueAfterBreak: on })}
+          />
+        }
+      />
     </SettingsCard>
   )
 }

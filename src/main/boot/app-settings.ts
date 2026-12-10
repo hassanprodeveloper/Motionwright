@@ -70,6 +70,7 @@ export function settingsBackend(store: SettingsStore): SettingsBackend {
         researchEnabled: s.research.enabled,
         maxConcurrentTurns: s.turns.maxConcurrent,
         voicePackSkipped: s.voicePack.skipped,
+        continueAfterBreak: s.continueAfterBreak,
       }
     },
     write: async (next) => {
@@ -78,6 +79,7 @@ export function settingsBackend(store: SettingsStore): SettingsBackend {
         research: { ...s.research, enabled: next.researchEnabled },
         turns: { ...s.turns, maxConcurrent: next.maxConcurrentTurns },
         voicePack: { ...s.voicePack, skipped: next.voicePackSkipped },
+        continueAfterBreak: next.continueAfterBreak,
       }))
     },
   }

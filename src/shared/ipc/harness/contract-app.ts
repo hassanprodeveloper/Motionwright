@@ -20,6 +20,8 @@ export const AppSettings = z.object({
     .default(DEFAULT_MAX_CONCURRENT_TURNS),
   /** The user skipped the voice pack prompt on Setup; the pack stays installable (spec 038, review round 2). */
   voicePackSkipped: z.boolean().default(false),
+  /** Carry on by itself after a crash, lost internet or usage limit (spec 054 AC-17). */
+  continueAfterBreak: z.boolean().default(true),
 })
 export type AppSettings = z.infer<typeof AppSettings>
 
@@ -32,6 +34,7 @@ export const AppSettingsPatch = z
       .min(1, TURNS_RANGE_MESSAGE)
       .max(MAX_CONCURRENT_TURNS_LIMIT, TURNS_RANGE_MESSAGE),
     voicePackSkipped: z.boolean(),
+    continueAfterBreak: z.boolean(),
   })
   .partial()
   .refine((p) => Object.keys(p).length > 0, { message: 'Change at least one setting.' })
