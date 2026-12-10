@@ -1,6 +1,5 @@
 import type { Job } from '@shared/jobs'
 import type { SessionState } from '@shared/sessions'
-import { notImplemented } from '../not-implemented'
 
 /** Largest bearings text in characters (about 1.5k tokens). */
 export const BEARINGS_MAX = 6000
@@ -13,6 +12,26 @@ export type BearingsInput = {
   waitingJobs?: Pick<Job, 'id' | 'label' | 'status'>[]
 }
 
+const SHORTENED = '…(shortened)'
+
+type Parts = { brief: string; notes: readonly string[] }
+
+const render = ({ state, brandKit, waitingJobs = [] }: BearingsInput, p: Parts): string => {
+  const out = [`Brief: ${p.brief || '(none)'}`, `Brand kit: ${brandKit ?? 'none'}`]
+  if (state.plan.length > 0)
+    out.push(['Plan:', ...state.plan.map((s) => `- [${s.done ? 'x' : ' '}] ${s.title}`)].join('\n'))
+  if (p.notes.length > 0) out.push(['Notes:', ...p.notes.map((n) => `- ${n}`)].join('\n'))
+  const tools = state.loadedTools.length > 0 ? state.loadedTools.join(', ') : 'core only'
+  out.push(`Loaded tools: ${tools}`)
+  if (waitingJobs.length > 0)
+    out.push(
+      ['Waiting on jobs:', ...waitingJobs.map((j) => `- ${j.label} (${j.status}, ${j.id})`)].join(
+        '\n',
+      ),
+    )
+  return out.join('\n\n')
+}
+
 /**
  * The bearings sent with every turn (spec 047 AC-14..AC-16, ADR 0023), built only from `session.json` and
  * the brand kit, never from chat. Sections in this order, each with its heading line:
@@ -22,4 +41,20 @@ export type BearingsInput = {
  * Never longer than BEARINGS_MAX: drops the oldest notes first, then cuts the brief and marks the cut with
  * "…(shortened)".
  */
-export const buildBearings: (input: BearingsInput) => string = () => notImplemented('buildBearings')
+export const buildBearings = (input: BearingsInput): string => {
+  let notes = input.state.notes
+  const brief = input.state.brief
+  let text = render(input, { brief, notes })
+  while (text.length > BEARINGS_MAX && notes.length > 0) {
+    notes = notes.slice(1)
+    text = render(input, { brief, notes })
+  }
+  if (text.length <= BEARINGS_MAX) return text
+  const over = text.length - BEARINGS_MAX
+  const keep = Math.max(0, brief.length - over - SHORTENED.length)
+  text = render(input, { brief: `${brief.slice(0, keep)}${SHORTENED}`, notes })
+  // Last resort (a huge brand kit or plan): cut the whole text.
+  return text.length <= BEARINGS_MAX
+    ? text
+    : `${text.slice(0, BEARINGS_MAX - SHORTENED.length)}${SHORTENED}`
+}
