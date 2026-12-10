@@ -1,49 +1,149 @@
+import { createTurnInbox } from './inbox'
+import type { InboxItem } from './inbox'
+import { createTurnLimiter } from './limiter'
+import { createSessionWriter } from './session-writer'
+import { createToolLabeler } from './tool-label'
 import type { TurnDeps, TurnRunnerService } from './types'
-import { notImplemented } from '../not-implemented'
+import type { Batch } from './batch-prompt'
+import { runTurn } from './run-turn'
+import type { TurnEnv } from './run-turn'
+import { createRetry } from './retry'
+import { finishLoop } from './loop-end'
 
-/** Prefix of a message that interrupts a running turn (kept from spec 024). */
-export const STEER_NOTE =
-  '[The user sent this message while you were working. It replaces your current step; keep what you already did and follow the message.]'
+export { RETRY_NOTE, STEER_NOTE } from './batch-prompt'
+export { NOTHING_TO_RETRY, TURN_RUNNING } from './retry'
 
-/** First line of a retried turn's prompt, so a duplicate delivery reads sensibly (spec 047 AC-35). */
-export const RETRY_NOTE = '(Retrying the last message after an error.)'
-/** `retry` rejects with these plain messages (AC-35). */
-export const NOTHING_TO_RETRY = 'Nothing to retry: the last turn did not fail.'
-export const TURN_RUNNING = 'A turn is already running in this chat.'
+type Live = { ctrl?: AbortController; cancelled: boolean; idle: (() => void)[] }
 
 /**
- * The turn runner (ADR 0020, 0022, 0023; spec 047 AC-16..AC-28, AC-34..AC-36). Per session at most one turn
- * runs; across sessions at most `settings.current().maxConcurrentTurns` (FIFO via `createTurnLimiter`).
+ * The turn runner (ADR 0020, 0022, 0023; spec 047 AC-16..AC-28, AC-34..AC-36, AC-38..AC-42). Per session at
+ * most one turn runs (the inbox); across sessions at most `settings.current().maxConcurrentTurns` (FIFO via
+ * `createTurnLimiter`). A session's loop delivers everything waiting as one turn (`run-turn.ts`), then the
+ * next batch, then sets the end status (`loop-end.ts`). W1 is the only writer of `status`/`unread` apart
+ * from W4's `markRead` and boot reset; a deleted session makes every write a quiet no-op.
  *
- * One turn: take everything waiting in the inbox → if any user message: `resetVerifyBudgets(sessionDir)` →
- * add user `text` blocks (and harness `note` blocks) → status `working` (store + `status` event +
- * `sessionsChanged`) → wait for a slot → `resolveInput` → system prompt via
- * `sessionSystemPrompt(sessionDir, () => buildSystemPrompt(catalog.packLines(), session.profile))` → bearings from a fresh
- * `sessions.get` (+ `brandSummary`, waiting jobs) → `tools.openTurn(sessionId, turnId, signal)` →
- * `engine.runTurn` (workingDir = sessionDir) → `createStreamBlocks` → on `done` save the reported engine
- * session id when it differs; on `session-lost` clear it, save a new id and run again once with it as
- * `newEngineSessionId` and `transcriptOf(chat)`; on another error add an `error` block (canRetry) → always: finish blocks, add a `turn`
- * block (done|stopped|failed), close the endpoint, release the slot, set `endStatus` (working while waited
- * jobs are pending), notify `onTurnEnd`, then start the next turn if the inbox has items. W1 is the only
- * writer of `status`/`unread` apart from W4's `markRead` and boot reset.
- * Session writes use `sessions.update`; state changes that depend on current values use its function form.
- * When the session was deleted (update throws because it is missing) every write is a no-op: no throw, no
- * status event, and the turn ends quietly.
- *
- * Chat context (AC-38..AC-40): every turn kind (send, inbox batch, interrupt, retry, resume) continues the
- * session's saved `engineSessionId`. When the session has none and `engine.capabilities.resume`, the runner
- * makes an id with `newId()`, saves it to `session.json` before `runTurn`, and passes it as
- * `newEngineSessionId`, so a cancelled, failed or crashed first turn still leaves a session to continue.
- * When the engine cannot resume, no id is passed and every turn carries `transcriptOf(chat)` instead. At most
- * one turn runs per session (the inbox), so two tabs on one session never fork the engine session.
- *
- * `send` resolves once the message is accepted (delivered or queued), never when the turn ends; `idle` waits.
- * `queue` while running: waits in the inbox (queue events). `interrupt` while running: aborts the running turn
- * and the next turn starts at once with `STEER_NOTE` + the message. `cancel`: aborts the running turn or leaves
- * the FIFO, clears the inbox, status idle. `cancelQueued`: takes back a waiting message (no-op once
- * delivered). `retry`: after a failed turn, runs the last delivered user prompt again, prefixed with
- * `RETRY_NOTE` and a newline, without a new user block; rejects with `TURN_RUNNING` while a turn runs and
- * with `NOTHING_TO_RETRY` when the last turn did not fail.
+ * `send` resolves once the message is accepted, never when the turn ends (`idle` waits). While busy, `queue`
+ * waits in the inbox and `interrupt` aborts the running turn so the next one starts with `STEER_NOTE`.
+ * `cancel` aborts the turn (or its slot wait) and clears the inbox; `retry` is in `retry.ts`. Every turn
+ * continues the session's saved engine session (`run-engine.ts`).
  */
-export const createTurnRunner: (deps: TurnDeps) => TurnRunnerService = () =>
-  notImplemented('createTurnRunner')
+export const createTurnRunner = (deps: TurnDeps): TurnRunnerService => {
+  const live = new Map<string, Live>()
+  const running = new Set<string>()
+  const endListeners = new Set<(sessionId: string) => void>()
+  /** The last batch each session delivered (what `retry` runs again). */
+  const lastBatch = new Map<string, InboxItem[]>()
+  const inbox = createTurnInbox(
+    (sessionId, change) => void deps.bus.session({ sessionId, type: 'queue', change }),
+    deps.now,
+  )
+  const writer = createSessionWriter(deps)
+  const env: TurnEnv = {
+    deps,
+    limiter: createTurnLimiter(() => deps.settings.current().maxConcurrentTurns),
+    writer,
+    label: createToolLabeler(() => deps.catalog.manifests()),
+    queued: (id) => inbox.count(id),
+    setRunning: (id, on) => void (on ? running.add(id) : running.delete(id)),
+  }
+
+  const notifyEnd = (sessionId: string): void => {
+    for (const l of endListeners)
+      try {
+        l(sessionId)
+      } catch {
+        // a listener must never stop the runner
+      }
+  }
+
+  async function loop(sessionId: string, state: Live, first: Batch): Promise<void> {
+    let batch = first
+    try {
+      for (;;) {
+        if (!batch.retry) lastBatch.set(sessionId, batch.items)
+        state.ctrl = new AbortController()
+        const outcome = await runTurn(env, sessionId, batch, state.ctrl.signal)
+        let next = state.cancelled ? [] : inbox.take(sessionId)
+        if (next.length === 0) {
+          await finishLoop(deps, writer, sessionId, state.cancelled ? 'stopped' : outcome)
+          state.cancelled = false
+          next = inbox.take(sessionId) // sent while the end status was written
+          if (next.length === 0) return
+        }
+        notifyEnd(sessionId)
+        batch = { items: next }
+      }
+    } finally {
+      live.delete(sessionId)
+      for (const resolve of state.idle) resolve()
+      notifyEnd(sessionId)
+    }
+  }
+
+  /** Delivers now when the session is free, else waits in the inbox (an interrupt stops the turn). */
+  const deliver = (sessionId: string, item: InboxItem): void => {
+    const busy = live.get(sessionId)
+    if (busy) {
+      inbox.push(sessionId, item)
+      if (item.mode === 'interrupt') busy.ctrl?.abort()
+      return
+    }
+    start(sessionId, { items: [item] })
+  }
+  const start = (sessionId: string, batch: Batch): void => {
+    const state: Live = { cancelled: false, idle: [] }
+    live.set(sessionId, state)
+    void loop(sessionId, state, batch)
+  }
+
+  const retry = createRetry({
+    chat: deps.chat,
+    isBusy: (id) => live.has(id),
+    lastBatch: (id) => lastBatch.get(id),
+    start,
+  })
+
+  return {
+    send: async (sessionId, prompt, mode) => {
+      const { text, imageIds, mentions } = prompt
+      deliver(sessionId, {
+        id: deps.newId(),
+        at: deps.now(),
+        mode,
+        source: 'user',
+        text,
+        ...(imageIds?.length ? { imageIds } : {}),
+        ...(mentions?.length ? { mentions } : {}),
+      })
+    },
+    resume: async (sessionId, prompt, note) =>
+      deliver(sessionId, {
+        id: deps.newId(),
+        at: deps.now(),
+        mode: 'queue',
+        source: 'harness',
+        text: prompt,
+        note,
+      }),
+    cancel: async (sessionId) => {
+      const state = live.get(sessionId)
+      if (!state) return
+      state.cancelled = true
+      inbox.clear(sessionId)
+      state.ctrl?.abort()
+    },
+    cancelQueued: async (sessionId, queuedId) => void inbox.cancel(sessionId, queuedId),
+    retry,
+    isRunning: (sessionId) => running.has(sessionId),
+    idle: (sessionId) =>
+      new Promise<void>((resolve) => {
+        const state = live.get(sessionId)
+        if (state) state.idle.push(resolve)
+        else resolve()
+      }),
+    onTurnEnd: (listener) => {
+      endListeners.add(listener)
+      return () => void endListeners.delete(listener)
+    },
+  }
+}

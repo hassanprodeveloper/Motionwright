@@ -3,9 +3,9 @@ import type { EngineStatus, EngineUsage } from '@shared/ipc/harness/contract-eng
 import type { UsageWindow } from '@shared/claude'
 
 /**
- * What the `engine:*` handlers call (spec 047 AC-33). Phase 1 moves the existing `src/main/claude/**`
- * (locate, probe, status, service, wire) to `src/main/engine/claude-cli/setup/` and implements this
- * port with it unchanged in behaviour; its tests move with it.
+ * What the `engine:*` handlers call (spec 047 AC-33). The Claude CLI implementation
+ * (`engine/claude-cli/setup.ts`) wraps the kept `src/main/claude/**` service unchanged in behaviour;
+ * `engine/claude-cli/wire.ts` builds it with real processes and `engine:*` push events.
  */
 export type EngineSetup = {
   info: () => EngineCapabilities
