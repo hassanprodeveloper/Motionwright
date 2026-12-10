@@ -1,7 +1,7 @@
 import type { SendMode } from '@shared/blocks-stream'
-import type { UserMessage } from '@shared/chat-blocks'
+import { UserMessage } from '@shared/chat-blocks'
 import type { Mention } from '@shared/elements'
-import { notImplemented } from '../sessions/not-implemented'
+import { keepMentionsInText } from '../mentions/mention-view'
 
 export type ComposerDraft = { text: string; mentions: Mention[]; attachmentIds: string[] }
 
@@ -12,7 +12,17 @@ export type ComposerDraft = { text: string; mentions: Mention[]; attachmentIds: 
 export function buildTextMessage(
   draft: ComposerDraft,
 ): { ok: true; message: UserMessage } | { ok: false; error: string } {
-  return notImplemented(`buildTextMessage(${draft.text.length})`)
+  const mentions = draft.mentions.length ? keepMentionsInText(draft.mentions, draft.text) : []
+  const parsed = UserMessage.safeParse({
+    kind: 'text',
+    text: draft.text,
+    ...(draft.attachmentIds.length ? { attachments: draft.attachmentIds } : {}),
+    ...(mentions.length ? { mentions } : {}),
+  })
+  if (!parsed.success) {
+    return { ok: false, error: parsed.error.issues[0]?.message ?? 'This message cannot be sent.' }
+  }
+  return { ok: true, message: parsed.data }
 }
 
 export type ComposerView = {
@@ -26,5 +36,14 @@ export type ComposerView = {
 
 /** AC-39: idle → "Message the agent"; running → "The agent is working. Write the next message…", Stop and Send now. */
 export function composerView(input: { isRunning: boolean; draft: ComposerDraft }): ComposerView {
-  return notImplemented(`composerView(${input.isRunning})`)
+  const { draft, isRunning } = input
+  const canSend =
+    draft.text.trim().length > 0 || draft.attachmentIds.length > 0 || draft.mentions.length > 0
+  return {
+    canSend,
+    enterMode: 'queue',
+    showSendNow: isRunning,
+    showStop: isRunning,
+    placeholder: isRunning ? 'The agent is working. Write the next message…' : 'Message the agent',
+  }
 }
