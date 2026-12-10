@@ -4,6 +4,7 @@ import { chromaOf, harmonySource, hueDistance } from './harmony'
 import { industrySource } from './industry-source'
 import { moodSource } from './mood-source'
 import { schemeSource } from './scheme'
+import { bothVariants } from './variants'
 import type { GeneratedPalette, PaletteSource, Proposal } from './types'
 
 export type SuggestResult =
@@ -38,6 +39,8 @@ export function suggestPalettes(
   req: SuggestPaletteInput,
   sources: readonly PaletteSource[] = DEFAULT_SOURCES,
 ): SuggestResult {
+  if (req.variant === 'both') return bothVariants(req, (r) => suggestPalettes(r, sources))
+  if (req.variant) req = { ...req, variant: undefined, appearance: req.variant }
   const source = sources.find((s) => s.modes.includes(req.mode))
   if (!source)
     return {
