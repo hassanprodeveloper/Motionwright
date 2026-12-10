@@ -1,0 +1,66 @@
+---
+id: 046
+title: Single agentic harness with sessions sidebar and chat tabs
+status: draft
+---
+
+## Goal
+
+One chat-driven agent harness does all content creation (images, video, logos, brand kits, voiceover); every chat is a session listed in the sidebar and opened as a tab.
+
+## User stories
+
+- As a creator, I describe what I want in one chat and the harness picks the right tools, so I never choose a "flow" first.
+- As a creator, I see all my chat sessions in the sidebar and switch between open ones with tabs, so I can work on several things at once.
+- As a creator, I ask the harness for a brand kit and it builds one with tools, so there is no separate brand-kit agent.
+- As a maintainer, I add a new content type by adding one tool or skill, with no new page, store or IPC domain.
+
+## Acceptance criteria
+
+- [ ] There is one agent, one system prompt and one tool set; `ToolScope` (`generation | brand-kit`) is gone.
+- [ ] The brand-session agent, `BrandSessionPage`, `brand-session` store and its IPC are removed.
+- [ ] A brand kit can be created and edited by harness tools (`brand_*`), from chat, with no separate screen needed.
+- [ ] A unified **Session** (id, title, createdAt, updatedAt, claude sessionId, chat log, outputs) is the only chat unit.
+- [ ] The sidebar lists every session (newest first), with rename, delete and "New chat".
+- [ ] Open sessions show as tabs above the chat; tabs can be closed and reordered; open tabs survive restart.
+- [ ] Every tool works with no API key. Tools needing a downloaded module (Chrome, ffmpeg, speech) say so and offer install.
+- [ ] Tools exist for: still image/poster/PDF, video render, logo (SVG), brand kit, voiceover, music, web research.
+- [ ] A session's outputs (files) are listed in the artifact panel and the gallery.
+- [ ] Old data (generations, brand sessions, brand kits) is deleted on first launch; no migration.
+- [ ] `pnpm check` passes.
+
+## Design
+
+- **UI:** `Shell` shows `SessionSidebar` (Astryx `SideNav` section) + `SessionTabs` + `ChatPage`. Library/Gallery/Setup stay as nav pages. Remove `BrandSessionPage`; `BrandPage` becomes a viewer of kits the harness made.
+- **Logic:** keep `chat/turn.ts`, `agent/claude-cli.ts` and the MCP bridge (Claude CLI stays the engine, ADR 0004). Collapse `toolsForScope` to one list. Tools are grouped by domain under `src/main/tools/<domain>.ts`, each exporting `{ name, description, input (Zod), run }`, registered in one registry that feeds both MCP and `shared/agent-tools.ts`. `generation` concept is renamed to `session`.
+- **IPC:** new `sessions:list|create|rename|delete|setTabs|getTabs` in a `contract-sessions.ts`; `chat:*` keyed by `sessionId`. Remove `brandsession:*`. `brand:*` reduced to read/list/delete (writes via tools).
+- **Data:** `<data>/sessions/<id>/{session.json,chat.ndjson,outputs/}`; `<data>/ui/tabs.json`. Zod schemas in `src/shared/sessions.ts`.
+
+## Prior art
+
+Full notes: `docs/research/harness-prior-art.md`.
+- Nimbalyst (MIT, Electron): session and process management ideas for parallel sessions. Crystal (MIT) is deprecated.
+- opcode, claudecodeui: **AGPL, excluded** (ADR 0005); ideas only.
+- LogoLoom (MIT, MCP, local SVG logos): candidate to adapt for the logo tool.
+- `@modelcontextprotocol/sdk`: already in use; v2 split exists, stay on pinned v1 for now.
+- Hyperframes (Apache-2.0), Chrome screenshot (existing `still`): keep for video and images.
+- stable-diffusion.cpp (MIT): optional later for raster generation; model weights need a licence check.
+- Unverified: satori/resvg MPL terms, libvips licence.
+Choice: reuse the existing harness, MCP bridge and local modules; adapt LogoLoom ideas; build the session store and tabs ourselves.
+
+## Out of scope
+
+- Replacing the Claude CLI engine; paid or keyed image/video APIs; migrating old data; raster AI image models (follow-up).
+
+## Tasks (vertical slices, one commit each task)
+
+Slice A, Sessions: [ ] `Session` schema + store + `sessions:*` IPC · [ ] rename generation→session across chat · [ ] sidebar list + New chat · [ ] tabs + persistence · [ ] wipe old data on launch.
+Slice B, One agent: [ ] single tool registry, drop scope · [ ] unified system prompt · [ ] remove brand-session code and page.
+Slice C, Brand tools: [ ] `brand_create/update/set_logo/set_palette` tools · [ ] BrandPage read-only viewer.
+Slice D, Content tools: [ ] logo (SVG) tool · [ ] still/poster/PDF tool · [ ] video tool · [ ] module-missing install prompt.
+Slice E, Outputs: [ ] artifact panel + gallery read from session outputs.
+
+## Open questions
+
+- Max open tabs, or unlimited?
+- Should skills be markdown files the harness loads on demand (e.g. `skills/logo.md`), or code-only tools?
