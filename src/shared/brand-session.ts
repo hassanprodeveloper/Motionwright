@@ -160,6 +160,7 @@ export const PaletteOption = z.object({
 export type PaletteOption = z.infer<typeof PaletteOption>
 
 export const PALETTE_MODES = ['industry', 'harmony', 'seed', 'mood', 'keep'] as const
+export const MOODS = ['playful', 'calm', 'bold', 'premium', 'warm', 'cool', 'energetic'] as const
 export const HARMONIES = ['analogous', 'complementary', 'triadic', 'split-complementary'] as const
 const Words = z.string().trim().min(1).max(60)
 /** What the agent may choose; colours are made in code (ADR 0001). A seed must be a colour the user or a read gave. */
@@ -167,6 +168,10 @@ export const SuggestPaletteInput = z.object({
   mode: z.enum(PALETTE_MODES),
   seed: z.array(HexColor).max(3).optional(),
   harmony: z.enum(HARMONIES).optional(),
+  /** Mode "mood": the feeling of the brand; each word maps to fixed hue, saturation, lightness and easing. */
+  mood: z.enum(MOODS).optional(),
+  /** `both` makes a light and a dark set of the same palettes (spec 049); it replaces `appearance`. */
+  variant: z.enum(['light', 'dark', 'both']).optional(),
   appearance: z.enum(['light', 'dark']).optional(),
   industry: Words.optional(),
   attributes: z.array(Words).max(6).optional(),

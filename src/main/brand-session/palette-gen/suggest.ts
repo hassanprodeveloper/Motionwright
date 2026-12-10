@@ -2,6 +2,7 @@ import type { SuggestPaletteInput } from '@shared/brand-session'
 import { fitPalette } from './contrast-fit'
 import { chromaOf, harmonySource, hueDistance } from './harmony'
 import { industrySource } from './industry-source'
+import { moodSource } from './mood-source'
 import { schemeSource } from './scheme'
 import type { GeneratedPalette, PaletteSource, Proposal } from './types'
 
@@ -13,6 +14,7 @@ export const DEFAULT_SOURCES: readonly PaletteSource[] = [
   schemeSource,
   harmonySource,
   industrySource,
+  moodSource,
 ]
 
 /** Colours closer in hue than this (degrees, OKLCH) count as the colour to avoid. */
