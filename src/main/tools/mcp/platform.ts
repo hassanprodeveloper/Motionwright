@@ -22,6 +22,7 @@ export async function createToolPlatform(opts: {
   requirements: RequirementChecker
   loadSession: ToolServerDeps['loadSession']
   contextFor: ToolServerDeps['contextFor']
+  hiddenFor?: ToolServerDeps['hiddenFor']
 }): Promise<ToolPlatform> {
   // The discovery pack sits in the registry and reads the catalog built from it: a getter breaks the cycle.
   const wired: { registry?: Registry; catalog?: ToolCatalog } = {}
@@ -39,6 +40,7 @@ export async function createToolPlatform(opts: {
     catalog,
     loadSession: opts.loadSession,
     contextFor: opts.contextFor,
+    ...(opts.hiddenFor ? { hiddenFor: opts.hiddenFor } : {}),
   })
   return { registry, catalog, server }
 }

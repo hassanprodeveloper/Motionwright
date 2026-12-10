@@ -15,6 +15,9 @@ const FIXED_CORE = [
   'studio_update_brief',
   'studio_note',
   'studio_update_plan',
+  'memory_save',
+  'memory_forget',
+  'memory_read',
 ]
 import { liveStudioDeps } from './deps'
 import { PlatformRules } from './platform-rules'
@@ -37,7 +40,7 @@ describe('studio pack contract (spec 052)', () => {
     }
   })
 
-  it('AC-2: the core set is the fixed 9 (BUILD-PLAN); studio owns five of them, the other two studio tools are not core', () => {
+  it('AC-2: the core set is the fixed core set (BUILD-PLAN); studio owns five of them, the other two studio tools are not core', () => {
     expect(FIXED_CORE.length).toBeLessThanOrEqual(MAX_CORE_TOOLS)
     const core = pack.tools.filter((t) => t.manifest.core).map((t) => t.manifest.name)
     expect(core.sort()).toEqual(FIXED_CORE.filter((n) => n.startsWith('studio_')).sort())

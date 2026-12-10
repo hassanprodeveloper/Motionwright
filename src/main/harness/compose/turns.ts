@@ -7,6 +7,7 @@ import { createTurnRunner } from '../turn/runner'
 import type { JobQueue } from '../ports'
 import type { Assets } from './assets'
 import type { Core } from './core'
+import type { MemoryParts } from './memory'
 import { createEngineRegistry } from './engine'
 import type { composeTools } from './tools'
 import type { HarnessDeps } from './types'
@@ -20,6 +21,7 @@ export function composeTurns(
   assets: Pick<Assets, 'resolveInput' | 'attachments'>,
   queue: JobQueue,
   tools: Tools,
+  memory: Pick<MemoryParts, 'memoryIndex'>,
 ) {
   const now = deps.now ?? Date.now
   const newId = deps.newId ?? randomUUID
@@ -33,6 +35,7 @@ export function composeTurns(
     jobs: queue,
     engineFor: createEngineRegistry(deps.engines),
     brandSummary: brandSummary(deps.dataDir),
+    memoryIndex: memory.memoryIndex,
     resolveInput: assets.resolveInput,
     attachmentRefs: assets.attachments.resolve,
     resetVerifyBudgets,

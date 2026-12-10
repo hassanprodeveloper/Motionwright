@@ -7,6 +7,7 @@ import { brandVoice } from '../../tools/packs/brand-kit/store'
 import { createImageDesignPack } from '../../tools/packs/image-design'
 import { pack as jobs } from '../../tools/packs/jobs'
 import { createLogoPack } from '../../tools/packs/logo'
+import { createMemoryPack } from '../../tools/packs/memory'
 import { createResearchPack } from '../../tools/packs/research'
 import { createLiveResearch } from '../../tools/packs/research/live'
 import { createStudioPack } from '../../tools/packs/studio'
@@ -15,6 +16,7 @@ import { createVideoPack } from '../../tools/packs/video'
 import { childEnv } from '../../claude/probe'
 import type { ChatLog } from '../ports'
 import type { Core } from './core'
+import type { MemoryParts } from './memory'
 import type { HarnessDeps } from './types'
 
 /** The newest questions or plan card that still waits for the user. */
@@ -33,7 +35,11 @@ const openCardOf =
  * packs are wired for real, and so are W6's audio engines (Kokoro, Whisper, synth music from the installed
  * modules) and the research searcher (the user's `claude`) and page reader (guarded Node http).
  */
-export function composePacks(deps: HarnessDeps, core: Core): PackDefinition[] {
+export function composePacks(
+  deps: HarnessDeps,
+  core: Core,
+  memory: Pick<MemoryParts, 'store' | 'mode'>,
+): PackDefinition[] {
   const { host } = deps
   const studio = createStudioPack({
     openCard: openCardOf(core.chat),
@@ -74,5 +80,6 @@ export function composePacks(deps: HarnessDeps, core: Core): PackDefinition[] {
     brandKit,
     audio,
     research,
+    createMemoryPack({ store: memory.store, mode: memory.mode }),
   ]
 }

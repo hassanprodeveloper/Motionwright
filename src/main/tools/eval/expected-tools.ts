@@ -20,7 +20,7 @@ export const EXPECTED_TOOLS = {
   jobs: ['jobs_cancel'],
 } as const
 
-/** Core tools of the packs; with the 3 discovery tools the fixed core set is 9 of MAX_CORE_TOOLS (10). */
+/** Core tools of the packs; with the 3 discovery tools the fixed core set is 12 of MAX_CORE_TOOLS (12). */
 export const EXPECTED_CORE_TOOLS = [
   'studio_ask_questions',
   'studio_show_plan',
@@ -28,6 +28,9 @@ export const EXPECTED_CORE_TOOLS = [
   'studio_update_plan',
   'studio_note',
   'jobs_status',
+  'memory_save',
+  'memory_forget',
+  'memory_read',
 ] as const
 
 export type ExpectedTool = (typeof EXPECTED_TOOLS)[keyof typeof EXPECTED_TOOLS][number]

@@ -5,6 +5,7 @@ import { pack as brandKit } from './packs/brand-kit'
 import { pack as imageDesign } from './packs/image-design'
 import { pack as jobs } from './packs/jobs'
 import { pack as logo } from './packs/logo'
+import { pack as memory } from './packs/memory'
 import { pack as research } from './packs/research'
 import { pack as studio } from './packs/studio'
 import { pack as video } from './packs/video'
@@ -25,6 +26,7 @@ export const DEFAULT_PACK_IDS = [
   'brand-kit',
   'audio',
   'research',
+  'memory',
 ] as const
 
 export type RegisteredTool = { tool: ToolDefinition; pack: PackDefinition }
@@ -96,5 +98,5 @@ export function createRegistry(
 
 /** The real packs, in DEFAULT_PACK_IDS order. */
 export function loadDefaultPacks(): PackDefinition[] {
-  return [studio, jobs, video, imageDesign, logo, brandKit, audio, research]
+  return [studio, jobs, video, imageDesign, logo, brandKit, audio, research, memory]
 }

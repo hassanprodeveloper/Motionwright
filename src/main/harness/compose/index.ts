@@ -6,6 +6,7 @@ import { createBusy } from './busy'
 import { composeCore } from './core'
 import { composeHandlerSet } from './handlers'
 import { composeJobs } from './jobs'
+import { composeMemory } from './memory'
 import { composePacks } from './packs'
 import { composeTools } from './tools'
 import { composeTurns } from './turns'
@@ -25,7 +26,8 @@ export { createClaudeEngine } from './engine'
 export async function createHarness(deps: HarnessDeps) {
   const core = composeCore(deps)
   const busy = createBusy()
-  const packs = composePacks(deps, core)
+  const memory = composeMemory(deps)
+  const packs = composePacks(deps, core, memory)
   // The queue needs the outputs built in assets; assets read the queue only when called.
   const queueRef: { current?: ReturnType<typeof composeJobs> } = {}
   const lateQueue = () => {
@@ -35,8 +37,8 @@ export async function createHarness(deps: HarnessDeps) {
   const assets = composeAssets(deps, core, busy, lateQueue)
   const queue = composeJobs(deps, core, assets, packs)
   queueRef.current = queue
-  const tools = await composeTools(deps, core, assets, queue, packs)
-  const { runner, startResume } = composeTurns(deps, core, assets, queue, tools)
+  const tools = await composeTools(deps, core, assets, queue, packs, memory)
+  const { runner, startResume } = composeTurns(deps, core, assets, queue, tools, memory)
   const set = composeHandlerSet(deps, core, assets, queue, runner, tools)
 
   let autoResume: AutoResume | undefined
