@@ -1,6 +1,4 @@
 import type { ClaudeStatus } from '@shared/claude'
-import type { StorageUsage } from '@shared/storage'
-import { formatSize } from './storage-view'
 
 export type SettingsPanelId = 'general' | 'claude' | 'storage' | 'tools' | 'diagnostics' | 'about'
 
@@ -30,19 +28,3 @@ export function claudeFacts(status: ClaudeStatus | null): Fact[] {
     { label: 'Location', value: status.path },
   ]
 }
-
-export function storageSummary(usage: StorageUsage): {
-  used: string
-  free: string
-  generations: number
-} {
-  const used = Object.values(usage.categories).reduce((n, b) => n + b, 0)
-  return {
-    used: formatSize(used),
-    free: formatSize(usage.freeBytes),
-    generations: usage.generations.length,
-  }
-}
-
-/** Storage lists only generations that have a video, so the count is called videos. */
-export const videosLabel = (n: number): string => `${n} ${n === 1 ? 'video' : 'videos'}`

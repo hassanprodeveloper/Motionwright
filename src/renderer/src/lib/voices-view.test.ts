@@ -3,7 +3,6 @@ import { VOICE_SAMPLES } from '@shared/voice-samples'
 import {
   buildVoicesView,
   describeVoiceSetting,
-  presetAndSampleOptions,
   pickerAvailability,
   sampleIdOf,
 } from './voices-view'
@@ -52,9 +51,8 @@ describe('sampleIdOf', () => {
 })
 
 describe('describeVoiceSetting', () => {
-  it('names a sample, a preset and falls back to the raw value', () => {
+  it('names a sample, keeps unknown values and says when there is no voice', () => {
     expect(describeVoiceSetting('sample:arlo')).toMatch(/^Voice sample: Arlo \(/)
-    expect(describeVoiceSetting('af_heart')).toBe('Preset voice: Heart')
     expect(describeVoiceSetting('zz_unknown')).toBe('zz_unknown')
     expect(describeVoiceSetting('')).toBe('No voice')
   })
@@ -67,17 +65,5 @@ describe('pickerAvailability', () => {
       canChoose: false,
       reason: 'Install the voice pack in Setup to choose a sample voice.',
     })
-  })
-})
-
-describe('presetAndSampleOptions', () => {
-  it('keeps No voice and the presets and adds the chosen sample so the selector can show it', () => {
-    const plain = presetAndSampleOptions('af_heart')
-    expect(plain[0]).toEqual({ value: '', label: 'No voice' })
-    expect(plain.some((o) => o.value === 'af_heart')).toBe(true)
-    expect(plain.some((o) => o.value.startsWith('sample:'))).toBe(false)
-    const withSample = presetAndSampleOptions('sample:arlo')
-    expect(withSample.at(-1)?.value).toBe('sample:arlo')
-    expect(withSample.at(-1)?.label).toMatch(/^Voice sample: Arlo/)
   })
 })
