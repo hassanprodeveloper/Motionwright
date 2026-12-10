@@ -1,9 +1,25 @@
 import { z } from 'zod'
 import { QUERY_MAX, QUERY_MIN } from '@shared/research'
+import type { SearchResult } from '@shared/research'
 import { ToolManifest } from '@shared/tools/manifest'
-import { notImplemented } from '../../../harness/not-implemented'
 import { defineTool } from '../../types'
+import type { ToolContext } from '../../types'
 import type { ResearchDeps } from './ports'
+import {
+  queryKey,
+  readSearches,
+  researchLock,
+  takeNotice,
+  useTurnSlot,
+  writeSearches,
+} from './store'
+import {
+  MAX_SEARCHES_PER_TURN,
+  OFF_MESSAGE,
+  queryGuard,
+  sanitizeResults,
+  wrapResults,
+} from './text'
 
 export const SearchWebInput = z.object({ query: z.string().trim().min(QUERY_MIN).max(QUERY_MAX) })
 export type SearchWebInput = z.infer<typeof SearchWebInput>
@@ -39,12 +55,69 @@ export const searchWebManifest = ToolManifest.parse({
   requires: [{ kind: 'setting', id: 'research' }],
 })
 
+type Gate = { cached: SearchResult[] } | { refused: string } | { run: true }
+
+/** Cache lookup and the per-turn cap, together, under the session lock. */
+const gate = (ctx: ToolContext, key: string): Promise<Gate> =>
+  researchLock.run(ctx.session.id, async (): Promise<Gate> => {
+    const hit = (await readSearches(ctx.sessionDir))[key]
+    if (hit) return { cached: hit.results }
+    if (!useTurnSlot(ctx.turnId, 'search', MAX_SEARCHES_PER_TURN))
+      return { refused: `Only ${MAX_SEARCHES_PER_TURN} searches are allowed per turn.` }
+    return { run: true }
+  })
+
+const block = (ctx: ToolContext, query: string, notice: boolean) => ({
+  type: 'research' as const,
+  at: Date.now(),
+  id: crypto.randomUUID(),
+  kind: 'search' as const,
+  query,
+  state: 'searching' as const,
+  sources: [],
+  ...(notice ? { notice } : {}),
+})
+
 export const createSearchWeb = (deps: ResearchDeps) =>
   defineTool({
     manifest: searchWebManifest,
     input: SearchWebInput,
-    run: async () => {
-      void deps
-      return notImplemented('research_search_web')
+    run: async ({ query }, ctx) => {
+      if (!(await deps.isEnabled())) return { status: 'error', error: OFF_MESSAGE }
+      const guarded = queryGuard(query)
+      if (!guarded.ok)
+        return {
+          status: 'error',
+          error: guarded.error,
+          fix: 'Search again with plain topic words.',
+        }
+      const key = queryKey(query)
+      const g = await gate(ctx, key)
+      if ('refused' in g)
+        return { status: 'error', error: g.refused, fix: 'Continue with what you already have.' }
+      const notice = await researchLock.run(ctx.session.id, () => takeNotice(ctx.sessionDir))
+      const shown = block(ctx, query, notice)
+      if ('cached' in g) {
+        await ctx.emit({ ...shown, state: 'done', sources: g.cached, fromCache: true })
+        return { status: 'ok', summary: wrapResults(g.cached), handles: [] }
+      }
+      await ctx.emit(shown)
+      const found = await deps.searcher.search(query, ctx.signal)
+      if (!found.ok) {
+        await ctx.patchBlock(shown.id, { state: 'failed', error: found.error })
+        return {
+          status: 'error',
+          error: `Search failed: ${found.error} Continue without search.`,
+          fix: 'Continue without search, using what the user told you.',
+        }
+      }
+      const results = sanitizeResults(found.results)
+      await researchLock.run(ctx.session.id, async () => {
+        const all = await readSearches(ctx.sessionDir)
+        all[key] = { query, at: new Date().toISOString(), results }
+        await writeSearches(ctx.sessionDir, all)
+      })
+      await ctx.patchBlock(shown.id, { state: 'done', sources: results })
+      return { status: 'ok', summary: wrapResults(results), handles: [] }
     },
   })
