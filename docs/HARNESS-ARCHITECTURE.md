@@ -44,10 +44,11 @@ Main:
 | Compaction | Engine's own; our state lives in `session.json` |
 | Not allowed | `@anthropic-ai/claude-agent-sdk` (proprietary, needs ADR 0005 approval); Mastra/LangGraph in main; AGPL apps (ideas only) |
 
-## Open decisions
+## Decisions (accepted 2026-12-10; user said to take the recommended option where unanswered)
 
-1. Auto-resume the agent when a job finishes (costs a turn) or just mark the session "needs you"? Proposed: auto-resume for jobs the agent is waiting on; otherwise "needs you".
-2. ACP now (one code path incl. Claude) or later (Claude CLI adapter first)? Proposed: later.
-3. Max concurrent agent turns across sessions. Proposed: 3, user-configurable.
-4. Brand kit advisory (agent guidance) or enforced by verify tools? Proposed: enforced palette/fonts in verify, advisory otherwise.
-5. Which jobs survive restart: all persisted; only remote (paid) ones re-polled.
+1. Engine is the **Claude Code CLI**, not the Agent SDK (proprietary). Other engines come later as adapters.
+2. Jobs the agent is waiting on auto-resume the session; others mark it "needs you".
+3. ACP adapter is deferred until a second engine is added.
+4. Max 3 concurrent agent turns across sessions (setting).
+5. Brand palette/fonts enforced by verify tools; the rest of the kit is advisory.
+6. All jobs persist; only remote (paid) jobs are re-polled after restart.

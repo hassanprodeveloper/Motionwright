@@ -64,6 +64,8 @@ A Claude-Code-style harness for content creators: one chat agent that discusses 
 - **Brand kit:** guidance data (colours, fonts, voice, logo) kept consistent across a series (e.g. a YouTube playlist). Agent-created, strict Zod schema.
 - **Slice order:** big-bang rewrite is accepted on this branch.
 
+- **Architecture:** see `docs/HARNESS-ARCHITECTURE.md` (engine port, turn runner, catalog, job queue lanes, auto-resume on job completion, 3 concurrent turns, Claude Code CLI only, no Agent SDK).
+
 ## Prior art
 
 Full notes: `docs/research/harness-prior-art.md`.
