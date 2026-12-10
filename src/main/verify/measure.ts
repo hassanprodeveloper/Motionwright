@@ -18,8 +18,7 @@ import { measureSource } from './measure-script'
 export const MEASURE_SCRIPT_ID = 'mw-layout'
 
 /** The inline script injected into the page copy. Text is cut to 200 chars; at most 1000 boxes. */
-export const measureScript = (): string =>
-  measureSource(MEASURE_SCRIPT_ID)
+export const measureScript = (): string => measureSource(MEASURE_SCRIPT_ID)
 
 /** Reads the Layout back out of the dumped DOM; throws a readable error when it is missing or invalid. */
 export function parseMeasuredDom(dom: string): Layout {
@@ -47,6 +46,8 @@ export type MeasureRequest = {
   canvas: Size
   workRoot: string
   signal: AbortSignal
+  /** Extra head HTML per page (a PDF post's pages are one file shifted per page). */
+  heads?: string[]
 }
 
 async function measurePage(
@@ -64,6 +65,7 @@ async function measurePage(
     tmpDir: tmp,
     name: `${i}.html`,
     csp,
+    headExtra: req.heads?.[i] ?? '',
   })
   if (!copy.ok) throw new Error(copy.error)
   const tag = `<script nonce="${nonce}">${measureScript()}</script>`
