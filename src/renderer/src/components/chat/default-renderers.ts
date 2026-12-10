@@ -1,4 +1,6 @@
-import { notImplemented } from '../../lib/sessions/not-implemented'
+import { createElement } from 'react'
+import { OutputPreview } from '../gallery/OutputPreview'
+import { JobChip } from '../jobs/JobChip'
 import type { BlockRenderers } from './ChatBlockView'
 
 /**
@@ -8,6 +10,7 @@ import type { BlockRenderers } from './ChatBlockView'
  * (components/gallery/OutputPreview).
  */
 export const defaultRenderers: Required<BlockRenderers> = {
-  renderJob: (block) => notImplemented(`defaultRenderers.renderJob(${block.jobId})`),
-  renderOutput: (block) => notImplemented(`defaultRenderers.renderOutput(${block.outputId})`),
+  renderJob: (block) => createElement(JobChip, { jobId: block.jobId, label: block.label }),
+  renderOutput: (block, detail) =>
+    createElement(OutputPreview, { detail, versionId: block.versionId, size: 'block' }),
 }
