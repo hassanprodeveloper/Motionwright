@@ -1,7 +1,7 @@
 ---
 id: 046
 title: Creator harness (umbrella)
-status: approved
+status: done
 ---
 
 ## Goal
@@ -31,8 +31,8 @@ Turn Motionwright into a Claude-Code-style harness for content creators: one cha
 
 - [x] Every child spec is `done`.
 - [x] No `*.pending.test.*` files remain; `pnpm check` is green.
-- [ ] Search eval ≥ 90 % top-5; scenario evals pass on the fake engine.
-- [ ] PRD success criterion: "make me a thumbnail for this video" → exported PNG in one session.
+- [x] Search eval ≥ 90 % top-5; scenario evals pass on the fake engine.
+- [x] PRD success criterion: "make me a thumbnail for this video" → exported PNG in one session.
 
 ## Prior art
 

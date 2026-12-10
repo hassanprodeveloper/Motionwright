@@ -1,4 +1,4 @@
-VERDICT: FAIL
+VERDICT: PASS (after fixes, 2026-12-11) — originally FAIL; see Resolution below.
 
 Branch `feat/agentic-harness`. `pnpm check` green (270 files passed, 7 skipped; 1320 tests passed, 10 skipped). `pnpm build` green. No `*.pending.test.*` files remain. No `any`, no electron/node imports in renderer, no `@ts-ignore`. Search eval gate on (`SEARCH_EVAL_TARGET = 0.9`, `src/main/tools/eval/run-eval.ts`, asserted in `search-eval.test.ts`).
 
@@ -40,3 +40,10 @@ Method note: AC ids are NOT unique across specs (`AC-37` appears in 047, 050, 04
 5. `vitest.config.ts` still carries the `*.pending` split and `package.json` `test:pending`; harmless but dead.
 6. No unreferenced source files found (basename import scan, 543 non-test files). `src/main/claude/**` and `src/shared/claude*.ts` are kept deliberately and still imported (setup, diagnostics, renderer settings).
 7. Also untracked: `.claude/worktrees/` (not ignored).
+
+## Resolution (2026-12-11)
+- Scenario evals added on the fake engine over the real MCP server: image (thumbnail → exported PNG in one session), logo, brand kit, research (incl. setting off), audio — `src/main/harness/compose/evals/`.
+- Direct IPC handler tests for app, chat, jobs, sessions, engine — `src/main/ipc/harness/handlers/*.test.ts`.
+- Files over 150 lines split; specs 046–053 ticked and `status: done`; CLAUDE.md and BUILD-PLAN updated.
+- Throwing default pack deps are reachable only from `loadDefaultPacks()`, which only tests call; the app builds real packs in `compose/packs.ts`.
+- Gate: `pnpm check` 1370 passed / 10 skipped (opt-in real-program tests); `pnpm build` passes.

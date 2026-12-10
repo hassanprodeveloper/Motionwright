@@ -23,7 +23,7 @@ Earlier specs (001–045) described the generation-based app and were removed on
 
 | ID  | Feature | Status |
 | --- | ------- | ------ |
-| 046 | Creator harness (umbrella) | approved |
+| 046 | Creator harness (umbrella) | done |
 | 047 | Engine and turn runner | done |
 | 048 | Tool platform | done |
 | 049 | Job queue and queue sheet | done |
