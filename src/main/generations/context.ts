@@ -82,7 +82,11 @@ export function buildContext(input: Input): string {
       ? [
           `Voice: ${input.audioNames?.voice ? `${input.audioNames.voice} (${settings.voice})` : settings.voice}`,
         ]
-      : []),
+      : settings.removedVoice
+        ? [
+            'Voice: none. The voice chosen earlier (an old preset) is no longer available: ask the user to choose a sample voice or a narration recording.',
+          ]
+        : []),
     ...(settings.voice ? [`Captions: ${settings.captions ? 'on' : 'off'}`] : []),
     ...(settings.music
       ? [

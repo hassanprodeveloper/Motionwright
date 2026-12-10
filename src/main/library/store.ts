@@ -7,7 +7,16 @@ import type { LibraryName } from '@shared/library'
 
 const Index = z.object({ entries: z.array(LibraryEntry) })
 
-export type NewEntry = { source: string; name: string; seconds: number }
+export type NewEntry = {
+  source: string
+  name: string
+  seconds: number
+  /** An own voice for speaking new scripts; leave out for a narration recording or a track. */
+  kind?: 'voice'
+  rightsConfirmedAt?: string
+  /** The stored file name; by default the source's own name. */
+  fileName?: string
+}
 
 export type LibraryStore = {
   list: (library: LibraryName) => Promise<LibraryEntry[]>
@@ -86,10 +95,12 @@ export function createLibraryStore({ root, trashRoot }: Deps): LibraryStore {
       const entry: LibraryEntry = {
         id,
         name: EntryName.parse(input.name),
-        file: safeName(input.source),
+        file: safeName(input.fileName ?? input.source),
         seconds: input.seconds,
         createdAt: new Date().toISOString(),
         source: 'upload',
+        ...(input.kind ? { kind: input.kind } : {}),
+        ...(input.rightsConfirmedAt ? { rightsConfirmedAt: input.rightsConfirmedAt } : {}),
       }
       await mkdir(join(dirOf(library), id), { recursive: true })
       await copyFile(input.source, filePath(library, entry))

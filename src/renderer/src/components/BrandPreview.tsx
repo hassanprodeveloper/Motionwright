@@ -1,15 +1,22 @@
 import { Card } from '@astryxdesign/core/Card'
 import { Stack } from '@astryxdesign/core/Stack'
 import type { BrandKit } from '@shared/brand'
-import { fontFaceCss, fontFamilyCss, previewStyle } from '../lib/brand-view'
+import { fontFaceCss, fontFamilyCss, previewStyle, voiceUnavailable } from '../lib/brand-view'
 import type { KitDraft } from '../lib/brand-view'
+import { useVoices } from '../lib/use-voices'
 import { describeVoiceSetting } from '../lib/voices-view'
 import { BrandLogo, useAssetUrl } from './BrandVisuals'
 
-type Props = { draft: KitDraft; kit?: BrandKit }
+type Props = {
+  draft: KitDraft
+  kit?: BrandKit
+  /** Extra @font-face rules, for fonts added in a brand chat that are not in a kit yet. */
+  extraCss?: string
+}
 
 /** What the kit looks like: name, heading and body sample in the chosen fonts and colours, and the logo. */
-export function BrandPreview({ draft, kit }: Props) {
+export function BrandPreview({ draft, kit, extraCss }: Props) {
+  const voices = useVoices()
   const version = kit?.updatedAt ?? ''
   const headingUrl = useAssetUrl(
     kit?.fonts.heading.asset ? kit.id : undefined,
@@ -20,6 +27,7 @@ export function BrandPreview({ draft, kit }: Props) {
   const css = [
     headingUrl && fontFaceCss(draft.headingFamily, headingUrl),
     bodyUrl && fontFaceCss(draft.bodyFamily, bodyUrl),
+    extraCss,
   ]
     .filter(Boolean)
     .join('\n')
@@ -52,9 +60,14 @@ export function BrandPreview({ draft, kit }: Props) {
           >
             Body text looks like this. {draft.tone || 'Your tone of voice shows here.'}
           </div>
+          {voiceUnavailable(draft) && (
+            <div data-testid="brand-preview-voice" style={{ fontSize: 'var(--text-body-size)' }}>
+              Voice no longer available
+            </div>
+          )}
           {draft.voiceId && (
             <div data-testid="brand-preview-voice" style={{ fontSize: 'var(--text-body-size)' }}>
-              {describeVoiceSetting(draft.voiceId)}
+              {describeVoiceSetting(draft.voiceId, voices.data.uploads)}
             </div>
           )}
         </Stack>

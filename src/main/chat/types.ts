@@ -4,7 +4,9 @@ import type { SendMode } from '@shared/blocks-stream'
 import type { Version } from '@shared/version'
 import type { RefreshOutcome } from '@shared/voiceover'
 import type { BrandWiring } from '../brand/port'
+import type { AudioLive } from '../audio/live'
 import type { AudioTools } from '../audio/tools'
+import type { VoiceJobs } from '../audio/voice-jobs'
 import type { AudioChoices } from '../library/choices'
 import type { Agent } from '../agent/port'
 import type { AttachmentService } from '../attachments/service'
@@ -33,6 +35,8 @@ export type ChatService = {
   isBusy: (id: string) => boolean
   /** Re-runs the render that failed, was cancelled or was interrupted, without an agent turn. */
   retryRender: (id: string) => Promise<void>
+  /** Cancels the generation's background voiceover (spec 047). False when none runs. */
+  cancelVoiceover: (id: string) => boolean
   /** Speaks a video's narration again and saves it as a new version (spec 021). Never throws. */
   refreshVoiceover: (id: string) => Promise<RefreshOutcome>
   /** Makes an older version current and moves the newer ones to the trash. Refused while busy. */
@@ -42,7 +46,9 @@ export type ChatService = {
 /** Voices, music and the audio tools of a generation (spec 008). Absent in tests that do not need sound. */
 export type AudioWiring = {
   choices: () => Promise<AudioChoices>
-  tools: (id: string) => AudioTools
+  tools: (id: string, live?: AudioLive) => AudioTools
+  /** Background voiceover jobs; the chat service connects them to the chat (spec 047). */
+  jobs?: VoiceJobs
 }
 
 export type Deps = {

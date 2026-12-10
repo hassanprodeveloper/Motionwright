@@ -82,6 +82,7 @@ export function useChat(id: string) {
     retry: () => void invoke('chat:retry', { id }),
     cancel,
     cancelRender: () => void invoke('render:cancel', { id }),
+    cancelVoiceover: () => void invoke('voiceover:cancel', { id }),
     retryRender: () => void invoke('render:retry', { id }),
   }
 }

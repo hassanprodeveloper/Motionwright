@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { ipcContract, ipcEvents } from './contract'
+import { MAX_RECORDING_BYTES } from './contract-voices'
 
 describe('ipcContract', () => {
   it('rejects an empty ping message', () => {
@@ -140,5 +141,18 @@ describe('attachment channels (spec 026)', () => {
     expect(input.safeParse({ id, mediaIds: [] }).success).toBe(false)
     expect(input.safeParse({ id, mediaIds: ['../x'] }).success).toBe(false)
     expect(input.safeParse({ id, mediaIds: [id] }).success).toBe(true)
+  })
+})
+
+describe('recorded own voice (spec 038)', () => {
+  const { input } = ipcContract['voices:addOwnFromRecording']
+  it('takes wav bytes up to the size cap and a rights flag', () => {
+    expect(input.safeParse({ data: new Uint8Array(10), rightsConfirmed: true }).success).toBe(true)
+    expect(input.safeParse({ data: 'abc', rightsConfirmed: true }).success).toBe(false)
+    expect(
+      input.safeParse({ data: new Uint8Array(MAX_RECORDING_BYTES + 1), rightsConfirmed: true })
+        .success,
+    ).toBe(false)
+    expect(input.safeParse({ data: new Uint8Array(10) }).success).toBe(false)
   })
 })

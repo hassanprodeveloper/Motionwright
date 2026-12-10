@@ -4,7 +4,6 @@ import {
   candidateLabel,
   fitSize,
   previewDraft,
-  saveState,
   sourceLabel,
   shouldReload,
 } from './brand-session-view'
@@ -41,10 +40,10 @@ describe('sourceLabel', () => {
     expect(sourceLabel('colors.primary', 'site')).toBe('From the site')
     expect(sourceLabel('colors.text', 'neutral')).toBe('White, black or grey')
   })
-  it('marks a font found on the site, and any other as suggested with what the user must do', () => {
-    expect(sourceLabel('fonts.heading', 'site')).toBe('Found on site')
-    expect(sourceLabel('fonts.body', 'model')).toMatch(/Suggested.*installed.*upload/i)
-    expect(sourceLabel('fonts.body', 'user')).toBe('Typed by you')
+  it('has no source text for fonts: the font badge says what they will be in the video', () => {
+    expect(sourceLabel('fonts.heading', 'site')).toBe('')
+    expect(sourceLabel('fonts.body', 'model')).toBe('')
+    expect(sourceLabel('fonts.body', 'user')).toBe('')
   })
   it('labels text fields and a missing source', () => {
     expect(sourceLabel('tone', 'description')).toBe('From your description')
@@ -64,19 +63,6 @@ describe('candidateLabel', () => {
     }
     expect(candidateLabel(c)).toBe('From acme.example')
     expect(candidateLabel({ ...c, kind: 'upload', host: undefined })).toBe('Your upload')
-  })
-})
-
-describe('saveState', () => {
-  it('disables Save with a plain reason while the draft is invalid', () => {
-    expect(saveState({ ...full, name: '' })).toEqual({
-      isDisabled: true,
-      reason: 'Give the kit a name.',
-    })
-    expect(saveState({ ...full, colors: {} }).reason).toBe('Choose a primary colour.')
-  })
-  it('enables Save for a complete draft', () => {
-    expect(saveState(full)).toEqual({ isDisabled: false })
   })
 })
 

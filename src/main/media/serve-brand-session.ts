@@ -3,13 +3,16 @@ import { extname, join, relative, sep } from 'node:path'
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 /** A candidate file is `<uuid>.<ext>`; the index and the `.raster.png` the app keeps for analysis are never served. */
-const CANDIDATE = /^[0-9a-f-]{36}\.(png|jpg|webp|svg)$/i
+const CANDIDATE = /^[0-9a-f-]{36}\.(png|jpg|webp|svg|ttf|otf|woff2)$/i
 
 const TYPES: Record<string, string> = {
   '.png': 'image/png',
   '.jpg': 'image/jpeg',
   '.webp': 'image/webp',
   '.svg': 'image/svg+xml',
+  '.ttf': 'font/ttf',
+  '.otf': 'font/otf',
+  '.woff2': 'font/woff2',
 }
 
 export const sessionTypeOf = (file: string): string | undefined =>

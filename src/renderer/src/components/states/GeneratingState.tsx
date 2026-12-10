@@ -17,6 +17,7 @@ export function GeneratingState({ label, detail, percent }: Props) {
       <Stack direction="horizontal" gap={2} align="center">
         <Spinner size="sm" aria-label={label} />
         <Text weight="semibold">{label}</Text>
+        {percent !== undefined && <Text type="supporting">{percent}%</Text>}
       </Stack>
       {detail && <Text type="supporting">{detail}</Text>}
       <ProgressBar

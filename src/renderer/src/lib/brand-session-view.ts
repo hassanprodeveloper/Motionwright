@@ -1,4 +1,3 @@
-import { draftProblems } from '@shared/brand-session'
 import type { BrandDraft, Candidate, DraftSource } from '@shared/brand-session'
 import type { ChatEvent } from '@shared/chat'
 import { emptyDraft } from './brand-view'
@@ -21,6 +20,7 @@ const COLOUR_LABELS: Partial<Record<DraftSource, string>> = {
   site: 'From the site',
   user: 'Typed by you',
   neutral: 'White, black or grey',
+  generated: 'From a palette you picked',
 }
 const TEXT_LABELS: Partial<Record<DraftSource, string>> = {
   user: 'Typed by you',
@@ -33,21 +33,17 @@ const TEXT_LABELS: Partial<Record<DraftSource, string>> = {
 export function sourceLabel(field: string, source: DraftSource | undefined): string {
   if (!source) return ''
   if (field.startsWith('colors.')) return COLOUR_LABELS[source] ?? ''
-  if (field.startsWith('fonts.')) {
-    if (source === 'site') return 'Found on site'
-    if (source === 'user') return 'Typed by you'
-    return 'Suggested: it must be installed on your computer, or upload the font file'
-  }
+  // Fonts show what they will be in the video instead (installed, included with the kit, your file).
+  if (field.startsWith('fonts.')) return ''
   return TEXT_LABELS[source] ?? ''
 }
 
-export const candidateLabel = (c: Candidate): string => (c.host ? `From ${c.host}` : 'Your upload')
-
-/** Save is disabled with the first plain reason while the draft is incomplete (the same rule main applies). */
-export function saveState(d: BrandDraft): { isDisabled: boolean; reason?: string } {
-  const reason = draftProblems(d)[0]
-  return reason ? { isDisabled: true, reason } : { isDisabled: false }
-}
+export const candidateLabel = (c: Candidate): string =>
+  c.kind === 'designed'
+    ? (c.label ?? 'Designed by Claude')
+    : c.host
+      ? `From ${c.host}`
+      : 'Your upload'
 
 /** The draft in the shape the slice 10 live preview card draws; gaps use the editor's defaults. */
 export function previewDraft(d: BrandDraft): KitDraft {

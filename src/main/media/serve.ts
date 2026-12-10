@@ -82,7 +82,9 @@ export async function serveMedia(
             ? libraryRoot && (await resolveLibraryFile(libraryRoot, url))
             : isBrand
               ? brandRoot && (await resolveBrandFile(brandRoot, url))
-              : await resolveFile(root, url)
+              : ((await resolveFile(root, url)) ??
+                // Images sent in a brand kit chat live in that session's folder (spec 048).
+                (sessionRoot && (await resolveFile(sessionRoot, url))))
   } catch {
     return notFound()
   }
@@ -93,7 +95,9 @@ export async function serveMedia(
       typeOf(file) ?? imageTypeOf(file) ?? brandTypeOf(file) ?? sessionTypeOf(file) ?? 'video/mp4',
     'accept-ranges': 'bytes',
     // Fonts are fetched cross-origin from the app window; only brand files are open this way.
-    ...(isBrand ? { 'access-control-allow-origin': '*' } : {}),
+    ...(isBrand || sessionTypeOf(file)?.startsWith('font/')
+      ? { 'access-control-allow-origin': '*' }
+      : {}),
   }
   const wanted = request.headers.get('range')
   const range = wanted ? parseRange(wanted, size) : { start: 0, end: size - 1 }

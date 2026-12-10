@@ -1,5 +1,6 @@
 import { z } from 'zod'
 import { MusicSetting, VoiceSetting } from './library'
+import { migrateSettingsVoice } from './removed-voice'
 
 import { PRESETS } from './presets'
 import { DestinationId, Kind } from './presets/schema'
@@ -38,7 +39,7 @@ export const EditableSettings = z.strictObject({
   brandKitId: z.string().nullable(),
 })
 
-export const GenerationSettings = z.object({
+const GenerationSettingsShape = z.object({
   kind: Kind,
   destination: DestinationId,
   description: z.string().default(''),
@@ -49,5 +50,9 @@ export const GenerationSettings = z.object({
   brandKitId: z.string().nullable().default(null),
   /** Web research for this generation (spec 011). Only the user changes it; the agent cannot. */
   research: z.boolean().default(true),
+  /** An old preset voice id this file named (spec 038): the UI says "Voice no longer available" until a voice is chosen. */
+  removedVoice: z.string().optional(),
 })
+/** Reading maps a removed preset voice to none plus `removedVoice`. */
+export const GenerationSettings = z.preprocess(migrateSettingsVoice, GenerationSettingsShape)
 export type GenerationSettings = z.infer<typeof GenerationSettings>

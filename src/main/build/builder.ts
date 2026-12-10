@@ -1,6 +1,7 @@
 import type { MessageBlock } from '@shared/blocks'
 import type { RenderStage } from '@shared/render'
 import type { ToolHost } from '../agent/port'
+import type { AudioLive } from '../audio/live'
 import { errorBlock } from '../chat/log'
 import { runRender } from './run'
 import { runStill } from './run-still'
@@ -13,6 +14,7 @@ export type Builder = {
     id: string,
     isPlanApproved: () => Promise<boolean>,
     request?: string,
+    audioLive?: AudioLive,
   ) => Pick<ToolHost, 'call'>
   /** Renders the final video after the user approved the draft. Never throws. */
   final: (id: string) => Promise<void>
@@ -52,12 +54,13 @@ export function createBuilder(deps: BuildDeps): Builder {
   }
 
   return {
-    session: (id, isPlanApproved, request) =>
+    session: (id, isPlanApproved, request, audioLive) =>
       createBuildSession({
         ...deps,
         id,
         isPlanApproved,
         request,
+        audioLive,
         onGaveUp: (stage) => void retryStage.set(id, stage),
       }),
     final: (id) => render(id, 'final'),

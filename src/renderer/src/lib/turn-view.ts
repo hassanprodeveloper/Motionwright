@@ -20,7 +20,10 @@ export type Turn = {
 }
 
 export type TurnRow =
-  { kind: 'user'; block: MessageBlock; index: number } | { kind: 'turn'; turn: Turn }
+  | { kind: 'user'; block: MessageBlock; index: number }
+  | { kind: 'turn'; turn: Turn }
+  /** A small centred line between messages (the template's system message). */
+  | { kind: 'notice'; block: MessageBlock }
 
 const isAgentStep = (b: MessageBlock): boolean => b.type === 'thinking' || b.type === 'tool-call'
 
@@ -53,6 +56,11 @@ export function turnRows(blocks: readonly MessageBlock[], isWorking: boolean): T
     if (isUser(b)) {
       flush()
       rows.push({ kind: 'user', block: b, index: i })
+      return
+    }
+    if (b.type === 'version-note') {
+      flush()
+      rows.push({ kind: 'notice', block: b })
       return
     }
     if (current.length === 0) start = i

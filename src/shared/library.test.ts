@@ -3,8 +3,8 @@ import {
   EntryName,
   LibraryEntry,
   MusicSetting,
-  PRESET_VOICES,
   VoiceSetting,
+  isOwnVoice,
   musicIdOf,
   voiceIdOf,
 } from './library'
@@ -26,16 +26,24 @@ describe('LibraryEntry', () => {
     expect(LibraryEntry.safeParse(ok).success).toBe(true)
     expect(LibraryEntry.safeParse({ ...ok, seconds: 0 }).success).toBe(false)
   })
+  it('reads an old entry as a recording and tells own voices apart', () => {
+    const ok = { id, name: 'a', file: 'a.wav', seconds: 3, createdAt: 'x', source: 'upload' }
+    const old = LibraryEntry.parse(ok)
+    expect(isOwnVoice(old)).toBe(false)
+    const own = LibraryEntry.parse({ ...ok, kind: 'voice', rightsConfirmedAt: 'now' })
+    expect(isOwnVoice(own)).toBe(true)
+    expect(LibraryEntry.safeParse({ ...ok, kind: 'other' }).success).toBe(false)
+  })
 })
 
 describe('setting ids', () => {
-  it('accepts a preset, a recording or null for voice', () => {
-    expect(VoiceSetting.safeParse('af_heart').success).toBe(true)
+  it('accepts a recording or null for voice, and no longer a preset', () => {
+    expect(VoiceSetting.safeParse('af_heart').success).toBe(false)
     expect(VoiceSetting.safeParse(`rec:${id}`).success).toBe(true)
     expect(VoiceSetting.safeParse(null).success).toBe(true)
     expect(VoiceSetting.safeParse('rec:nope').success).toBe(false)
     expect(voiceIdOf(`rec:${id}`)).toEqual({ kind: 'recording', id })
-    expect(voiceIdOf('af_heart')).toEqual({ kind: 'preset', id: 'af_heart' })
+    expect(voiceIdOf('af_heart')).toEqual({ kind: 'removed', id: 'af_heart' })
   })
   it('accepts a catalogue sample voice and nothing else after sample:', () => {
     expect(VoiceSetting.safeParse('sample:arlo').success).toBe(true)
@@ -43,21 +51,16 @@ describe('setting ids', () => {
     expect(VoiceSetting.safeParse('sample:').success).toBe(false)
     expect(voiceIdOf('sample:arlo')).toEqual({ kind: 'sample', id: 'arlo' })
   })
+  it('accepts an own voice as own:<uuid>', () => {
+    expect(VoiceSetting.safeParse(`own:${id}`).success).toBe(true)
+    expect(VoiceSetting.safeParse('own:nope').success).toBe(false)
+    expect(voiceIdOf(`own:${id}`)).toEqual({ kind: 'own', id })
+  })
   it('accepts generated, a track or null for music', () => {
     expect(MusicSetting.safeParse('generated').success).toBe(true)
     expect(MusicSetting.safeParse(`track:${id}`).success).toBe(true)
     expect(MusicSetting.safeParse('track:x').success).toBe(false)
     expect(musicIdOf('generated')).toEqual({ kind: 'generated' })
     expect(musicIdOf(`track:${id}`)).toEqual({ kind: 'track', id })
-  })
-})
-
-describe('preset catalog', () => {
-  it('records licence and commercial use for every voice', () => {
-    expect(PRESET_VOICES.length).toBeGreaterThan(3)
-    for (const v of PRESET_VOICES) {
-      expect(v.license.length).toBeGreaterThan(0)
-      expect(v.commercialUse).toBe(true)
-    }
   })
 })

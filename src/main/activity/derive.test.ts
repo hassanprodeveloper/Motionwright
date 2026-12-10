@@ -119,3 +119,31 @@ describe('newestFirst', () => {
     )
   })
 })
+
+describe('deriveRuns: voiceover (spec 047)', () => {
+  it('makes one voiceover run with lines done as progress and the failure as its error', () => {
+    const runs = deriveRuns(G, [
+      {
+        type: 'voiceover',
+        id: 'v1',
+        at: 5000,
+        startedAt: 5100,
+        endedAt: 9100,
+        state: 'failed',
+        done: 7,
+        total: 22,
+        note: 'Could not speak: boom',
+      } as MessageBlock,
+    ])
+    expect(runs).toHaveLength(1)
+    expect(runs[0]).toMatchObject({
+      kind: 'voiceover',
+      status: 'failed',
+      label: 'Voiceover 7 of 22 lines',
+      startedAt: 5100,
+      endedAt: 9100,
+      error: 'Could not speak: boom',
+    })
+    expect(runs[0]?.fraction).toBeCloseTo(7 / 22)
+  })
+})

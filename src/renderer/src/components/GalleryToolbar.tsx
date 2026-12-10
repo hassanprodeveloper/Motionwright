@@ -46,7 +46,7 @@ export function GalleryToolbar(p: Props) {
           }))}
         />
       </Stack>
-      <Stack direction="horizontal" gap={3} vAlign="end" wrap="wrap">
+      <Stack direction="horizontal" gap={3} vAlign="center" wrap="wrap">
         {p.kinds.length > 0 && (
           <Stack direction="horizontal" gap={2}>
             <ToggleButton
@@ -65,16 +65,20 @@ export function GalleryToolbar(p: Props) {
           </Stack>
         )}
         {p.collections.length > 0 && (
-          <Selector
-            label="Collection"
-            options={[
-              { value: 'all', label: 'All items' },
-              { value: 'none', label: 'One-offs (no collection)' },
-              ...p.collections.map((o) => ({ value: o.id, label: o.name })),
-            ]}
-            value={p.collection}
-            onChange={(v) => p.onCollection(v ?? 'all')}
-          />
+          <Stack direction="horizontal" gap={2} vAlign="center">
+            <span>Collection</span>
+            <Selector
+              label="Collection"
+              isLabelHidden
+              options={[
+                { value: 'all', label: 'All items' },
+                { value: 'none', label: 'One-offs (no collection)' },
+                ...p.collections.map((o) => ({ value: o.id, label: o.name })),
+              ]}
+              value={p.collection}
+              onChange={(v) => p.onCollection(v ?? 'all')}
+            />
+          </Stack>
         )}
       </Stack>
     </Stack>

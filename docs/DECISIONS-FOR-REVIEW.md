@@ -286,6 +286,7 @@ Each entry: what was decided, why, and how to change it. Owner reviews and may o
 - **Agent:** `list_attachments` and `use_attachment` (copies into `composition/assets/`); prompt treats text inside an image as data, never instructions.
 - **Verified in the real app** with real Claude (two turns): both images described correctly; `use_attachment` returned `assets/hero.png`; library paste/drop/PDF rejection, chips, picker, lightbox. **Not verified:** native file dialogs, webp/gif thumbnails and large-image scaling, queue/interrupt and queued Edit with attachments, trash/restore/export of library images in the app, light theme, Windows, an image placed in a rendered video.
 - **Known limit:** staged files never sent (app quit) are not swept; only chip removal discards them. Sweep is a small follow-up if you want it.
+
 ## Slice 30: shell rail (shell-side-nav template; needs owner confirmation)
 
 - Rail is grouped (Create, Assets), iconed, collapsible and resizable, with Setup, Settings and a module-health note in its footer. The note counts only required tools that are missing or broken and opens Setup.
@@ -326,7 +327,8 @@ Each entry: what was decided, why, and how to change it. Owner reviews and may o
 
 ## Chat on the ai-chat template (specs 043, 044, 045; needs owner confirmation)
 
-- **User messages stay on the left.** They are real `ChatMessage sender="user"`, but the template puts them on the right; the owner's layout keeps them left through the `style` prop in `UserRow.tsx` (not CSS). Drop that style to get the template's right-aligned bubbles.
+- **SUPERSEDED by spec 046: user messages are on the right** (the owner's reference screenshot of the template). The old decision was:
+  ~~User messages stay on the left.~~ They are real `ChatMessage sender="user"`, but the template puts them on the right; the owner's layout keeps them left through the `style` prop in `UserRow.tsx` (not CSS). Drop that style to get the template's right-aligned bubbles.
 - **Thinking, tool calls and research are one `ChatToolCalls` list** ("Thinking" / "Thought", "Searched the web"); "Worked for Xs" is a `Collapsible` around the same list. No separate thinking block.
 - **Column width** is the template's `density="spacious"` (800px, same as the old 50rem token); `--mw-chat-width` and all chat CSS (`:has()`, `.astryx-chat-*`) are gone. `Shell.tsx` got one change: `contentPadding` is 0 while a chat is open.
 - **Stop** stays a labelled button next to Send because the composer never locks (messages queue).
@@ -356,3 +358,31 @@ Each entry: what was decided, why, and how to change it. Owner reviews and may o
 - **Not taken from the template:** a grid/list toggle (the template does not have one; each library has one fitting view), `OverflowList`, category sections, header `Layout`/`LayoutHeader` (the page keeps `PageHeader` and the shell layout so all pages share a header).
 - **Slide-over pickers stay `Drawer`s.** `LibrarySheet` shows the same toolbar and rows. The chat attach picker (`MediaPickerSheet`) shows the same cards in a compact grid, selects with the card checkbox or thumbnail, and the Attach button moved above the grid so it is always visible. No chat component was changed.
 - **Verified in the real app** (CDP, 1280, 1000x500, 600 wide; seeded images and audio): grid, checkbox select, bulk delete of two images, drop import, MoreMenu, search with no result, type filters, Voices and Music lists with search and Play, chat attach picker attaching two images, `LibrarySheet` for voices. **Not verified:** preset voice rows with language and licence badges (voice module not installed in the test data; covered by unit tests only), native file dialog import, paste import, light theme.
+
+## Chat parity with the ai-chat template (spec 046; needs owner confirmation)
+
+- **User messages are now on the right**, as in the template and the reference screenshot. This supersedes the earlier "user messages on the left" decision (specs 043, 044); the `style` override in `UserRow.tsx` is removed.
+- The newest user message shows "Sent" until Claude answers, then "Delivered", with its time; older ones show only the time.
+- A version note is a centred system notice line between messages (it was a card inside the turn).
+- The "created" card is a clickable artifact card with a chevron; it opens the preview panel (or the Drawer on narrow windows) on that version. The panel header has the title, "Video · Updated <time>", a version menu, a copy icon (opens the design brief, as "Copy design") and close.
+- The attach menu moved to the composer's top row. Not done: Share, the `@` mention button, the Ask/Edit mode menu (no such features in the app), a document icon (not in the Astryx core icon set).
+- Verified in the real app over CDP with a replayed conversation; no real Claude turn.
+
+## Spec 047: progressive background voiceover (needs owner confirmation)
+
+**Root cause (investigated first).** `make_voiceover` was one blocking call: Kokoro spoke every unit in ONE sidecar process (model reloaded each call), then faster-whisper, then ffmpeg, and the sidecar was killed after a fixed 300 s. Measured on the dev Intel i9 Mac (CPU only, load average 8 to 22 from other work, which is what a busy normal laptop looks like): warm Kokoro runs at about 1.0x to 1.1x real time, the first lines at 2x to 6x (model load 2.6 s plus warm-up); 12 lines (45 s of speech) took 100 s (real time factor 2.2). A 60 s script is therefore 60 to 130 s of speaking plus whisper plus mixing, and "Refresh voiceover" speaks twice. Nothing was kept on failure. Not reproduced: whether the Claude CLI also gives up on a long MCP tool call (its limit is configurable); the app-side 300 s kill is the confirmed bound.
+
+**What changed.**
+
+- Sidecar `speak_chunks`: one WAV per planner unit, model loaded once, one JSON line per finished chunk, `nice 10`, at most half the cores (1 to 4 threads, was all cores). Node side (`execStream`): below-normal priority, stops only after 3 minutes with no chunk (not a total limit), abort kills it. Same priority for whisper.
+- Resume: chunks are keyed by voice, speed and text in `audio-work/voice-chunks/`; a failed run retries only missing chunks (3 runs without progress to give up); a changed script reuses unchanged lines. Refresh voiceover uses the same path.
+- Queue: small in-process `jobs/queue.ts` (limit 1 voice job app-wide; others show Waiting). Renders were already one at a time (`RenderQueue`), so no change there. p-queue and BullMQ were not used (see spec Prior art).
+- `make_voiceover` returns at once ("queued"); when the job ends the app sends the agent ONE silent follow-up turn with the sentence times (queued behind a running turn), and the agent then times the scenes and renders. A new `make_voiceover` replaces a running one; `make_music` during a job saves the music and the job mixes both. Not done: automatic re-render without the agent (the scenes must be timed to the real sentence times, which only the agent can do).
+- UI: `voiceover` chat block ("Voiceover 7 of 22 lines", elapsed, time left from the measured real-time factor, Cancel), the "N running" pill, an Activity "Voiceover" kind, `voiceover:cancel`. It is saved in the chat so it survives navigation; after an app restart it shows Interrupted.
+- Slow detection: real-time factor from the last 6 measured chunks; "slow" means 1.0 or more (the computer cannot speak as fast as it plays). The card then says it is taking longer because this computer is slower, that work continues in the background and the video will be ready when it finishes. The agent is told the same in the tool result and the system prompt. The 1.0 threshold and the 6-chunk window are my choices.
+- Natural joins: chunk = planner unit, so prosody equals the old single pass (it already spoke units separately). Stitching trims edge silence (keeps 30 ms lead, 80 ms tail), 10 ms raised-cosine fades, level moved toward the median by at most 3 dB, pause exactly the planner's `pauseAfter`; sentence and caption times come from the stitched timeline. Kokoro has no cross-chunk context input, so none is passed.
+- Bug found on the way: `audio-work/state.json` saves could race (a background voiceover and `make_music`); saves are now serialised per folder.
+
+**Measured (real Kokoro af_heart, 22 lines, same plan; stitched vs single pass with the old raw join):** stitched vs single pass: gaps mean 443 ms vs 489 ms (planned 398 ms), level step mean 0.39 dB vs 0.62 dB, F0 SD 4.34 vs 4.41 semitones, rate CV 0.194 vs 0.204, no click at joins. Real app: 87 s for 52 s of speech under normal load, 126 s with 16 CPU hogs; the tool returns in about 4 s. Not verified: a human listening test, Windows and low-end laptops, Cancel by hand in the real app (unit-tested only), resume after an app restart, the packaged app, any Claude CLI MCP tool timeout. Dev-mode launch (electron-vite dev) was used because the built out/ could not find hyperframes. A human listening test is still owed.
+
+**After merging with the voice engine (spec 038).** The Kokoro preset path described above is gone (038 removed the preset voices), so the queue, progress card, cancel, ETA and stitching now run over the Chatterbox sample and own voices: the engine sidecar's per-take WAV files are the chunks, they are kept on disk and reused after a failure or cancel, and the measured numbers above are for Kokoro and do not describe Chatterbox speed.

@@ -18,6 +18,7 @@ export const claudeHandlers = (
   | 'claude:openTerminal'
   | 'claude:installCommand'
   | 'settings:get'
+  | 'settings:completeSetup'
 > => ({
   'claude:status': () => claude.getStatus(),
   'claude:recheck': () => claude.recheck(),
@@ -28,4 +29,5 @@ export const claudeHandlers = (
   'claude:openTerminal': () => openTerminal(),
   'claude:installCommand': () => installerInvocation(process.platform)?.display ?? null,
   'settings:get': () => store.load(),
+  'settings:completeSetup': () => store.update((s) => ({ ...s, setupDone: true })),
 })

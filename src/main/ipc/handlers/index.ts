@@ -6,6 +6,7 @@ import type { BriefService } from '../../brief/service'
 import type { CollectionService } from '../../collections/service'
 import type { ChatService } from '../../chat/types'
 import type { DiagnosticsService } from '../../diagnostics/service'
+import type { FontsService } from '../../fonts/service'
 import type { GalleryService } from '../../gallery/service'
 import type { GenerationStore } from '../../generations/store'
 import type { ClaudeService } from '../../claude/service'
@@ -15,6 +16,7 @@ import type { ModuleService } from '../../modules/service'
 import type { SettingsStore } from '../../settings/store'
 import type { StorageService } from '../../storage/service'
 import type { VersionStore } from '../../versions/store'
+import type { OwnVoices } from '../../voices/own'
 import type { VoicesService } from '../../voices/service'
 import type { VoiceoverService } from '../../voiceover/service'
 import type { IpcHandlers } from '../register'
@@ -31,6 +33,7 @@ import { chatHandlers } from './chat'
 import { collectionHandlers } from './collections'
 import { claudeHandlers } from './claude'
 import { diagnosticsHandlers } from './diagnostics'
+import { fontsHandlers } from './fonts'
 import { galleryHandlers } from './gallery'
 import { generationHandlers } from './generations'
 import { libraryHandlers } from './library'
@@ -60,6 +63,7 @@ type Services = {
   library: LibraryService
   brand: BrandService
   brandSession: BrandSessionService
+  fonts: FontsService
   briefs: BriefService
   /** Opens a saved research source in the browser (spec 011). */
   openSource: (id: string, url: string) => Promise<void>
@@ -69,6 +73,7 @@ type Services = {
   diagnostics: DiagnosticsService
   voiceover: VoiceoverService
   voices: VoicesService
+  ownVoices: OwnVoices
   /** The folder the app keeps its data in, and how to show it (spec 036). */
   dataFolder: DataFolder
   activity: ActivityService
@@ -90,6 +95,7 @@ export const createHandlers = ({
   library,
   brand,
   brandSession,
+  fonts,
   briefs,
   openSource,
   storage,
@@ -98,6 +104,7 @@ export const createHandlers = ({
   diagnostics,
   voiceover,
   voices,
+  ownVoices,
   dataFolder,
   activity,
 }: Services): IpcHandlers => ({
@@ -116,6 +123,7 @@ export const createHandlers = ({
   ...mediaHandlers(media),
   ...brandHandlers(brand),
   ...brandSessionHandlers(brandSession),
+  ...fontsHandlers(fonts, brandSession),
   ...briefHandlers(briefs),
   ...researchHandlers({ settings: store, generations, openSource }),
   ...presetHandlers(generations),
@@ -125,5 +133,5 @@ export const createHandlers = ({
   ...collectionHandlers(collections),
   ...diagnosticsHandlers(diagnostics),
   ...voiceoverHandlers(voiceover),
-  ...voicesHandlers(voices, store),
+  ...voicesHandlers(voices, store, ownVoices),
 })

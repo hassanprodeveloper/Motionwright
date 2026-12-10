@@ -85,19 +85,37 @@ _Avoid_: theme, brand profile, brand guide
 ## Audio
 
 **Voice Library**:
-The user's list of voices: preset voices that come with the voice module, and narration recordings the user uploads. Entries can be added, renamed and deleted. See ADR 0013.
+The user's list of their own voices (added or recorded, see My voice) and narration recordings. The 70 sample voices are not in it; they come from the voice pack. Entries can be added, renamed and deleted. See ADR 0013 and 0021.
 _Avoid_: voice bank, sound library
 
 **Voice**:
-A preset narration voice from the voice library. A brand kit or a generation stores a voice and its speed. Voice cloning is not part of v1.
-_Avoid_: voiceover (the audio the voice produces), speaker, avatar
+The voice a video is spoken in: one of the sample voices or the user's own voice. A brand kit or a generation stores a voice and a speed. The UI says "choose a voice"; it only says "cloning" in the rights confirmation. The old preset voices no longer exist (ADR 0021).
+_Avoid_: voiceover (the audio the voice produces), speaker, avatar, preset voice
+
+**Voice Sample**:
+One of the 70 short recordings of a voice (for example Zephyr) that come in the voice pack. It is playable, and the voice engine uses it as the reference to speak a script in that voice.
+_Avoid_: preset, voice file
+
+**Voice Pack**:
+The downloadable zip of the 70 voice samples, fetched from a GitHub Release, imported from a file, or skipped. A module in Setup and Storage (ADR 0021).
+
+**Voice Engine**:
+The separately downloaded program (Chatterbox, ADR 0017 pattern) that speaks the script in the chosen voice. About 3.5 GB; runs on the CPU, so it is slow on older computers. Every output carries its inaudible watermark.
+_Avoid_: speech runtime (that is the captions and Kokoro module), TTS
+
+**My Voice (own voice)**:
+A voice the user added from a wav, mp3 or m4a of 5 to 30 seconds, or recorded in the app, after confirming "I have the right to use this voice". Stored locally, never uploaded. It can be renamed and deleted, and chosen like a sample voice.
+_Avoid_: custom voice, cloned voice (except in the rights confirmation)
+
+**Take**:
+One attempt by the voice engine at speaking one script line. Several takes are made per line and the one that passes the automatic checks (no cut-off, no repeated words, sensible length, no clipping) is kept.
 
 **Narration Recording**:
-A finished narration file the user uploads. It is used as-is as the voiceover for a generation and is never used to speak new text.
-_Avoid_: uploaded voice, custom voice, voice sample
+A finished narration file the user uploads. It is used as-is as the voiceover for a generation and is never used to speak new text. (To speak new text in your own voice, add My voice instead.)
+_Avoid_: uploaded voice, custom voice
 
 **Voiceover**:
-The narration audio in a video, produced from a script and a voice, or taken from a narration recording.
+The narration audio in a video, produced from a script and a voice (sample or own), or taken from a narration recording.
 _Avoid_: voice (the choice, not the audio), narration track
 
 **Music Library**:
@@ -148,11 +166,14 @@ _Avoid_: setup wizard, installer
 The area of the app that shows what space each kind of data uses (outputs, version history, assets, caches, models) and lets the user clean it up, including clearing old versions for selected generations or for all. Everything the user can create can also be edited and deleted.
 _Avoid_: disk manager, cache
 
+**Voiceover job**:
+A voiceover made in the background by the app (spec 047): one line at a time, one job at a time across the app, with live progress in the chat, the Activity page and the "N running" pill. Finished lines are kept, so a stopped or repeated job continues instead of starting over. When it ends the app gives the agent one follow-up message with the real sentence times.
+_Avoid_: voice task, TTS request
+
 ## Deferred terms
 
 These are named so they are not reused for something else. They are not in v1.
 
 - **Template**: a saved, reusable recipe with named slots, and any shared template library. Deferred. A design brief is not a template.
-- **Voice Cloning**: producing a voice from the user's own recording. Deferred.
 - **Recording**: a video or audio file the user uploads to be edited by the AI. Planned for the next phase.
 - **Several outputs per generation**: not in v1. See ADR 0010.

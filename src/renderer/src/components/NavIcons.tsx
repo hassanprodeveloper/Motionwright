@@ -21,6 +21,12 @@ const make = (d: string): ComponentType<P> =>
     )
   }
 
+/** The sidebar glyph: a window with its left panel marked; the collapse button of the rail. */
+export const SIDEBAR_ICON = make(
+  'M6 4h12a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zM9.5 4v16',
+)
+export const NEW_ICON = make('M12 5v14M5 12h14')
+
 export const NAV_ICONS: Record<Page, ComponentType<P>> = {
   home: make('M3 11.5 12 4l9 7.5M5.5 10v9.5h13V10M10 19.5v-5h4v5'),
   gallery: make('M4 5h16v14H4zM4 15l4.5-4.5 4 4 3-3L20 16M15.5 9.2h.01'),
@@ -36,3 +42,8 @@ export const NAV_ICONS: Record<Page, ComponentType<P>> = {
   setup: make('M14.7 6.3a4 4 0 0 0-5 5L4 17l3 3 5.7-5.7a4 4 0 0 0 5-5l-2.4 2.4-2.3-.7-.7-2.3z'),
   settings: make('M4 7h10M18 7h2M4 17h2M10 17h10M16 4.5v5M8 14.5v5'),
 }
+
+/** The Claude spark: eight rays from the centre, in the accent colour. */
+export const SPARK_ICON = make('M12 3v18M3 12h18M5.6 5.6l12.8 12.8M18.4 5.6 5.6 18.4')
+/** Two arrows going round, for refresh. */
+export const REFRESH_ICON = make('M20 12a8 8 0 1 1-2.5-5.8M20 4v5h-5')

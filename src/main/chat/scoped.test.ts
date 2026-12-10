@@ -5,7 +5,11 @@ import type { ChatService } from './types'
 const calls: string[] = []
 const fake = (
   name: string,
-): Pick<ChatService, 'open' | 'history' | 'send' | 'retry' | 'cancel' | 'isBusy'> => ({
+): Pick<
+  ChatService,
+  'open' | 'history' | 'send' | 'retry' | 'cancel' | 'cancelQueued' | 'isBusy'
+> => ({
+  cancelQueued: (id, q) => void calls.push(`${name}.cancelQueued.${id}.${q}`),
   open: (id) => (calls.push(`${name}.open.${id}`), Promise.resolve([])),
   history: () => Promise.resolve([]),
   send: (id) => (calls.push(`${name}.send.${id}`), Promise.resolve()),
@@ -15,9 +19,9 @@ const fake = (
 })
 const generation = {
   ...fake('gen'),
-  cancelQueued: () => undefined,
   retryRender: () => Promise.resolve(),
   refreshVoiceover: () => Promise.resolve({ state: 'skipped' as const, reason: 'x' }),
+  cancelVoiceover: () => false,
   rollback: () => Promise.resolve([]),
 } as ChatService
 const chat = scopedChat(generation, fake('brand'), (id) => Promise.resolve(id.startsWith('b')))

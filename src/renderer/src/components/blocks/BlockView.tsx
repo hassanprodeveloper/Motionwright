@@ -4,12 +4,16 @@ import type { MessageBlock, UserMessage } from '@shared/blocks'
 import { CardShell } from './CardShell'
 import { ChoicesBlock } from './ChoicesBlock'
 import { FormBlock } from './FormBlock'
+import { LogoConceptsBlock } from './LogoConceptsBlock'
+import type { LogoPick } from './LogoConceptsBlock'
+import { PaletteOptionsBlock } from './PaletteOptionsBlock'
 import { PlanBlock } from './PlanBlock'
 import { ProgressBlock } from './ProgressBlock'
 import { QuestionsBlock } from './QuestionsBlock'
 import { ResearchBlock } from './ResearchBlock'
 import { ResultBlock } from './ResultBlock'
 import { StepCalls } from './StepCalls'
+import { VoiceoverBlock } from './VoiceoverBlock'
 
 export type BlockHandlers = {
   generationId: string
@@ -17,10 +21,15 @@ export type BlockHandlers = {
   send: (message: UserMessage) => void
   retry: () => void
   cancelRender: () => void
+  cancelVoiceover: () => void
   retryRender: () => void
   onNavigate: (target: 'voices' | 'music' | 'brand-kit') => void
   /** Turns web research off for this generation (the notice button). */
   onTurnOffResearch: () => void
+  /** Opens the preview on a version (the artifact card). */
+  onOpenArtifact?: (versionId: string) => void
+  /** Brand kit session only: the chosen logo and how to choose one (spec 048). */
+  logo?: LogoPick
 }
 type Props = BlockHandlers & { block: MessageBlock }
 
@@ -31,9 +40,11 @@ export function BlockView({
   send,
   retry,
   cancelRender,
+  cancelVoiceover,
   retryRender,
   onNavigate,
   onTurnOffResearch,
+  logo,
 }: Props) {
   switch (block.type) {
     case 'text':
@@ -53,12 +64,7 @@ export function BlockView({
         />
       )
     case 'questions':
-      return (
-        <QuestionsBlock
-          block={block}
-          onSubmit={(answers) => send({ kind: 'questions', questionsId: block.id, answers })}
-        />
-      )
+      return <QuestionsBlock block={block} />
     case 'plan':
       return (
         <PlanBlock
@@ -70,6 +76,8 @@ export function BlockView({
       )
     case 'progress':
       return <ProgressBlock block={block} onCancel={cancelRender} onRetry={retryRender} />
+    case 'voiceover':
+      return <VoiceoverBlock block={block} onCancel={cancelVoiceover} />
     case 'result':
       return (
         <ResultBlock
@@ -79,6 +87,15 @@ export function BlockView({
           onDecide={(decision, note) =>
             send({ kind: 'result-decision', resultId: block.id, decision, note })
           }
+        />
+      )
+    case 'logo-concepts':
+      return <LogoConceptsBlock block={block} pick={logo} />
+    case 'palette-options':
+      return (
+        <PaletteOptionsBlock
+          block={block}
+          onUse={(paletteId) => send({ kind: 'palette', optionsId: block.id, paletteId })}
         />
       )
     case 'research':

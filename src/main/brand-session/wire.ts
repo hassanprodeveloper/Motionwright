@@ -1,21 +1,27 @@
 import { join } from 'node:path'
-import { app, dialog, BrowserWindow } from 'electron'
+import { readFile } from 'node:fs/promises'
+import { app, dialog, BrowserWindow, nativeImage } from 'electron'
 import { LOGO_EXTENSIONS } from '@shared/brand'
+import type { BrandAssetRole } from '@shared/brand'
 import type { Agent } from '../agent/port'
 import { createBrandAssets } from '../brand/assets'
 import type { BrandService } from '../brand/service'
 import type { BrandStore } from '../brand/store'
 import { sendEvent } from '../claude/wire'
 import type { ClaudeService } from '../claude/service'
+import type { AttachmentService } from '../attachments/service'
 import type { ChatService } from '../chat/types'
 import { scopedChat } from '../chat/scoped'
 import { listStyles } from '../knowledge'
 import { createGuardedGet } from '../research/guarded-get'
 import type { SettingsStore } from '../settings/store'
+import { createLogoFromAttachments } from './attach-logo'
 import { createBrandChat } from './chat'
+import { brandSessionsRoot } from './paths'
 import { brandSessionContext } from './context'
 import { createBrandSessionService } from './service'
 import { createSiteReader } from './site-read'
+import { createRealFontActions, createRealFontGate } from './wire-fonts'
 import { createBrandSessionStore } from './store'
 import { createBrandTools } from './tools'
 
@@ -37,17 +43,19 @@ type Deps = {
   brand: BrandService
   brandStore: BrandStore
   generationChat: ChatService
+  attachments: AttachmentService
 }
 
 /** Real-process wiring of brand kit sessions: store, chat (same Agent port), tools, service (spec 012). */
 export function createRealBrandSession(d: Deps) {
   const data = join(app.getPath('userData'), 'data')
   const store = createBrandSessionStore({
-    root: join(data, 'brand-sessions'),
+    root: brandSessionsRoot(),
     trashRoot: join(data, 'trash'),
   })
   const get = createGuardedGet({ userAgent: `Motionwright/${app.getVersion()}` })
   const styles = listStyles().map((s) => s.id)
+  const { gate, files, list: fonts } = createRealFontGate(store)
   const researchOn = async (): Promise<boolean> => (await d.settings.load()).research.enabled
 
   const userTexts = async (id: string): Promise<string[]> =>
@@ -67,6 +75,10 @@ export function createRealBrandSession(d: Deps) {
       site: await store.readSite(id),
       kit: session?.kitId ? ((await d.brand.get(session.kitId)) ?? null) : null,
       hasLogo: Boolean(draft.logo),
+      concepts: (await store.candidates(id)).flatMap((c) => (c.label ? [c.label] : [])),
+      fonts: (await store.candidates(id)).flatMap((c) =>
+        c.font ? [{ id: c.id, family: c.font.family, category: c.font.category }] : [],
+      ),
       researchOn: await researchOn(),
       decisions: await store.readDecisions(id),
       knownStyles: styles,
@@ -79,12 +91,19 @@ export function createRealBrandSession(d: Deps) {
     isReady: async () => (await d.claude.getStatus()).state === 'ready',
     emit: (event) => sendEvent('chat:event', event),
     context,
+    attachments: d.attachments,
+    onImages: createLogoFromAttachments({
+      store,
+      read: (id, ref) => readFile(d.attachments.pathOf(id, ref)),
+      toPng: (data) => nativeImage.createFromBuffer(data).toPNG(),
+    }),
     tools: (id, io) =>
       createBrandTools({
         id,
         store,
         ...io,
         isResearchOn: researchOn,
+        fonts: gate,
         userTexts: () => userTexts(id),
         knownStyles: styles,
         reader: createSiteReader({ get, addCandidate: (c) => store.addCandidate(id, c) }),
@@ -93,21 +112,32 @@ export function createRealBrandSession(d: Deps) {
 
   let chosen: string | undefined
   const assets = createBrandAssets({ store: d.brandStore, pickFile: async () => chosen })
+  const importFile = async (kitId: string, role: BrandAssetRole, path: string) => {
+    chosen = path
+    try {
+      return await assets.importAsset(kitId, role)
+    } finally {
+      chosen = undefined
+    }
+  }
+  const fontActions = createRealFontActions({
+    store,
+    brandStore: d.brandStore,
+    gate,
+    files,
+    assets,
+    importFile,
+  })
   const service = createBrandSessionService({
     store,
     brand: d.brand,
     pickLogo,
-    importLogo: async (kitId, path) => {
-      chosen = path
-      try {
-        return await assets.importAsset(kitId, 'logo')
-      } finally {
-        chosen = undefined
-      }
-    },
+    importLogo: (kitId, path) => importFile(kitId, 'logo', path),
+    fonts: fontActions,
   })
   return {
     service,
+    fonts,
     chat: scopedChat(d.generationChat, chat, async (id) => (await store.get(id)) !== undefined),
   }
 }

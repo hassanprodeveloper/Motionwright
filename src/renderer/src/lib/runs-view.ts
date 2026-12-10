@@ -1,7 +1,7 @@
 import type { ActivityRun, RunStatus } from '@shared/activity'
 
 export type StatusFilter = 'all' | 'active' | 'done' | 'failed'
-export type KindFilter = 'all' | 'render' | 'agent'
+export type KindFilter = 'all' | 'render' | 'agent' | 'voiceover'
 
 const ACTIVE: RunStatus[] = ['running', 'queued', 'retrying']
 
@@ -25,6 +25,7 @@ export const runCounts = (runs: ActivityRun[]) => ({
 
 export function runTitle(r: ActivityRun): string {
   if (r.kind === 'agent') return 'Agent work'
+  if (r.kind === 'voiceover') return 'Voiceover'
   if (r.media && r.media !== 'video') return 'Export'
   return r.stage === 'final' ? 'Final render' : 'Draft render'
 }

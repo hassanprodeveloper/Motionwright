@@ -1,69 +1,38 @@
 import { randomUUID } from 'node:crypto'
-import type { MessageBlock, UserMessage } from '@shared/blocks'
-import type { ChatEvent } from '@shared/chat'
-import type { Agent, ToolHost } from '../agent/port'
-import { errorBlock, createChatLog } from '../chat/log'
-import { describeUserMessage, transcriptOf } from '../chat/prompt'
+import type { AttachmentRef } from '@shared/attachments'
+import type { MessageBlock } from '@shared/blocks'
+import { createInbox } from '../chat/inbox'
+import { createChatLog, errorBlock } from '../chat/log'
+import { transcriptOf } from '../chat/prompt'
+import { createSend } from '../chat/send'
 import { createStreamBlocks } from '../chat/stream-blocks'
 import type { ChatService } from '../chat/types'
-import type { BrandSessionStore } from './store'
+import { createBrandApply } from './apply'
+import type { BrandChatDeps as Deps } from './chat-types'
 
-export const START_ID = 'brand-start'
-
-/** The chat of a brand kit session: the same blocks, log format and Agent port as a generation chat (spec 012). */
+/** The chat of a brand kit session: the same blocks, log, queue and Agent port as a generation chat (spec 012, 048). */
 export type BrandChat = Pick<
   ChatService,
-  'open' | 'history' | 'send' | 'retry' | 'cancel' | 'isBusy'
+  'open' | 'history' | 'send' | 'retry' | 'cancel' | 'cancelQueued' | 'isBusy'
 >
 
-type Deps = {
-  store: BrandSessionStore
-  agent: Agent
-  isReady: () => Promise<boolean>
-  emit: (event: ChatEvent) => void
-  context: (id: string) => Promise<string>
-  tools: (
-    id: string,
-    io: {
-      add: (b: MessageBlock) => Promise<void>
-      patch: (blockId: string, p: Record<string, unknown>) => Promise<void>
-      signal: AbortSignal
-    },
-  ) => Pick<ToolHost, 'call'>
-}
-
-const startForm = (kit: boolean): MessageBlock => ({
-  type: 'form',
-  id: START_ID,
-  title: kit ? 'What would you like to improve?' : 'Tell me about the brand',
-  fields: [
-    {
-      kind: 'textarea',
-      name: 'description',
-      label: 'Describe the brand or what to change',
-      placeholder: 'A cosy neighbourhood bakery, warm and friendly',
-    },
-    {
-      kind: 'text',
-      name: 'website',
-      label: 'Website address (optional)',
-      placeholder: 'https://example.com',
-    },
-  ],
-  submitLabel: 'Start',
-  isSubmitted: false,
-})
+type Last = { prompt: string; attachments: AttachmentRef[] }
 
 export function createBrandChat(d: Deps): BrandChat {
   const { store, agent } = d
-  const { add, patch, status, live } = createChatLog(store, d.emit)
+  const log = createChatLog(store, d.emit)
+  const { add, patch, status, live } = log
   const running = new Map<string, AbortController>()
-  const opening = new Map<string, Promise<MessageBlock[]>>()
-  const last = new Map<string, string>()
+  const last = new Map<string, Last>()
   const history = (id: string): Promise<MessageBlock[]> => store.readChat(id)
 
-  async function runTurn(id: string, prompt: string, rebuilt = false): Promise<void> {
-    last.set(id, prompt)
+  async function runTurn(
+    id: string,
+    prompt: string,
+    attachments: AttachmentRef[] = [],
+    rebuilt = false,
+  ): Promise<void> {
+    last.set(id, { prompt, attachments })
     if (!(await d.isReady()))
       return add(
         id,
@@ -73,12 +42,19 @@ export function createBrandChat(d: Deps): BrandChat {
     if (!session) return add(id, errorBlock('This draft no longer exists.', false))
     const ctrl = new AbortController()
     running.set(id, ctrl)
-    status(id, 'thinking')
-    const stream = createStreamBlocks({ add, patch, status, live }, id)
+    const startedAt = Date.now()
+    const queued = (): number => inbox.count(id)
+    status(id, 'thinking', { kind: 'thinking', queued: queued() }, { startedAt })
+    let outcome: 'done' | 'stopped' | 'failed' | undefined = 'done'
+    const stream = createStreamBlocks({ add, patch, status, live }, id, queued)
     try {
       const sessionId = rebuilt ? undefined : session.sessionId
+      const images = attachments.length
+        ? await d.attachments?.modelImages(id, attachments)
+        : undefined
       for await (const e of agent.runTurn({
         prompt,
+        images,
         context: await d.context(id),
         transcript: sessionId ? undefined : transcriptOf(await history(id)),
         sessionId,
@@ -97,51 +73,68 @@ export function createBrandChat(d: Deps): BrandChat {
         }
         if (e.type === 'done') {
           if (e.sessionId) await store.saveSessionId(id, e.sessionId)
-        } else if (e.code === 'cancelled') break
-        else if (e.code === 'session-lost' && !rebuilt) {
+        } else if (e.code === 'cancelled') {
+          outcome = 'stopped'
+          break
+        } else if (e.code === 'session-lost' && !rebuilt) {
           await store.saveSessionId(id, undefined)
           running.delete(id)
-          return runTurn(id, prompt, true)
-        } else await add(id, errorBlock(e.message, true))
+          outcome = undefined
+          return runTurn(id, prompt, attachments, true)
+        } else {
+          outcome = 'failed'
+          await add(id, errorBlock(e.message, true))
+        }
       }
+    } catch (e) {
+      outcome = 'failed'
+      await add(id, errorBlock(e instanceof Error ? e.message : 'The turn failed.', true))
     } finally {
       await stream.finish()
+      const endedAt = Date.now()
+      if (outcome)
+        await add(id, { type: 'turn', id: randomUUID(), startedAt, endedAt, state: outcome })
       running.delete(id)
-      status(id, 'idle')
+      status(id, 'idle', undefined, { startedAt, endedAt })
     }
   }
 
-  async function openOnce(id: string): Promise<MessageBlock[]> {
-    if ((await history(id)).length === 0)
-      await add(id, startForm(Boolean((await store.get(id))?.kitId)))
-    return history(id)
-  }
+  const inbox = createInbox({
+    run: (id, prompt, _request, refs) => runTurn(id, prompt, refs),
+    onChange: (id, change) => log.queueChange(id, change),
+  })
+  const apply = createBrandApply(store, add, patch)
+  const send = createSend({
+    history,
+    patch,
+    apply: async (id, m, refs) => {
+      const ok = await apply(id, m, refs)
+      if (ok && refs?.length) await d.onImages?.(id, refs)
+      return ok
+    },
+    resolveAttachments: d.attachments && ((id, ids) => d.attachments!.resolve(id, ids)),
+    hasVersion: () => Promise.resolve(false),
+    inbox,
+    isBusy: (id) => running.has(id),
+    canInterrupt: (id) => running.has(id),
+    interrupt: (id) => running.get(id)?.abort(),
+    finalRender: () => Promise.resolve(),
+  })
 
   return {
     history,
-    open: (id) => {
-      const pending = opening.get(id) ?? openOnce(id).finally(() => opening.delete(id))
-      opening.set(id, pending)
-      return pending
-    },
-    send: async (id, message: UserMessage) => {
-      if (running.has(id)) throw new Error('A turn is already running for this draft')
-      const blocks = await history(id)
-      if (message.kind === 'text')
-        await add(id, { type: 'text', id: randomUUID(), role: 'user', text: message.text })
-      else if (message.kind === 'form')
-        await patch(id, message.formId, { isSubmitted: true, values: message.values })
-      else if (message.kind === 'choice')
-        await patch(id, message.choicesId, { selected: message.selected })
-      else return
-      await runTurn(id, describeUserMessage(message, blocks))
-    },
+    open: history,
+    send,
+    cancelQueued: (id, queuedId) => void inbox.cancel(id, queuedId),
     retry: async (id) => {
       if (running.has(id)) throw new Error('A turn is already running for this draft')
-      const prompt = last.get(id)
-      if (prompt) await runTurn(id, prompt)
+      const prev = last.get(id)
+      if (prev) await runTurn(id, prev.prompt, prev.attachments)
     },
-    cancel: (id) => running.get(id)?.abort(),
+    cancel: (id) => {
+      inbox.clear(id)
+      running.get(id)?.abort()
+    },
     isBusy: (id) => running.has(id),
   }
 }

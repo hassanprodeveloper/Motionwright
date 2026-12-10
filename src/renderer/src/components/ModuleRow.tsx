@@ -5,6 +5,7 @@ import { Stack } from '@astryxdesign/core/Stack'
 import { StatusDot } from '@astryxdesign/core/StatusDot'
 import { Text } from '@astryxdesign/core/Text'
 import type { ModuleView } from '@shared/modules'
+import { VOICE_SLOW_NOTICE } from '@shared/voice-notices'
 import {
   moduleAction,
   moduleBadge,
@@ -37,6 +38,7 @@ export function ModuleRow({ module: m, onInstall, onRepair, onCancel }: Props) {
         {action && <Button label={action.label} size="sm" onClick={() => run[action.kind](m.id)} />}
       </Stack>
       <Text type="supporting">{m.purpose}</Text>
+      {m.id === 'voice-engine' && <Text type="supporting">{VOICE_SLOW_NOTICE}</Text>}
       <MetadataList orientation="horizontal">
         {moduleMeta(m)
           .slice(1)

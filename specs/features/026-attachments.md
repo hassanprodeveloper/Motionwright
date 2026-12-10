@@ -74,6 +74,7 @@ PDF and video attachments, animated gif frames (the model sees the first frame),
 ## Verification
 
 Real app (Electron dev build over CDP, fresh data dir, real Claude CLI), screenshots 01 to 11 in the session scratchpad `shots8/`:
+
 - Library: paste and drop import, PDF rejected with a message, thumbnail grid.
 - Composer: paste and drop produce chips with thumbnails, `+` menu, library picker slide-over, chip removal deletes the staged files.
 - Two real turns: Claude described both attached images correctly; a second turn called `use_attachment` and got `assets/hero.png` (160x120 png), and the file exists in the composition. Bubble thumbnails and lightbox work.

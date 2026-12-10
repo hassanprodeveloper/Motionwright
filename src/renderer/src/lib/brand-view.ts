@@ -16,6 +16,8 @@ export type KitDraft = {
   /** Voice id, or '' for none. */
   voiceId: string
   voiceSpeed: number
+  /** The old preset voice id the kit named before the presets were removed, or '' (spec 038). */
+  removedVoice: string
   tone: string
 }
 
@@ -42,6 +44,7 @@ export const emptyDraft = (): KitDraft => ({
   style: '',
   voiceId: '',
   voiceSpeed: 1,
+  removedVoice: '',
   tone: '',
 })
 
@@ -53,8 +56,12 @@ export const draftFromKit = (kit: BrandKit): KitDraft => ({
   style: kit.style ?? '',
   voiceId: kit.voice?.id ?? '',
   voiceSpeed: kit.voice?.speed ?? 1,
+  removedVoice: kit.removedVoice ?? '',
   tone: kit.tone,
 })
+
+/** True while the kit's old preset voice is gone and no replacement is chosen: the editor says so. */
+export const voiceUnavailable = (d: KitDraft): boolean => d.removedVoice !== '' && d.voiceId === ''
 
 export const inputFromDraft = (d: KitDraft): BrandKitInput => ({
   name: d.name.trim(),
@@ -124,3 +131,19 @@ export function deleteBrandPrompt(
 /** An @font-face rule that makes an uploaded font available under the kit's family name (preview only). */
 export const fontFaceCss = (family: string, url: string): string =>
   `@font-face { font-family: "${family.replace(/["\\;{}]/g, '').trim()}"; src: url("${encodeURI(url)}"); }`
+
+/** "Updated Dec 01, 2026" for the kit card footer; an unreadable date gives an empty string. */
+export function updatedLabel(iso: string): string {
+  const d = new Date(iso)
+  if (Number.isNaN(d.getTime())) return ''
+  const text = d.toLocaleDateString('en-US', { month: 'short', day: '2-digit', year: 'numeric' })
+  return `Updated ${text}`
+}
+
+/** "Last change Dec 10, 2026" for a draft card; an unreadable date gives an empty string. */
+export function lastChangeLabel(iso: string): string {
+  const d = new Date(iso)
+  if (Number.isNaN(d.getTime())) return ''
+  const text = d.toLocaleDateString('en-US', { month: 'short', day: '2-digit', year: 'numeric' })
+  return `Last change ${text}`
+}

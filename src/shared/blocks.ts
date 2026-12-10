@@ -8,6 +8,7 @@ import { Swatch } from './style'
 import { ATTACH_LIMITS, AttachmentRef } from './attachments'
 import { ThinkingBlock, ToolCallBlock, TurnBlock } from './blocks-stream'
 import { Answer, Question } from './questions'
+import { PaletteOption } from './brand-session'
 
 const id = z.string().min(1)
 
@@ -117,6 +118,34 @@ export const MessageBlock = z.discriminatedUnion('type', [
     superseded: z.boolean().optional(),
   }),
   z.object({
+    type: z.literal('logo-concepts'),
+    at: Stamp,
+    id,
+    /** The concept checkpoint of a brand kit session (spec 048): each concept is a stored logo candidate. */
+    concepts: z
+      .array(
+        z.object({
+          candidateId: z.string(),
+          previewUrl: z.string(),
+          label: z.string(),
+          idea: z.string(),
+        }),
+      )
+      .min(1)
+      .max(3),
+    /** The label of the concept Claude recommends. */
+    recommended: z.string().optional(),
+  }),
+  z.object({
+    type: z.literal('palette-options'),
+    at: Stamp,
+    id,
+    /** 1 to 3 checked palettes of a brand kit session (spec 049); the colours are stored server side by palette id. */
+    palettes: z.array(PaletteOption).min(1).max(3),
+    /** The id of the palette the user applied. */
+    chosen: z.string().optional(),
+  }),
+  z.object({
     type: z.literal('navigation'),
     at: Stamp,
     id,
@@ -142,6 +171,27 @@ export const MessageBlock = z.discriminatedUnion('type', [
     label: z.string().optional(),
     /** What is being made; absent for videos. Stills show an export title (spec 009). */
     media: Media.optional(),
+  }),
+  z.object({
+    type: z.literal('voiceover'),
+    at: Stamp,
+    id,
+    state: z.enum(['queued', 'running', 'done', 'failed', 'cancelled', 'interrupted']),
+    /** Lines spoken so far and in all (spec 047). */
+    done: z.number().int().min(0),
+    total: z.number().int().min(0),
+    /** 'speaking' while lines are made, 'finishing' while captions and the soundtrack are made. */
+    phase: z.enum(['speaking', 'finishing']).optional(),
+    startedAt: Stamp.optional(),
+    endedAt: Stamp.optional(),
+    /** Rough seconds left, from the measured speed; absent until two lines were measured. */
+    etaSeconds: z.number().min(0).optional(),
+    /** True when this computer makes speech slower than it plays. */
+    slow: z.boolean().optional(),
+    /** Plain text for the user: the slow-computer note, a failure, or what was made. */
+    note: z.string().optional(),
+    /** Length of the finished narration. */
+    seconds: z.number().optional(),
   }),
   z.object({
     type: z.literal('result'),
@@ -184,6 +234,8 @@ export const UserMessage = z.discriminatedUnion('kind', [
   z.object({ kind: z.literal('form'), formId: id, values: FormValues }),
   z.object({ kind: z.literal('choice'), choicesId: id, selected: z.array(z.string()) }),
   z.object({ kind: z.literal('questions'), questionsId: id, answers: z.array(Answer).min(1) }),
+  /** Brand kit session: apply a palette of a palette-options card. Colours are read from the session, never sent. */
+  z.object({ kind: z.literal('palette'), optionsId: id, paletteId: id }),
   z.object({
     kind: z.literal('plan-decision'),
     planId: id,

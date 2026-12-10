@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import type { ReactNode } from 'react'
-import { ChatLayout, ChatMessageList } from '@astryxdesign/core/Chat'
+import { ChatLayout, ChatMessageList, ChatSystemMessage } from '@astryxdesign/core/Chat'
 import { attachmentViews } from '../lib/attach-view'
 import { settleBlocks, userMessageNote } from '../lib/chat-view'
 import type { useChat } from '../lib/use-chat'
@@ -21,11 +21,14 @@ type Props = {
   composer: ReactNode
   currentVersionId?: string
   onTurnOffResearch: () => void
+  onOpenArtifact?: (versionId: string) => void
   onNavigate: (target: 'voices' | 'music' | 'brand-kit') => void
+  empty?: { title: string; description: string }
+  logo?: BlockHandlers['logo']
 }
 
 /** What stands in for the conversation until there is one. */
-function placeholder(chat: Props['chat']): ReactNode {
+function placeholder(chat: Props['chat'], empty: Props['empty']): ReactNode {
   if (chat.openError)
     return (
       <ErrorState
@@ -37,8 +40,10 @@ function placeholder(chat: Props['chat']): ReactNode {
   if (!chat.isOpened) return <LoadingState rows={3} />
   return (
     <EmptyState
-      title="Describe what you want to make"
-      description="Write a message below. Claude will plan it with you, then build it."
+      title={empty?.title ?? 'Describe what you want to make'}
+      description={
+        empty?.description ?? 'Write a message below. Claude will plan it with you, then build it.'
+      }
       isCompact
     />
   )
@@ -51,7 +56,10 @@ export function ChatTranscript({
   composer,
   currentVersionId,
   onTurnOffResearch,
+  onOpenArtifact,
   onNavigate,
+  empty,
+  logo,
 }: Props) {
   const [opened, setOpened] = useState<AttachmentView | undefined>()
   const isWorking = chat.status === 'thinking'
@@ -64,9 +72,12 @@ export function ChatTranscript({
     send: (m) => void chat.send(m),
     retry: chat.retry,
     cancelRender: chat.cancelRender,
+    cancelVoiceover: chat.cancelVoiceover,
     retryRender: chat.retryRender,
     onTurnOffResearch,
+    onOpenArtifact,
     onNavigate,
+    logo,
   }
   return (
     <>
@@ -74,7 +85,7 @@ export function ChatTranscript({
         density="spacious"
         style={{ height: '100%' }}
         composer={composer}
-        emptyState={hasRows ? undefined : placeholder(chat)}
+        emptyState={hasRows ? undefined : placeholder(chat, empty)}
       >
         {hasRows && (
           <ChatMessageList isStreaming={isWorking}>
@@ -84,7 +95,7 @@ export function ChatTranscript({
                   key={row.block.id}
                   text={row.block.type === 'text' ? row.block.text : ''}
                   at={row.block.at}
-                  isSent={userMessageNote(blocks, row.index, chat.status) !== undefined}
+                  status={userMessageNote(blocks, row.index, chat.status)}
                   attachments={
                     row.block.type === 'text'
                       ? attachmentViews(id, row.block.attachments)
@@ -92,6 +103,10 @@ export function ChatTranscript({
                   }
                   onOpenAttachment={setOpened}
                 />
+              ) : row.kind === 'notice' ? (
+                <ChatSystemMessage key={row.block.id}>
+                  {row.block.type === 'version-note' ? row.block.text : ''}
+                </ChatSystemMessage>
               ) : (
                 <TurnView
                   key={`turn-${row.turn.startIndex}`}

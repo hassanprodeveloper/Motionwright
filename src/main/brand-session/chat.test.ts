@@ -38,13 +38,9 @@ const make = (agent: Agent, ready = true): BrandChat =>
   })
 
 describe('brand chat', () => {
-  it('opens with an app-drawn start form, once', async () => {
+  it('opens empty: no start form for a new session', async () => {
     const chat = make(scripted([]))
-    expect((await chat.open(id)).map((b) => b.id)).toEqual(['brand-start'])
-    expect(await chat.open(id)).toHaveLength(1)
-    const [a, b] = await Promise.all([chat.open(id), chat.open(id)])
-    expect(a).toHaveLength(1)
-    expect(b).toHaveLength(1)
+    expect(await chat.open(id)).toEqual([])
   })
   it('runs a turn in the brand-kit scope with the draft context and the session folder', async () => {
     const seen: AgentTurn[] = []
@@ -60,22 +56,91 @@ describe('brand chat', () => {
     expect(blocks.map((b) => (b.type === 'text' ? `${b.role}:${b.text}` : b.type))).toEqual([
       'user:a bakery',
       'agent:Hello',
+      'turn',
     ])
     expect((await store.get(id))?.sessionId).toBe('sess-1')
   })
-  it('records a submitted start form and tells the agent what was answered', async () => {
+  it('still answers the start form of an older session', async () => {
     const seen: AgentTurn[] = []
+    await store.appendChat(id, {
+      op: 'add',
+      block: {
+        type: 'form',
+        id: 'brand-start',
+        title: 'Tell me',
+        fields: [{ kind: 'text', name: 'description', label: 'D' }],
+        submitLabel: 'Start',
+        isSubmitted: false,
+      },
+    })
     const chat = make(scripted([], seen))
-    await chat.open(id)
     await chat.send(id, {
       kind: 'form',
       formId: 'brand-start',
       values: { description: 'cosy bakery', website: 'https://acme.example' },
     })
     expect(seen[0]?.prompt).toContain('cosy bakery')
-    expect(seen[0]?.prompt).toContain('https://acme.example')
-    const form = (await chat.history(id)).find((b) => b.id === 'brand-start')
-    expect(form).toMatchObject({ isSubmitted: true })
+    expect((await chat.history(id)).find((b) => b.id === 'brand-start')).toMatchObject({
+      isSubmitted: true,
+    })
+  })
+  it('validates and records the answers of a questions card, then runs a turn', async () => {
+    const seen: AgentTurn[] = []
+    await store.appendChat(id, {
+      op: 'add',
+      block: {
+        type: 'questions',
+        id: 'q1',
+        questions: [
+          {
+            id: 'tone',
+            header: 'Tone',
+            question: 'Which tone?',
+            options: [
+              { id: 'warm', label: 'Warm', recommended: true, reason: 'Fits a bakery' },
+              { id: 'bold', label: 'Bold' },
+            ],
+            allowOther: true,
+          },
+        ],
+      },
+    })
+    const chat = make(scripted([], seen))
+    await chat.send(id, {
+      kind: 'questions',
+      questionsId: 'q1',
+      answers: [{ questionId: 'tone', optionIds: ['warm'] }],
+    })
+    expect((await chat.history(id)).find((b) => b.id === 'q1')).toMatchObject({
+      answers: [{ questionId: 'tone', optionIds: ['warm'] }],
+    })
+    expect(seen).toHaveLength(1)
+    await chat.send(id, {
+      kind: 'questions',
+      questionsId: 'q1',
+      answers: [{ questionId: 'tone', optionIds: ['bold'] }],
+    })
+    expect(seen).toHaveLength(1) // already answered: refused, agent not run
+  })
+  it('queues a message typed during a turn and runs it next', async () => {
+    const seen: AgentTurn[] = []
+    let release = (): void => undefined
+    const agent: Agent = {
+      runTurn: async function* (t) {
+        seen.push(t)
+        if (seen.length === 1) await new Promise<void>((r) => (release = r))
+        yield { type: 'done' as const }
+      },
+    }
+    const chat = make(agent)
+    const first = chat.send(id, { kind: 'text', text: 'one' })
+    await new Promise((r) => setTimeout(r, 20))
+    await chat.send(id, { kind: 'text', text: 'two' })
+    expect(seen).toHaveLength(1)
+    release()
+    await first
+    expect(seen.map((t) => t.prompt)).toEqual(['one', 'two'])
+    expect(events.some((e) => e.type === 'queue')).toBe(true)
   })
   it('says Claude is not ready with a retry, and retry runs the last message', async () => {
     const seen: AgentTurn[] = []
@@ -93,7 +158,7 @@ describe('brand chat', () => {
     expect((await chat.history(id)).at(-1)).toMatchObject({ type: 'error', canRetry: true })
     ready = true
     await chat.retry(id)
-    expect((await chat.history(id)).at(-1)).toMatchObject({ type: 'text', text: 'Hi' })
+    expect((await chat.history(id)).at(-2)).toMatchObject({ type: 'text', text: 'Hi' })
   })
   it('cancel stops a hanging turn quietly', async () => {
     const chat = make(scripted([{ hang: true }]))
@@ -105,14 +170,14 @@ describe('brand chat', () => {
     expect(chat.isBusy(id)).toBe(false)
     expect((await chat.history(id)).some((b) => b.type === 'error')).toBe(false)
   })
-  it('shows an agent failure as an error block and refuses a second turn while one runs', async () => {
+  it('shows an agent failure as an error block and refuses a retry while a turn runs', async () => {
     const chat = make(scripted([{ fail: 'boom' }]))
     await chat.send(id, { kind: 'text', text: 'x' })
-    expect((await chat.history(id)).at(-1)).toMatchObject({ type: 'error', message: 'boom' })
+    expect((await chat.history(id)).at(-2)).toMatchObject({ type: 'error', message: 'boom' })
     const slow = make(scripted([{ hang: true }]))
     void slow.send(id, { kind: 'text', text: 'y' })
     await new Promise((r) => setTimeout(r, 20))
-    await expect(slow.send(id, { kind: 'text', text: 'z' })).rejects.toThrow(/already running/)
+    await expect(slow.retry(id)).rejects.toThrow(/already running/)
     slow.cancel(id)
   })
   it('rebuilds a lost CLI session once, with the transcript', async () => {

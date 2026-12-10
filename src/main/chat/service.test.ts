@@ -59,11 +59,11 @@ describe('chat service', () => {
     await chat.send(id, {
       kind: 'form',
       formId: 'start-form',
-      values: { description: 'Launch teaser', style: '', voice: 'af_heart', music: true },
+      values: { description: 'Launch teaser', style: '', voice: 'sample:arlo', music: true },
     })
     expect(await store.readSettings(id)).toMatchObject({
       description: 'Launch teaser',
-      voice: 'af_heart',
+      voice: 'sample:arlo',
       music: 'generated',
       style: null,
     })

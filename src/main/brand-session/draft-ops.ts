@@ -1,4 +1,4 @@
-import type { BrandKit } from '@shared/brand'
+import type { BrandKit, BrandKitInput } from '@shared/brand'
 import type { BrandDraft, SessionEdit } from '@shared/brand-session'
 
 /** The draft of an improve session starts as the kit itself; every value counts as the user's own. */
@@ -41,3 +41,13 @@ export function applyEdit(d: BrandDraft, patch: SessionEdit): BrandDraft {
   }
   return next
 }
+
+/** The part of a kit the draft can change, in the shape the kit is saved with; used to skip a save that changes nothing. */
+export const inputOf = (kit: BrandKit): BrandKitInput => ({
+  name: kit.name,
+  colors: kit.colors,
+  fonts: { heading: { family: kit.fonts.heading.family }, body: { family: kit.fonts.body.family } },
+  style: kit.style,
+  voice: kit.voice,
+  tone: kit.tone,
+})

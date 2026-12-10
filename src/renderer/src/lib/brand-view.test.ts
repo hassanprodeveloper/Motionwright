@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import type { BrandKit } from '@shared/brand'
+import { BrandKit } from '@shared/brand'
 import {
   deleteBrandPrompt,
   draftFromKit,
@@ -10,6 +10,9 @@ import {
   kitProblems,
   previewStyle,
   styleLabel,
+  updatedLabel,
+  lastChangeLabel,
+  voiceUnavailable,
 } from './brand-view'
 
 const kit: BrandKit = {
@@ -44,6 +47,16 @@ describe('kit drafts', () => {
     const input = inputFromDraft(d)
     expect(input).toMatchObject({ name: 'Acme', style: 'stickman', voice: null, tone: 'Warm' })
     expect(input.fonts).toEqual({ heading: { family: 'Inter' }, body: { family: 'Georgia' } })
+  })
+
+  it('opens a kit that named a removed preset voice as "voice no longer available" until one is chosen', () => {
+    const old = BrandKit.parse({ ...kit, voice: { id: 'af_heart', speed: 1 } })
+    const d = draftFromKit(old)
+    expect(d.voiceId).toBe('')
+    expect(voiceUnavailable(d)).toBe(true)
+    expect(voiceUnavailable({ ...d, voiceId: 'sample:arlo' })).toBe(false)
+    expect(voiceUnavailable(draftFromKit(kit))).toBe(false)
+    expect(inputFromDraft(d).voice).toBeNull()
   })
 
   it('says why Save is disabled: empty name and each invalid colour, in plain words', () => {
@@ -112,5 +125,23 @@ describe('fontFaceCss', () => {
       '@font-face { font-family: "Inter"; src: url("app-media://brand/x/heading.woff2"); }',
     )
     expect(fontFaceCss('A"}body{x', 'app-media://b/f.woff2')).not.toContain('}body')
+  })
+})
+
+describe('updatedLabel', () => {
+  it('formats the update date like the card design', () => {
+    expect(updatedLabel('2026-12-01T12:00:00.000Z')).toBe('Updated Dec 01, 2026')
+  })
+  it('gives nothing for a date it cannot read', () => {
+    expect(updatedLabel('not a date')).toBe('')
+  })
+})
+
+describe('lastChangeLabel', () => {
+  it('formats the last change date for a draft card', () => {
+    expect(lastChangeLabel('2026-12-10T12:00:00.000Z')).toBe('Last change Dec 10, 2026')
+  })
+  it('gives nothing for a date it cannot read', () => {
+    expect(lastChangeLabel('nope')).toBe('')
   })
 })

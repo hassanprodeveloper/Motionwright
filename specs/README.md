@@ -19,49 +19,54 @@ Specs are the source of truth. Code follows the spec, never the reverse.
 
 ## Index
 
-| ID  | Feature                          | Status      |
-| --- | -------------------------------- | ----------- |
-| 001 | Claude readiness                 | done        |
-| 002 | Tool setup                       | done        |
-| 003 | Start and chat                   | done        |
-| 004 | Build and watch                  | done        |
-| 005 | Edits and versions               | done        |
-| 006 | Gallery                          | done        |
-| 007 | Quality guardrails and styles    | done        |
-| 008 | Voice, captions and music        | done        |
-| 009 | Images, sliders and PDF posts    | done        |
-| 010 | Brand kits                       | done        |
-| 011 | Web research                     | done        |
-| 012 | AI-assisted brand kit            | done        |
-| 013 | Destination presets              | done        |
-| 014 | Design brief                     | done        |
-| 015 | Collections                      | done        |
-| 016 | Storage and data control         | done        |
-| 017 | Platform assistants              | done        |
-| 018 | Release preparation              | done        |
-| 019 | App shell polish                 | done        |
-| 020 | Home dashboard                   | done        |
-| 021 | Natural voiceover                | done        |
-| 022 | Modal layout                     | done        |
-| 023 | Chat experience                  | done        |
-| 024 | Harness behaviour                | done        |
-| 025 | Chat live activity and queue     | done        |
-| 026 | Attachments and Reference media  | done        |
-| 027 | Agent questions card             | done        |
-| 030 | Shell rail and footer            | done        |
-| 031 | Home landing                     | done        |
-| 032 | Setup polish                     | done        |
-| 033 | Gallery detail two-column layout | done        |
-| 034 | Storage tree table               | done        |
-| 035 | Gallery search and sort          | done        |
-| 043 | Chat message polish              | done        |
-| 044 | Chat layout cleanup              | done        |
-| 045 | Chat cards and artifact panel    | done        |
-| 036 | Settings dialog                 | done        |
-| 037 | Activity console                | done        |
-| 038 | Voice samples and cloning       | draft       |
-| 041 | Library on the library template, Reference media grid | done |
-| 042 | Voices and Music list views and slide-over picker | done |
+| ID  | Feature                                               | Status      |
+| --- | ----------------------------------------------------- | ----------- |
+| 001 | Claude readiness                                      | done        |
+| 002 | Tool setup                                            | done        |
+| 003 | Start and chat                                        | done        |
+| 004 | Build and watch                                       | done        |
+| 005 | Edits and versions                                    | done        |
+| 006 | Gallery                                               | done        |
+| 007 | Quality guardrails and styles                         | done        |
+| 008 | Voice, captions and music                             | done        |
+| 009 | Images, sliders and PDF posts                         | done        |
+| 010 | Brand kits                                            | done        |
+| 011 | Web research                                          | done        |
+| 012 | AI-assisted brand kit                                 | done        |
+| 013 | Destination presets                                   | done        |
+| 014 | Design brief                                          | done        |
+| 015 | Collections                                           | done        |
+| 016 | Storage and data control                              | done        |
+| 017 | Platform assistants                                   | done        |
+| 018 | Release preparation                                   | done        |
+| 019 | App shell polish                                      | done        |
+| 020 | Home dashboard                                        | done        |
+| 021 | Natural voiceover                                     | done        |
+| 022 | Modal layout                                          | done        |
+| 023 | Chat experience                                       | done        |
+| 024 | Harness behaviour                                     | done        |
+| 025 | Chat live activity and queue                          | done        |
+| 026 | Attachments and Reference media                       | done        |
+| 027 | Agent questions card                                  | done        |
+| 030 | Shell rail and footer                                 | done        |
+| 031 | Home landing                                          | done        |
+| 032 | Setup polish                                          | done        |
+| 033 | Gallery detail two-column layout                      | done        |
+| 034 | Storage tree table                                    | done        |
+| 035 | Gallery search and sort                               | done        |
+| 043 | Chat message polish                                   | done        |
+| 044 | Chat layout cleanup                                   | done        |
+| 045 | Chat cards and artifact panel                         | done        |
+| 046 | Chat parity with the ai-chat template                 | done        |
+| 036 | Settings dialog                                       | done        |
+| 037 | Activity console                                      | done        |
+| 038 | Voice samples and cloning                             | in-progress |
+| 041 | Library on the library template, Reference media grid | done        |
+| 042 | Voices and Music list views and slide-over picker     | done        |
+| 047 | Progressive background voiceover                      | done        |
+| 048 | Brand kit session on the main harness                 | in-progress |
+| 049 | Brand palette tools and colour discovery              | in-progress |
+| 050 | Brand kit cards, draft cards and auto-save            | in-progress |
 
 ## Skills mapped to the workflow (Matt Pocock, in `.claude/skills/`)
 

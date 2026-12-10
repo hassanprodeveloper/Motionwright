@@ -1,6 +1,7 @@
 import { DropdownMenu } from '@astryxdesign/core/DropdownMenu'
 import { Icon } from '@astryxdesign/core/Icon'
 import { IconButton } from '@astryxdesign/core/IconButton'
+import { NEW_ICON } from './NavIcons'
 
 type Props = {
   isDisabled?: boolean
@@ -21,7 +22,7 @@ export function AttachMenu({ isDisabled, onUpload, onFromLibrary }: Props) {
           size="sm"
           variant="ghost"
           isDisabled={isDisabled}
-          icon={<Icon icon="upload" />}
+          icon={<Icon icon={NEW_ICON} />}
         />
       )}
       items={[

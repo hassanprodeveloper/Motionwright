@@ -38,7 +38,7 @@ Earlier prototypes show a working local pipeline. Read them for patterns, do not
 - **Claude CLI (0004).** Drive the user's own `claude` in non-interactive mode. Never read, copy or store credentials, and never call Anthropic's API with the user's login. Handle three states: not installed, installed then gone or broken, not signed in.
 - **Licensing (0005).** No AGPL or GPL code, no non-commercial material, no Remotion, no Lemo-Opuscar, no cloud-only repos. Record each module's license in its manifest. Credit borrowed material in `NOTICE`.
 - **Platforms (0006).** macOS (Apple Silicon and Intel) and Windows x64. No hard minimum spec; detect the machine and enable what can run. Manage our own copies of ffmpeg, a browser engine and a Python environment. Do not rely on Homebrew.
-- **Voice (0007, 0013).** Preset voices only. Users can upload "narration recordings" that play as-is. No voice cloning in v1.
+- **Voice (0007, 0013).** Sample voices from a downloadable pack, spoken by the Chatterbox voice engine; users can add or record their own voice with a rights confirmation, and can upload "narration recordings" that play as-is (amended by 0021).
 - **HTML rendering (0008).** Video, images, sliders and PDFs are HTML compositions rendered by a browser engine. No image or video generation models.
 - **User owns data (0009).** Full create, read, update and delete on everything, trash with undo, a Storage screen.
 - **Generations (0010).** One generation makes one output. Kind and destination are chosen at the start and are locked. Every change is a new version. Rollback makes an older version current and deletes the newer ones (to trash). The Gallery shows current versions.

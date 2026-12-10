@@ -22,7 +22,11 @@ describe('CardShell', () => {
 describe('SummaryCard', () => {
   it('lists label and value rows', () => {
     const html = renderToStaticMarkup(
-      <SummaryCard eyebrow="Brief" status={{ label: 'Sent' }} rows={[{ label: 'Kind', value: 'Video' }]} />,
+      <SummaryCard
+        eyebrow="Brief"
+        status={{ label: 'Sent' }}
+        rows={[{ label: 'Kind', value: 'Video' }]}
+      />,
     )
     expect(html).toContain('Kind')
     expect(html).toContain('Video')

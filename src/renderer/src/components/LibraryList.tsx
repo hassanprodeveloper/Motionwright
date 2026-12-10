@@ -3,8 +3,6 @@ import { Button } from '@astryxdesign/core/Button'
 import { Stack } from '@astryxdesign/core/Stack'
 import { Text } from '@astryxdesign/core/Text'
 import type { LibraryEntry, LibraryName } from '@shared/library'
-import { AUDIO_KIND_LABELS } from '../lib/library-audio-view'
-import type { AudioKind } from '../lib/library-audio-view'
 import { addLabel, emptyLabel, plainReason } from '../lib/library-view'
 import { screenState } from '../lib/screen-state'
 import { useAudioBrowse } from '../lib/use-audio-browse'
@@ -38,22 +36,9 @@ export function LibraryList({ library, data }: Props) {
       <LibraryToolbar
         query={browse.query}
         onQuery={browse.setQuery}
-        placeholder={
-          library === 'voices'
-            ? 'Search voices by name, language or licence'
-            : 'Search tracks by name'
-        }
+        placeholder={library === 'voices' ? 'Search recordings by name' : 'Search tracks by name'}
         sort={browse.sort}
         onSort={browse.setSort}
-        filter={{
-          label: 'Filter by source',
-          value: browse.kind,
-          options: [
-            { value: 'all', label: 'All' },
-            ...browse.kinds.map((k) => ({ value: k, label: AUDIO_KIND_LABELS[k] })),
-          ],
-        }}
-        onFilter={(v) => browse.setKind(v === 'all' ? 'all' : (v as AudioKind))}
         actions={<Button label={addLabel(library)} variant="primary" onClick={() => void add()} />}
       />
       {error && <Text type="supporting">{error}</Text>}
@@ -66,8 +51,8 @@ export function LibraryList({ library, data }: Props) {
         {browse.shown.length === 0 ? (
           <EmptyState
             title="No results found"
-            description="Nothing in this library fits this search and filter."
-            actions={<Button label="Clear search and filters" onClick={browse.clear} />}
+            description="Nothing in this library fits this search."
+            actions={<Button label="Clear search" onClick={browse.clear} />}
             isCompact
           />
         ) : (

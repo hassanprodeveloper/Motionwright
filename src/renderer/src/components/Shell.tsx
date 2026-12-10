@@ -18,6 +18,8 @@ import type { Page } from '../lib/nav-view'
 import { useModules } from '../lib/use-modules'
 import { OpenSetupProvider } from '../lib/open-setup'
 import { CollectionsPage } from './CollectionsPage'
+import { NewAgentDialog } from './NewAgentDialog'
+import { moduleHealthNote } from '../lib/nav-view'
 import { StatusBar } from './StatusBar'
 import { PageHeader } from './PageHeader'
 
@@ -57,10 +59,17 @@ export function Shell({
 }: Props): ReactNode {
   const { modules } = useModules()
   // Settings is a dialog over the page the user was on (settings-dialog template, spec 036).
+  const [isStarting, setStarting] = useState(false)
   const [behind, setBehind] = useState<Page>('home')
   if (page !== 'settings' && page !== behind) setBehind(page)
+  // A brand kit session fills the content area like a chat: its header stays, its columns scroll alone.
+  const [isBrandSession, setBrandSession] = useState(false)
   const isSettings = page === 'settings'
   const shown: Page = isSettings ? behind : page
+  const go = (next: Page): void => {
+    if (next !== 'settings') onOpen(null) // Settings opens over the open chat
+    onNavigate(next)
+  }
   return (
     <OpenSetupProvider
       value={() => {
@@ -70,17 +79,8 @@ export function Shell({
     >
       <div className="mw-frame">
         <AppShell
-          contentPadding={openId ? 0 : 6}
-          sideNav={
-            <AppSideNav
-              page={page}
-              modules={modules}
-              onGo={(next) => {
-                if (next !== 'settings') onOpen(null) // Settings opens over the open chat
-                onNavigate(next)
-              }}
-            />
-          }
+          contentPadding={openId || (shown === 'brand' && isBrandSession) ? 0 : 6}
+          sideNav={<AppSideNav page={page} onNew={() => setStarting(true)} onGo={go} />}
         >
           {openId ? (
             <ChatPage
@@ -89,13 +89,17 @@ export function Shell({
               onNavigate={() => onNavigate('brand')}
             />
           ) : (
-            <Stack gap={4}>
+            <Stack
+              gap={4}
+              style={isBrandSession && shown === 'brand' ? { height: '100%' } : undefined}
+            >
               {shown === 'home' ? (
                 <HomePage
                   onOpen={onOpen}
                   onNavigate={onNavigate}
                   status={status}
                   onOpenStatus={onOpenStatus}
+                  onStart={() => setStarting(true)}
                 />
               ) : shown === 'gallery' ? (
                 <GalleryPage onOpenChat={onOpen} />
@@ -104,7 +108,7 @@ export function Shell({
               ) : shown === 'library' ? (
                 <LibraryPage onInstallPack={() => onNavigate('setup')} />
               ) : shown === 'brand' ? (
-                <BrandPage />
+                <BrandPage onSessionChange={setBrandSession} />
               ) : shown === 'activity' ? (
                 <ActivityPage onOpenChat={onOpen} />
               ) : shown === 'storage' ? (
@@ -117,6 +121,7 @@ export function Shell({
             </Stack>
           )}
         </AppShell>
+        <NewAgentDialog isOpen={isStarting} onClose={() => setStarting(false)} onOpen={onOpen} />
         <SettingsDialog
           isOpen={isSettings}
           onClose={() => onNavigate(behind)}
@@ -139,8 +144,10 @@ export function Shell({
           status={status}
           usage={usage}
           isBusy={isCheckingClaude}
+          tools={moduleHealthNote(modules)}
           onRefresh={onRefreshClaude}
           onOpenStatus={onOpenStatus}
+          onGo={go}
         />
       </div>
     </OpenSetupProvider>

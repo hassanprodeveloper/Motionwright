@@ -25,6 +25,9 @@ export type ArtifactProps = {
   loadDetail: (versionId: string) => Promise<Detail>
   /** Speaks the narration again into a new version; absent for a generation that cannot do it. */
   onRefreshVoice?: () => Promise<RefreshOutcome>
+  /** The version on show; the page owns it so the panel header can change it. Local when absent. */
+  pickedId?: string
+  onPick?: (versionId: string | undefined) => void
 }
 
 /**
@@ -34,7 +37,9 @@ export type ArtifactProps = {
 export function ArtifactBody(props: ArtifactProps) {
   const { versions, generationId } = props
   const rows = versionRows(versions)
-  const [picked, setPicked] = useState<string | undefined>()
+  const [local, setLocal] = useState<string | undefined>()
+  const picked = props.onPick ? props.pickedId : local
+  const setPicked = props.onPick ?? setLocal
   const [isAsking, setAsking] = useState(false)
   const selected = selectedVersion(versions, picked)
   const banner = selected ? previewBanner(versions, selected.id) : undefined

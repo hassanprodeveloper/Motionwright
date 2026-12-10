@@ -38,6 +38,11 @@ const turns = (blocks: MessageBlock[], isWorking = false) =>
   turnRows(blocks, isWorking).flatMap((r) => (r.kind === 'turn' ? [r.turn] : []))
 
 describe('turnRows', () => {
+  it('draws a version note as a centred notice row between messages, not inside the turn', () => {
+    const note: MessageBlock = { type: 'version-note', id: 'n', text: 'v2 saved' }
+    const rows = turnRows([user('u'), agent('a'), note, agent('b')], false)
+    expect(rows.map((r) => r.kind)).toEqual(['user', 'turn', 'notice', 'turn'])
+  })
   it('splits user messages from turns and folds steps away from the answer', () => {
     const rows = turnRows([user('u'), think('k'), tool('x'), agent('a')], false)
     expect(rows.map((r) => r.kind)).toEqual(['user', 'turn'])

@@ -2,12 +2,14 @@ import { Button } from '@astryxdesign/core/Button'
 import { ChatComposer, ChatComposerDrawer, ChatComposerInput } from '@astryxdesign/core/Chat'
 import { Icon } from '@astryxdesign/core/Icon'
 import { Text } from '@astryxdesign/core/Text'
+import { splitFontFiles } from '../lib/font-files'
 import { looksLikeBrief } from '../lib/brief-view'
 import { composerView } from '../lib/chat-view'
 import { runningItems } from '../lib/running-view'
 import { errorMessage } from '../lib/screen-state'
 import type { Attachments } from '../lib/use-attachments'
 import type { useChat } from '../lib/use-chat'
+import { AddFontButton } from './AddFontButton'
 import { ApplyBriefChip } from './ApplyBriefChip'
 import { AttachMenu } from './AttachMenu'
 import { ComposerAttachments } from './ComposerAttachments'
@@ -25,6 +27,10 @@ type Props = {
   attach: Attachments
   /** Opens the Reference media picker. */
   onOpenLibrary?: () => void
+  /** True in a brand kit session: the brief chip is for generations only. */
+  isBrandSession?: boolean
+  /** Brand kit session only: font files the user added (button, paste); images stay attachments. */
+  onFontFiles?: (files: File[]) => void
 }
 
 /** The prompt box. It never locks: while Claude works a message waits as a queued card above it. */
@@ -36,6 +42,8 @@ export function ChatComposerBar({
   contextParts = [],
   attach,
   onOpenLibrary,
+  isBrandSession,
+  onFontFiles,
 }: Props) {
   const view = composerView(chat.status, chat.isOpened, draft, attach.count)
   const send = (text: string) => {
@@ -92,7 +100,17 @@ export function ChatComposerBar({
         onChange={onDraftChange}
         onSubmit={send}
         isDisabled={view.isDisabled}
-        input={<ChatComposerInput onFiles={(files) => void attach.addFiles(files, 'paste')} />}
+        input={
+          <ChatComposerInput
+            onFiles={(files) => {
+              const { fonts, others } = onFontFiles
+                ? splitFontFiles(files)
+                : { fonts: [], others: files }
+              if (fonts.length) onFontFiles?.(fonts)
+              if (others.length) void attach.addFiles(others, 'paste')
+            }}
+          />
+        }
         placeholder={
           view.isStopShown ? 'Claude is working. Write the next message…' : 'Message Claude'
         }
@@ -103,20 +121,13 @@ export function ChatComposerBar({
             </ChatComposerDrawer>
           ) : undefined
         }
-        footerActions={
-          <AttachMenu
-            isDisabled={view.isDisabled}
-            onUpload={() => void attach.pick()}
-            onFromLibrary={onOpenLibrary}
-          />
-        }
         sendActions={
           view.isStopShown ? (
             <Button label="Stop" size="sm" icon={<Icon icon="stop" />} onClick={chat.cancel} />
           ) : undefined
         }
         headerActions={
-          looksLikeBrief(draft) ? (
+          !isBrandSession && looksLikeBrief(draft) ? (
             <ApplyBriefChip
               generationId={generationId}
               draft={draft}
@@ -127,6 +138,16 @@ export function ChatComposerBar({
               }}
             />
           ) : undefined
+        }
+        footerActions={
+          <>
+            <AttachMenu
+              isDisabled={view.isDisabled}
+              onUpload={() => void attach.pick()}
+              onFromLibrary={onOpenLibrary}
+            />
+            {onFontFiles && <AddFontButton isDisabled={view.isDisabled} onFiles={onFontFiles} />}
+          </>
         }
       />
       {contextParts.length > 0 && (
