@@ -1,7 +1,8 @@
 import type { TabsState } from '@shared/sessions'
 import type { TabsResult } from '@shared/ipc/harness/contract-sessions'
-import { notImplemented } from '../harness/not-implemented'
 import type { SessionStore } from './store'
+import { activateTab, closeTab, openTab, reorderTabs } from './tabs'
+import { SessionErrors } from './types'
 
 export type TabsServiceDeps = {
   store: Pick<SessionStore, 'get' | 'readTabs' | 'writeTabs'>
@@ -22,13 +23,37 @@ export type TabsService = {
 }
 
 export function createTabsService(deps: TabsServiceDeps): TabsService {
-  const todo = (what: string) => (): never => notImplemented(`tabs.${what}`)
-  void deps
+  const { store } = deps
+  let chain: Promise<unknown> = Promise.resolve()
+  /** Tab writes are serialised so two quick clicks never lose a tab. */
+  const serial = <T>(work: () => Promise<T>): Promise<T> => {
+    const run = chain.then(work, work)
+    chain = run.catch(() => undefined)
+    return run
+  }
+  const save = async (tabs: TabsState): Promise<TabsState> => {
+    await store.writeTabs(tabs)
+    deps.changed()
+    return tabs
+  }
+
   return {
-    read: todo('read'),
-    open: todo('open'),
-    close: todo('close'),
-    reorder: todo('reorder'),
-    activate: todo('activate'),
+    read: () => store.readTabs(),
+    open: (id, closeId) =>
+      serial(async () => {
+        if (!(await store.get(id))) throw new Error(SessionErrors.missing)
+        const res = openTab(await store.readTabs(), id, closeId)
+        if (res.kind === 'tab-limit') return res
+        await save(res.tabs)
+        return res
+      }),
+    close: (id) => serial(async () => save(closeTab(await store.readTabs(), id))),
+    reorder: (open) => serial(async () => save(reorderTabs(await store.readTabs(), open))),
+    activate: (id) =>
+      serial(async () => {
+        const tabs = await save(activateTab(await store.readTabs(), id))
+        await deps.markRead(id)
+        return tabs
+      }),
   }
 }
