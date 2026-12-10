@@ -37,7 +37,7 @@ One row per open-source project Motionwright uses or adapts: name, URL, licence 
 
 <!-- generated:start (node scripts/notices.mjs) -->
 
-## Production dependency tree (289 packages)
+## Production dependency tree (291 packages)
 
 Generated from `pnpm licenses list --prod --json` (packages installed on the generating machine) plus npm registry data for the packages that only other supported machines install (`scripts/platform-licences.json`). The set is the lockfile closure filtered to darwin-arm64, darwin-x64 and win32-x64. Whether `pnpm licenses` itself honours another platform is not relied on.
 
@@ -254,12 +254,14 @@ Generated from `pnpm licenses list --prod --json` (packages installed on the gen
 | pkce-challenge | 5.0.2 | MIT | bundled npm dependency (transitive) |
 | pngjs | 3.4.0 | MIT | bundled npm dependency (transitive) |
 | pngjs | 6.0.0 | MIT | bundled npm dependency (transitive) |
+| poline | 0.13.1 | MIT | bundled npm dependency (direct) |
 | postcss | 8.5.34 | MIT | bundled npm dependency (transitive) |
 | process | 0.11.10 | MIT | bundled npm dependency (transitive) |
 | proxy-addr | 2.0.8 | MIT | bundled npm dependency (transitive) |
 | pump | 3.0.4 | MIT | bundled npm dependency (transitive) |
 | puppeteer-core | 25.19.0 | Apache-2.0 | bundled npm dependency (transitive) |
 | qs | 6.17.1 | BSD-3-Clause | bundled npm dependency (transitive) |
+| rampensau | 2.4.0 | MIT | bundled npm dependency (direct) |
 | range-parser | 1.3.0 | MIT | bundled npm dependency (transitive) |
 | raw-body | 3.0.2 | MIT | bundled npm dependency (transitive) |
 | react | 19.3.1 | MIT | bundled npm dependency (direct) |
