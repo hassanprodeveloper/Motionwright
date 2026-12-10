@@ -8,6 +8,8 @@ import type { EngineSetup } from '../../engine/setup'
 import type { ModuleService } from '../../modules/types'
 import type { FolderDialog, SaveDialog } from '../../outputs/export'
 import type { CreativeHost } from '../../verify/host'
+import type { AudioRunnerDeps, AudioToolDeps } from '../../tools/packs/audio/ports'
+import type { ResearchDeps } from '../../tools/packs/research/ports'
 import type { Push } from '../events'
 import type { Overrides } from './overrides'
 
@@ -48,6 +50,11 @@ export type HarnessDeps = {
   newId?: () => string
   /** Streaming patch throttle (0 in tests). */
   throttleMs?: number
+  /** Test seams: replace the live engines of the audio pack and the web access of the research pack. */
+  packPorts?: {
+    audio?: { tools: AudioToolDeps; runners: AudioRunnerDeps }
+    research?: Pick<ResearchDeps, 'searcher' | 'fetcher'>
+  }
   /** Test seams for pieces another workstream has not built yet (see `overrides.ts`). */
   overrides?: Overrides
 }

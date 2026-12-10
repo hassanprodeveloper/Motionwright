@@ -11,7 +11,7 @@ import type { FakeEngine, FakeStep } from '../../engine/fake'
 import type { EngineTurnInput } from '../../engine/port'
 import { FAKE_MODULES, fakeHost } from '../../verify/testing/fake-host'
 import { createHarness } from './index'
-import type { Native } from './types'
+import type { HarnessDeps, Native } from './types'
 
 type Script = FakeStep[] | ((turn: EngineTurnInput, index: number) => FakeStep[])
 
@@ -49,10 +49,13 @@ const callOverMcp: NonNullable<Parameters<typeof createFakeEngine>[1]>['callTool
 }
 
 /** A real harness on a temp folder with a scripted fake engine and a fake process host. */
-export async function buildKit(script: Script) {
+export async function buildKit(
+  script: Script,
+  extra: Partial<HarnessDeps> = {},
+  host: ReturnType<typeof fakeHost> = fakeHost(),
+) {
   const root = await mkdtemp(join(tmpdir(), 'mw-e2e-'))
   const fake: FakeEngine = createFakeEngine(script, { callTool: callOverMcp })
-  const host = fakeHost()
   const settings = createAppSettings({
     read: async () => AppSettings.parse({}),
     write: async () => {},
@@ -73,6 +76,7 @@ export async function buildKit(script: Script) {
     appInfo: () => ({ name: 'Motionwright', version: 'test', platform: 'test' }),
     log: () => undefined,
     throttleMs: 0,
+    ...extra,
   })
   await harness.start()
   const h = harness.handlers
@@ -81,7 +85,7 @@ export async function buildKit(script: Script) {
   const send = (id: string, text: string) =>
     h['chat:send']({ id, message: { kind: 'text', text }, mode: 'queue' })
   const blocks = async (id: string): Promise<ChatBlock[]> => (await harness.chat.read(id)).blocks
-  return { root, fake, host, harness, h, create, send, blocks }
+  return { root, fake, host, harness, h, create, send, blocks, settings }
 }
 
 /** Polls until `check` is truthy (jobs run in the background). */
