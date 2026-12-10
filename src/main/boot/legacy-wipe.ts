@@ -1,0 +1,18 @@
+import { notImplemented } from '../harness/not-implemented'
+
+/**
+ * Folders of the generation-based app, deleted once without migration (ADR 0023, PRD R9). Never
+ * `kits/` (W5's new brand kits) or anything else.
+ */
+export const LEGACY_FOLDERS = ['generations', 'brand-sessions', 'brand-kits'] as const
+/** Written after the wipe; while it exists the wipe never runs again. */
+export const WIPE_MARKER = '.harness-wipe-v1'
+
+/**
+ * AC-17: deletes `<data>/{generations,brand-sessions,brand-kits}` (missing folders are fine) and
+ * writes `<data>/.harness-wipe-v1` with the time. Returns false without touching anything when the
+ * marker exists.
+ */
+export async function wipeLegacyData(dataDir: string): Promise<boolean> {
+  return notImplemented(`wipeLegacyData(${dataDir})`)
+}

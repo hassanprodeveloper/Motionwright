@@ -16,7 +16,7 @@ describe('session store', () => {
   it('creates a session with defaults and an empty chat log', async () => {
     const s = await store.create('Teaser')
     expect(s).toMatchObject({ title: 'Teaser', engine: 'claude-cli', status: 'idle' })
-    expect(s.state).toEqual({ brief: '', loadedTools: [] })
+    expect(s.state).toEqual({ brief: '', plan: [], notes: [], loadedTools: [], waitingOn: [] })
     expect(await readFile(join(data, 'sessions', s.id, 'chat.ndjson'), 'utf8')).toBe('')
     expect(await store.get(s.id)).toEqual(s)
   })

@@ -1,5 +1,9 @@
 import { z } from 'zod'
 
+/** Most agent turns at once the user may choose (spec 050); default DEFAULT_MAX_CONCURRENT_TURNS (3). */
+export const MAX_CONCURRENT_TURNS_LIMIT = 8
+const DEFAULT_TURNS = 3
+
 export const Settings = z.object({
   schemaVersion: z.literal(1),
   claude: z.object({ lastKnownPath: z.string().optional() }),
@@ -12,6 +16,12 @@ export const Settings = z.object({
     .default({ youtube: { enabled: true } }),
   /** The voice pack prompt (spec 038): `skipped` hides the Setup nudge; the pack stays installable. */
   voicePack: z.object({ skipped: z.boolean().default(false) }).default({ skipped: false }),
+  /** Harness turns (spec 050, ADR 0020). Defaults keep settings files written before this key loading. */
+  turns: z
+    .object({
+      maxConcurrent: z.number().int().min(1).max(MAX_CONCURRENT_TURNS_LIMIT).default(DEFAULT_TURNS),
+    })
+    .default({ maxConcurrent: DEFAULT_TURNS }),
 })
 
 export type Settings = z.infer<typeof Settings>
@@ -22,4 +32,5 @@ export const defaultSettings: Settings = {
   research: { enabled: true },
   platforms: { youtube: { enabled: true } },
   voicePack: { skipped: false },
+  turns: { maxConcurrent: DEFAULT_TURNS },
 }

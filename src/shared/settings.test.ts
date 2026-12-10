@@ -31,4 +31,13 @@ describe('Settings', () => {
     expect(Settings.parse(old).voicePack.skipped).toBe(false)
     expect(defaultSettings.voicePack.skipped).toBe(false)
   })
+
+  it('spec 050: loads an old file with 3 turns at once and refuses 0 or 9', () => {
+    const old = { schemaVersion: 1, claude: {}, research: { enabled: true } }
+    expect(Settings.parse(old).turns.maxConcurrent).toBe(3)
+    for (const maxConcurrent of [0, 9])
+      expect(Settings.safeParse({ ...defaultSettings, turns: { maxConcurrent } }).success).toBe(
+        false,
+      )
+  })
 })
