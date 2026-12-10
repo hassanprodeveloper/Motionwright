@@ -35,6 +35,15 @@ describe('AC-47 activity view-model', () => {
     expect(activityRow(run({ status: 'running' }), 0).tone).toBe('progress')
   })
 
+  it('rows: an app action says who did it (spec 056 AC-14) and has no duration', () => {
+    const base = { kind: 'action' as const, label: 'Empty the trash', startedAt: 5, endedAt: 5 }
+    expect(activityRow(run({ ...base, actor: 'user' }), 0)).toMatchObject({
+      title: 'You: Empty the trash',
+      duration: undefined,
+    })
+    expect(activityRow(run({ ...base, actor: 'agent' }), 0).title).toBe('Agent: Empty the trash')
+  })
+
   it('session options: all chats plus sessions with runs', () => {
     expect(sessionOptions([run(), run({ id: 'x' })])).toEqual([
       { value: '', label: 'All chats' },
