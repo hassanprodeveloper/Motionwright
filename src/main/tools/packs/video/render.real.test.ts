@@ -1,5 +1,5 @@
 import { execFileSync } from 'node:child_process'
-import { mkdir, readFile } from 'node:fs/promises'
+import { mkdir, readFile, stat } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { hyperframesEnv, lintArgs, parseLintOutput } from '../../../verify/checks/hyperframes-lint'
@@ -16,6 +16,9 @@ import {
   writeAt,
 } from '../../../verify/testing/real-tools'
 import { workDir } from '../../../verify/workspace'
+import { runTool } from '../../../verify/testing/run-tool'
+import { createVideoPack } from '.'
+import { VideoRenderPayload } from './inputs'
 import { createVideoRenderRunner } from './runner'
 
 /** A 1 s composition with a tiny timeline stand-in, so no script is fetched. */
@@ -79,5 +82,31 @@ describe.skipIf(!REAL)('video with real HyperFrames, ffmpeg and Chrome', () => {
     const size = pngSize(await readFile(sheet))
     expect(size.width).toBeGreaterThan(1000)
     expect(size.height).toBeGreaterThan(100)
+  })
+
+  it('writes, renders and verifies through the pack tools', { timeout: 300_000 }, async () => {
+    const pack = createVideoPack(processHost)
+    const t = await realToolContext()
+    const written = await runTool(
+      pack,
+      'video_write',
+      {
+        name: 'e2e',
+        target: 'square-video',
+        files: [{ path: 'index.html', content: COMPOSITION }],
+      },
+      t,
+    )
+    expect(written.status).toBe('ok')
+    const queued = await runTool(pack, 'video_render_draft', { name: 'e2e', title: 'E2E' }, t)
+    expect(queued.status).toBe('queued')
+    const job = t.enqueued[0]!
+    const runner = pack.runners!.find((r) => r.kind === job.kind)!
+    const ctx = realRunContext(t, { kind: job.kind, lane: 'render', payload: job.payload })
+    await runner.run(VideoRenderPayload.parse(job.payload), ctx)
+    const verified = await runTool(pack, 'video_verify', { outputId: t.outputs.all[0]!.id }, t)
+    expect(verified.status).toBe('ok')
+    const sheet = /[^"]*contact-sheet\.png/.exec(JSON.stringify(verified))?.[0]
+    expect((await stat(sheet!)).size).toBeGreaterThan(0)
   })
 })
