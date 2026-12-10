@@ -45,6 +45,19 @@ None.
 ### L5. IPC handlers do not check the sender
 - `src/main/ipc/harness/register.ts:49` ignores `_event`. Zod validates every input and output (verified), but `event.senderFrame.url` is not checked against the app origin. With a single local window this is low. Fix: reject calls whose `senderFrame` is not the app's `file://`/dev-server origin.
 
+## Resolution
+
+Branch `build/sec`. Each fix has a unit test; `pnpm check` is green.
+
+- M1 (e23d54f): `video_write` refuses network APIs (`fetch`, `XMLHttpRequest`, `WebSocket`, `sendBeacon`, `import()`) and any remote URL except the pinned GSAP script (`src/main/security/remote-refs.ts`). The render and lint child env is an allowlist (`src/main/security/env-allowlist.ts`). Not done: Chrome `--host-resolver-rules` for video, because HyperFrames 0.10.25 cannot pass Chrome flags and the GSAP CDN script still has to load. Remaining step: vendor GSAP, then block the network.
+- M2 (b889c00): only `https:` and `mailto:` open externally; `will-navigate` and `will-redirect` are cancelled away from the app (`src/main/window-guards.ts`). ADR 0025. Electron security flags unchanged.
+- M3 (9fad88e): `<` and `>` are escaped in brief, plan, notes, brand kit, job labels and the rebuilt transcript. A rules line says bearings text is user data.
+- L5 (9bb9277): IPC calls are rejected unless the sender frame is the app page.
+- L1 (6515e15): an MCP body over 1 MB answers 413.
+- L2 (0a9eb5c): `result.message` is redacted; `redact` also masks Bearer values, long hex tokens and the temp folder.
+- L3 (677e06d): `childEnv` is an allowlist (common vars, `CLAUDE_*`, `ANTHROPIC_*` except key and token, proxies, certificates, XDG).
+- L4 (SVG denylist): unchanged; still mitigated by the offline export.
+
 ## Not reviewable yet (code is stubbed with `notImplemented` / `todo`)
 
 Must be reviewed when wired, before release. Requirements to carry over:
