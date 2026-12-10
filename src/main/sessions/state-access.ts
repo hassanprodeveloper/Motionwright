@@ -1,7 +1,7 @@
 import type { Session } from '@shared/sessions'
-import { notImplemented } from '../harness/not-implemented'
 import type { StatePatch } from '../tools/types'
 import type { SessionStore } from './store'
+import { SessionErrors } from './types'
 
 /**
  * What W2's `createContextFactory` gets from W4 (review round 2, spec 050 AC-50; wired in P2-1).
@@ -20,7 +20,15 @@ export type SessionAccess = {
 }
 
 export function createSessionAccess(store: Pick<SessionStore, 'get' | 'update'>): SessionAccess {
-  const todo = (what: string) => (): never => notImplemented(`sessionAccess.${what}`)
-  void store
-  return { loadSession: todo('loadSession'), updateState: todo('updateState') }
+  return {
+    loadSession: (sessionId) => store.get(sessionId),
+    updateState: async (sessionId, patch) => {
+      if (!(await store.get(sessionId))) throw new Error(SessionErrors.missing)
+      // store.update throws the same SessionErrors.missing text if the session goes in between.
+      return store.update(sessionId, (current) => {
+        const change = typeof patch === 'function' ? patch(current.state) : patch
+        return { state: { ...current.state, ...change } }
+      })
+    },
+  }
 }
