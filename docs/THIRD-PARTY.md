@@ -18,6 +18,9 @@ One row per open-source project Motionwright uses or adapts: name, URL, licence 
 | logo-design-skill (https://github.com/kaankiziltug/logo-design-skill) | MIT, Copyright (c) 2026 kaankiziltug | commit 9e92d677c1c4b971c13f492d62d81a3de7d27442 | adapted text and a few ported checks (spec 048): logo process rules in `src/main/brand-session/guidance.ts`, SVG checks in `logo-svg.ts`; its 1,432-logo library (third-party trademarks) is not used; licence copy in `resources/brand-kit/LICENSE-logo-design-skill` |
 | open-design brandkit skill (https://github.com/nexu-io/open-design/tree/main/skills/brandkit) | MIT (skill folder, Copyright (c) 2026 Leonxlnx); the repository is Apache-2.0 | commit 7a50edc86d8bfc64dd702b3ebf33b438c4c22ac5 | adapted text only (spec 048): brand strategy and art direction rules in `guidance.ts`; the image-generation prompt is not used; licence copy in `resources/brand-kit/LICENSE-open-design-brandkit` |
 | ui-ux-pro-max-skill (nextlevelbuilder/ui-ux-pro-max-skill on GitHub)         | MIT, Copyright (c) 2024 Next Level Builder         | `main` as fetched 2026-12-10 (commit not recorded)        | data only: colors.csv and ui-reasoning.csv converted to the offline industry palette table (spec 049); licence copy in `resources/brand-kit/LICENSE-ui-ux-pro-max`; no code used       |
+| font-list (https://github.com/oldj/node-font-list) | MIT, Copyright (c) 2017 oldj (LICENSE file read) | 2.1.0 | bundled npm dependency (spec 048, task 7): lists the font families installed on this computer, in the main process only; macOS uses a small helper program in `libs/darwin/`, Windows PowerShell or VBScript, Linux `fc-list`; unpacked from the asar archive |
+| fontkit (https://github.com/foliojs/fontkit) | MIT (package.json licence field; the npm package has no LICENSE file) | 2.0.4 | bundled npm dependency (spec 048, task 7): reads the family name and glyph coverage of ttf, otf and woff2 files; also used by Hyperframes; @types/fontkit 2.0.9 (MIT) is dev only |
+| Fontsource (https://github.com/fontsource/fontsource) | MIT (the project); each font keeps its own licence | files fetched on demand from `cdn.jsdelivr.net/fontsource/fonts/<id>@latest/latin-400-normal.woff2` | data and downloaded font files (spec 048, task 7): a curated list of about 100 families in `src/main/fonts/catalogue.ts`, licence and category checked against `api.fontsource.org/v1/fonts` on 2026-12-10. Only OFL-1.1, Apache-2.0 and UFL-1.0 are allowed; a downloaded file is stored in the user's session or kit, never in the app |
 
 ## Notes on items that need a reader
 
@@ -30,7 +33,7 @@ One row per open-source project Motionwright uses or adapts: name, URL, licence 
 
 <!-- generated:start (node scripts/notices.mjs) -->
 
-## Production dependency tree (286 packages)
+## Production dependency tree (287 packages)
 
 Generated from `pnpm licenses list --prod --json` (packages installed on the generating machine) plus npm registry data for the packages that only other supported machines install (`scripts/platform-licences.json`). The set is the lockfile closure filtered to darwin-arm64, darwin-x64 and win32-x64. Whether `pnpm licenses` itself honours another platform is not relied on.
 
@@ -172,7 +175,8 @@ Generated from `pnpm licenses list --prod --json` (packages installed on the gen
 | fd-slicer | 1.1.0 | MIT | bundled npm dependency (transitive) |
 | file-type | 16.5.4 | MIT | bundled npm dependency (transitive) |
 | finalhandler | 2.1.1 | MIT | bundled npm dependency (transitive) |
-| fontkit | 2.0.4 | MIT | bundled npm dependency (transitive) |
+| font-list | 2.1.0 | MIT | bundled npm dependency (direct) |
+| fontkit | 2.0.4 | MIT | bundled npm dependency (direct) |
 | forwarded | 0.2.0 | MIT | bundled npm dependency (transitive) |
 | fresh | 2.0.0 | MIT | bundled npm dependency (transitive) |
 | function-bind | 1.1.2 | MIT | bundled npm dependency (transitive) |

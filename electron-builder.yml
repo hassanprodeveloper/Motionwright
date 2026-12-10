@@ -63,6 +63,7 @@ asarUnpack:
   - node_modules/esbuild/**
   - node_modules/escalade/**
   - node_modules/fast-deep-equal/**
+  - node_modules/font-list/**
   - node_modules/fontkit/**
   - node_modules/get-caller-file/**
   - node_modules/get-east-asian-width/**
