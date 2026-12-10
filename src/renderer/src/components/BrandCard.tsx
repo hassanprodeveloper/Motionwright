@@ -30,15 +30,15 @@ const tile = {
   justifyContent: 'center',
   overflow: 'hidden',
   borderRadius: 'var(--radius-element)',
-  background: 'var(--color-background-muted)',
+  background: 'var(--color-surface-muted, rgb(255 255 255 / 0.06))',
 } as const
 
 /** One kit in the list: logo tile, name, style and tone, colour dots and the update date. */
 export function BrandCard({ kit, styles, onEdit, onDuplicate, onDelete, onImprove }: Props) {
   const style = styleLabel(kit.style, styles)
   return (
-    <Card>
-      <Stack gap={4}>
+    <Card minHeight={220}>
+      <Stack gap={3}>
         <Stack direction="horizontal" gap={3} vAlign="start">
           <div style={tile}>
             <BrandLogo id={kit.id} version={kit.updatedAt} label={`${kit.name} logo`} size={4} />

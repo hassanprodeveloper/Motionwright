@@ -74,7 +74,7 @@ export function BrandPage({ onSessionChange }: Props) {
           actions: <Button label="New kit" variant="primary" onClick={() => setEditing('new')} />,
         }}
       >
-        <Grid columns={{ minWidth: 280 }} gap={4}>
+        <Grid columns={{ minWidth: 380 }} gap={4}>
           {api.kits.map((kit) => (
             <BrandCard
               key={kit.id}

@@ -9,8 +9,8 @@ export function ColorDots({ colors }: { colors: BrandColors }) {
         <span
           key={i}
           style={{
-            width: 'calc(var(--spacing-6) * 1.5)',
-            height: 'calc(var(--spacing-6) * 1.5)',
+            width: 'var(--spacing-6)',
+            height: 'var(--spacing-6)',
             borderRadius: '50%',
             background: color,
             border: 'var(--border-width) solid var(--color-border)',
