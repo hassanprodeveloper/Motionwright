@@ -38,7 +38,7 @@ const openCardOf =
 export function composePacks(
   deps: HarnessDeps,
   core: Core,
-  memory: Pick<MemoryParts, 'store' | 'mode'>,
+  memory: Pick<MemoryParts, 'store' | 'mode' | 'notices'>,
 ): PackDefinition[] {
   const { host } = deps
   const studio = createStudioPack({
@@ -80,6 +80,10 @@ export function composePacks(
     brandKit,
     audio,
     research,
-    createMemoryPack({ store: memory.store, mode: memory.mode }),
+    createMemoryPack({
+      store: memory.store,
+      mode: memory.mode,
+      announce: (ctx, event) => memory.notices.announce(ctx.session.id, event),
+    }),
   ]
 }

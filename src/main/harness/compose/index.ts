@@ -26,7 +26,7 @@ export { createClaudeEngine } from './engine'
 export async function createHarness(deps: HarnessDeps) {
   const core = composeCore(deps)
   const busy = createBusy()
-  const memory = composeMemory(deps)
+  const memory = composeMemory(deps, core)
   const packs = composePacks(deps, core, memory)
   // The queue needs the outputs built in assets; assets read the queue only when called.
   const queueRef: { current?: ReturnType<typeof composeJobs> } = {}

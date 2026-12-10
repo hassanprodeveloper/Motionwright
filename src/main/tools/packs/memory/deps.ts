@@ -1,13 +1,10 @@
-import type { Memory, MemoryMode } from '@shared/memory'
+import type { MemoryMode } from '@shared/memory'
 import { notImplemented } from '../../../harness/not-implemented'
+import type { MemoryChange } from '../../../memory/notices'
 import type { MemoryStore } from '../../../memory/store'
 import type { ToolContext } from '../../types'
 
-/** What happened to a memory in one tool call; becomes a chat notice with Undo (spec 055 AC-8). */
-export type MemoryEvent =
-  | { action: 'saved'; memory: Memory }
-  | { action: 'updated'; memory: Memory; previous: Memory }
-  | { action: 'forgot'; memory: Memory }
+export type MemoryEvent = MemoryChange
 
 /** What the memory tools need beyond `ToolContext` (spec 055). */
 export type MemoryDeps = {
