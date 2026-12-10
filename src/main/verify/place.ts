@@ -47,7 +47,7 @@ export async function placeAll(
   for (const item of items) {
     const r = await placeElementFile(root, item.source, item.as)
     if (!r.ok) return r
-    const size = r.width && r.height ? ` (${r.width}×${r.height} px)` : ''
+    const size = r.width && r.height ? ` (${r.width}x${r.height})` : ''
     lines.push(`${r.path}${size}`)
   }
   return { ok: true, lines }

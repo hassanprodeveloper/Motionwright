@@ -47,3 +47,4 @@ export type ImageExportPayload = z.infer<typeof ImageExportPayload>
 
 /** `<work>/design.json`, written by image_write. */
 export const DesignMeta = z.object({ target: DesignTargetId, size: CustomSize.optional() })
+export type DesignMeta = z.infer<typeof DesignMeta>
