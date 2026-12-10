@@ -1,6 +1,5 @@
-import type { EngineErrorCode } from '@shared/engine'
+import type { EngineErrorCode, EngineEvent } from '@shared/engine'
 import type { Engine, EngineTurnInput, McpEndpoint } from './port'
-import { notImplemented } from '../harness/not-implemented'
 
 export type FakeStep =
   /** Streams text (or thinking) word by word as `delta`s with one key, then `block-end`. */
@@ -39,13 +38,79 @@ export type FakeEngine = Engine & {
   turns: EngineTurnInput[]
 }
 
+const cancelled: EngineEvent = { type: 'error', message: 'Cancelled', code: 'cancelled' }
+const sleep = (ms: number): Promise<void> => new Promise((r) => setTimeout(r, ms))
+const untilAborted = (signal: AbortSignal): Promise<void> =>
+  new Promise((resolve) => {
+    if (signal.aborted) return resolve()
+    signal.addEventListener('abort', () => resolve(), { once: true })
+  })
+
+let counter = 0
+
 /**
  * Scripted engine for tests, demos and scenario evals (spec 047 AC-11). `script` may depend on the turn
  * (for example fail with `session-lost` when `engineSessionId` is set). Ends with exactly one `done` or
  * `error`; reports `cancelled` when the signal aborts; never throws. Capabilities id `fake`, resume
  * `options.resume ?? true`, images true.
  */
-export const createFakeEngine: (
+export const createFakeEngine = (
   script: FakeStep[] | ((turn: EngineTurnInput, index: number) => FakeStep[]),
-  options?: FakeEngineOptions,
-) => FakeEngine = () => notImplemented('createFakeEngine')
+  options: FakeEngineOptions = {},
+): FakeEngine => {
+  const resume = options.resume ?? true
+  const turns: EngineTurnInput[] = []
+
+  async function* toolCall(turn: EngineTurnInput, tool: string, input: unknown) {
+    const id = `toolu_fake_${++counter}`
+    yield { type: 'tool-start', id, name: `mcp__${turn.mcp.serverName}__${tool}` } as const
+    yield { type: 'tool-input', id, input } as const
+    const result = !turn.mcp.allowedTools.includes(tool)
+      ? { ok: false, text: `Tool ${tool} is not allowed this turn.` }
+      : options.callTool
+        ? await options.callTool(turn.mcp, tool, input).catch((e: unknown) => ({
+            ok: false,
+            text: String(e),
+          }))
+        : { ok: true, text: 'ok' }
+    yield { type: 'tool-result', id, ok: result.ok, text: result.text } as const
+  }
+
+  async function* runTurn(turn: EngineTurnInput): AsyncGenerator<EngineEvent> {
+    const index = turns.push(turn) - 1
+    const steps = typeof script === 'function' ? script(turn, index) : script
+    for (const step of steps) {
+      if (turn.signal.aborted) return yield cancelled
+      if ('stream' in step) {
+        const key = `fake-${++counter}:0`
+        for (const word of step.stream.split(/(?<= )/)) {
+          if (turn.signal.aborted) break
+          yield { type: 'delta', channel: step.channel ?? 'text', key, text: word }
+          if (step.delayMs) await sleep(step.delayMs)
+        }
+        yield { type: 'block-end', key }
+      } else if ('tool' in step) yield* toolCall(turn, step.tool, step.input)
+      else if ('retry' in step) yield { type: 'retry', ...step.retry }
+      else if ('fail' in step)
+        return yield { type: 'error', message: step.fail, code: step.code ?? 'failed' }
+      else await untilAborted(turn.signal)
+    }
+    if (turn.signal.aborted) return yield cancelled
+    if (!resume) return yield { type: 'done', ...(options.usage && { usage: options.usage }) }
+    yield {
+      type: 'done',
+      engineSessionId:
+        options.engineSessionId ??
+        turn.engineSessionId ??
+        turn.newEngineSessionId ??
+        'fake-session',
+      ...(options.usage && { usage: options.usage }),
+    }
+  }
+
+  return {
+    capabilities: { id: 'fake', label: 'Fake engine', resume, images: true },
+    runTurn,
+    turns,
+  }
+}
