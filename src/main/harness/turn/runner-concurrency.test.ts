@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest'
 import { tick, until } from './test-fakes'
+import type { RecordingBus } from './test-fakes'
+
+/** True once the session pushed a status event (its turn reached the slot queue). */
+const hasStatus = (bus: RecordingBus, id: string): boolean =>
+  bus.events.some((e) => e.sessionId === id && e.type === 'status')
 import { createGatedEngine } from './test-engines'
 import { createRunnerRig } from './test-setup'
 
@@ -15,7 +20,7 @@ describe('turn concurrency', () => {
     await until(() => rig.runner.isRunning(a.id))
     await rig.runner.send(b.id, { text: 'b' }, 'queue')
     await rig.runner.send(c.id, { text: 'c' }, 'queue')
-    await tick(20)
+    await until(() => hasStatus(rig.bus, b.id) && hasStatus(rig.bus, c.id))
     expect(gated.turns).toHaveLength(1)
     expect(rig.runner.isRunning(b.id)).toBe(false)
     const waiting = rig.bus.events.find((e) => e.sessionId === b.id && e.type === 'status')
@@ -47,7 +52,6 @@ describe('turn concurrency', () => {
     await rig.runner.idle(b.id)
     gated.finish()
     await rig.runner.idle(a.id)
-    await tick(20)
     expect(gated.turns).toHaveLength(1)
     expect(await rig.sessions.get(b.id)).toMatchObject({ status: 'idle' })
   })
@@ -68,7 +72,7 @@ describe('turn concurrency', () => {
     await until(() => rig.runner.isRunning(a.id))
     await rig.runner.send(b.id, { text: 'b' }, 'queue')
     await rig.runner.send(c.id, { text: 'c' }, 'queue')
-    await tick(20)
+    await until(() => hasStatus(rig.bus, c.id)) // c is past its quick steps while b is still slow
     gated.finish()
     await until(() => gated.turns.length === 2)
     expect(gated.turns[1]?.workingDir).toBe(rig.deps.sessionDir(b.id))

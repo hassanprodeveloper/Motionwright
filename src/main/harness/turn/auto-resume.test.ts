@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest'
 import type { Job } from '@shared/jobs'
 import { createSessionStore } from '../../sessions/store'
 import { isTerminal, startAutoResume } from './auto-resume'
-import { createFakeJobs, createRecordingBus, makeJob, statuses, tick } from './test-fakes'
+import { createFakeJobs, createRecordingBus, makeJob, statuses } from './test-fakes'
 import { createFakeRunner as fakeRunner } from './test-runner'
 
 async function rig() {
@@ -26,7 +26,7 @@ async function rig() {
     sessions.update(session.id, { state: { ...session.state, waitingOn: ids } })
   const finish = async (job: Job, status: Job['status'] = 'done'): Promise<void> => {
     jobs.emit({ ...job, status, result: { summary: `${job.label} ok`, handles: [] } })
-    await tick(10)
+    await auto.settled()
   }
   return { sessions, jobs, bus, ...r, session, waitFor, finish, auto }
 }
@@ -37,7 +37,7 @@ describe('auto-resume', () => {
     const job = makeJob({ sessionId: t.session.id })
     await t.waitFor(job.id)
     t.jobs.emit({ ...job, status: 'running' })
-    await tick(10)
+    await t.auto.settled()
     expect(t.resumes).toHaveLength(0)
     await t.finish(job)
     expect((await t.sessions.get(t.session.id))?.state.waitingOn).toEqual([])
@@ -58,7 +58,7 @@ describe('auto-resume', () => {
     expect(t.resumes).toHaveLength(0)
     expect((await t.sessions.get(t.session.id))?.state.waitingOn).toEqual([])
     t.endTurn(t.session.id)
-    await tick(10)
+    await t.auto.settled()
     expect(t.resumes).toHaveLength(1)
     expect(t.resumes[0]?.prompt).toContain(a.id)
     expect(t.resumes[0]?.prompt).toContain(b.id)
@@ -79,7 +79,7 @@ describe('auto-resume', () => {
     await t.finish(makeJob({ sessionId: t.session.id, waitedOn: true }))
     expect(statuses(t.bus, t.session.id)).toEqual([])
     t.endTurn(t.session.id)
-    await tick(10)
+    await t.auto.settled()
     expect(t.resumes).toHaveLength(0)
     expect(await t.sessions.get(t.session.id)).toMatchObject({ status: 'needs-you', unread: true })
   })

@@ -18,6 +18,8 @@ export type AutoResumeDeps = {
 export type AutoResume = {
   /** Unsubscribes; job changes after this are ignored. Called at quit before `queue.shutdown()`. */
   stop: () => void
+  /** Resolves once every job change and turn end seen so far is fully handled (writes, events, resumes). */
+  settled: () => Promise<void>
 }
 
 /** True for `done`, `failed`, `cancelled`, `interrupted`. */
@@ -48,6 +50,11 @@ export async function startAutoResume(deps: AutoResumeDeps): Promise<AutoResume>
   const waiting = new Map<string, Job[]>() // finished during a running turn, resumed after it
   const marks = new Set<string>() // unread marks deferred until the running turn ends
   let stopped = false
+  const inFlight = new Set<Promise<unknown>>()
+  const track = (work: Promise<unknown>): void => {
+    const p = work.catch(() => undefined).finally(() => inFlight.delete(p))
+    inFlight.add(p)
+  }
 
   /** Unread, and `working` while another waited job is pending, else `needs-you` (decided under the lock). */
   const mark = async (sessionId: string): Promise<void> => {
@@ -86,8 +93,8 @@ export async function startAutoResume(deps: AutoResumeDeps): Promise<AutoResume>
     const jobs = waiting.get(sessionId)
     const marked = marks.delete(sessionId)
     waiting.delete(sessionId)
-    if (jobs?.length) void resume(sessionId, jobs).catch(() => undefined)
-    else if (marked) void mark(sessionId).catch(() => undefined)
+    if (jobs?.length) track(resume(sessionId, jobs))
+    else if (marked) track(mark(sessionId))
   })
 
   await recoverAtBoot(deps, writer, seen)
@@ -95,9 +102,12 @@ export async function startAutoResume(deps: AutoResumeDeps): Promise<AutoResume>
   const offChange = deps.jobs.onChange((job) => {
     if (stopped || !isTerminal(job) || seen.has(job.id)) return
     seen.add(job.id)
-    void onEnded(job).catch(() => undefined)
+    track(onEnded(job))
   })
   return {
+    settled: async () => {
+      while (inFlight.size > 0) await Promise.all(inFlight)
+    },
     stop: () => {
       stopped = true
       offChange()

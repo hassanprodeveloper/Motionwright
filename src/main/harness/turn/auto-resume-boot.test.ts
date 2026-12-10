@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest'
 import type { Job } from '@shared/jobs'
 import { createSessionStore } from '../../sessions/store'
 import { startAutoResume } from './auto-resume'
-import { createFakeJobs, createRecordingBus, makeJob, statuses, tick } from './test-fakes'
+import { createFakeJobs, createRecordingBus, makeJob, statuses } from './test-fakes'
 import { createFakeRunner as fakeRunner } from './test-runner'
 
 async function rig() {
@@ -26,7 +26,7 @@ async function rig() {
     sessions.update(session.id, { state: { ...session.state, waitingOn: ids } })
   const finish = async (job: Job): Promise<void> => {
     jobs.emit({ ...job, status: 'done', result: { summary: `${job.label} ok`, handles: [] } })
-    await tick(10)
+    await auto.settled()
   }
   return { sessions, bus, ...r, session, waitFor, finish, auto }
 }
