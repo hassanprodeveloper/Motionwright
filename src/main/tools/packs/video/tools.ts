@@ -1,45 +1,120 @@
+import { readFile } from 'node:fs/promises'
+import { join } from 'node:path'
+import { VIDEO_TARGETS, VideoTargetId } from '@shared/design-targets'
+import type { ToolOutcome } from '@shared/tools/manifest'
 import { defineTool } from '../../types'
-import type { ToolDefinition } from '../../types'
+import type { ToolContext, ToolDefinition } from '../../types'
 import type { CreativeHost } from '../../../verify/host'
-import { stub } from '../../../verify/stub'
-import { VideoFinalInput, VideoRenderInput, VideoVerifyInput, VideoWriteInput } from './inputs'
-import { videoRenderDraft, videoRenderFinal, videoVerify, videoWrite } from './manifest'
+import { verifyVideo } from '../../../verify/run'
+import { workDir } from '../../../verify/workspace'
+import {
+  CompositionMeta,
+  VideoFinalInput,
+  VideoRenderInput,
+  VideoVerifyInput,
+  VideoWriteInput,
+} from './inputs'
+import type { VideoRenderInput as RenderInput } from './inputs'
+import {
+  videoRenderDraft,
+  videoRenderFinal,
+  videoVerify,
+  videoWrite as writeManifest,
+} from './manifest'
+import { VIDEO_RENDER_KIND } from './runner'
+import { videoWrite } from './write'
 
-/**
- * video_write: check first, so a refused call writes nothing: every element resolves (unknown → error naming
- * the id); `audio`, when given, is an output of kind audio whose version exists (else error with fix
- * "pass an audio output handle"). Then writeWorkFiles(workDir(sessionDir,'video',name), files),
- * placeElementFile per element (as ?? defaultAssetName), copy the audio version's main file and its captions.json (when present) to
- * `audio/`, and composition.json { target, audio? }. ok → "Wrote N files: …", placed assets (pixel size for
- * images), audio paths, the canvas and length limit.
- */
 export const videoWriteTool: ToolDefinition = defineTool({
-  manifest: videoWrite,
+  manifest: writeManifest,
   input: VideoWriteInput,
-  run: async (input, ctx) => stub('video_write', input, ctx),
+  run: videoWrite,
 })
 
-/**
- * video_render_draft / video_render_final: work folder must hold index.html and composition.json, else error
- * naming video_write; final needs an existing output of kind video. ctx.enqueue `video.render`
- * { lane render, waitedOn true, label "Rendering draft|final of <title>" } → queued { jobId, position }.
- */
+/** composition.json of a work folder that also holds index.html, or undefined. */
+async function composition(ctx: ToolContext, name: string): Promise<CompositionMeta | undefined> {
+  const root = workDir(ctx.sessionDir, 'video', name)
+  try {
+    await readFile(join(root, 'index.html'))
+    return CompositionMeta.parse(JSON.parse(await readFile(join(root, 'composition.json'), 'utf8')))
+  } catch {
+    return undefined
+  }
+}
+
+/** Checks the folder (and the output, when given), then queues `video.render` for the stage. */
+async function queueRender(
+  input: RenderInput,
+  stage: 'draft' | 'final',
+  ctx: ToolContext,
+): Promise<ToolOutcome> {
+  const meta = await composition(ctx, input.name)
+  if (!meta) {
+    return {
+      status: 'error',
+      error: `work/video/${input.name} has no composition (index.html and composition.json).`,
+      fix: 'Call video_write with the composition files first, then render.',
+    }
+  }
+  if (input.outputId) {
+    const out = await ctx.outputs.get(ctx.session.id, input.outputId)
+    if (!out || out.kind !== 'video') {
+      return {
+        status: 'error',
+        error: `${input.outputId} is not a video output of this session.`,
+        fix: 'Pass the outputId of the draft video, or leave it out.',
+      }
+    }
+  }
+  const payload = {
+    sessionId: ctx.session.id,
+    name: input.name,
+    title: input.title,
+    stage,
+    target: meta.target,
+    ...(input.outputId ? { outputId: input.outputId } : {}),
+  }
+  const label = `Rendering ${stage} of ${input.title}`
+  const { jobId, position } = await ctx.enqueue({
+    sessionId: ctx.session.id,
+    lane: 'render',
+    kind: VIDEO_RENDER_KIND,
+    payload,
+    label,
+    waitedOn: true,
+  })
+  return {
+    status: 'queued',
+    summary: `${label} is queued (position ${position}). You will get the result when it is done.`,
+    jobId,
+    position,
+  }
+}
+
 export const videoRenderDraftTool: ToolDefinition = defineTool({
   manifest: videoRenderDraft,
   input: VideoRenderInput,
-  run: async (input, ctx) => stub('video_render_draft', input, ctx),
+  run: (input, ctx) => queueRender(input, 'draft', ctx),
 })
 
 export const videoRenderFinalTool: ToolDefinition = defineTool({
   manifest: videoRenderFinal,
   input: VideoFinalInput,
-  run: async (input, ctx) => stub('video_render_final', input, ctx),
+  run: (input, ctx) => queueRender(input, 'final', ctx),
 })
 
-/** video_verify: verifyVideo({ ctx, outputId, versionId, frames }, VIDEO_TARGETS[composition target], host). */
+/** video_verify: verifyVideo against the output's destination target (youtube-video when unknown). */
 export const videoVerifyTool = (host: CreativeHost): ToolDefinition =>
   defineTool({
     manifest: videoVerify,
     input: VideoVerifyInput,
-    run: async (input, ctx) => stub('video_verify', input, ctx, host),
+    run: async (input, ctx) => {
+      const out = await ctx.outputs.get(ctx.session.id, input.outputId)
+      const id = VideoTargetId.safeParse(out?.destination)
+      const target = VIDEO_TARGETS[id.success ? id.data : 'youtube-video']
+      return verifyVideo(
+        { ctx, outputId: input.outputId, versionId: input.versionId, frames: input.frames },
+        target,
+        host,
+      )
+    },
   })

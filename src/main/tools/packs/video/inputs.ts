@@ -56,3 +56,4 @@ export type VideoRenderPayload = z.infer<typeof VideoRenderPayload>
  * and captions.json sit in `<work>/audio/`; the runner copies captions.json into the video version).
  */
 export const CompositionMeta = z.object({ target: VideoTargetId, audio: OutputHandle.optional() })
+export type CompositionMeta = z.infer<typeof CompositionMeta>
