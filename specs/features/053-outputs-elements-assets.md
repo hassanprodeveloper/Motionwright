@@ -23,77 +23,77 @@ Tests are `*.pending.test.ts(x)` named after these ids, with tmp data folders an
 
 **Output store** (`src/main/outputs/store.ts`, kernel `OutputStore`)
 
-- [ ] AC-1 `create` copies the first `files` into `<data>/sessions/<sid>/outputs/<oid>/v1/` (source untouched) and `output.json` parses `Output`; `files` are `v1/<name>`; there is never an output without a version.
-- [ ] AC-2 A revision adds `v<n+1>`, makes it current, keeps older versions, saves meta (width, height, seconds, note, `source`), moves `updatedAt`.
-- [ ] AC-3 `get` reads one (unknown → undefined); `list(sid)` one session, `list()` all, newest `updatedAt` first; a corrupt `output.json` is skipped.
-- [ ] AC-4 `rollback` makes an older version current and moves newer folders to one `versions` trash item; numbers are never reused; current/unknown target → plain error.
-- [ ] AC-5 `absolutePath` stays inside the output folder; `..`, `.`, absolute, drive, backslash and empty paths throw.
-- [ ] AC-6 A failed `create` or `addVersion` (missing source) leaves no folder and the output unchanged.
+- [x] AC-1 `create` copies the first `files` into `<data>/sessions/<sid>/outputs/<oid>/v1/` (source untouched) and `output.json` parses `Output`; `files` are `v1/<name>`; there is never an output without a version.
+- [x] AC-2 A revision adds `v<n+1>`, makes it current, keeps older versions, saves meta (width, height, seconds, note, `source`), moves `updatedAt`.
+- [x] AC-3 `get` reads one (unknown → undefined); `list(sid)` one session, `list()` all, newest `updatedAt` first; a corrupt `output.json` is skipped.
+- [x] AC-4 `rollback` makes an older version current and moves newer folders to one `versions` trash item; numbers are never reused; current/unknown target → plain error.
+- [x] AC-5 `absolutePath` stays inside the output folder; `..`, `.`, absolute, drive, backslash and empty paths throw.
+- [x] AC-6 A failed `create` or `addVersion` (missing source) leaves no folder and the output unchanged.
 
 **Gallery** (`src/main/outputs/{gallery,export,service}.ts`)
 
-- [ ] AC-7 Gallery cards list outputs across sessions newest first with session title ("Untitled chat" if gone), version count, current version and an `app-media://output/…` preview (image main file, pdf first png, video `thumb.jpg`, none for audio/brand kit). W7 makes video thumbnails with one ffmpeg frame (`modulePath('ffmpeg')`), once; no ffmpeg or a failed run → no preview, never an error.
-- [ ] AC-8 Filter by kind, collection, session and search (title or session title, case-insensitive); fields combine.
-- [ ] AC-9 Rename trims; empty or > 80 characters is refused.
-- [ ] AC-10 Export suggests `<safe title> <vN>.<ext>` and copies the current or chosen version; several files go to a new `<title> <vN>/` folder; cancel → `{saved:false}`; unknown version → error.
-- [ ] AC-11 Delete moves the output folder to the trash and returns a trash id; restore brings the same card back.
-- [ ] AC-12 Delete and rollback are refused while the session is busy ("Wait for the current work to finish…"). Busy = a turn runs or any job of the session is queued/running — stricter than the `working` status (turn or waited job), because an unwaited job can still add a version.
-- [ ] AC-13 Rollback marks the removed versions' chat `output` blocks `removed`; restoring that trash item re-adopts the versions (highest current) and unmarks them.
-- [ ] AC-50 Rolling back a `brand-kit` output, and restoring its trashed versions, calls W5's `restoreKit` so `<data>/kits/<id>.json` matches the new current version; other kinds do not.
+- [x] AC-7 Gallery cards list outputs across sessions newest first with session title ("Untitled chat" if gone), version count, current version and an `app-media://output/…` preview (image main file, pdf first png, video `thumb.jpg`, none for audio/brand kit). W7 makes video thumbnails with one ffmpeg frame (`modulePath('ffmpeg')`), once; no ffmpeg or a failed run → no preview, never an error.
+- [x] AC-8 Filter by kind, collection, session and search (title or session title, case-insensitive); fields combine.
+- [x] AC-9 Rename trims; empty or > 80 characters is refused.
+- [x] AC-10 Export suggests `<safe title> <vN>.<ext>` and copies the current or chosen version; several files go to a new `<title> <vN>/` folder; cancel → `{saved:false}`; unknown version → error.
+- [x] AC-11 Delete moves the output folder to the trash and returns a trash id; restore brings the same card back.
+- [x] AC-12 Delete and rollback are refused while the session is busy ("Wait for the current work to finish…"). Busy = a turn runs or any job of the session is queued/running — stricter than the `working` status (turn or waited job), because an unwaited job can still add a version.
+- [x] AC-13 Rollback marks the removed versions' chat `output` blocks `removed`; restoring that trash item re-adopts the versions (highest current) and unmarks them.
+- [x] AC-50 Rolling back a `brand-kit` output, and restoring its trashed versions, calls W5's `restoreKit` so `<data>/kits/<id>.json` matches the new current version; other kinds do not.
 
 **Collections** (`src/main/outputs/collections.ts`)
 
-- [ ] AC-14 Create, list (by name, item count, ≤ 4 covers), rename; names trimmed, unique ignoring case, ≤ 60; at most 50.
-- [ ] AC-15 Outputs join/leave collections through `Output.collectionIds`; one output in several; adding twice is a no-op.
-- [ ] AC-16 Delete with `keep` (outputs only leave) or `trash` (outputs go too); restoring the one trash item brings collection, outputs and membership back.
+- [x] AC-14 Create, list (by name, item count, ≤ 4 covers), rename; names trimmed, unique ignoring case, ≤ 60; at most 50.
+- [x] AC-15 Outputs join/leave collections through `Output.collectionIds`; one output in several; adding twice is a no-op.
+- [x] AC-16 Delete with `keep` (outputs only leave) or `trash` (outputs go too); restoring the one trash item brings collection, outputs and membership back.
 
 **Elements** (`src/main/elements/**`, `src/shared/assets/element-search.ts`)
 
-- [ ] AC-17 Import (dialog or dropped bytes) copies into `<data>/library/<kind>/<id>/<file>` with `element.json`; name from the file name; `url` is `app-media://element/…`; cancel adds nothing.
-- [ ] AC-18 Per-kind rules (`IMPORT_RULES`): extension, size, bytes sniffed for images/logos/fonts, svg without `<script>`, audio probed (has audio, ≤ 15 min voice / 20 min music); refusals come back in `rejected` with a reason, never thrown.
-- [ ] AC-19 List by kind newest first; `get` by id (unknown → undefined).
-- [ ] AC-20 `searchElements`: exact > prefix > word prefix > substring > tag, case-insensitive, kind filter, `limit` (default 8); empty query → newest.
-- [ ] AC-21 Rename (1–60, trimmed); tags trimmed, de-duplicated ignoring case, ≤ 10.
-- [ ] AC-22 Usage = number of sent messages that mention the element, read from W4 `mentionCounts()` (absent = 0).
-- [ ] AC-23 Delete moves the element to the trash; it no longer resolves; restore brings it back.
-- [ ] AC-24 Pin an output version as an element (source `output`, name = title); pdf, brand kit and unfitting kinds refused.
-- [ ] AC-25 `ElementLibrary` (kernel `ElementResolver` + extras): `resolve(ref)` returns the absolute path, `get` the record; missing or wrong kind → `ElementNotFound` with a plain message; `search` ranks library and pack elements by kind; `resolveMentions` keeps order and drops repeats.
-- [ ] AC-26 `findByName`: one exact match → found; several → ambiguous (ask the user); none → missing with ≤ 3 suggestions.
-- [ ] AC-48 `resolveInput` (W1): image ids → model images in order; mentions → a `<references>` block with name, kind and id (no paths, never model images); a gone element throws its plain message.
-- [ ] AC-51 Installed voice-pack samples are `voice` elements (`pack-<id>`, source `pack`, `app-media://voice-sample/<id>`), listed and resolved with the library; `seconds` from the WAV header (pure parser, no ffprobe), `bytes` from the file; rename, tags and delete refuse them. Their `file` (`tools:voice-pack/…`) is the one exception to "inside the data folder" and is never served by the `element` host.
+- [x] AC-17 Import (dialog or dropped bytes) copies into `<data>/library/<kind>/<id>/<file>` with `element.json`; name from the file name; `url` is `app-media://element/…`; cancel adds nothing.
+- [x] AC-18 Per-kind rules (`IMPORT_RULES`): extension, size, bytes sniffed for images/logos/fonts, svg without `<script>`, audio probed (has audio, ≤ 15 min voice / 20 min music); refusals come back in `rejected` with a reason, never thrown.
+- [x] AC-19 List by kind newest first; `get` by id (unknown → undefined).
+- [x] AC-20 `searchElements`: exact > prefix > word prefix > substring > tag, case-insensitive, kind filter, `limit` (default 8); empty query → newest.
+- [x] AC-21 Rename (1–60, trimmed); tags trimmed, de-duplicated ignoring case, ≤ 10.
+- [x] AC-22 Usage = number of sent messages that mention the element, read from W4 `mentionCounts()` (absent = 0).
+- [x] AC-23 Delete moves the element to the trash; it no longer resolves; restore brings it back.
+- [x] AC-24 Pin an output version as an element (source `output`, name = title); pdf, brand kit and unfitting kinds refused.
+- [x] AC-25 `ElementLibrary` (kernel `ElementResolver` + extras): `resolve(ref)` returns the absolute path, `get` the record; missing or wrong kind → `ElementNotFound` with a plain message; `search` ranks library and pack elements by kind; `resolveMentions` keeps order and drops repeats.
+- [x] AC-26 `findByName`: one exact match → found; several → ambiguous (ask the user); none → missing with ≤ 3 suggestions.
+- [x] AC-48 `resolveInput` (W1): image ids → model images in order; mentions → a `<references>` block with name, kind and id (no paths, never model images); a gone element throws its plain message.
+- [x] AC-51 Installed voice-pack samples are `voice` elements (`pack-<id>`, source `pack`, `app-media://voice-sample/<id>`), listed and resolved with the library; `seconds` from the WAV header (pure parser, no ffprobe), `bytes` from the file; rename, tags and delete refuse them. Their `file` (`tools:voice-pack/…`) is the one exception to "inside the data folder" and is never served by the `element` host.
 
 **Attachments** (`src/main/assets/attachments/**`)
 
-- [ ] AC-27 Staged images live in `<data>/sessions/<sid>/attachments/` (file, thumb, record), type sniffed from bytes; PDF and non-images refused with a reason.
-- [ ] AC-28 `resolve(ids)` keeps order; repeats, > 5 images, > 25 MB together, or gone ids → plain errors.
-- [ ] AC-29 Discard removes an unsent image; a sent one stays.
-- [ ] AC-30 Promote an attachment to an `image` element (given name or file name).
-- [ ] AC-31 Attach image/logo elements to a message (source `library`, element id kept); other kinds rejected ("only images").
-- [ ] AC-32 `modelImages` returns base64 copies within the model limits, in order.
-- [ ] AC-53 `src/shared/attachments.ts` keeps every `AttachmentRef` field name (no rename; `libraryId` holds the element id of a `library` attachment, `file`/`thumb` are `attachments/<name>` inside the session folder); `attachmentUrl(generationId, …)` is dropped and `attachmentMediaUrl(sessionId, ref.file | ref.thumb)` replaces it.
+- [x] AC-27 Staged images live in `<data>/sessions/<sid>/attachments/` (file, thumb, record), type sniffed from bytes; PDF and non-images refused with a reason.
+- [x] AC-28 `resolve(ids)` keeps order; repeats, > 5 images, > 25 MB together, or gone ids → plain errors.
+- [x] AC-29 Discard removes an unsent image; a sent one stays.
+- [x] AC-30 Promote an attachment to an `image` element (given name or file name).
+- [x] AC-31 Attach image/logo elements to a message (source `library`, element id kept); other kinds rejected ("only images").
+- [x] AC-32 `modelImages` returns base64 copies within the model limits, in order.
+- [x] AC-53 `src/shared/attachments.ts` keeps every `AttachmentRef` field name (no rename; `libraryId` holds the element id of a `library` attachment, `file`/`thumb` are `attachments/<name>` inside the session folder); `attachmentUrl(generationId, …)` is dropped and `attachmentMediaUrl(sessionId, ref.file | ref.thumb)` replaces it.
 
 **Trash, storage, activity, media** (`src/main/assets/{trash,storage,activity,media}/**`)
 
-- [ ] AC-33 One trash (kernel `Trash` + `putMany`, `list`, `drop`, `sweep`): put (kind, title, bytes, 14-day expiry; unknown kind refused; kinds `session`, `output`, `versions`, `element`, `collection`, `brand-kit`), several folders as one item, restore to origin (refused if it exists) then the kind's `onRestore` hook (restored path + meta), drop one/all with dry run, `empty()`, sweep expired; the Storage page sees the same trash and usage re-measures after emptying. W7 owns session restore: a `session` folder W4 put in comes back and `sessionsChanged` is pushed (`registerSessionRestore`).
-- [ ] AC-34 `classify`: current version → outputs, older → history, session files → sessions, attachments, library, trash, `tools/<id>` → modules, else other.
-- [ ] AC-35 Usage tree session → output → version with bytes and titles; categories and modules summed; cached 60 s unless `fresh`.
-- [ ] AC-36 Export zips `settings.json` + `data/` without trash, `.render` and `tools/`, via `.partial` then rename; progress counting → done; cancel in dialog → `{saved:false}`.
-- [ ] AC-37 Activity: one run per turn (tool calls as steps, end state, last error) and per job (lane, step, progress); a turn in progress is `running`; newest first, ≤ 200; filter by session.
-- [ ] AC-38 `app-media://output|element|attachment/…` URLs (ADR 0024) are built encoded and resolve only inside their jail (no records, `..`, non-UUIDs incl. `pack-…` element ids, other extensions, symlinks out).
+- [x] AC-33 One trash (kernel `Trash` + `putMany`, `list`, `drop`, `sweep`): put (kind, title, bytes, 14-day expiry; unknown kind refused; kinds `session`, `output`, `versions`, `element`, `collection`, `brand-kit`), several folders as one item, restore to origin (refused if it exists) then the kind's `onRestore` hook (restored path + meta), drop one/all with dry run, `empty()`, sweep expired; the Storage page sees the same trash and usage re-measures after emptying. W7 owns session restore: a `session` folder W4 put in comes back and `sessionsChanged` is pushed (`registerSessionRestore`).
+- [x] AC-34 `classify`: current version → outputs, older → history, session files → sessions, attachments, library, trash, `tools/<id>` → modules, else other.
+- [x] AC-35 Usage tree session → output → version with bytes and titles; categories and modules summed; cached 60 s unless `fresh`.
+- [x] AC-36 Export zips `settings.json` + `data/` without trash, `.render` and `tools/`, via `.partial` then rename; progress counting → done; cancel in dialog → `{saved:false}`.
+- [x] AC-37 Activity: one run per turn (tool calls as steps, end state, last error) and per job (lane, step, progress); a turn in progress is `running`; newest first, ≤ 200; filter by session.
+- [x] AC-38 `app-media://output|element|attachment/…` URLs (ADR 0024) are built encoded and resolve only inside their jail (no records, `..`, non-UUIDs incl. `pack-…` element ids, other extensions, symlinks out).
 
 **Renderer** (props-only components; pure view-models)
 
-- [ ] AC-39 The `@` search source (Astryx `SearchSource`) ranks the current library with `searchElements` on every call (new imports show at once); bootstrap = newest 8; items carry the element.
-- [ ] AC-40 `mentionTrigger` for Astryx `ChatComposerInput`: `@`, multi-word names, "Elements" menu, "No elements match"; selecting reports the `Mention` and inserts an `@Name` badge token; `deserialize` restores known names only. Caret, popover and keyboard (Up/Down/Enter/Escape) are Astryx's.
-- [ ] AC-41 One mention per element, ≤ 10; mentions whose `@Name` left the text are dropped.
-- [ ] AC-42 `MentionItem` row shows the kind icon, name and kind label.
-- [ ] AC-43 Gallery: kind chips with counts, card subtitle, title rule, delete and rollback prompts, filtered vs empty state; page shows cards.
-- [ ] AC-44 Collections: name rules, count labels, keep/trash delete choices, 50 limit; page lists or shows an empty state.
-- [ ] AC-45 Library: six kind tabs with counts, `accept` per kind, import toast text, delete prompt with usage, facts and `@Name` hint; page filters by kind and explains `@` when empty.
-- [ ] AC-46 Storage: tree rows biggest first, category bars with shares, trash rows with days left, disk level, byte format; page shows tree, low-disk error, export, empty trash.
-- [ ] AC-47 Activity: durations, row title/status/tone, session filter options; log lists runs or "No activity yet".
-- [ ] AC-52 Library Voices tab: recordings and read-only pack voices (play, `@Name` only), voice-pack install card when missing. The kept `Voice*` components are imported where Phase 0 keeps them (SetupPage also imports `VoicePackCard`); they are not moved.
-- [ ] AC-49 `OutputPreview`/`previewOf` picks image, video, audio, pdf page image or a file card by file type; unknown version or output → removed.
+- [x] AC-39 The `@` search source (Astryx `SearchSource`) ranks the current library with `searchElements` on every call (new imports show at once); bootstrap = newest 8; items carry the element.
+- [x] AC-40 `mentionTrigger` for Astryx `ChatComposerInput`: `@`, multi-word names, "Elements" menu, "No elements match"; selecting reports the `Mention` and inserts an `@Name` badge token; `deserialize` restores known names only. Caret, popover and keyboard (Up/Down/Enter/Escape) are Astryx's.
+- [x] AC-41 One mention per element, ≤ 10; mentions whose `@Name` left the text are dropped.
+- [x] AC-42 `MentionItem` row shows the kind icon, name and kind label.
+- [x] AC-43 Gallery: kind chips with counts, card subtitle, title rule, delete and rollback prompts, filtered vs empty state; page shows cards.
+- [x] AC-44 Collections: name rules, count labels, keep/trash delete choices, 50 limit; page lists or shows an empty state.
+- [x] AC-45 Library: six kind tabs with counts, `accept` per kind, import toast text, delete prompt with usage, facts and `@Name` hint; page filters by kind and explains `@` when empty.
+- [x] AC-46 Storage: tree rows biggest first, category bars with shares, trash rows with days left, disk level, byte format; page shows tree, low-disk error, export, empty trash.
+- [x] AC-47 Activity: durations, row title/status/tone, session filter options; log lists runs or "No activity yet".
+- [x] AC-52 Library Voices tab: recordings and read-only pack voices (play, `@Name` only), voice-pack install card when missing. The kept `Voice*` components are imported where Phase 0 keeps them (SetupPage also imports `VoicePackCard`); they are not moved.
+- [x] AC-49 `OutputPreview`/`previewOf` picks image, video, audio, pdf page image or a file card by file type; unknown version or output → removed.
 
 ## Design
 
@@ -115,34 +115,34 @@ Phase 1 tasks delete nothing. Behaviour to port: `src/main/attachments/{sniff,ch
 
 ## Tasks (Phase 1, one commit each, `pnpm check` green)
 
-- [ ] P1-1 feat(assets): trash store and session restore (AC-33 trash part).
-- [ ] P1-2 feat(outputs): paths and output store (AC-1–6).
-- [ ] P1-3 feat(outputs): gallery cards, filter and export (AC-7 pure, 8, 10).
-- [ ] P1-4 feat(outputs): video thumbnailer (AC-7 thumbnail).
-- [ ] P1-5 feat(outputs): output service list/get/rename/export/delete/restore with busy guard (AC-7, 9, 11, 12).
-- [ ] P1-6 feat(outputs): rollback with chat marks, versions restore, kit restore (AC-13, 50).
-- [ ] P1-7 feat(outputs): collections (AC-14–16).
-- [ ] P1-8 feat(shared): element search and media URLs (AC-20, 38 builders).
-- [ ] P1-9 feat(elements): import rules and store (AC-17–19, 21, 23).
-- [ ] P1-10 feat(elements): WAV parser and pack voices (AC-51).
-- [ ] P1-11 feat(elements): service, usage, pin (AC-17, 18, 22, 24, 51).
-- [ ] P1-12 feat(elements): resolver and turn input (AC-25, 26, 48).
-- [ ] P1-13 feat(shared): `src/shared/attachments.ts` for sessions and elements: `AttachmentRef` fields stay as they are (no rename), doc comments say session folder and element id, `attachmentUrl(generationId)` dropped for `attachmentMediaUrl`, its caller `lib/attach-view.ts` switched in the same commit (AC-53).
-- [ ] P1-14 feat(assets): attachments on sessions (AC-27–32).
-- [ ] P1-15 feat(assets): storage classify and usage tree (AC-34, 35 tree).
-- [ ] P1-16 feat(assets): storage service: cache, trash pass-through, export (AC-33 storage part, 35 cache, 36).
-- [ ] P1-17 feat(assets): activity (AC-37).
-- [ ] P1-18 feat(media): `serve-harness.ts` resolvers (AC-38).
-- [ ] P1-19 feat(media): wire them into `serve.ts` and remove the old hosts (ADR 0024).
-- [ ] P1-20 test(ipc): handler tests for `handlers/{outputs,elements}.ts` once `register.ts` is built.
-- [ ] P1-21 feat(renderer): mention source, trigger and item (AC-39–42).
-- [ ] P1-22 feat(renderer): gallery page, card, output preview (AC-43, 49).
-- [ ] P1-23 feat(renderer): collections page (AC-44).
-- [ ] P1-24 feat(renderer): library page (AC-45).
-- [ ] P1-25 feat(renderer): Voices tab importing the kept Voice* components in place; new wrappers in `components/library/voices/` (AC-52).
-- [ ] P1-26 feat(renderer): storage page (AC-46).
-- [ ] P1-27 feat(renderer): activity log (AC-47).
-- [ ] P1-28 chore: remove the two `pending.ts` helpers (W7's own files); rename pending tests.
+- [x] P1-1 feat(assets): trash store and session restore (AC-33 trash part).
+- [x] P1-2 feat(outputs): paths and output store (AC-1–6).
+- [x] P1-3 feat(outputs): gallery cards, filter and export (AC-7 pure, 8, 10).
+- [x] P1-4 feat(outputs): video thumbnailer (AC-7 thumbnail).
+- [x] P1-5 feat(outputs): output service list/get/rename/export/delete/restore with busy guard (AC-7, 9, 11, 12).
+- [x] P1-6 feat(outputs): rollback with chat marks, versions restore, kit restore (AC-13, 50).
+- [x] P1-7 feat(outputs): collections (AC-14–16).
+- [x] P1-8 feat(shared): element search and media URLs (AC-20, 38 builders).
+- [x] P1-9 feat(elements): import rules and store (AC-17–19, 21, 23).
+- [x] P1-10 feat(elements): WAV parser and pack voices (AC-51).
+- [x] P1-11 feat(elements): service, usage, pin (AC-17, 18, 22, 24, 51).
+- [x] P1-12 feat(elements): resolver and turn input (AC-25, 26, 48).
+- [x] P1-13 feat(shared): `src/shared/attachments.ts` for sessions and elements: `AttachmentRef` fields stay as they are (no rename), doc comments say session folder and element id, `attachmentUrl(generationId)` dropped for `attachmentMediaUrl`, its caller `lib/attach-view.ts` switched in the same commit (AC-53).
+- [x] P1-14 feat(assets): attachments on sessions (AC-27–32).
+- [x] P1-15 feat(assets): storage classify and usage tree (AC-34, 35 tree).
+- [x] P1-16 feat(assets): storage service: cache, trash pass-through, export (AC-33 storage part, 35 cache, 36).
+- [x] P1-17 feat(assets): activity (AC-37).
+- [x] P1-18 feat(media): `serve-harness.ts` resolvers (AC-38).
+- [x] P1-19 feat(media): wire them into `serve.ts` and remove the old hosts (ADR 0024).
+- [x] P1-20 test(ipc): handler tests for `handlers/{outputs,elements}.ts` once `register.ts` is built.
+- [x] P1-21 feat(renderer): mention source, trigger and item (AC-39–42).
+- [x] P1-22 feat(renderer): gallery page, card, output preview (AC-43, 49).
+- [x] P1-23 feat(renderer): collections page (AC-44).
+- [x] P1-24 feat(renderer): library page (AC-45).
+- [x] P1-25 feat(renderer): Voices tab importing the kept Voice* components in place; new wrappers in `components/library/voices/` (AC-52).
+- [x] P1-26 feat(renderer): storage page (AC-46).
+- [x] P1-27 feat(renderer): activity log (AC-47).
+- [x] P1-28 chore: remove the two `pending.ts` helpers (W7's own files); rename pending tests.
 
 ## Kernel change requests
 

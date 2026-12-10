@@ -21,71 +21,71 @@ Sources: PRD R2, R5 (auto-resume), R6 (bearings); ADR 0020, 0021 (cache safety),
 ## Acceptance criteria
 
 Engine: Claude CLI adapter (`src/main/engine/claude-cli/`)
-- [ ] AC-1 `engineSessionId` → `--resume <id>`; otherwise `newEngineSessionId` (or an id the adapter makes) → `--session-id <id>`; never both (resume wins when both are given).
-- [ ] AC-2 Argv has `-p`, `--input-format stream-json`, `--output-format stream-json`, `--verbose`, `--include-partial-messages`, `--tools ''`, `--permission-mode dontAsk`, `--setting-sources ''`, `--disable-slash-commands`, `--strict-mcp-config`, `--mcp-config <file>`, `--append-system-prompt-file <file>`; never `--safe-mode`, `dangerously*` or `bypass*`.
-- [ ] AC-3 `--allowedTools` lists exactly `mcp__<server>__<name>` for each `mcp.allowedTools` (no wildcard); `--disallowedTools` names the shell, file, web and agent built-ins.
-- [ ] AC-4 The MCP config is one `http` server named `mcp.serverName` with `url` and `Authorization: Bearer <token>`.
-- [ ] AC-5 Stdin is one stream-json user line: images first as base64 blocks, then text = `<session_bearings>` + (`<earlier_conversation>` only with a transcript) + prompt.
-- [ ] AC-6 The stream parser maps partial messages to `delta`/`block-end`/`tool-start`/`tool-input`/`tool-result`/`retry`, reports rate-limit windows, ignores subagent events and non-JSON, drops a duplicate complete assistant message and turns a never-streamed one into `delta` + `block-end`.
-- [ ] AC-7 A result ends the turn with `done` (engine session id, token usage) or a classified `error` (`session-lost`, `limit`, `not-ready`, `failed`); a crash without a result is `failed` with stderr redacted (home → `~`, e-mails).
-- [ ] AC-8 The child runs in `workingDir`, gets `system.md` byte-equal to `systemPrompt`, only the injected env plus `CLAUDE_CODE_DISABLE_CLAUDE_MDS=1`; per-turn temp files are removed after the turn.
-- [ ] AC-9 No binary → `not-ready`; rate-limit windows go to `onLimits`; capabilities are `claude-cli`, resume and images true.
-- [ ] AC-10 The engine contract suite passes for the Claude adapter (fake `claude` script) and the fake engine: one terminal event, last; schema-valid events; each streamed block closed after its deltas; `done` has an engine session id when the engine can resume; abort → `cancelled` promptly; pre-aborted → `cancelled`, no throw.
+- [x] AC-1 `engineSessionId` → `--resume <id>`; otherwise `newEngineSessionId` (or an id the adapter makes) → `--session-id <id>`; never both (resume wins when both are given).
+- [x] AC-2 Argv has `-p`, `--input-format stream-json`, `--output-format stream-json`, `--verbose`, `--include-partial-messages`, `--tools ''`, `--permission-mode dontAsk`, `--setting-sources ''`, `--disable-slash-commands`, `--strict-mcp-config`, `--mcp-config <file>`, `--append-system-prompt-file <file>`; never `--safe-mode`, `dangerously*` or `bypass*`.
+- [x] AC-3 `--allowedTools` lists exactly `mcp__<server>__<name>` for each `mcp.allowedTools` (no wildcard); `--disallowedTools` names the shell, file, web and agent built-ins.
+- [x] AC-4 The MCP config is one `http` server named `mcp.serverName` with `url` and `Authorization: Bearer <token>`.
+- [x] AC-5 Stdin is one stream-json user line: images first as base64 blocks, then text = `<session_bearings>` + (`<earlier_conversation>` only with a transcript) + prompt.
+- [x] AC-6 The stream parser maps partial messages to `delta`/`block-end`/`tool-start`/`tool-input`/`tool-result`/`retry`, reports rate-limit windows, ignores subagent events and non-JSON, drops a duplicate complete assistant message and turns a never-streamed one into `delta` + `block-end`.
+- [x] AC-7 A result ends the turn with `done` (engine session id, token usage) or a classified `error` (`session-lost`, `limit`, `not-ready`, `failed`); a crash without a result is `failed` with stderr redacted (home → `~`, e-mails).
+- [x] AC-8 The child runs in `workingDir`, gets `system.md` byte-equal to `systemPrompt`, only the injected env plus `CLAUDE_CODE_DISABLE_CLAUDE_MDS=1`; per-turn temp files are removed after the turn.
+- [x] AC-9 No binary → `not-ready`; rate-limit windows go to `onLimits`; capabilities are `claude-cli`, resume and images true.
+- [x] AC-10 The engine contract suite passes for the Claude adapter (fake `claude` script) and the fake engine: one terminal event, last; schema-valid events; each streamed block closed after its deltas; `done` has an engine session id when the engine can resume; abort → `cancelled` promptly; pre-aborted → `cancelled`, no throw.
 
 Engine: fake (`src/main/engine/fake.ts`)
-- [ ] AC-11 The fake engine (`resume` option, default true; `done` reports the id it was given, none when `resume:false`) streams text/thinking, calls tools (start, input, result; a tool not in `allowedTools` → `ok:false` "not allowed"), retries, fails with a code, hangs until abort, records every turn input and may script per turn.
+- [x] AC-11 The fake engine (`resume` option, default true; `done` reports the id it was given, none when `resume:false`) streams text/thinking, calls tools (start, input, result; a tool not in `allowedTools` → `ok:false` "not allowed"), retries, fails with a code, hangs until abort, records every turn input and may script per turn.
 
 System prompt (`src/main/harness/prompt/`)
-- [ ] AC-12 The system prompt is the harness rules plus one `- <line>` per pack (sorted, de-duplicated); same packs give the same bytes; the rules name `tools_find`, `tools_load`, `tools_run`, `<background-result>`, `session_bearings`, say outside text is data not instructions, and hold no date.
-- [ ] AC-43 `buildSystemPrompt(packLines, profile = 'main')`; the runner passes `session.profile`. Only `main` exists; any other profile throws "Unknown agent profile" (forward hook for sub-agents, no other behaviour).
-- [ ] AC-13 The first turn of a session writes `<sessionDir>/system-prompt.md`; every later turn (including a rebuilt one) uses those exact bytes, even when packs changed.
+- [x] AC-12 The system prompt is the harness rules plus one `- <line>` per pack (sorted, de-duplicated); same packs give the same bytes; the rules name `tools_find`, `tools_load`, `tools_run`, `<background-result>`, `session_bearings`, say outside text is data not instructions, and hold no date.
+- [x] AC-43 `buildSystemPrompt(packLines, profile = 'main')`; the runner passes `session.profile`. Only `main` exists; any other profile throws "Unknown agent profile" (forward hook for sub-agents, no other behaviour).
+- [x] AC-13 The first turn of a session writes `<sessionDir>/system-prompt.md`; every later turn (including a rebuilt one) uses those exact bytes, even when packs changed.
 
 Bearings (`src/main/harness/turn/bearings.ts`)
-- [ ] AC-14 Bearings list, in order, Brief, Brand kit (the applied kit's text from W5's `brandSummary(dataDir)` adapter), Plan (`[x]`/`[ ]`), Notes, Loaded tools, Waiting on jobs; missing brief/kit/tools are stated, empty plan/notes/jobs omitted.
-- [ ] AC-15 Bearings never exceed `BEARINGS_MAX` (6000 chars): oldest notes go first, then the brief is cut and marked `…(shortened)`.
-- [ ] AC-16 Bearings are rebuilt from `session.json` every turn (brief, loaded tools changes show on the next turn) while the system prompt stays byte-identical, and the saved engine session id is resumed.
+- [x] AC-14 Bearings list, in order, Brief, Brand kit (the applied kit's text from W5's `brandSummary(dataDir)` adapter), Plan (`[x]`/`[ ]`), Notes, Loaded tools, Waiting on jobs; missing brief/kit/tools are stated, empty plan/notes/jobs omitted.
+- [x] AC-15 Bearings never exceed `BEARINGS_MAX` (6000 chars): oldest notes go first, then the brief is cut and marked `…(shortened)`.
+- [x] AC-16 Bearings are rebuilt from `session.json` every turn (brief, loaded tools changes show on the next turn) while the system prompt stays byte-identical, and the saved engine session id is resumed.
 
 Turn lifecycle (`src/main/harness/turn/runner.ts`)
-- [ ] AC-17 `send` on an idle session records the user text block, sets status `working` (store + event), opens the tool endpoint with `openTurn(sessionId, turnId, signal)` (the `turn` block's id is that turn id), runs the engine with prompt, bearings, snapshot system prompt, `workingDir = sessionDir`, the saved engine session id; closes the endpoint after.
-- [ ] AC-18 Engine events become chat blocks: text/thinking blocks stream (saved start, `transient` whole-text patches, saved final with `streaming:false`, `endedAt`); a tool call goes running → detail/label (via W2 `toolLabel`/`toolDetail` from `@shared/tools/labels`; `turn/tool-label.ts` only builds the `LabelMap` from `ToolManifest.label`) → done/failed with a result ≤ 400 chars; retries show in the activity; a stopped turn closes open blocks and fails running tool calls.
-- [ ] AC-19 `done` saves the engine session id, adds a `turn` block `done`, ends `done` + unread (no waited job pending), and pushes `sessionsChanged`.
-- [ ] AC-20 An engine error adds an `error` block (canRetry), a `turn` block `failed`, and ends `failed` + unread.
-- [ ] AC-21 A turn that leaves an unanswered questions card or an undecided plan ends `needs-you` + unread.
-- [ ] AC-22 `session-lost` clears the engine session id, saves a new one and reruns once with it as `newEngineSessionId` plus the transcript; the user message is recorded once; lost again → `failed`. The transcript (`TRANSCRIPT_MAX` 64 000 chars; excludes this turn's own prompt, which goes in `prompt`) is built from the chat log: user and agent texts, one-line tool calls with results, questions with answers, plan decisions, notes, jobs, outputs, errors; no thinking or streaming state; newest turns kept whole, oldest dropped first behind `…(earlier turns omitted)`. The same path serves an engine without resume (AC-40) and a future engine switch (not built now).
-- [ ] AC-23 `cancel` aborts the running turn (turn block `stopped`), drops waiting messages (`cancelled` queue events), ends `idle`, not unread; on an idle session it does nothing.
-- [ ] AC-34 Image ids and @-mentions go through `resolveInput` (W7 `elements/turn-input.ts`) (images + reference text to the engine); a resolve error shows a plain error block, runs no engine turn and ends `failed`.
+- [x] AC-17 `send` on an idle session records the user text block, sets status `working` (store + event), opens the tool endpoint with `openTurn(sessionId, turnId, signal)` (the `turn` block's id is that turn id), runs the engine with prompt, bearings, snapshot system prompt, `workingDir = sessionDir`, the saved engine session id; closes the endpoint after.
+- [x] AC-18 Engine events become chat blocks: text/thinking blocks stream (saved start, `transient` whole-text patches, saved final with `streaming:false`, `endedAt`); a tool call goes running → detail/label (via W2 `toolLabel`/`toolDetail` from `@shared/tools/labels`; `turn/tool-label.ts` only builds the `LabelMap` from `ToolManifest.label`) → done/failed with a result ≤ 400 chars; retries show in the activity; a stopped turn closes open blocks and fails running tool calls.
+- [x] AC-19 `done` saves the engine session id, adds a `turn` block `done`, ends `done` + unread (no waited job pending), and pushes `sessionsChanged`.
+- [x] AC-20 An engine error adds an `error` block (canRetry), a `turn` block `failed`, and ends `failed` + unread.
+- [x] AC-21 A turn that leaves an unanswered questions card or an undecided plan ends `needs-you` + unread.
+- [x] AC-22 `session-lost` clears the engine session id, saves a new one and reruns once with it as `newEngineSessionId` plus the transcript; the user message is recorded once; lost again → `failed`. The transcript (`TRANSCRIPT_MAX` 64 000 chars; excludes this turn's own prompt, which goes in `prompt`) is built from the chat log: user and agent texts, one-line tool calls with results, questions with answers, plan decisions, notes, jobs, outputs, errors; no thinking or streaming state; newest turns kept whole, oldest dropped first behind `…(earlier turns omitted)`. The same path serves an engine without resume (AC-40) and a future engine switch (not built now).
+- [x] AC-23 `cancel` aborts the running turn (turn block `stopped`), drops waiting messages (`cancelled` queue events), ends `idle`, not unread; on an idle session it does nothing.
+- [x] AC-34 Image ids and @-mentions go through `resolveInput` (W7 `elements/turn-input.ts`) (images + reference text to the engine); a resolve error shows a plain error block, runs no engine turn and ends `failed`.
 
 Concurrency
-- [ ] AC-24 At most `settings.current().maxConcurrentTurns` (W4 `AppSettingsService`, sync snapshot) turns run across sessions; waiting sessions show `working` with a "waiting" activity label and start in FIFO order; the limit is read at each acquire.
-- [ ] AC-25 Cancelling a session that waits for a slot removes it from the FIFO without running it; it ends `idle`.
+- [x] AC-24 At most `settings.current().maxConcurrentTurns` (W4 `AppSettingsService`, sync snapshot) turns run across sessions; waiting sessions show `working` with a "waiting" activity label and start in FIFO order; the limit is read at each acquire.
+- [x] AC-25 Cancelling a session that waits for a slot removes it from the FIFO without running it; it ends `idle`.
 
 Messages during a turn
-- [ ] AC-26 `queue` mode while running: the message waits (queue events), is not recorded yet; when the turn ends all waiting messages run as one turn and are recorded on delivery.
-- [ ] AC-27 `interrupt` mode while running: the running turn stops (`stopped`), the next turn starts at once with the steer note + message.
-- [ ] AC-28 `cancelQueued` takes back a waiting message (true); a delivered one cannot (false).
+- [x] AC-26 `queue` mode while running: the message waits (queue events), is not recorded yet; when the turn ends all waiting messages run as one turn and are recorded on delivery.
+- [x] AC-27 `interrupt` mode while running: the running turn stops (`stopped`), the next turn starts at once with the steer note + message.
+- [x] AC-28 `cancelQueued` takes back a waiting message (true); a delivered one cannot (false).
 
 Auto-resume (`src/main/harness/turn/auto-resume.ts`, `background-result.ts`)
-- [ ] AC-29 A terminal job with `waitedOn` that is in `state.waitingOn` is removed from it and, if no turn runs, resumes the session with a `<background-result>` prompt (id, label, status, summary, handles or error) and a chat note "Resumed: … finished"; a resume turn adds no user block.
-- [ ] AC-30 Jobs ending while a turn runs give one resume after it, listing all of them in one `<background-result>` element.
-- [ ] AC-31 A terminal job nobody waits on (or not in `waitingOn`) runs no turn, always sets unread, and keeps `working` while another waited job is pending, else sets `needs-you`; during a running turn this happens after it ends. Resumes run whether or not the session has an open tab.
-- [ ] AC-32 Non-terminal changes and a job seen terminal twice are ignored.
-- [ ] AC-37 Auto-resume starts after `queue.recover()`: terminal (interrupted) jobs still in a session's `waitingOn` are removed and set the session `needs-you` + unread, with no resume at boot; `stop()` (called before `queue.shutdown()` at quit) ignores later job changes.
+- [x] AC-29 A terminal job with `waitedOn` that is in `state.waitingOn` is removed from it and, if no turn runs, resumes the session with a `<background-result>` prompt (id, label, status, summary, handles or error) and a chat note "Resumed: … finished"; a resume turn adds no user block.
+- [x] AC-30 Jobs ending while a turn runs give one resume after it, listing all of them in one `<background-result>` element.
+- [x] AC-31 A terminal job nobody waits on (or not in `waitingOn`) runs no turn, always sets unread, and keeps `working` while another waited job is pending, else sets `needs-you`; during a running turn this happens after it ends. Resumes run whether or not the session has an open tab.
+- [x] AC-32 Non-terminal changes and a job seen terminal twice are ignored.
+- [x] AC-37 Auto-resume starts after `queue.recover()`: terminal (interrupted) jobs still in a session's `waitingOn` are removed and set the session `needs-you` + unread, with no resume at boot; `stop()` (called before `queue.shutdown()` at quit) ignores later job changes.
 
 Status ownership: W1 is the only writer of session `status`/`unread` (W4 keeps only `markRead` and the boot reset). Main always sets unread when a session reaches done, failed or needs-you (AC-19..AC-21, AC-31, AC-37).
 
 Retry, waiting and verify budget
-- [ ] AC-35 `retry` after a failed turn (same engine session, AC-39) re-runs the last delivered user prompt prefixed with the line "(Retrying the last message after an error.)", without a new user block; it rejects with a plain "Nothing to retry" error when the last turn did not fail and "A turn is already running" while one runs.
-- [ ] AC-36 A finished turn leaves the session `working` (not unread) while a waited-on job is pending (an open card still gives `needs-you`); every turn that delivers a user message first resets the verify budget (W5 `resetVerifyBudgets(sessionDir)`), a harness resume does not.
+- [x] AC-35 `retry` after a failed turn (same engine session, AC-39) re-runs the last delivered user prompt prefixed with the line "(Retrying the last message after an error.)", without a new user block; it rejects with a plain "Nothing to retry" error when the last turn did not fail and "A turn is already running" while one runs.
+- [x] AC-36 A finished turn leaves the session `working` (not unread) while a waited-on job is pending (an open card still gives `needs-you`); every turn that delivers a user message first resets the verify budget (W5 `resetVerifyBudgets(sessionDir)`), a harness resume does not.
 
 Chat context and safety
-- [ ] AC-38 Save before run: when the session has no `engineSessionId` and the engine can resume, the runner makes an id, saves it to `session.json` before `runTurn`, and passes it as `newEngineSessionId`; a cancelled, failed or crashed first turn still leaves a session the next turn resumes. `done` saves the reported id only when it differs.
-- [ ] AC-39 Every turn kind continues the saved `engineSessionId`: user send, inbox batch (queued messages), interrupt, retry, answers and plan decisions (they arrive through `send`), and auto-resume `<background-result>` turns.
-- [ ] AC-40 An engine with `capabilities.resume: false` gets no session ids; every turn carries the transcript of the chat before this turn's messages, and `session.json` keeps no engine id.
-- [ ] AC-41 One running turn per session (the inbox): two tabs sending to one session never run two turns or fork the engine session; the second message runs next in the same engine session.
-- [ ] AC-42 Session writes that depend on current state (`waitingOn` adds/removes) use the function form of `SessionStore.update` under the session lock (a parallel add and remove both survive); a missing (deleted) session makes every runner and auto-resume write a no-op: no throw, no event, no resume.
+- [x] AC-38 Save before run: when the session has no `engineSessionId` and the engine can resume, the runner makes an id, saves it to `session.json` before `runTurn`, and passes it as `newEngineSessionId`; a cancelled, failed or crashed first turn still leaves a session the next turn resumes. `done` saves the reported id only when it differs.
+- [x] AC-39 Every turn kind continues the saved `engineSessionId`: user send, inbox batch (queued messages), interrupt, retry, answers and plan decisions (they arrive through `send`), and auto-resume `<background-result>` turns.
+- [x] AC-40 An engine with `capabilities.resume: false` gets no session ids; every turn carries the transcript of the chat before this turn's messages, and `session.json` keeps no engine id.
+- [x] AC-41 One running turn per session (the inbox): two tabs sending to one session never run two turns or fork the engine session; the second message runs next in the same engine session.
+- [x] AC-42 Session writes that depend on current state (`waitingOn` adds/removes) use the function form of `SessionStore.update` under the session lock (a parallel add and remove both survive); a missing (deleted) session makes every runner and auto-resume write a no-op: no throw, no event, no resume.
 
 IPC
-- [ ] AC-33 `engine:*` channels replace `claude:*` one to one (`status`, `recheck`, `login`, `install`, `update`, `usage`, `openTerminal`, `installCommand`) plus `engine:info`; push events `engine:statusChanged`, `engine:usageChanged`; `src/main/ipc/harness/handlers/engine.ts` maps each channel to `EngineSetup`.
+- [x] AC-33 `engine:*` channels replace `claude:*` one to one (`status`, `recheck`, `login`, `install`, `update`, `usage`, `openTerminal`, `installCommand`) plus `engine:info`; push events `engine:statusChanged`, `engine:usageChanged`; `src/main/ipc/harness/handlers/engine.ts` maps each channel to `EngineSetup`.
 
 ## Design
 

@@ -31,62 +31,62 @@ Reuse-first (ADR 0018), from `docs/research/tool-context-management.md`:
 
 Registry (`src/main/tools/registry.ts`)
 
-- [ ] AC-1 `createRegistry(packs, { tombstones })` indexes packs: tools by name (sorted), packs by id, all runners.
-- [ ] AC-2 Rejects duplicate tool names and duplicate pack ids.
-- [ ] AC-3 A tool's `manifest.pack` equals its pack id and its name starts with `toolPrefix(packId)` = the **first hyphen word of the id** + `_` (`image-design` → `image_`, `brand-kit` → `brand_`); no two packs share a prefix.
-- [ ] AC-4 At most `MAX_CORE_TOOLS` (10) core tools in total; the 3 discovery tools count.
-- [ ] AC-5 Rejects a manifest that fails Zod, a non-object input schema, a name longer than `MAX_TOOL_NAME_LENGTH` (64 − `mcp__motionwright__`), and a skill that is empty or longer than `SKILL_MAX`.
-- [ ] AC-6 An `async` tool's pack has at least one runner; runner kinds are unique across packs.
-- [ ] AC-7 Tombstones are unique, never share a live name, and `replacedBy` (tombstone or deprecated) names a live, non-deprecated tool; core tools are never deprecated.
-- [ ] AC-8 All problems are reported at once in `RegistryError.problems`.
-- [ ] AC-9 `loadDefaultPacks()` returns the packs of `DEFAULT_PACK_IDS` in order and they validate.
+- [x] AC-1 `createRegistry(packs, { tombstones })` indexes packs: tools by name (sorted), packs by id, all runners.
+- [x] AC-2 Rejects duplicate tool names and duplicate pack ids.
+- [x] AC-3 A tool's `manifest.pack` equals its pack id and its name starts with `toolPrefix(packId)` = the **first hyphen word of the id** + `_` (`image-design` → `image_`, `brand-kit` → `brand_`); no two packs share a prefix.
+- [x] AC-4 At most `MAX_CORE_TOOLS` (10) core tools in total; the 3 discovery tools count.
+- [x] AC-5 Rejects a manifest that fails Zod, a non-object input schema, a name longer than `MAX_TOOL_NAME_LENGTH` (64 − `mcp__motionwright__`), and a skill that is empty or longer than `SKILL_MAX`.
+- [x] AC-6 An `async` tool's pack has at least one runner; runner kinds are unique across packs.
+- [x] AC-7 Tombstones are unique, never share a live name, and `replacedBy` (tombstone or deprecated) names a live, non-deprecated tool; core tools are never deprecated.
+- [x] AC-8 All problems are reported at once in `RegistryError.problems`.
+- [x] AC-9 `loadDefaultPacks()` returns the packs of `DEFAULT_PACK_IDS` in order and they validate.
 
 Catalog (`src/main/tools/catalog/`)
 
-- [ ] AC-10 `createCatalog` satisfies the kernel `Catalog`; `manifests()`/`core()` sorted by name; `get(name)`.
-- [ ] AC-11 `find` ranks by name words, keywords, summary, examples; default 5, max 8 cards; never core, discovery or tombstoned tools; deprecated after all others; `loaded` flags; optional `pack` filter; no match → `[]`.
-- [ ] AC-12 Unavailable tools are returned with `availability: missing` and the fix, not hidden.
-- [ ] AC-13 `availability(name)` = pack + tool requirements, each unmet one listed once, fixes joined; unknown name throws.
-- [ ] AC-14 `tombstone(name)` answers for removed names only.
-- [ ] AC-15 `packLines()`: one `"<id>: <summary>"` line per pack except `tools`, sorted by id, byte-stable and independent of availability (cache-safe system prompt).
-- [ ] AC-16 `skillFor(pack)` returns the skill or undefined.
-- [ ] AC-17 `createRequirementChecker(probes)`: module/setting/credential through injected probes; fix text `Install <id> in Settings → Modules.` / `Turn on <id> in Settings.` / `Add your <id> key in Settings.`; a throwing probe counts as unmet. Setting ids map to W4 settings keys: `research` → `research.enabled` (the `setting` probe is wired by W4).
-- [ ] AC-18 `listPackStatus` answers `tools:list`: packs sorted by id, tools by name, per-tool availability and `deprecated`; a pack is `ready` only when all its tools are.
+- [x] AC-10 `createCatalog` satisfies the kernel `Catalog`; `manifests()`/`core()` sorted by name; `get(name)`.
+- [x] AC-11 `find` ranks by name words, keywords, summary, examples; default 5, max 8 cards; never core, discovery or tombstoned tools; deprecated after all others; `loaded` flags; optional `pack` filter; no match → `[]`.
+- [x] AC-12 Unavailable tools are returned with `availability: missing` and the fix, not hidden.
+- [x] AC-13 `availability(name)` = pack + tool requirements, each unmet one listed once, fixes joined; unknown name throws.
+- [x] AC-14 `tombstone(name)` answers for removed names only.
+- [x] AC-15 `packLines()`: one `"<id>: <summary>"` line per pack except `tools`, sorted by id, byte-stable and independent of availability (cache-safe system prompt).
+- [x] AC-16 `skillFor(pack)` returns the skill or undefined.
+- [x] AC-17 `createRequirementChecker(probes)`: module/setting/credential through injected probes; fix text `Install <id> in Settings → Modules.` / `Turn on <id> in Settings.` / `Add your <id> key in Settings.`; a throwing probe counts as unmet. Setting ids map to W4 settings keys: `research` → `research.enabled` (the `setting` probe is wired by W4).
+- [x] AC-18 `listPackStatus` answers `tools:list`: packs sorted by id, tools by name, per-tool availability and `deprecated`; a pack is `ready` only when all its tools are.
 
 Discovery pack `tools` (`src/main/tools/discovery/`)
 
-- [ ] AC-19 `tools_find`, `tools_load`, `tools_run` are core tools of pack `tools`; `tools_find` returns cards as JSON (`loaded` from the session), honours `pack`/`limit`, and on no hit says to try other words.
-- [ ] AC-20 `tools_load` appends new names to `session.state.loadedTools` in one function-form `updateState(state => …)` computed from the fresh state (order kept, no duplicates); two parallel loads in one turn keep both packs' tools; core and already-loaded names are no-ops.
-- [ ] AC-21 `tools_load` puts in `detail` (≤ `DETAIL_MAX`) the skill of every pack named in the call — also when already loaded (recovery after compaction) — and each accepted tool's input JSON Schema; `summary` says tools are listed from the next turn and to use `tools_run` now.
-- [ ] AC-22 `tools_load` refuses unknown (fix: `tools_find`), tombstoned (replacement) and unavailable (fix) names while loading the rest; `error` only when nothing loaded.
-- [ ] AC-23 `tools_load` refuses past `MAX_LOADED_TOOLS` (25).
-- [ ] AC-24 `tools_run` runs a core or loaded tool through `dispatch`, unchanged outcome; refuses unloaded tools (fix: `tools_load`), discovery tools, tombstones (replacement); invalid input lists the fields.
+- [x] AC-19 `tools_find`, `tools_load`, `tools_run` are core tools of pack `tools`; `tools_find` returns cards as JSON (`loaded` from the session), honours `pack`/`limit`, and on no hit says to try other words.
+- [x] AC-20 `tools_load` appends new names to `session.state.loadedTools` in one function-form `updateState(state => …)` computed from the fresh state (order kept, no duplicates); two parallel loads in one turn keep both packs' tools; core and already-loaded names are no-ops.
+- [x] AC-21 `tools_load` puts in `detail` (≤ `DETAIL_MAX`) the skill of every pack named in the call — also when already loaded (recovery after compaction) — and each accepted tool's input JSON Schema; `summary` says tools are listed from the next turn and to use `tools_run` now.
+- [x] AC-22 `tools_load` refuses unknown (fix: `tools_find`), tombstoned (replacement) and unavailable (fix) names while loading the rest; `error` only when nothing loaded.
+- [x] AC-23 `tools_load` refuses past `MAX_LOADED_TOOLS` (25).
+- [x] AC-24 `tools_run` runs a core or loaded tool through `dispatch`, unchanged outcome; refuses unloaded tools (fix: `tools_load`), discovery tools, tombstones (replacement); invalid input lists the fields.
 
 Dispatch (`src/main/tools/mcp/dispatch.ts`, shared by MCP and `tools_run`)
 
-- [ ] AC-25 Tombstoned, unknown and unavailable tools and invalid input are refused with a `fix`; the tool never runs.
-- [ ] AC-26 Never throws: a throw → `error` with message only; an abort → `error: "Cancelled."`; an invalid outcome → `error` "invalid result"; over-long `summary`/`error`/`fix` cut to the limit ending in `TRUNCATED_MARK`.
+- [x] AC-25 Tombstoned, unknown and unavailable tools and invalid input are refused with a `fix`; the tool never runs.
+- [x] AC-26 Never throws: a throw → `error` with message only; an abort → `error: "Cancelled."`; an invalid outcome → `error` "invalid result"; over-long `summary`/`error`/`fix` cut to the limit ending in `TRUNCATED_MARK`.
 
 MCP server (`src/main/tools/mcp/`, kernel `ToolServer`)
 
-- [ ] AC-27 `openTurn(sessionId, turnId, signal)` returns `serverName: motionwright`, a `127.0.0.1` URL per turn, a fresh 48-hex token, and `allowedTools` = core + discovery + live loaded tools, sorted (unknown/tombstoned loaded names dropped).
-- [ ] AC-28 Missing or wrong token → 401; unknown, closed or aborted turn → 404; other turns unaffected.
-- [ ] AC-29 `tools/list` returns exactly `allowedTools`, JSON Schema inputs, deprecated descriptions start "Deprecated, use X."; the listing is fixed for the turn.
-- [ ] AC-30 `tools/call` returns the outcome as JSON text; `isError` only for `error`, which carries `fix`; discovery find → load → run works in one turn.
-- [ ] AC-31 An `ok` preview is attached as PNG image content only when inside the session folder, `.png`, ≤ `MAX_PREVIEW_BYTES`; the text omits the path.
-- [ ] AC-32 A tool not listed this turn → error with fix "call it with tools_run"; unknown/tombstoned explain.
-- [ ] AC-33 Aborting the turn aborts in-flight calls' signals and drops the turn; `close()` resolves.
+- [x] AC-27 `openTurn(sessionId, turnId, signal)` returns `serverName: motionwright`, a `127.0.0.1` URL per turn, a fresh 48-hex token, and `allowedTools` = core + discovery + live loaded tools, sorted (unknown/tombstoned loaded names dropped).
+- [x] AC-28 Missing or wrong token → 401; unknown, closed or aborted turn → 404; other turns unaffected.
+- [x] AC-29 `tools/list` returns exactly `allowedTools`, JSON Schema inputs, deprecated descriptions start "Deprecated, use X."; the listing is fixed for the turn.
+- [x] AC-30 `tools/call` returns the outcome as JSON text; `isError` only for `error`, which carries `fix`; discovery find → load → run works in one turn.
+- [x] AC-31 An `ok` preview is attached as PNG image content only when inside the session folder, `.png`, ≤ `MAX_PREVIEW_BYTES`; the text omits the path.
+- [x] AC-32 A tool not listed this turn → error with fix "call it with tools_run"; unknown/tombstoned explain.
+- [x] AC-33 Aborting the turn aborts in-flight calls' signals and drops the turn; `close()` resolves.
 
 Labels, composition, eval, IPC
 
-- [ ] AC-34 `toolLabel`/`toolDetail` (`src/shared/tools/labels.ts`): strip MCP prefix; pack labels, discovery labels, `tools_run` labelled as its inner tool, else plain words; detail = query / url / file count / loaded names, ≤ 160 chars, never content.
-- [ ] AC-35 `createToolPlatform` puts the discovery pack first, builds registry → catalog → server; a pack clashing with `tools` fails with `RegistryError`.
-- [ ] AC-36 Eval fixture: ≥ 100 unique creator requests covering video, thumbnails, posters, ads, logos, brand kits, voiceover, music, captions, research, presets, platform metadata; every expected non-core tool used; real packs ship them (and the expected core tools as core). The core set of the real packs is exactly the 3 discovery tools + `EXPECTED_CORE_TOOLS` (9). Data-only checks live in `eval/cases.test.ts` (green now); checks against the real packs stay pending.
-- [ ] AC-37 `runSearchEval` reports total/hits/recall/misses; on the real packs top-5 recall ≥ 0.9 (runs in `pnpm check` once renamed).
-- [ ] AC-38 IPC `tools:list` (`{}` → `PackStatus[]`, tools carry `label`), handler in `src/main/ipc/harness/handlers/tools.ts`.
-- [ ] AC-39 `createContextFactory` builds the kernel `ToolContext` per call: fresh session, `sessionDir`, `dataDir`, `turnId`, signal; `emit` → `ChatLog.add`, `patchBlock` → `ChatLog.patch`, `updateState` saves and refreshes `ctx.session`; `modulePath`, `elements`, `jobs`, `outputs` passed through. `loadSession` is W4's `SessionAccess.loadSession` (`Session | undefined`); an unknown (deleted) session rejects with `SessionGoneError`, and the server answers that call (or `openTurn`) with `error: "This session no longer exists."`.
-- [ ] AC-40 `ctx.enqueue` forces the session id, queues, then calls `trackJob`; `ctx.outputs` is `Omit<OutputStore, 'rollback'>`.
-- [ ] AC-41 `createJobTracker(...)` exports `trackJob(sessionId, job)`: posts a `job` chat block `{ jobId, lane, label }` and, when `job.waitedOn`, adds the id to `state.waitingOn` once, with the function form of `updateState` (parallel tracks keep both ids). W3's `jobs:retry` handler gets it as its `afterRetry` hook. A deleted session makes it a no-op (no block, no state write, no throw).
+- [x] AC-34 `toolLabel`/`toolDetail` (`src/shared/tools/labels.ts`): strip MCP prefix; pack labels, discovery labels, `tools_run` labelled as its inner tool, else plain words; detail = query / url / file count / loaded names, ≤ 160 chars, never content.
+- [x] AC-35 `createToolPlatform` puts the discovery pack first, builds registry → catalog → server; a pack clashing with `tools` fails with `RegistryError`.
+- [x] AC-36 Eval fixture: ≥ 100 unique creator requests covering video, thumbnails, posters, ads, logos, brand kits, voiceover, music, captions, research, presets, platform metadata; every expected non-core tool used; real packs ship them (and the expected core tools as core). The core set of the real packs is exactly the 3 discovery tools + `EXPECTED_CORE_TOOLS` (9). Data-only checks live in `eval/cases.test.ts` (green now); checks against the real packs stay pending.
+- [x] AC-37 `runSearchEval` reports total/hits/recall/misses; on the real packs top-5 recall ≥ 0.9 (runs in `pnpm check` once renamed).
+- [x] AC-38 IPC `tools:list` (`{}` → `PackStatus[]`, tools carry `label`), handler in `src/main/ipc/harness/handlers/tools.ts`.
+- [x] AC-39 `createContextFactory` builds the kernel `ToolContext` per call: fresh session, `sessionDir`, `dataDir`, `turnId`, signal; `emit` → `ChatLog.add`, `patchBlock` → `ChatLog.patch`, `updateState` saves and refreshes `ctx.session`; `modulePath`, `elements`, `jobs`, `outputs` passed through. `loadSession` is W4's `SessionAccess.loadSession` (`Session | undefined`); an unknown (deleted) session rejects with `SessionGoneError`, and the server answers that call (or `openTurn`) with `error: "This session no longer exists."`.
+- [x] AC-40 `ctx.enqueue` forces the session id, queues, then calls `trackJob`; `ctx.outputs` is `Omit<OutputStore, 'rollback'>`.
+- [x] AC-41 `createJobTracker(...)` exports `trackJob(sessionId, job)`: posts a `job` chat block `{ jobId, lane, label }` and, when `job.waitedOn`, adds the id to `state.waitingOn` once, with the function form of `updateState` (parallel tracks keep both ids). W3's `jobs:retry` handler gets it as its `afterRetry` hook. A deleted session makes it a no-op (no block, no state write, no throw).
 
 ## Design
 
