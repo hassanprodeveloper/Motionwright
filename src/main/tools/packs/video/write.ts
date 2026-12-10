@@ -8,6 +8,7 @@ import { placeAll, resolveElements } from '../../../verify/place'
 import { workDir, writeWorkFiles } from '../../../verify/workspace'
 import { remoteRefProblem } from '../../../security/remote-refs'
 import type { VideoWriteInput } from './inputs'
+import { segmentRoot } from './segments'
 
 const badAudio = (why: string): ToolOutcome => ({
   status: 'error',
@@ -56,7 +57,7 @@ export async function videoWrite(input: VideoWriteInput, ctx: ToolContext): Prom
       }
     }
   }
-  const root = workDir(ctx.sessionDir, 'video', input.name)
+  const root = segmentRoot(workDir(ctx.sessionDir, 'video', input.name), input.segment)
   const written = await writeWorkFiles(root, input.files)
   if (!written.ok) {
     return {
@@ -77,11 +78,16 @@ export async function videoWrite(input: VideoWriteInput, ctx: ToolContext): Prom
   const meta = { target: input.target, ...(input.audio ? { audio: input.audio } : {}) }
   await writeFile(join(root, 'composition.json'), JSON.stringify(meta, null, 2))
   const t = VIDEO_TARGETS[input.target]
+  const where = input.segment === undefined ? '' : `/segments/${String(input.segment)}`
+  const next =
+    input.segment === undefined
+      ? 'Next: video_render_draft.'
+      : `Next: video_render_draft with segment ${String(input.segment)}; when every segment is rendered, video_join.`
   const lines = [
-    `Wrote ${written.written.length} file${written.written.length === 1 ? '' : 's'} in work/video/${input.name}: ${written.written.join(', ')}.`,
+    `Wrote ${written.written.length} file${written.written.length === 1 ? '' : 's'} in work/video/${input.name}${where}: ${written.written.join(', ')}.`,
     placed.lines.length ? `Assets: ${placed.lines.join(', ')}.` : undefined,
     audioLines.length ? `Audio: ${audioLines.join(', ')}.` : undefined,
-    `Canvas ${t.canvas.width}×${t.canvas.height}, at most ${t.maxSeconds} s, ${t.fps} fps. Next: video_render_draft.`,
+    `Canvas ${t.canvas.width}×${t.canvas.height}, at most ${t.maxSeconds} s, ${t.fps} fps. ${next}`,
   ]
   return { status: 'ok', summary: lines.filter(Boolean).join('\n'), handles: [] }
 }

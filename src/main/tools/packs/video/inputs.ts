@@ -4,10 +4,14 @@ import { VersionId } from '@shared/outputs'
 import { OutputHandle } from '@shared/tools/manifest'
 import { FileWrite, PlacedElement, WorkName } from '../../../verify/workspace'
 import { DEFAULT_VIDEO_FRAMES } from '../../../verify/contact-sheet'
+import { SegmentNumber } from './segments'
 
 export const VideoWriteInput = z.strictObject({
   name: WorkName.describe('Work folder of the composition, e.g. launch-video. Reuse it to edit.'),
   target: VideoTargetId,
+  segment: SegmentNumber.optional().describe(
+    'Write this composition as segment n of a long video (work/video/<name>/segments/<n>), each within the target length. Join with video_join.',
+  ),
   files: z.array(FileWrite).min(1).max(30),
   elements: z
     .array(PlacedElement)
@@ -23,6 +27,9 @@ export type VideoWriteInput = z.infer<typeof VideoWriteInput>
 export const VideoRenderInput = z.strictObject({
   name: WorkName,
   title: z.string().trim().min(1).max(80),
+  segment: SegmentNumber.optional().describe(
+    'Render this segment of a long video, one job per segment.',
+  ),
   outputId: z
     .uuid()
     .optional()
@@ -47,6 +54,7 @@ export const VideoRenderPayload = z.strictObject({
   title: z.string().trim().min(1).max(80),
   stage: z.enum(['draft', 'final']),
   target: VideoTargetId,
+  segment: SegmentNumber.optional(),
   outputId: z.uuid().optional(),
 })
 export type VideoRenderPayload = z.infer<typeof VideoRenderPayload>

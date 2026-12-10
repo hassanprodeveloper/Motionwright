@@ -22,6 +22,7 @@ import {
   videoWrite as writeManifest,
 } from './manifest'
 import { VIDEO_RENDER_KIND } from './runner'
+import { segmentLabel, segmentRoot } from './segments'
 import { videoWrite } from './write'
 
 export const videoWriteTool: ToolDefinition = defineTool({
@@ -31,8 +32,12 @@ export const videoWriteTool: ToolDefinition = defineTool({
 })
 
 /** composition.json of a work folder that also holds index.html, or undefined. */
-async function composition(ctx: ToolContext, name: string): Promise<CompositionMeta | undefined> {
-  const root = workDir(ctx.sessionDir, 'video', name)
+async function composition(
+  ctx: ToolContext,
+  name: string,
+  segment?: number,
+): Promise<CompositionMeta | undefined> {
+  const root = segmentRoot(workDir(ctx.sessionDir, 'video', name), segment)
   try {
     await readFile(join(root, 'index.html'))
     return CompositionMeta.parse(JSON.parse(await readFile(join(root, 'composition.json'), 'utf8')))
@@ -47,11 +52,11 @@ async function queueRender(
   stage: 'draft' | 'final',
   ctx: ToolContext,
 ): Promise<ToolOutcome> {
-  const meta = await composition(ctx, input.name)
+  const meta = await composition(ctx, input.name, input.segment)
   if (!meta) {
     return {
       status: 'error',
-      error: `work/video/${input.name} has no composition (index.html and composition.json).`,
+      error: `work/video/${input.name}${segmentLabel(input.segment)} has no composition (index.html and composition.json).`,
       fix: 'Call video_write with the composition files first, then render.',
     }
   }
@@ -71,9 +76,10 @@ async function queueRender(
     title: input.title,
     stage,
     target: meta.target,
+    ...(input.segment === undefined ? {} : { segment: input.segment }),
     ...(input.outputId ? { outputId: input.outputId } : {}),
   }
-  const label = `Rendering ${stage} of ${input.title}`
+  const label = `Rendering ${stage} of ${input.title}${segmentLabel(input.segment)}`
   const { jobId, position } = await ctx.enqueue({
     sessionId: ctx.session.id,
     lane: 'render',
