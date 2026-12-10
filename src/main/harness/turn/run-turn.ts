@@ -69,12 +69,15 @@ export async function runTurn(
       activity: activity(a),
       turn: { startedAt },
     })
-  const before = (await deps.chat.read(sessionId)).blocks
-  await record(env, sessionId, batch)
-  const full = env.limiter.running() >= deps.settings.current().maxConcurrentTurns
+  // Status first, so a session waiting for a slot shows it at once (AC-24).
+  const full =
+    env.limiter.waiting().length > 0 ||
+    env.limiter.running() >= deps.settings.current().maxConcurrentTurns
   await working(
     full ? { kind: 'idle', label: 'Waiting for another chat to finish' } : { kind: 'thinking' },
   )
+  const before = (await deps.chat.read(sessionId)).blocks
+  await record(env, sessionId, batch)
   let release: Release | undefined
   let outcome: TurnOutcome = 'stopped'
   let error: { message: string; canRetry: boolean } | undefined
