@@ -56,9 +56,10 @@ export function useBrandSession(id: string, onDone: () => void) {
         const png = await rasterizeLogo(up.dataUrl)
         return invoke('brandsession:submitRaster', { id, candidateId: up.candidateId, png })
       }),
-    save: () =>
+    /** Back to the list: a draft that became a kit is closed, an unfinished one stays as a draft. */
+    leave: () =>
       run(async () => {
-        await invoke('brandsession:save', { id })
+        await invoke('brandsession:leave', { id })
         onDone()
       }),
     discard: () =>

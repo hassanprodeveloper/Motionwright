@@ -21,6 +21,8 @@ export const BrandSession = z.object({
   createdAt: z.string(),
   updatedAt: z.string(),
   sessionId: z.string().optional(),
+  /** The logo candidate already copied into the kit this session made, so a later sync copies it only when it changes. */
+  syncedLogo: z.string().optional(),
   status: z.enum(['open', 'saved', 'discarded']),
 })
 export type BrandSession = z.infer<typeof BrandSession>

@@ -4,7 +4,6 @@ import {
   candidateLabel,
   fitSize,
   previewDraft,
-  saveState,
   sourceLabel,
   shouldReload,
 } from './brand-session-view'
@@ -64,19 +63,6 @@ describe('candidateLabel', () => {
     }
     expect(candidateLabel(c)).toBe('From acme.example')
     expect(candidateLabel({ ...c, kind: 'upload', host: undefined })).toBe('Your upload')
-  })
-})
-
-describe('saveState', () => {
-  it('disables Save with a plain reason while the draft is invalid', () => {
-    expect(saveState({ ...full, name: '' })).toEqual({
-      isDisabled: true,
-      reason: 'Give the kit a name.',
-    })
-    expect(saveState({ ...full, colors: {} }).reason).toBe('Choose a primary colour.')
-  })
-  it('enables Save for a complete draft', () => {
-    expect(saveState(full)).toEqual({ isDisabled: false })
   })
 })
 

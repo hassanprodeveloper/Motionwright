@@ -42,8 +42,6 @@ export function BrandSessionPage({ id, onClose }: Props) {
       onEdit={(patch) => void session.edit(patch)}
       onPick={(cid) => void session.pick(cid)}
       onUpload={() => void session.uploadLogo()}
-      onSave={() => void session.save()}
-      onDiscard={() => void session.discard()}
     />
   )
   const enabled = research.settings?.research.enabled ?? true
@@ -63,7 +61,7 @@ export function BrandSessionPage({ id, onClose }: Props) {
                     onChange={research.setResearch}
                   />
                   {!isWide && <Button label="Draft kit" onClick={() => setDrawerOpen(true)} />}
-                  <Button label="Back to brand kits" variant="ghost" onClick={onClose} />
+                  <Button label="Back to brand kits" variant="ghost" onClick={() => void session.leave()} />
                 </>
               }
             />

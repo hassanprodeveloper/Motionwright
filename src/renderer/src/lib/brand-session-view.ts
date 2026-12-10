@@ -1,4 +1,3 @@
-import { draftProblems } from '@shared/brand-session'
 import type { BrandDraft, Candidate, DraftSource } from '@shared/brand-session'
 import type { ChatEvent } from '@shared/chat'
 import { emptyDraft } from './brand-view'
@@ -47,12 +46,6 @@ export const candidateLabel = (c: Candidate): string =>
     : c.host
       ? `From ${c.host}`
       : 'Your upload'
-
-/** Save is disabled with the first plain reason while the draft is incomplete (the same rule main applies). */
-export function saveState(d: BrandDraft): { isDisabled: boolean; reason?: string } {
-  const reason = draftProblems(d)[0]
-  return reason ? { isDisabled: true, reason } : { isDisabled: false }
-}
 
 /** The draft in the shape the slice 10 live preview card draws; gaps use the editor's defaults. */
 export function previewDraft(d: BrandDraft): KitDraft {

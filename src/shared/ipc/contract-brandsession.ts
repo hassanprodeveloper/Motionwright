@@ -1,6 +1,5 @@
 import { z } from 'zod'
 import { BrandSessionListItem, DraftView, SessionEdit, SessionRef } from '../brand-session'
-import { BrandKit } from '../brand'
 
 /** Brand kit session channels (spec 012), spread into the main contract. */
 export const brandSessionContract = {
@@ -28,6 +27,6 @@ export const brandSessionContract = {
   },
   /** A hand edit in the panel (name, tone, colours, fonts); source becomes `user`. */
   'brandsession:edit': { input: SessionRef.extend({ patch: SessionEdit }), output: DraftView },
-  'brandsession:save': { input: SessionRef, output: BrandKit },
+  'brandsession:leave': { input: SessionRef, output: z.void() },
   'brandsession:discard': { input: SessionRef, output: z.void() },
 } as const

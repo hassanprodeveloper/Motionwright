@@ -4,9 +4,8 @@ import { Card } from '@astryxdesign/core/Card'
 import { Divider } from '@astryxdesign/core/Divider'
 import { Heading } from '@astryxdesign/core/Heading'
 import { Stack } from '@astryxdesign/core/Stack'
-import { Text } from '@astryxdesign/core/Text'
 import type { DraftView, SessionEdit } from '@shared/brand-session'
-import { previewDraft, saveState } from '../lib/brand-session-view'
+import { previewDraft } from '../lib/brand-session-view'
 import { colorFields } from '../lib/brand-view'
 import { BrandPreview } from './BrandPreview'
 import { CandidateGrid } from './CandidateGrid'
@@ -19,18 +18,15 @@ type Props = {
   onEdit: (patch: SessionEdit) => void
   onPick: (candidateId: string | null) => void
   onUpload: () => void
-  onSave: () => void
-  onDiscard: () => void
 }
 
-/** The draft kit next to the chat: every value with where it came from, editable by hand, then Save or Discard. */
-export function KitDraftPanel({ view, error, onEdit, onPick, onUpload, onSave, onDiscard }: Props) {
+/** The draft kit next to the chat: every value with where it came from, editable by hand, saved as you go. */
+export function KitDraftPanel({ view, error, onEdit, onPick, onUpload }: Props) {
   const { draft } = view
-  const save = saveState(draft)
   return (
     <Card>
       <Stack gap={4}>
-        <Heading level={3}>{view.kit ? `Improving ${view.kit.name}` : 'Draft brand kit'}</Heading>
+        <Heading level={3}>{view.kit ? 'Brand kit' : 'Draft brand kit'}</Heading>
         <DraftTextField
           label="Name"
           field="name"
@@ -78,16 +74,6 @@ export function KitDraftPanel({ view, error, onEdit, onPick, onUpload, onSave, o
         <Divider />
         <BrandPreview draft={previewDraft(draft)} kit={view.kit ?? undefined} />
         {error && <Banner status="error" title={error} />}
-        {save.reason && <Text type="supporting">{save.reason}</Text>}
-        <Stack direction="horizontal" gap={2}>
-          <Button
-            label="Save kit"
-            variant="primary"
-            isDisabled={save.isDisabled}
-            onClick={onSave}
-          />
-          <Button label="Discard" variant="ghost" onClick={onDiscard} />
-        </Stack>
       </Stack>
     </Card>
   )

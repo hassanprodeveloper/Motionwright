@@ -29,7 +29,7 @@ describe('brand session schemas', () => {
         'submitRaster',
         'pickCandidate',
         'edit',
-        'save',
+        'leave',
         'discard',
       ]
         .map((n) => `brandsession:${n}`)

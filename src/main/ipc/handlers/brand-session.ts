@@ -13,6 +13,6 @@ export const brandSessionHandlers = (
   'brandsession:submitRaster': ({ id, candidateId, png }) => s.submitRaster(id, candidateId, png),
   'brandsession:pickCandidate': ({ id, candidateId }) => s.pickCandidate(id, candidateId),
   'brandsession:edit': ({ id, patch }) => s.edit(id, patch),
-  'brandsession:save': ({ id }) => s.save(id),
+  'brandsession:leave': ({ id }) => s.leave(id),
   'brandsession:discard': ({ id }) => s.discard(id),
 })
