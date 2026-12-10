@@ -1,73 +1,110 @@
-import type { TrashItem, TrashKind } from '@shared/assets/storage'
-import type { Trash } from '../../harness/ports'
-import { todo } from '../pending'
+import { mkdir, rename, rm } from 'node:fs/promises'
+import { dirname, join, relative } from 'node:path'
+import type { TrashKind } from '@shared/assets/storage'
+import type { RestoreHook, TrashDeps, TrashMeta, TrashStore } from './types'
+import { exists, sizeOf } from '../disk'
+import {
+  contentPath,
+  expiresAt,
+  itemDir,
+  parseKind,
+  readAll,
+  readMeta,
+  toItem,
+  writeMeta,
+} from './meta'
 
-/**
- * Saved as `<data>/trash/<trashId>/trash.json` beside a `content/` folder holding what was moved.
- * `origins` are the paths the content came from, relative to `<data>`, so restore can put it back.
- */
-export type TrashMeta = {
-  id: string
-  kind: TrashKind
-  title: string
-  deletedAt: string
-  origins: string[]
-  /** Extra facts a restore needs (for example the version ids of a `versions` item). */
-  extra?: Record<string, unknown>
-}
-
-export type TrashDeps = {
-  /** The app data folder, `<userData>/data`. */
-  dataDir: string
-  now: () => Date
-  newId: () => string
-}
-
-/**
- * Called after an item came back, so its owner can re-adopt it (for example unmark removed versions).
- * `restoredPath` is the absolute path of the first origin (kernel shape); `meta` has all of them.
- */
-export type RestoreHook = (restoredPath: string, meta: TrashMeta) => Promise<void>
-
-/**
- * The kernel `Trash` port plus what W7 needs. Kernel `put(path, {kind, title})` must use a `TrashKind`
- * (`session`, `output`, `versions`, `element`, `collection`, `brand-kit`); any other kind throws a plain
- * error. `path` may be a folder or one file (W5 puts `<data>/kits/<id>.json` with kind `brand-kit`).
- */
-export type TrashStore = Omit<Trash, 'onRestore'> & {
-  /**
-   * Assignable to the kernel `Trash.onRestore`. `kind` must be a `TrashKind` (else a plain error); one
-   * handler per kind, a second registration replaces the first. Restore succeeds even if the hook throws.
-   */
-  onRestore: (kind: string, hook: RestoreHook) => void
-  /** Several folders as one item (rolled-back versions, a collection with its outputs); they come back together. */
-  putMany: (
-    paths: string[],
-    meta: { kind: TrashKind; title: string; extra?: Record<string, unknown> },
-  ) => Promise<string>
-  list: () => Promise<TrashItem[]>
-  get: (trashId: string) => Promise<TrashMeta | undefined>
-  /** Deletes one item or all; with `dryRun` only returns the bytes that would be freed. */
-  drop: (input: { trashId?: string; dryRun?: boolean }) => Promise<{ bytes: number }>
-  /** Deletes items older than TRASH_DAYS. */
-  sweep: () => Promise<{ count: number; bytes: number }>
-}
+export type { RestoreHook, TrashDeps, TrashMeta, TrashStore } from './types'
 
 /**
  * The one trash of the app (ADR 0009). `restore` moves content back to its origins and refuses when
  * something already exists there; then it runs the hook of the item's kind. Kernel `empty()` = `drop({})`.
  */
 export function createTrash(deps: TrashDeps): TrashStore {
+  const { dataDir } = deps
+  const hooks = new Map<TrashKind, RestoreHook>()
+
+  const putMany: TrashStore['putMany'] = async (paths, meta) => {
+    const kind = parseKind(meta.kind)
+    const id = deps.newId()
+    const record: TrashMeta = {
+      id,
+      kind,
+      title: meta.title,
+      deletedAt: deps.now().toISOString(),
+      origins: paths.map((p) => relative(dataDir, p)),
+      ...(meta.extra ? { extra: meta.extra } : {}),
+    }
+    await writeMeta(dataDir, record)
+    await mkdir(join(itemDir(dataDir, id), 'content'), { recursive: true })
+    const moved: number[] = []
+    try {
+      for (const [i, path] of paths.entries()) {
+        await rename(path, contentPath(dataDir, id, i))
+        moved.push(i)
+      }
+    } catch (error) {
+      for (const i of moved) await rename(contentPath(dataDir, id, i), paths[i] ?? '')
+      await rm(itemDir(dataDir, id), { recursive: true, force: true })
+      throw error
+    }
+    return id
+  }
+
+  const bytesOf = (id: string): Promise<number> => sizeOf(join(itemDir(dataDir, id), 'content'))
+
+  const drop: TrashStore['drop'] = async ({ trashId, dryRun = false }) => {
+    const chosen = trashId ? [await find(trashId)] : await readAll(dataDir)
+    let bytes = 0
+    for (const meta of chosen) {
+      bytes += await bytesOf(meta.id)
+      if (!dryRun) await rm(itemDir(dataDir, meta.id), { recursive: true, force: true })
+    }
+    return { bytes }
+  }
+
+  const find = async (id: string): Promise<TrashMeta> => {
+    const meta = await readMeta(dataDir, id)
+    if (!meta) throw new Error('This item is no longer in the trash.')
+    return meta
+  }
+
   return {
-    put: (path, meta) => todo('Trash.put', deps, path, meta),
-    putMany: (paths, meta) => todo('Trash.putMany', paths, meta),
-    restore: (trashId) => todo('Trash.restore', trashId),
-    empty: () => todo('Trash.empty'),
-    list: () => todo('Trash.list'),
-    get: (trashId) => todo('Trash.get', trashId),
-    onRestore: (kind, hook) => todo('Trash.onRestore', kind, hook),
-    drop: (input) => todo('Trash.drop', input),
-    sweep: () => todo('Trash.sweep'),
+    put: async (path, meta) => putMany([path], { kind: parseKind(meta.kind), title: meta.title }),
+    putMany,
+    restore: async (trashId) => {
+      const meta = await find(trashId)
+      const targets = meta.origins.map((o) => join(dataDir, o))
+      for (const target of targets)
+        if (await exists(target))
+          throw new Error(`"${meta.title}" already exists; nothing was restored.`)
+      for (const [i, target] of targets.entries()) {
+        await mkdir(dirname(target), { recursive: true })
+        await rename(contentPath(dataDir, trashId, i), target)
+      }
+      await rm(itemDir(dataDir, trashId), { recursive: true, force: true })
+      const hook = hooks.get(meta.kind)
+      if (hook) await hook(targets[0] ?? dataDir, meta).catch(() => undefined)
+    },
+    empty: async () => {
+      await drop({})
+    },
+    list: async () => Promise.all((await readAll(dataDir)).map((m) => toItem(dataDir, m))),
+    get: (trashId) => readMeta(dataDir, trashId),
+    onRestore: (kind, hook) => {
+      hooks.set(parseKind(kind), hook)
+    },
+    drop,
+    sweep: async () => {
+      const now = deps.now().getTime()
+      const due = (await readAll(dataDir)).filter((m) => Date.parse(expiresAt(m)) <= now)
+      let bytes = 0
+      for (const meta of due) {
+        bytes += await bytesOf(meta.id)
+        await rm(itemDir(dataDir, meta.id), { recursive: true, force: true })
+      }
+      return { count: due.length, bytes }
+    },
   }
 }
 
@@ -78,4 +115,8 @@ export function createTrash(deps: TrashDeps): TrashStore {
 export const registerSessionRestore = (
   trash: Pick<TrashStore, 'onRestore'>,
   sessionsChanged: () => void,
-): void => todo('registerSessionRestore', trash, sessionsChanged)
+): void => {
+  trash.onRestore('session', async () => {
+    sessionsChanged()
+  })
+}

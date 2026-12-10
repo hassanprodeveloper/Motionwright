@@ -35,7 +35,7 @@ export const ATTACH_TYPES_LABEL = 'png, jpeg, webp or gif'
 export const AttachmentSource = z.enum(['upload', 'paste', 'drop', 'library'])
 export type AttachmentSource = z.infer<typeof AttachmentSource>
 
-/** One image attached to a message. Paths are relative to the generation folder; never shown to the model. */
+/** One image attached to a message. Paths are relative to the session folder; never shown to the model. */
 export const AttachmentRef = z.object({
   id: z.uuid(),
   /** The name the user knows it by (file name or library name). */
@@ -45,12 +45,12 @@ export const AttachmentRef = z.object({
   width: z.number().int().positive(),
   height: z.number().int().positive(),
   sha256: z.string().regex(/^[0-9a-f]{64}$/),
-  /** `attachments/<id>.<ext>`. */
+  /** `attachments/<id>.<ext>` inside `<data>/sessions/<sessionId>/`. */
   file: z.string().min(1),
   /** `attachments/<id>.thumb.jpg`; absent when main could not decode the image. */
   thumb: z.string().min(1).optional(),
   source: AttachmentSource,
-  /** The Reference media entry it was copied from. */
+  /** The element id of a `library` attachment (an image or logo element it was copied from). */
   libraryId: z.uuid().optional(),
 })
 export type AttachmentRef = z.infer<typeof AttachmentRef>
@@ -65,6 +65,4 @@ export const AttachBatch = z.object({
 })
 export type AttachBatch = z.infer<typeof AttachBatch>
 
-/** `app-media://` address of an attachment file or thumbnail (ADR 0016 amendment). */
-export const attachmentUrl = (generationId: string, relative: string): string =>
-  `app-media://${generationId}/${relative.split('/').map(encodeURIComponent).join('/')}`
+/** Addresses: `attachmentMediaUrl(sessionId, ref.file | ref.thumb)` in `@shared/assets/media-url` (ADR 0024). */

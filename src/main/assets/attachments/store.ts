@@ -1,5 +1,10 @@
-import type { AttachmentRef, AttachmentSource, ImageMime } from '@shared/attachments'
-import { todo } from '../pending'
+import { createHash } from 'node:crypto'
+import { mkdir, readFile, readdir, rm, writeFile } from 'node:fs/promises'
+import { join } from 'node:path'
+import { ATTACH_LIMITS, AttachmentRef, EXTENSION_OF } from '@shared/attachments'
+import type { AttachmentSource, ImageMime } from '@shared/attachments'
+import { insideFolder } from '../../outputs/paths'
+import { checkImage, cleanName } from './check'
 
 /**
  * What main needs from an image codec (kept from spec 026): a small preview and a scaled copy for the
@@ -48,12 +53,74 @@ export type AttachmentStore = {
   pathOf: (sessionId: string, ref: Pick<AttachmentRef, 'file'>) => string
 }
 
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
+
 export function createAttachmentStore(deps: AttachmentStoreDeps): AttachmentStore {
+  const sessionDir = (sid: string): string => {
+    if (!UUID.test(sid)) throw new Error('This chat does not exist.')
+    return join(deps.dataDir, 'sessions', sid)
+  }
+  const dir = (sid: string): string => join(sessionDir(sid), 'attachments')
+  const get = async (sid: string, id: string): Promise<AttachmentRef | undefined> => {
+    if (!UUID.test(id)) return undefined
+    try {
+      const raw = JSON.parse(await readFile(join(dir(sid), `${id}.json`), 'utf8')) as unknown
+      const ref = AttachmentRef.safeParse(raw)
+      return ref.success ? ref.data : undefined
+    } catch {
+      return undefined
+    }
+  }
+  const pathOf = (sid: string, ref: Pick<AttachmentRef, 'file'>): string =>
+    insideFolder(sessionDir(sid), ref.file)
+
   return {
-    add: (sessionId, input) => todo('AttachmentStore.add', deps, sessionId, input),
-    get: (sessionId, id) => todo('AttachmentStore.get', sessionId, id),
-    list: (sessionId) => todo('AttachmentStore.list', sessionId),
-    discard: (sessionId, id, isSent) => todo('AttachmentStore.discard', sessionId, id, isSent),
-    pathOf: (sessionId, ref) => todo('AttachmentStore.pathOf', sessionId, ref),
+    get,
+    pathOf,
+    list: async (sid) => {
+      const names = await readdir(dir(sid)).catch((): string[] => [])
+      const refs = await Promise.all(
+        names.filter((n) => n.endsWith('.json')).map((n) => get(sid, n.slice(0, -5))),
+      )
+      return refs.filter((r): r is AttachmentRef => r !== undefined)
+    },
+    add: async (sid, input) => {
+      const name = cleanName(input.name)
+      const { data } = input
+      const checked = checkImage(name, data, deps.images)
+      if (!checked.ok) return checked
+      const { seen } = checked
+      const id = deps.newId()
+      const file = `attachments/${id}.${EXTENSION_OF[seen.mime]}`
+      const thumbData = deps.images.thumbnail(data, ATTACH_LIMITS.thumbEdge)
+      const thumb = `attachments/${id}.thumb.jpg`
+      const ref: AttachmentRef = {
+        id,
+        name,
+        mime: seen.mime,
+        bytes: data.length,
+        width: seen.width,
+        height: seen.height,
+        sha256: createHash('sha256').update(data).digest('hex'),
+        file,
+        ...(thumbData ? { thumb } : {}),
+        source: input.source,
+        ...(input.elementId ? { libraryId: input.elementId } : {}),
+      }
+      await mkdir(dir(sid), { recursive: true })
+      await writeFile(pathOf(sid, ref), data, { flag: 'wx' })
+      if (thumbData) await writeFile(pathOf(sid, { file: thumb }), thumbData)
+      await writeFile(join(dir(sid), `${id}.json`), JSON.stringify(ref, null, 2))
+      return { ok: true, ref }
+    },
+    discard: async (sid, id, isSent) => {
+      const ref = await get(sid, id)
+      if (!ref || (await isSent(id))) return false
+      const files = [ref.file, ref.thumb, `attachments/${id}.json`]
+      await Promise.all(
+        files.map((f) => (f ? rm(pathOf(sid, { file: f }), { force: true }) : undefined)),
+      )
+      return true
+    },
   }
 }

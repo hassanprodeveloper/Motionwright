@@ -1,5 +1,3 @@
-import { pending } from './pending'
-
 /**
  * `app-media://` addresses for W7 files (ADR 0016 as amended by ADR 0024). Each path segment is
  * URI-encoded; the main-process resolvers in `src/main/media/serve-harness.ts` decode and jail them.
@@ -14,14 +12,17 @@ export const MEDIA_HOSTS = {
   attachment: 'attachment',
 } as const
 
+const build = (host: string, segments: string[]): string =>
+  `app-media://${host}/${segments.map(encodeURIComponent).join('/')}`
+
 /** `relative` is the path inside the output folder, for example `v2/thumb.png`. */
 export const outputMediaUrl = (sessionId: string, outputId: string, relative: string): string =>
-  pending('outputMediaUrl', sessionId, outputId, relative)
+  build(MEDIA_HOSTS.output, [sessionId, outputId, ...relative.split('/')])
 
 /** `file` is one plain file name inside the element folder. */
 export const elementMediaUrl = (elementId: string, file: string): string =>
-  pending('elementMediaUrl', elementId, file)
+  build(MEDIA_HOSTS.element, [elementId, file])
 
 /** `relative` is `AttachmentRef.file` or `.thumb` (`attachments/<name>`); the URL carries only `<name>`. */
 export const attachmentMediaUrl = (sessionId: string, relative: string): string =>
-  pending('attachmentMediaUrl', sessionId, relative)
+  build(MEDIA_HOSTS.attachment, [sessionId, relative.split('/').at(-1) ?? relative])
