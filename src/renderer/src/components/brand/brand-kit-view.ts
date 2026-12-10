@@ -1,5 +1,4 @@
 import type { BrandKit, BrandKitSummary, PaletteRole } from '@shared/brand-kit'
-import { pending } from './pending'
 
 /** View models for the read-only brand kit viewer (spec 051). Pure, so tests need no DOM. */
 export type SwatchView = { hex: string; label: string }
@@ -24,14 +23,61 @@ export type KitDetailView = KitCardView & {
   donts: string[]
 }
 
+const day = (iso: string, locale?: string): string =>
+  new Intl.DateTimeFormat(locale, {
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+    timeZone: 'UTC',
+  }).format(new Date(iso))
+
+const capital = (s: string): string => s.charAt(0).toUpperCase() + s.slice(1)
+
 /** Card for the list; labels are the hex values. `locale` is passed so tests are stable. */
-export const kitCardView: (kit: BrandKitSummary, locale?: string) => KitCardView = (kit, locale) =>
-  pending('kitCardView', kit, locale)
+export function kitCardView(kit: BrandKitSummary, locale?: string): KitCardView {
+  return {
+    id: kit.id,
+    name: kit.name,
+    meta: `Version ${kit.version} · updated ${day(kit.updatedAt, locale)}`,
+    swatch: kit.swatch.map((hex) => ({ hex, label: hex })),
+  }
+}
+
+function voiceLine(voice: BrandKit['voice']): string | null {
+  if (!voice) return null
+  if (voice.kind === 'element') return 'Library voice'
+  return `Preset voice ${voice.id}${voice.speed ? ` at ${voice.speed}x` : ''}`
+}
 
 /** Detail: palette labelled "Primary · Ember" (role, then the brand's own name when set). */
-export const kitDetailView: (kit: BrandKit, locale?: string) => KitDetailView = (kit, locale) =>
-  pending('kitDetailView', kit, locale)
+export function kitDetailView(kit: BrandKit, locale?: string): KitDetailView {
+  const font = (f: BrandKit['fonts']['heading']): string => `${f.family} ${f.weights.join(', ')}`
+  const card = kitCardView(
+    {
+      id: kit.id,
+      name: kit.name,
+      version: kit.version,
+      updatedAt: kit.updatedAt,
+      swatch: kit.palette.slice(0, 5).map((c) => c.hex),
+    },
+    locale,
+  )
+  return {
+    ...card,
+    palette: kit.palette.map((c) => ({
+      role: c.role,
+      hex: c.hex,
+      label: c.name ? `${capital(c.role)} · ${c.name}` : capital(c.role),
+    })),
+    fonts: `Heading: ${font(kit.fonts.heading)} · Body: ${font(kit.fonts.body)}`,
+    tone: kit.tone.trim() ? kit.tone : null,
+    voice: voiceLine(kit.voice),
+    hasLogo: kit.logo !== undefined,
+    dos: kit.rules.do,
+    donts: kit.rules.dont,
+  }
+}
 
 /** The message a new chat starts with when the user picks "Edit in chat" (W4 opens the session). */
-export const editInChatPrompt: (kit: Pick<BrandKit, 'id' | 'name'>) => string = (kit) =>
-  pending('editInChatPrompt', kit)
+export const editInChatPrompt = (kit: Pick<BrandKit, 'id' | 'name'>): string =>
+  `I want to change my brand kit "${kit.name}" (id ${kit.id}). Ask me what to change, then update it with brand_update.`
