@@ -1,13 +1,20 @@
 import { readdir } from 'node:fs/promises'
 import { join } from 'node:path'
-import type { Output, VersionId } from '@shared/outputs'
+import { z } from 'zod'
+import { VersionId } from '@shared/outputs'
+import type { Output } from '@shared/outputs'
 import type { TrashStore } from '../assets/trash/store'
 import { readVersionRecord, saveVersionRecord, versionNumber } from './output-file'
 
 const isVersionDir = (name: string): boolean => /^v[1-9]\d*$/.test(name)
 
 /** Extra facts on a `versions` trash item, so its restore hook knows which output to re-adopt. */
-export type VersionsExtra = { sessionId: string; outputId: string; versions: string[] }
+export const VersionsExtraSchema = z.object({
+  sessionId: z.uuid(),
+  outputId: z.uuid(),
+  versions: z.array(VersionId),
+})
+export type VersionsExtra = z.infer<typeof VersionsExtraSchema>
 
 /**
  * Moves the versions newer than `to` (folder `dir`) to one `versions` trash item and returns the output

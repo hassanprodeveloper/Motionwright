@@ -1,13 +1,13 @@
 import type { GalleryFilter, GalleryItem, OutputDetail } from '@shared/assets/gallery'
 import type { Output, OutputRef, VersionId } from '@shared/outputs'
 import type { TrashStore } from '../assets/trash/store'
-import { todo } from '../assets/pending'
 import { BUSY, cardOf, checkTitle, detailOf } from './cards'
 import type { Thumbnailer } from './cards'
 import { exportOutput } from './export'
 import type { FolderDialog, SaveDialog } from './export'
 import { filterItems, newestFirst } from './gallery'
 import type { OutputFiles } from './store'
+import { VersionsExtraSchema } from './versions'
 
 /** `createThumbnailer` (./thumbnail.ts): makes `<vN>/thumb.jpg` for a video version once. */
 export type { Thumbnailer } from './cards'
@@ -75,6 +75,15 @@ export function createOutputService(deps: OutputServiceDeps): OutputService {
   deps.trash.onRestore('output', async (_path, meta) => {
     deps.changed(refOfOrigin(meta.origins[0])?.sessionId)
   })
+  deps.trash.onRestore('versions', async (_path, meta) => {
+    const extra = VersionsExtraSchema.safeParse(meta.extra)
+    if (!extra.success) return
+    const { sessionId, outputId, versions } = extra.data
+    const o = await store.adoptVersions(sessionId, outputId)
+    await deps.markRemoved({ sessionId, outputId }, versions, false)
+    if (o.kind === 'brand-kit') await deps.restoreKit(o)
+    deps.changed(sessionId)
+  })
 
   return {
     list: async (filter) => {
@@ -112,6 +121,16 @@ export function createOutputService(deps: OutputServiceDeps): OutputService {
       await deps.trash.restore(trashId)
       return card(await load(ref))
     },
-    rollback: (ref, to) => todo('OutputService.rollback', ref, to),
+    rollback: async (ref, to) => {
+      if (deps.isBusy(ref.sessionId)) throw new Error(BUSY)
+      const before = await load(ref)
+      const after = await store.rollback(ref.sessionId, ref.outputId, to)
+      const kept = new Set(after.versions.map((v) => v.id))
+      const removed = before.versions.map((v) => v.id).filter((id) => !kept.has(id))
+      await deps.markRemoved(ref, removed, true)
+      if (after.kind === 'brand-kit') await deps.restoreKit(after)
+      deps.changed(ref.sessionId)
+      return after
+    },
   }
 }
