@@ -103,7 +103,7 @@ describe('suggestPalettes', () => {
   })
 
   it('says plainly when a mode is not available yet', () => {
-    const out = suggestPalettes(req({ mode: 'mood' }))
+    const out = suggestPalettes(req({ mode: 'keep' }), [])
     expect(out).toMatchObject({ ok: false })
     if (!out.ok) expect(out.error).toMatch(/not available yet/i)
   })

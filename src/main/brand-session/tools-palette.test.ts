@@ -84,11 +84,11 @@ describe('suggest_palette', () => {
     ).toMatchObject({ ok: expect.any(Boolean) })
   })
 
-  it('returns a clear error for a mode that is not available yet', async () => {
+  it('says a keep palette needs a colour to start from', async () => {
     const { tools } = await setup()
-    expect(await tools.call('suggest_palette', { mode: 'mood' })).toMatchObject({
+    expect(await tools.call('suggest_palette', { mode: 'keep' })).toMatchObject({
       ok: false,
-      error: expect.stringMatching(/not available yet/),
+      error: expect.stringMatching(/needs a colour/),
     })
   })
 

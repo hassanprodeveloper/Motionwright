@@ -4,7 +4,9 @@ import { resolveAvoid } from './avoid'
 import { chromaOf, harmonySource, hueDistance } from './harmony'
 import { industrySource } from './industry-source'
 import { applyKeep, withKeep } from './keep'
+import { moodSource } from './mood-source'
 import { schemeSource } from './scheme'
+import { bothVariants } from './variants'
 import { gateVision } from './vision'
 import type { GeneratedPalette, PaletteSource, Proposal } from './types'
 
@@ -16,6 +18,7 @@ export const DEFAULT_SOURCES: readonly PaletteSource[] = [
   schemeSource,
   harmonySource,
   industrySource,
+  moodSource,
 ]
 
 /** Colours closer in hue than this (degrees, OKLCH) count as the colour to avoid. */
@@ -39,7 +42,9 @@ export function suggestPalettes(
   input: SuggestPaletteInput,
   sources: readonly PaletteSource[] = DEFAULT_SOURCES,
 ): SuggestResult {
-  const req = withKeep(input)
+  let req = withKeep(input)
+  if (req.variant === 'both') return bothVariants(req, (r) => suggestPalettes(r, sources))
+  if (req.variant) req = { ...req, variant: undefined, appearance: req.variant }
   const source = sources.find((s) => s.modes.includes(req.mode))
   if (!source)
     return {

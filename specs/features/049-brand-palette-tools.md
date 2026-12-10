@@ -70,7 +70,7 @@ No GPL or AGPL repo is linked. Not found: a permissive palette MCP server or que
 - [x] 2. `palette-options` card with "Use this palette" through the apply path
 - [x] 3. Industry table from ui-ux-pro-max (`industry` mode), licence notices
 - [x] 4. Discovery questions in the prompt, "colours to avoid", "keep my colour"
-- [ ] 5. Mood mode (rampensau, poline), `tint_scale`, light and dark variants
+- [x] 5. Mood mode (rampensau, poline), `tint_scale`, light and dark variants
 - [x] 6. Colour-blindness gate and warnings on the card
 - [ ] 7. Verify in the app, docs, mark done, log to Traject
 

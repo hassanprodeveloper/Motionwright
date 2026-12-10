@@ -88,6 +88,7 @@ const BRAND_ONLY: readonly ToolName[] = [
   'propose_logo',
   'use_font',
   'suggest_palette',
+  'tint_scale',
 ]
 /** Only the brand kit session still uses these (spec 027): a generation asks with ask_questions. */
 const SESSION_ONLY: readonly ToolName[] = ['show_choices']
