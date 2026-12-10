@@ -41,10 +41,13 @@ export function composePacks(deps: HarnessDeps, core: Core): PackDefinition[] {
     now: deps.now ?? Date.now,
   })
   const liveAudio = createLiveAudio({ modulePath: deps.modules.pathOf, root: deps.root })
-  const audio = createAudioPack(
-    { presetVoices: liveAudio.presetVoices, brandVoice: brandVoice(deps.dataDir) },
-    liveAudio.runners,
-  )
+  const fakeAudio = deps.packPorts?.audio
+  const audio = fakeAudio
+    ? createAudioPack(fakeAudio.tools, fakeAudio.runners)
+    : createAudioPack(
+        { presetVoices: liveAudio.presetVoices, brandVoice: brandVoice(deps.dataDir) },
+        liveAudio.runners,
+      )
   const liveResearch = createLiveResearch({
     claudePath: async () => {
       const status = await deps.engineSetup.getStatus()
@@ -55,6 +58,7 @@ export function composePacks(deps: HarnessDeps, core: Core): PackDefinition[] {
   })
   const research = createResearchPack({
     ...liveResearch,
+    ...deps.packPorts?.research,
     isEnabled: async () => deps.settings.current().researchEnabled,
     userTexts: async (sessionId) => {
       const { blocks } = await core.chat.read(sessionId)
