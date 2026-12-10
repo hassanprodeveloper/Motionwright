@@ -1,7 +1,7 @@
 ---
 id: 051
 title: Creative packs (video, image design, logo, brand kit) and the verify loop
-status: draft # draft | approved | in-progress | done
+status: done # draft | approved | in-progress | done
 ---
 
 ## Goal
@@ -37,69 +37,69 @@ PRD: R4 (video, image-design, logo, brand-kit), R6 (quality). ADRs: 0008 (HTML-r
 Each criterion has tests named `AC-n …`. Files: `P` = passes now (`*.test.ts`), otherwise `*.pending.test.ts(x)`.
 
 Packs and manifests (`src/main/verify/packs.test.ts`, P)
-- [ ] AC-1 `video`, `image-design`, `logo`, `brand-kit` each export `pack: PackDefinition`; the pack manifest parses (tier free, 1.0.0) and every tool manifest parses as ToolManifest (1.0.0, core false, risk local, own pack id, summary ≤ 160, a plain-words `label`).
-- [ ] AC-2 Tool names use the pack prefix = pack id up to its first hyphen (`video_`, `image_`, `logo_`, `brand_`), are unique, and are exactly: video_write, video_render_draft, video_render_final, video_verify · image_write, image_export, image_verify · logo_create, logo_refine, logo_export, logo_verify · brand_create, brand_update, brand_get, brand_list, brand_apply.
-- [ ] AC-3 Pack manifests require nothing (`requires: []`), so availability (pack + tool requirements, 048 AC-13) is decided per tool. `async` is true exactly for video_render_draft, video_render_final, image_export, logo_export; `requires` names the modules (render: hyperframes, browser, ffmpeg, ffprobe; video_verify: ffmpeg, browser, hyperframes; image_export: browser, ffmpeg (JPG is converted from Chrome's PNG); image_verify/logo_export/logo_verify: browser; writing tools and brand tools: none).
-- [ ] AC-4 One runner per job kind: `video.render` (render lane), `image.export` (still), `logo.export` (still); kinds match `Job.kind`; payloads are strict.
-- [ ] AC-5 Each skill is ≤ 6000 chars and carries its specialised rules (composition contract and motion timing; thumbnail/poster/ad/social/carousel/PDF rules; logo principles and SVG rules; kit enforcement).
+- [x] AC-1 `video`, `image-design`, `logo`, `brand-kit` each export `pack: PackDefinition`; the pack manifest parses (tier free, 1.0.0) and every tool manifest parses as ToolManifest (1.0.0, core false, risk local, own pack id, summary ≤ 160, a plain-words `label`).
+- [x] AC-2 Tool names use the pack prefix = pack id up to its first hyphen (`video_`, `image_`, `logo_`, `brand_`), are unique, and are exactly: video_write, video_render_draft, video_render_final, video_verify · image_write, image_export, image_verify · logo_create, logo_refine, logo_export, logo_verify · brand_create, brand_update, brand_get, brand_list, brand_apply.
+- [x] AC-3 Pack manifests require nothing (`requires: []`), so availability (pack + tool requirements, 048 AC-13) is decided per tool. `async` is true exactly for video_render_draft, video_render_final, image_export, logo_export; `requires` names the modules (render: hyperframes, browser, ffmpeg, ffprobe; video_verify: ffmpeg, browser, hyperframes; image_export: browser, ffmpeg (JPG is converted from Chrome's PNG); image_verify/logo_export/logo_verify: browser; writing tools and brand tools: none).
+- [x] AC-4 One runner per job kind: `video.render` (render lane), `image.export` (still), `logo.export` (still); kinds match `Job.kind`; payloads are strict.
+- [x] AC-5 Each skill is ≤ 6000 chars and carries its specialised rules (composition contract and motion timing; thumbnail/poster/ad/social/carousel/PDF rules; logo principles and SVG rules; kit enforcement).
 
 Schemas (P)
-- [ ] AC-6 Input schemas accept realistic input and refuse bad input (`<pack>/inputs.test.ts`).
-- [ ] AC-7 BrandKit is strict: palette roles primary/background/text required and unique, hex lower-cased, font/logo element kinds, ≤ 10 rules each, tone ≤ 200, version ≥ 1; BrandKitPatch is partial without defaults, null removes logo/voice (`src/shared/brand-kit.test.ts`).
-- [ ] AC-8 `src/shared/design-targets.ts` is the ONE target registry (W6 keys platform rules by these ids): image targets (youtube-thumbnail 1280×720, poster 1080×1620, ad-square 1080×1080, ad-landscape 1200×628, ad-vertical 1080×1920, instagram-post 1080×1350, instagram-story 1080×1920, instagram-carousel 1080×1350 ≤ 10 slides, linkedin-post 1200×628, linkedin-document 1080×1350 ≤ 20 pages, pdf only) and video targets (youtube-video, youtube-short, instagram-reel, instagram-story-video, tiktok-video, video-ad, square-video) with canvas, safe insets (vertical 9:16 insets for tall canvases), keep-outs (YouTube length badge), fps, max seconds, max bytes, and `verified` (true only where checked against platform docs; app defaults are false); `TARGETS`, `targetOf(id)` (`src/shared/design-targets.test.ts`).
-- [ ] AC-9 `brand:list`, `brand:get`, `brand:delete` validate; VerifyReport and VerifyBudget respect the 3-pass budget (`src/shared/verify.test.ts`).
+- [x] AC-6 Input schemas accept realistic input and refuse bad input (`<pack>/inputs.test.ts`).
+- [x] AC-7 BrandKit is strict: palette roles primary/background/text required and unique, hex lower-cased, font/logo element kinds, ≤ 10 rules each, tone ≤ 200, version ≥ 1; BrandKitPatch is partial without defaults, null removes logo/voice (`src/shared/brand-kit.test.ts`).
+- [x] AC-8 `src/shared/design-targets.ts` is the ONE target registry (W6 keys platform rules by these ids): image targets (youtube-thumbnail 1280×720, poster 1080×1620, ad-square 1080×1080, ad-landscape 1200×628, ad-vertical 1080×1920, instagram-post 1080×1350, instagram-story 1080×1920, instagram-carousel 1080×1350 ≤ 10 slides, linkedin-post 1200×628, linkedin-document 1080×1350 ≤ 20 pages, pdf only) and video targets (youtube-video, youtube-short, instagram-reel, instagram-story-video, tiktok-video, video-ad, square-video) with canvas, safe insets (vertical 9:16 insets for tall canvases), keep-outs (YouTube length badge), fps, max seconds, max bytes, and `verified` (true only where checked against platform docs; app defaults are false); `TARGETS`, `targetOf(id)` (`src/shared/design-targets.test.ts`).
+- [x] AC-9 `brand:list`, `brand:get`, `brand:delete` validate; VerifyReport and VerifyBudget respect the 3-pass budget (`src/shared/verify.test.ts`).
 
 Workspace
-- [ ] AC-10 `writeWorkFiles` writes only inside the work folder: refuses absolute, `..`, backslash, NUL, empty, symlinked folders/files, other extensions; a refused call writes nothing; 200 KB per file, 1 MB per call (ported tests of `agent/write-files`).
-- [ ] AC-11 `placeElementFile` copies a library file to `assets/<as>` and returns path and pixel size (none for fonts); refuses names leaving `assets/` and missing sources. `PlacedElement` (in `verify/workspace.ts`) accepts image, logo and font elements; `as` must be .png/.jpg/.webp/.gif/.svg for images and logos, .ttf/.otf/.woff2 for fonts; without `as`, `defaultAssetName` = slug of the element name + its file extension ("Inter Display" → `inter-display.woff2`).
+- [x] AC-10 `writeWorkFiles` writes only inside the work folder: refuses absolute, `..`, backslash, NUL, empty, symlinked folders/files, other extensions; a refused call writes nothing; 200 KB per file, 1 MB per call (ported tests of `agent/write-files`).
+- [x] AC-11 `placeElementFile` copies a library file to `assets/<as>` and returns path and pixel size (none for fonts); refuses names leaving `assets/` and missing sources. `PlacedElement` (in `verify/workspace.ts`) accepts image, logo and font elements; `as` must be .png/.jpg/.webp/.gif/.svg for images and logos, .ttf/.otf/.woff2 for fonts; without `as`, `defaultAssetName` = slug of the element name + its file extension ("Inter Display" → `inter-display.woff2`).
 
 Video
-- [ ] AC-12 `video_write` writes into `<session>/work/video/<name>/`, records `composition.json {target}`; a refused path → error with fix, nothing written.
-- [ ] AC-45 `video_write` takes `elements` (images, logos, fonts → `assets/`) and an optional `audio` output handle: the audio version's main file (`files[0]`) and its `captions.json` (written by W6; other files such as `timings.json` stay) are copied to `audio/` and the handle recorded in `composition.json`; a non-audio output or unknown element → error, nothing written. The `video.render` runner's version files are the mp4 then `audio/captions.json` (`video/write-assets.pending.test.ts`).
-- [ ] AC-13 `video_render_draft` enqueues `video.render` (render lane, waitedOn, label "Rendering draft of <title>", payload with target) → `queued`; no `index.html` → error naming video_write, nothing queued.
-- [ ] AC-14 `video_render_final` needs an existing output of kind video and enqueues stage final for it; unknown or wrong-kind output → error.
-- [ ] AC-15 `video.render` runner: HyperFrames (`ctx.modulePath`) run on the app's Node with our tool paths, progress lines → `report`, new output (kind video, destination = target) or new version with width/height/note/`source`; readable failure (✗ text, `<project>`), "no video file" when exit 0 without a file, missing module → "<X> is not installed. Open Setup…".
-- [ ] AC-16 `buildRenderArgs`, `renderEnv`, `parseProgressLine`, `failureMessage` behave as the old `src/main/render` code.
+- [x] AC-12 `video_write` writes into `<session>/work/video/<name>/`, records `composition.json {target}`; a refused path → error with fix, nothing written.
+- [x] AC-45 `video_write` takes `elements` (images, logos, fonts → `assets/`) and an optional `audio` output handle: the audio version's main file (`files[0]`) and its `captions.json` (written by W6; other files such as `timings.json` stay) are copied to `audio/` and the handle recorded in `composition.json`; a non-audio output or unknown element → error, nothing written. The `video.render` runner's version files are the mp4 then `audio/captions.json` (`video/write-assets.pending.test.ts`).
+- [x] AC-13 `video_render_draft` enqueues `video.render` (render lane, waitedOn, label "Rendering draft of <title>", payload with target) → `queued`; no `index.html` → error naming video_write, nothing queued.
+- [x] AC-14 `video_render_final` needs an existing output of kind video and enqueues stage final for it; unknown or wrong-kind output → error.
+- [x] AC-15 `video.render` runner: HyperFrames (`ctx.modulePath`) run on the app's Node with our tool paths, progress lines → `report`, new output (kind video, destination = target) or new version with width/height/note/`source`; readable failure (✗ text, `<project>`), "no video file" when exit 0 without a file, missing module → "<X> is not installed. Open Setup…".
+- [x] AC-16 `buildRenderArgs`, `renderEnv`, `parseProgressLine`, `failureMessage` behave as the old `src/main/render` code.
 
 Image design
-- [ ] AC-17 `image_write` resolves all elements first via `ctx.elements` (unknown → error naming it, nothing written), writes files + `design.json` (target, optional custom `size` 200-4096 px), places elements under `assets/`, and reports placed paths with pixel sizes and the canvas. A custom size (e.g. 1000×1000) reaches `design.json`, the `image.export` payload `canvas` and the verify browser window (`image-design/custom-canvas.pending.test.ts`).
-- [ ] AC-18 `image_export` checks `design.json` (else error naming image_write) and the format against the target (else error listing allowed), then enqueues `image.export` (still lane, waitedOn, "Exporting <title>", default format = target's first, `canvas` = custom size or the target's).
-- [ ] AC-19 `image.export` runner: offline Chrome screenshot at the exact canvas, always PNG; format jpg → ffmpeg converts each PNG to `.jpg` (missing ffmpeg → throws with the Setup hint); slides in order (`slide-01.png`…), PDF via print plus page previews into an output of kind pdf; missing browser, bad plan, or a page pointing outside the folder → throws.
-- [ ] AC-20 `planStill`, `countPages`, `screenshotArgs`, `pdfArgs`, `writePageCopy` behave as the old `src/main/still` code.
+- [x] AC-17 `image_write` resolves all elements first via `ctx.elements` (unknown → error naming it, nothing written), writes files + `design.json` (target, optional custom `size` 200-4096 px), places elements under `assets/`, and reports placed paths with pixel sizes and the canvas. A custom size (e.g. 1000×1000) reaches `design.json`, the `image.export` payload `canvas` and the verify browser window (`image-design/custom-canvas.pending.test.ts`).
+- [x] AC-18 `image_export` checks `design.json` (else error naming image_write) and the format against the target (else error listing allowed), then enqueues `image.export` (still lane, waitedOn, "Exporting <title>", default format = target's first, `canvas` = custom size or the target's).
+- [x] AC-19 `image.export` runner: offline Chrome screenshot at the exact canvas, always PNG; format jpg → ffmpeg converts each PNG to `.jpg` (missing ffmpeg → throws with the Setup hint); slides in order (`slide-01.png`…), PDF via print plus page previews into an output of kind pdf; missing browser, bad plan, or a page pointing outside the folder → throws.
+- [x] AC-20 `planStill`, `countPages`, `screenshotArgs`, `pdfArgs`, `writePageCopy` behave as the old `src/main/still` code.
 
 Logo
-- [ ] AC-21 `logo_create` writes `concepts/NN.svg` and one logo output "<brand> logo concepts" holding all; any unsafe SVG refuses the call (nothing written, no output).
-- [ ] AC-22 `logo_refine` writes `logo.svg`, creates the logo output then adds versions (note kept); with a session kit, off-palette colours are reported.
-- [ ] AC-23 `logo_export` enqueues `logo.export` with the resolved version (concept sets → error "logo_refine first"); the runner rasterises each size (transparent or colour), adding a version: `logo.svg`, then `logo-<size>.png` ascending.
+- [x] AC-21 `logo_create` writes `concepts/NN.svg` and one logo output "<brand> logo concepts" holding all; any unsafe SVG refuses the call (nothing written, no output).
+- [x] AC-22 `logo_refine` writes `logo.svg`, creates the logo output then adds versions (note kept); with a session kit, off-palette colours are reported.
+- [x] AC-23 `logo_export` enqueues `logo.export` with the resolved version (concept sets → error "logo_refine first"); the runner rasterises each size (transparent or colour), adding a version: `logo.svg`, then `logo-<size>.png` ascending.
 
 Brand kit
-- [ ] AC-24 Store at `<data>/kits/<id>.json`: create (v1), update (merge, v+1, null removes), get, list (newest first, broken files skipped), remove, cap 50; `kitSummary`, `kitText`.
-- [ ] AC-25 `brand_create` saves the kit (sourceSessionId), snapshots `kit.json` as a `brand-kit` output v1, applies it via `ctx.updateState({ brandKitId })` unless `apply: false`.
-- [ ] AC-26 `brand_update` → kit and output new versions, unknown id → error "brand_list"; from a session with no output for that kit it creates a `brand-kit` output (v1) in that session; `brand_get` by `id` returns that kit (unknown → error), else the session kit text or "no brand kit"; `brand_list` filters by name; `brand_apply` sets/clears `brandKitId`, unknown id → error.
-- [ ] AC-27 `brandHandlers({ store, dataDir, trash })` in `src/main/ipc/harness/handlers/brand.ts` serves `brand:list/get/delete` matching the contract; delete moves the kit file to W7's Trash (`trash.put(file, { kind: 'brand-kit', title })`, lead decision), unknown id → `{ deleted: false }`. Phase 2: W5 registers `trash.onRestore('brand-kit', …)`.
+- [x] AC-24 Store at `<data>/kits/<id>.json`: create (v1), update (merge, v+1, null removes), get, list (newest first, broken files skipped), remove, cap 50; `kitSummary`, `kitText`.
+- [x] AC-25 `brand_create` saves the kit (sourceSessionId), snapshots `kit.json` as a `brand-kit` output v1, applies it via `ctx.updateState({ brandKitId })` unless `apply: false`.
+- [x] AC-26 `brand_update` → kit and output new versions, unknown id → error "brand_list"; from a session with no output for that kit it creates a `brand-kit` output (v1) in that session; `brand_get` by `id` returns that kit (unknown → error), else the session kit text or "no brand kit"; `brand_list` filters by name; `brand_apply` sets/clears `brandKitId`, unknown id → error.
+- [x] AC-27 `brandHandlers({ store, dataDir, trash })` in `src/main/ipc/harness/handlers/brand.ts` serves `brand:list/get/delete` matching the contract; delete moves the kit file to W7's Trash (`trash.put(file, { kind: 'brand-kit', title })`, lead decision), unknown id → `{ deleted: false }`. Phase 2: W5 registers `trash.onRestore('brand-kit', …)`.
 
 Verify
-- [ ] AC-28 Overflow: text whose scroll size exceeds its box by > 1 px (`text-overflow`); text/logo outside the canvas (`off-canvas`); images may bleed.
-- [ ] AC-29 Safe area: text/logo outside the target insets (message names the side) or inside a keep-out zone (names it); images/shapes ignored.
-- [ ] AC-30 Contrast (WCAG: < 3 error, 3-4.5 warning for normal text, large text needs 3) and small text (< 2.5 % of height warns, < 1.5 % errors).
-- [ ] AC-31 Brand enforcement (PRD R6): colours not within tolerance of a palette hex or black/white → `off-palette` (one per colour, fix names the nearest role); families other than the kit heading/body (generic fallbacks allowed) → `off-font`; HTML, CSS and SVG.
-- [ ] AC-32 Timing: composition root present, duration ≤ target max (`timing-bounds`), canvas equals target (`canvas-size`), every clip inside the timeline (`clip-bounds`, where = `#id`).
-- [ ] AC-33 SVG: unsafe content errors (script, handlers, foreignObject, external/`<image>`), missing root/viewBox errors; non-square, > 4 colours, `<text>`, hairline strokes warn.
-- [ ] AC-34 Budget: 3 passes per output in `<session>/verify/budget.json`, the 4th refused without counting; reset clears; corrupt file counts as empty.
-- [ ] AC-35 Contact sheet path `<session>/verify/<output>/<version>/contact-sheet.png`; even frame times never at the very end; grid HTML with escaped labels, no scripts; ffmpeg keyframe args; Chrome screenshot.
-- [ ] AC-36 Outcome: errors first, deduplicated, "Pass N of 3", counts, at most 10 findings with fixes, "N more", ≤ 2000 chars, contact sheet as `preview`; last pass says to show the user; used budget → error with fix.
-- [ ] AC-37 Orchestration: `verifyStill/verifyVideo/verifyLogo` verify only the output's current version, with sources found from `OutputVersion.source`; take a pass, run the checks (video adds `hyperframes lint`; brand only when the session kit exists in `<data>/kits/`: colours/fonts on still and video sources, palette on logo SVGs), make the sheet; budget used → error without running anything; unknown output, a non-current version or a version without `source` → error costing no pass (`verify/run.pending.test.ts`, `verify/run-media.pending.test.ts`).
-- [ ] AC-38 Measurement: `measureScript` uses computed styles and bounding boxes; `parseMeasuredDom` reads the Layout or throws "layout…"; `measureLayout` runs `--dump-dom` per page and merges with page indexes.
-- [ ] AC-39 `parseColor`, `contrastRatio`, `colorDistance`, `colorsIn`, `fontFamiliesIn`.
-- [ ] AC-42 Rolling back a `brand-kit` output restores the kit file: `restoreKit(dataDir, outputs) => (output) => Promise<void>` (W7's OutputService calls it) reads the current version's `kit.json` via `outputs.absolutePath`, writes `<data>/kits/<id>.json` with version = max + 1 (also recreates a deleted kit); a non-brand-kit output throws (`brand-kit/restore.pending.test.ts`).
-- [ ] AC-46 `brandVoice(dataDir) => (kitId) => Promise<BrandVoice | undefined>` for W6's audio tools: the kit's voice, undefined when the kit has none or is gone (`brand-kit/restore.pending.test.ts`).
-- [ ] AC-47 `requireModule(modulePath, id)` returns the path or "<X> is not installed. Open Setup to install it, then retry."; `hyperframesTools(modulePath)` returns all four paths or names the first missing module (order hyperframes, browser, ffmpeg, ffprobe) (`verify/modules.pending.test.ts`).
-- [ ] AC-44 `brandSummary(dataDir) => (kitId) => Promise<string | undefined>`: the kit text for W1's bearings, undefined when the kit is gone (`brand-kit/restore.pending.test.ts`).
-- [ ] AC-43 `hyperframes lint --json` stays a video check: `lintArgs`, `parseLintOutput` (errors/warnings as code `hyperframes`, `studio_*` dropped, file relative; unreadable output throws) (`verify/checks/hyperframes-lint.pending.test.ts`).
+- [x] AC-28 Overflow: text whose scroll size exceeds its box by > 1 px (`text-overflow`); text/logo outside the canvas (`off-canvas`); images may bleed.
+- [x] AC-29 Safe area: text/logo outside the target insets (message names the side) or inside a keep-out zone (names it); images/shapes ignored.
+- [x] AC-30 Contrast (WCAG: < 3 error, 3-4.5 warning for normal text, large text needs 3) and small text (< 2.5 % of height warns, < 1.5 % errors).
+- [x] AC-31 Brand enforcement (PRD R6): colours not within tolerance of a palette hex or black/white → `off-palette` (one per colour, fix names the nearest role); families other than the kit heading/body (generic fallbacks allowed) → `off-font`; HTML, CSS and SVG.
+- [x] AC-32 Timing: composition root present, duration ≤ target max (`timing-bounds`), canvas equals target (`canvas-size`), every clip inside the timeline (`clip-bounds`, where = `#id`).
+- [x] AC-33 SVG: unsafe content errors (script, handlers, foreignObject, external/`<image>`), missing root/viewBox errors; non-square, > 4 colours, `<text>`, hairline strokes warn.
+- [x] AC-34 Budget: 3 passes per output in `<session>/verify/budget.json`, the 4th refused without counting; reset clears; corrupt file counts as empty.
+- [x] AC-35 Contact sheet path `<session>/verify/<output>/<version>/contact-sheet.png`; even frame times never at the very end; grid HTML with escaped labels, no scripts; ffmpeg keyframe args; Chrome screenshot.
+- [x] AC-36 Outcome: errors first, deduplicated, "Pass N of 3", counts, at most 10 findings with fixes, "N more", ≤ 2000 chars, contact sheet as `preview`; last pass says to show the user; used budget → error with fix.
+- [x] AC-37 Orchestration: `verifyStill/verifyVideo/verifyLogo` verify only the output's current version, with sources found from `OutputVersion.source`; take a pass, run the checks (video adds `hyperframes lint`; brand only when the session kit exists in `<data>/kits/`: colours/fonts on still and video sources, palette on logo SVGs), make the sheet; budget used → error without running anything; unknown output, a non-current version or a version without `source` → error costing no pass (`verify/run.pending.test.ts`, `verify/run-media.pending.test.ts`).
+- [x] AC-38 Measurement: `measureScript` uses computed styles and bounding boxes; `parseMeasuredDom` reads the Layout or throws "layout…"; `measureLayout` runs `--dump-dom` per page and merges with page indexes.
+- [x] AC-39 `parseColor`, `contrastRatio`, `colorDistance`, `colorsIn`, `fontFamiliesIn`.
+- [x] AC-42 Rolling back a `brand-kit` output restores the kit file: `restoreKit(dataDir, outputs) => (output) => Promise<void>` (W7's OutputService calls it) reads the current version's `kit.json` via `outputs.absolutePath`, writes `<data>/kits/<id>.json` with version = max + 1 (also recreates a deleted kit); a non-brand-kit output throws (`brand-kit/restore.pending.test.ts`).
+- [x] AC-46 `brandVoice(dataDir) => (kitId) => Promise<BrandVoice | undefined>` for W6's audio tools: the kit's voice, undefined when the kit has none or is gone (`brand-kit/restore.pending.test.ts`).
+- [x] AC-47 `requireModule(modulePath, id)` returns the path or "<X> is not installed. Open Setup to install it, then retry."; `hyperframesTools(modulePath)` returns all four paths or names the first missing module (order hyperframes, browser, ffmpeg, ffprobe) (`verify/modules.pending.test.ts`).
+- [x] AC-44 `brandSummary(dataDir) => (kitId) => Promise<string | undefined>`: the kit text for W1's bearings, undefined when the kit is gone (`brand-kit/restore.pending.test.ts`).
+- [x] AC-43 `hyperframes lint --json` stays a video check: `lintArgs`, `parseLintOutput` (errors/warnings as code `hyperframes`, `studio_*` dropped, file relative; unreadable output throws) (`verify/checks/hyperframes-lint.pending.test.ts`).
 
 Renderer (`src/renderer/src/components/brand/`)
-- [ ] AC-40 View models: card (name, "Version N · updated d MMM yyyy", swatch), detail (palette "Primary · Ember", fonts line, tone/voice or null, do/don't), `editInChatPrompt` names the kit id and brand_update.
-- [ ] AC-41 `BrandKitCard` shows name, chips and buttons labelled exactly "Open" and "Edit in chat"; `BrandKitDetail` is read-only (no inputs) with buttons labelled exactly "Edit in chat" and "Delete".
+- [x] AC-40 View models: card (name, "Version N · updated d MMM yyyy", swatch), detail (palette "Primary · Ember", fonts line, tone/voice or null, do/don't), `editInChatPrompt` names the kit id and brand_update.
+- [x] AC-41 `BrandKitCard` shows name, chips and buttons labelled exactly "Open" and "Edit in chat"; `BrandKitDetail` is read-only (no inputs) with buttons labelled exactly "Edit in chat" and "Delete".
 
 ## Design
 
