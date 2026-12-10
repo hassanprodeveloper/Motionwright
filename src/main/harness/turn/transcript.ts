@@ -1,10 +1,20 @@
 import type { ChatBlock } from '@shared/chat-blocks'
-import { notImplemented } from '../not-implemented'
+import { blockLines } from './transcript-lines'
 
 /** Largest transcript in characters (about 16k tokens). */
 export const TRANSCRIPT_MAX = 64_000
 /** First line of a transcript whose oldest turns were dropped. */
 export const TRANSCRIPT_OMITTED = '…(earlier turns omitted)'
+
+/** Splits the chat into turns: each starts at a user `text` block (blocks before the first form one too). */
+const turnsOf = (blocks: readonly ChatBlock[]): string[] => {
+  const turns: string[][] = []
+  for (const b of blocks) {
+    if ((b.type === 'text' && b.role === 'user') || turns.length === 0) turns.push([])
+    turns.at(-1)?.push(...blockLines(b))
+  }
+  return turns.filter((t) => t.length > 0).map((t) => t.join('\n'))
+}
 
 /**
  * The session's chat as text, for an engine that cannot continue its own session: a lost session
@@ -19,5 +29,17 @@ export const TRANSCRIPT_OMITTED = '…(earlier turns omitted)'
  * one) are kept whole, newest first, while they fit `limit`; when older turns are dropped the text starts
  * with TRANSCRIPT_OMITTED. A single newest turn larger than `limit` keeps its last `limit` characters.
  */
-export const transcriptOf: (blocks: readonly ChatBlock[], limit?: number) => string = () =>
-  notImplemented('transcriptOf')
+export const transcriptOf = (blocks: readonly ChatBlock[], limit = TRANSCRIPT_MAX): string => {
+  const turns = turnsOf(blocks)
+  const whole = turns.join('\n')
+  if (whole.length <= limit) return whole
+  const kept: string[] = []
+  let size = TRANSCRIPT_OMITTED.length
+  for (const turn of [...turns].reverse()) {
+    if (size + 1 + turn.length > limit) break
+    kept.unshift(turn)
+    size += 1 + turn.length
+  }
+  if (kept.length === 0) return (turns.at(-1) ?? '').slice(-limit)
+  return [TRANSCRIPT_OMITTED, ...kept].join('\n')
+}
