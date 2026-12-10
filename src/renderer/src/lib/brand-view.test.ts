@@ -11,6 +11,7 @@ import {
   previewStyle,
   styleLabel,
   updatedLabel,
+  lastChangeLabel,
   voiceUnavailable,
 } from './brand-view'
 
@@ -133,5 +134,14 @@ describe('updatedLabel', () => {
   })
   it('gives nothing for a date it cannot read', () => {
     expect(updatedLabel('not a date')).toBe('')
+  })
+})
+
+describe('lastChangeLabel', () => {
+  it('formats the last change date for a draft card', () => {
+    expect(lastChangeLabel('2026-12-10T12:00:00.000Z')).toBe('Last change Dec 10, 2026')
+  })
+  it('gives nothing for a date it cannot read', () => {
+    expect(lastChangeLabel('nope')).toBe('')
   })
 })

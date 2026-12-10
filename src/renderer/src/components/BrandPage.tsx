@@ -8,7 +8,7 @@ import { useBrand } from '../lib/use-brand'
 import { useBrandDrafts } from '../lib/use-brand-drafts'
 import { BrandCard } from './BrandCard'
 import { BrandDeleteDialog } from './BrandDeleteDialog'
-import { BrandDraftsList } from './BrandDraftsList'
+import { BrandDraftCard } from './BrandDraftCard'
 import { BrandEditor } from './BrandEditor'
 import { BrandSessionPage } from './BrandSessionPage'
 import { PageHeader } from './PageHeader'
@@ -50,6 +50,11 @@ export function BrandPage({ onSessionChange }: Props) {
     <Stack gap={4}>
       <PageHeader
         title="Brand kits"
+        subtitle={
+          ai.drafts.length > 0
+            ? "Drafts are still being made and can't be used in a video until you finish them."
+            : undefined
+        }
         actions={
           <>
             <Button label="Create with AI" onClick={() => void ai.start(null)} />
@@ -58,13 +63,12 @@ export function BrandPage({ onSessionChange }: Props) {
         }
       />
       {ai.error && <Text type="supporting">{ai.error}</Text>}
-      <BrandDraftsList
-        drafts={ai.drafts}
-        onContinue={ai.open}
-        onDiscard={(id) => void ai.discard(id)}
-      />
       <DataState
-        state={screenState({ isLoaded: api.isLoaded, error: api.error, count: api.kits.length })}
+        state={screenState({
+          isLoaded: api.isLoaded,
+          error: api.error,
+          count: api.kits.length + ai.drafts.length,
+        })}
         error={api.error}
         onRetry={() => void api.retry()}
         empty={{
@@ -75,6 +79,14 @@ export function BrandPage({ onSessionChange }: Props) {
         }}
       >
         <Grid columns={{ minWidth: 260, max: 4 }} gap={4}>
+          {ai.drafts.map((d) => (
+            <BrandDraftCard
+              key={d.id}
+              draft={d}
+              onContinue={() => ai.open(d.id)}
+              onDiscard={() => void ai.discard(d.id)}
+            />
+          ))}
           {api.kits.map((kit) => (
             <BrandCard
               key={kit.id}

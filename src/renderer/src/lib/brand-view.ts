@@ -139,3 +139,11 @@ export function updatedLabel(iso: string): string {
   const text = d.toLocaleDateString('en-US', { month: 'short', day: '2-digit', year: 'numeric' })
   return `Updated ${text}`
 }
+
+/** "Last change Dec 10, 2026" for a draft card; an unreadable date gives an empty string. */
+export function lastChangeLabel(iso: string): string {
+  const d = new Date(iso)
+  if (Number.isNaN(d.getTime())) return ''
+  const text = d.toLocaleDateString('en-US', { month: 'short', day: '2-digit', year: 'numeric' })
+  return `Last change ${text}`
+}
