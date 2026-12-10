@@ -1,6 +1,5 @@
-import type { z } from 'zod'
+import { z } from 'zod'
 import type { HarnessContract } from '@shared/ipc/harness/contract'
-import { notImplemented } from '../../harness/not-implemented'
 
 export type HarnessChannel = keyof HarnessContract
 /** What a handler receives: the parsed input (defaults applied). */
@@ -19,19 +18,50 @@ export type IpcMainLike = {
 
 export type ContractEntry = { input: z.ZodType; output: z.ZodType }
 
+/** Any handler map keyed by channel; the contract's schemas guard both ends. */
+export type LooseHandlers = { [channel: string]: ((input: never) => unknown) | undefined }
+
+/** Thrown by the Phase 0 filler for a channel whose workstream has not built its handler yet. */
+export class NotBuiltYetError extends Error {
+  constructor(readonly channel: string) {
+    super(`Not built yet: ${channel}`)
+    this.name = 'NotBuiltYetError'
+  }
+}
+
+const parse = (schema: z.ZodType, raw: unknown, what: string): unknown => {
+  const result = schema.safeParse(raw)
+  if (!result.success) throw new Error(`${what}: ${z.prettifyError(result.error)}`)
+  return result.data
+}
+
 /**
- * AC-29 (built in Phase 0, BUILD-PLAN step 4): registers each channel of `contract` that has a handler.
- * Input is parsed before the handler runs; a bad input rejects with "Invalid input for <channel>: …"
- * and the handler is not called. The result is parsed with the output schema; a bad result rejects
- * with "Invalid output from <channel>: …". Phase 0 also fills channels without a handler with a
- * "not built yet" error (its own filler); `composeHandlers` (P1-13) replaces that filler.
+ * Registers every channel of `contract`. Input is parsed before the handler runs and the result is
+ * parsed with the output schema. A channel without a handler rejects with `NotBuiltYetError`.
+ */
+export function registerChannels(
+  ipc: IpcMainLike,
+  contract: Record<string, ContractEntry>,
+  handlers: LooseHandlers,
+): void {
+  for (const [channel, { input, output }] of Object.entries(contract)) {
+    const handler = handlers[channel] as ((arg: unknown) => unknown) | undefined
+    ipc.handle(channel, async (_event, raw) => {
+      if (!handler) throw new NotBuiltYetError(channel)
+      const parsed = parse(input, raw, `Invalid input for ${channel}`)
+      return parse(output, await handler(parsed), `Invalid output from ${channel}`)
+    })
+  }
+}
+
+/**
+ * AC-29 (built in Phase 0): registers the harness channels with validation; channels without a
+ * handler get the "not built yet" filler. `composeHandlers` (P1-13) replaces that filler.
  */
 export function registerHarnessIpc(
   ipc: IpcMainLike,
   contract: Record<string, ContractEntry>,
   handlers: Partial<HarnessHandlers>,
 ): void {
-  return notImplemented(
-    `registerHarnessIpc(${typeof ipc}, ${Object.keys(contract).length}, ${Object.keys(handlers).length})`,
-  )
+  registerChannels(ipc, contract, handlers)
 }

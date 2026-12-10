@@ -3,7 +3,12 @@ import { appContract } from '@shared/ipc/harness/contract-app'
 import { chatContract } from '@shared/ipc/harness/contract-chat'
 import { sessionsContract } from '@shared/ipc/harness/contract-sessions'
 import { appHandlers } from './handlers/app'
-import { registerHarnessIpc, type HarnessHandlers, type IpcMainLike } from './register'
+import {
+  NotBuiltYetError,
+  registerHarnessIpc,
+  type HarnessHandlers,
+  type IpcMainLike,
+} from './register'
 import type { AppSettingsService } from '../../boot/app-settings'
 
 type Listener = (event: unknown, raw: unknown) => Promise<unknown>
@@ -47,6 +52,18 @@ describe('AC-29 IPC validation', () => {
     registerHarnessIpc(ipc, contract, { 'chat:send': async ({ mode }) => void seen.push(mode) })
     await ipc.call('chat:send', { id: crypto.randomUUID(), message: { kind: 'text', text: 'hi' } })
     expect(seen).toEqual(['queue'])
+  })
+})
+
+describe('Phase 0 not-built filler', () => {
+  it('registers every contract channel; one without a handler rejects with NotBuiltYetError', async () => {
+    const ipc = fakeIpc()
+    registerHarnessIpc(ipc, contract, {})
+    const call = ipc.call('sessions:list', undefined)
+    await expect(call).rejects.toBeInstanceOf(NotBuiltYetError)
+    await expect(ipc.call('sessions:list', undefined)).rejects.toThrow(
+      'Not built yet: sessions:list',
+    )
   })
 })
 

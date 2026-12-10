@@ -1,4 +1,5 @@
-import { notImplemented } from '../harness/not-implemented'
+import { access, rm, writeFile } from 'node:fs/promises'
+import { join } from 'node:path'
 
 /**
  * Folders of the generation-based app, deleted once without migration (ADR 0023, PRD R9). Never
@@ -14,5 +15,14 @@ export const WIPE_MARKER = '.harness-wipe-v1'
  * marker exists.
  */
 export async function wipeLegacyData(dataDir: string): Promise<boolean> {
-  return notImplemented(`wipeLegacyData(${dataDir})`)
+  const marker = join(dataDir, WIPE_MARKER)
+  const isDone = await access(marker).then(
+    () => true,
+    () => false,
+  )
+  if (isDone) return false
+  for (const folder of LEGACY_FOLDERS)
+    await rm(join(dataDir, folder), { recursive: true, force: true })
+  await writeFile(marker, new Date().toISOString())
+  return true
 }
