@@ -6,7 +6,7 @@ status: approved
 
 ## Goal
 
-One chat-driven agent harness does all content creation (images, video, logos, brand kits, voiceover); every chat is a session listed in the sidebar and opened as a tab.
+A Claude-Code-style harness for content creators: one chat agent that discusses what the user wants, asks questions and calls **tool packs** (motion-graphics video, images, logos, brand kits, audio; later paid models and social automation). Every chat is a session in the sidebar and a tab.
 
 ## User stories
 
@@ -36,6 +36,15 @@ One chat-driven agent harness does all content creation (images, video, logos, b
 - **IPC:** new `sessions:list|create|rename|delete|setTabs|getTabs` in a `contract-sessions.ts`; `chat:*` keyed by `sessionId`. Remove `brandsession:*`. `brand:*` reduced to read/list/delete (writes via tools).
 - **Data:** `<data>/sessions/<id>/{session.json,chat.ndjson,outputs/}`; `<data>/ui/tabs.json`. Zod schemas in `src/shared/sessions.ts`.
 
+## Tool packs (extensibility)
+
+- A **tool pack** is a folder `src/main/tools/<pack>/` exporting `{ id, title, tier, requires, tools[], skill }`. Motion-graphics video (today's Hyperframes flow) is just the first pack.
+- `tier`: `free` (this spec) | `paid` (future: Seedance, Kling, etc.; needs API key in Settings) | `automation` (future: YouTube/Instagram publishing). `requires`: modules (Chrome, ffmpeg, speech) and/or credentials.
+- The registry loads all packs, hides tools whose `requires` are unmet (agent is told how to ask the user to install/configure), and gives the agent one tool list.
+- Adding a free open-source tool = adding one pack; no new page, store or IPC domain. Paid and automation tiers are out of scope here but the pack shape must not need changing for them.
+- Each pack ships its own internal `skill` (specialised guidance), appended to the system prompt only when the pack is available.
+- Session start: the user's first message drives a discussion; the agent clarifies and then chooses packs. No "flow picker".
+
 ## Prior art
 
 Full notes: `docs/research/harness-prior-art.md`.
@@ -50,12 +59,12 @@ Choice: reuse the existing harness, MCP bridge and local modules; adapt LogoLoom
 
 ## Out of scope
 
-- Replacing the Claude CLI engine; paid or keyed image/video APIs; migrating old data; raster AI image models (follow-up).
+- Replacing the Claude CLI engine; paid or keyed image/video APIs (Seedance/Kling etc.) and YouTube/Instagram automation (future packs); migrating old data; raster AI image models (follow-up).
 
 ## Tasks (vertical slices, one commit each task)
 
 Slice A, Sessions: [ ] `Session` schema + store + `sessions:*` IPC · [ ] rename generation→session across chat · [ ] sidebar list + New chat · [ ] tabs + persistence · [ ] wipe old data on launch.
-Slice B, One agent: [ ] single tool registry, drop scope · [ ] unified system prompt · [ ] remove brand-session code and page.
+Slice B, One agent: [ ] tool-pack registry (`ToolPack` Zod type, tier/requires gating), drop scope · [ ] wrap existing video/still/voice tools as packs · [ ] unified system prompt · [ ] remove brand-session code and page.
 Slice C, Brand tools: [ ] `brand_create/update/set_logo/set_palette` tools · [ ] BrandPage read-only viewer.
 Slice D, Content tools: [ ] logo (SVG) tool · [ ] still/poster/PDF tool · [ ] video tool · [ ] module-missing install prompt.
 Slice E, Outputs: [ ] artifact panel + gallery read from session outputs.
