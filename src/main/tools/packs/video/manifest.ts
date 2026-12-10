@@ -1,3 +1,4 @@
+import { videoJoin } from './join-manifest'
 import type { PackManifest, Requirement, ToolManifest } from '@shared/tools/manifest'
 
 const base = {
@@ -121,4 +122,11 @@ export const videoVerify: ToolManifest = {
   ],
 }
 
-export const videoToolManifests = [videoWrite, videoRenderDraft, videoRenderFinal, videoVerify]
+export { videoJoin }
+export const videoToolManifests = [
+  videoWrite,
+  videoRenderDraft,
+  videoRenderFinal,
+  videoVerify,
+  videoJoin,
+]

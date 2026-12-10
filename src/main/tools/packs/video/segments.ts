@@ -22,3 +22,15 @@ export const segmentRender = (
 
 export const segmentLabel = (segment?: number): string =>
   segment === undefined ? '' : ` (segment ${String(segment)})`
+
+/** Plain messages for segments 1..count that have no render of this stage yet. */
+export function missingSegments(
+  workRoot: string,
+  count: number,
+  stage: 'draft' | 'final',
+  exists: (file: string) => boolean,
+): string[] {
+  return Array.from({ length: count }, (_, i) => i + 1)
+    .filter((n) => !exists(segmentRender(workRoot, n, stage)))
+    .map((n) => `Segment ${String(n)} has no ${stage} render.`)
+}

@@ -32,7 +32,7 @@ export const videoWriteTool: ToolDefinition = defineTool({
 })
 
 /** composition.json of a work folder that also holds index.html, or undefined. */
-async function composition(
+export async function composition(
   ctx: ToolContext,
   name: string,
   segment?: number,
