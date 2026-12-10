@@ -5,6 +5,7 @@ import { chromaOf, harmonySource, hueDistance } from './harmony'
 import { industrySource } from './industry-source'
 import { applyKeep, withKeep } from './keep'
 import { schemeSource } from './scheme'
+import { gateVision } from './vision'
 import type { GeneratedPalette, PaletteSource, Proposal } from './types'
 
 export type SuggestResult =
@@ -57,14 +58,16 @@ export function suggestPalettes(
     if (nearAvoided(proposal, avoid)) continue
     const fit = fitPalette(proposal)
     if (!fit) continue
+    const seen = gateVision(fit.colors, proposal.keep)
     palettes.push({
       name: proposal.name,
       reason: proposal.reason,
       swatches: (['primary', 'secondary', 'accent', 'background', 'text'] as const).map((role) => ({
         role,
-        hex: fit.colors[role],
+        hex: seen.colors[role],
       })),
       badges: fit.badges,
+      warnings: seen.warnings,
       ...(palettes.length === 0 ? { recommended: true } : {}),
     })
   }

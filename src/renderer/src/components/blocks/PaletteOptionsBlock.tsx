@@ -57,6 +57,12 @@ export function PaletteOptionsBlock({
                 />
               ))}
             </Stack>
+            {p.warnings.map((w) => (
+              <Stack key={w} direction="horizontal" gap={2} vAlign="center">
+                <Badge label="Check" variant="warning" />
+                <Text type="supporting">{w}</Text>
+              </Stack>
+            ))}
             {block.chosen === p.id ? (
               <Badge label="In your draft" variant="success" />
             ) : (

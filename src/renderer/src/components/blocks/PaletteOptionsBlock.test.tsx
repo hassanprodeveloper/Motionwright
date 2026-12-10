@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest'
 import type { MessageBlock } from '@shared/blocks'
 import { PaletteOptionsBlock } from './PaletteOptionsBlock'
 
-const palette = (id: string, name: string, recommended = false) => ({
+const palette = (id: string, name: string, recommended = false, warnings: string[] = []) => ({
   id,
   name,
   reason: `${name} reason`,
@@ -18,6 +18,7 @@ const palette = (id: string, name: string, recommended = false) => ({
     { label: 'Text on background', ratio: 12.3, pass: true },
     { label: 'Accent on background', ratio: 4.1, pass: true },
   ],
+  warnings,
   ...(recommended ? { recommended: true } : {}),
 })
 const block = {
@@ -48,6 +49,19 @@ describe('PaletteOptionsBlock', () => {
     expect(
       renderToStaticMarkup(<PaletteOptionsBlock block={plain} onUse={() => undefined} />),
     ).not.toContain('Recommended')
+  })
+  it('shows a colour-blindness warning in plain words, and none when there is none', () => {
+    const warned = {
+      ...block,
+      palettes: [
+        palette('p1', 'Warned', false, [
+          'Main and accent look alike for red-green colour blindness.',
+        ]),
+      ],
+    }
+    const h = renderToStaticMarkup(<PaletteOptionsBlock block={warned} onUse={() => undefined} />)
+    expect(h).toContain('Main and accent look alike for red-green colour blindness.')
+    expect(html()).not.toContain('colour blindness')
   })
   it('offers Use this palette for each palette until one is chosen', () => {
     expect(html().match(/Use this palette/g)).toHaveLength(2)
