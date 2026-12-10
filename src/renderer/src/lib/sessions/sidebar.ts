@@ -1,6 +1,5 @@
 import type { SessionSummary, TabsState } from '@shared/sessions'
-import { notImplemented } from './not-implemented'
-import type { StatusView } from './status-view'
+import { statusView, type StatusView } from './status-view'
 
 export type SidebarRow = {
   id: string
@@ -13,12 +12,21 @@ export type SidebarRow = {
 
 /** AC-32: one row per session, newest activity (`updatedAt`) first, ties by id. */
 export function sidebarRows(sessions: SessionSummary[], tabs: TabsState): SidebarRow[] {
-  return notImplemented(`sidebarRows(${sessions.length}, ${tabs.open.length})`)
+  return [...sessions]
+    .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt) || b.id.localeCompare(a.id))
+    .map((s) => ({
+      id: s.id,
+      title: s.title,
+      status: statusView(s.status),
+      unread: s.unread,
+      isOpen: tabs.open.includes(s.id),
+      isActive: tabs.active === s.id,
+    }))
 }
 
 /** AC-41: the Home landing's "Recent" list: the first `limit` sessions. */
 export function recentSessions(sessions: SessionSummary[], limit = 5): SessionSummary[] {
-  return notImplemented(`recentSessions(${sessions.length}, ${limit})`)
+  return sessions.slice(0, limit)
 }
 
 /**
@@ -30,5 +38,5 @@ export function shouldMarkRead(input: {
   isFocused: boolean
   session: SessionSummary
 }): boolean {
-  return notImplemented(`shouldMarkRead(${input.session.id})`)
+  return input.isFocused && input.session.unread && input.activeId === input.session.id
 }

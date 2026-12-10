@@ -3,9 +3,10 @@ import type { SendMode } from '@shared/blocks-stream'
 import type { ChatOpened } from '@shared/ipc/harness/contract-chat'
 import type { ChatLog, TurnRunner } from '../../harness/ports'
 import type { HarnessEventBus } from '../../harness/events'
-import { notImplemented } from '../../harness/not-implemented'
 import type { SessionStore } from '../store'
-import type { ImageCheck, MentionCheck } from '../types'
+import { SessionErrors, type ImageCheck, type MentionCheck } from '../types'
+import { promptFor } from './prompt'
+import { canRetry, checkText, findOutput, findPlan, findQuestions } from './validate'
 
 export type ChatServiceDeps = {
   store: Pick<SessionStore, 'get'>
@@ -43,13 +44,67 @@ export type ChatService = {
 }
 
 export function createChatService(deps: ChatServiceDeps): ChatService {
-  const todo = (what: string) => (): never => notImplemented(`chat.${what}`)
-  void deps
+  const { turns, chat } = deps
+  const known = async (id: string): Promise<void> => {
+    if (!(await deps.store.get(id))) throw new Error(SessionErrors.missing)
+  }
+
+  /** Saves the decision patch on the block, then sends the readable prompt. */
+  const decide = async (
+    id: string,
+    message: Exclude<UserMessage, { kind: 'text' }>,
+    mode: SendMode,
+  ): Promise<void> => {
+    const { blocks } = await chat.read(id)
+    const block =
+      message.kind === 'questions'
+        ? findQuestions(blocks, message)
+        : message.kind === 'plan-decision'
+          ? findPlan(blocks, message)
+          : findOutput(blocks, message)
+    const patch =
+      message.kind === 'questions' ? { answers: message.answers } : { decision: message.decision }
+    await chat.patch(id, block.id, patch)
+    await turns.send(id, { text: promptFor(message, block) }, mode)
+  }
+
   return {
-    open: todo('open'),
-    send: todo('send'),
-    cancelQueued: todo('cancelQueued'),
-    cancel: todo('cancel'),
-    retry: todo('retry'),
+    open: async (id) => {
+      await known(id)
+      const read = await chat.read(id)
+      return {
+        blocks: read.blocks,
+        lastSeq: Math.max(read.lastSeq, deps.bus.currentSeq(id)),
+        queue: deps.bus.lastQueue(id),
+        isRunning: turns.isRunning(id),
+      }
+    },
+    send: async (id, message, mode) => {
+      await known(id)
+      if (message.kind !== 'text') return decide(id, message, mode)
+      await checkText(id, message, { elements: deps.elements, images: deps.images })
+      await turns.send(
+        id,
+        {
+          text: message.text,
+          ...(message.attachments?.length ? { imageIds: message.attachments } : {}),
+          ...(message.mentions?.length ? { mentions: message.mentions } : {}),
+        },
+        mode,
+      )
+    },
+    cancelQueued: async (id, queuedId) => {
+      await known(id)
+      await turns.cancelQueued(id, queuedId)
+    },
+    cancel: async (id) => {
+      await known(id)
+      await turns.cancel(id)
+    },
+    retry: async (id) => {
+      await known(id)
+      if (!canRetry((await chat.read(id)).blocks)) throw new Error(SessionErrors.nothingToRetry)
+      await turns.retry(id)
+    },
   }
 }

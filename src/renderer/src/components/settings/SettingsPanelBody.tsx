@@ -1,36 +1,49 @@
 import type { ReactNode } from 'react'
-import type { ClaudeStatus, ClaudeUsage } from '@shared/claude'
+import { Text } from '@astryxdesign/core/Text'
 import type { SettingsPanelId } from '../../lib/settings-view'
 import type { Page } from '../../lib/nav-view'
+import { useAppSettings } from '../../lib/sessions/use-app-settings'
+import type { EngineHook } from '../../lib/sessions/use-engine'
+import { EngineSetupCard } from '../shell/EngineSetupCard'
+import { GeneralSettings } from '../shell/GeneralSettings'
 import { AboutPanel } from './AboutPanel'
-import { ClaudePanel } from './ClaudePanel'
 import { DiagnosticsPanel } from './DiagnosticsPanel'
-import { GeneralPanel } from './GeneralPanel'
 import { StoragePanel } from './StoragePanel'
 import { ToolsPanel } from './ToolsPanel'
 
-export type SettingsClaude = {
-  status: ClaudeStatus | null
-  usage: ClaudeUsage | null
-  isBusy: boolean
-  onRefresh: () => void
-  onOpenSetup: () => void
-}
-
 type Props = {
   panel: SettingsPanelId
-  claude: SettingsClaude
+  engine: EngineHook
   /** Leaves the dialog and opens a page (Storage, Setup). */
   onGo: (page: Page) => void
 }
 
-/** The one switch from panel id to panel content. */
-export function SettingsPanelBody({ panel, claude, onGo }: Props): ReactNode {
+/** AC-48: research switch and turns at once, saved with `settings:update`. */
+function GeneralBody(): ReactNode {
+  const { settings, isSaving, error, update } = useAppSettings()
+  if (!settings) return <Text type="supporting">{error ?? 'Loading…'}</Text>
+  return (
+    <>
+      <GeneralSettings settings={settings} isSaving={isSaving} onChange={(p) => void update(p)} />
+      {error && <Text type="supporting">{error}</Text>}
+    </>
+  )
+}
+
+/** The one switch from panel id to panel content (General and Claude run on the harness, spec 050). */
+export function SettingsPanelBody({ panel, engine, onGo }: Props): ReactNode {
   switch (panel) {
     case 'general':
-      return <GeneralPanel />
+      return <GeneralBody />
     case 'claude':
-      return <ClaudePanel {...claude} />
+      return (
+        <EngineSetupCard
+          status={engine.status}
+          isBusy={engine.isBusy}
+          onAction={(a) => void engine.act(a)}
+          installCommand={engine.installCommand}
+        />
+      )
     case 'storage':
       return <StoragePanel onOpenStorage={() => onGo('storage')} />
     case 'tools':

@@ -1,11 +1,13 @@
-import type { Session, SessionSummary } from '@shared/sessions'
+import { join } from 'node:path'
+import { TERMINAL_JOB_STATUSES } from '@shared/jobs'
+import { NEW_SESSION_TITLE, type Session, type SessionSummary } from '@shared/sessions'
 import type { FirstMessage, TabsResult } from '@shared/ipc/harness/contract-sessions'
 import type { EventBus, TurnRunner } from '../harness/ports'
-import { notImplemented } from '../harness/not-implemented'
 import type { ChatService } from './chat/service'
 import type { SessionStore } from './store'
 import type { TabsService } from './tabs-service'
-import type { JobControl, SessionTrash } from './types'
+import { titleFromMessage } from './title'
+import { SessionErrors, type JobControl, type SessionTrash } from './types'
 
 export type SessionServiceDeps = {
   store: SessionStore
@@ -57,14 +59,63 @@ export const toSummary = (s: Session): SessionSummary => ({
 })
 
 export function createSessionService(deps: SessionServiceDeps): SessionService {
-  const todo = (what: string) => (): never => notImplemented(`sessions.${what}`)
-  void deps
+  const { store, tabs, bus } = deps
+  const mustGet = async (id: string): Promise<Session> => {
+    const s = await store.get(id)
+    if (!s) throw new Error(SessionErrors.missing)
+    return s
+  }
+
   return {
-    list: todo('list'),
-    create: todo('create'),
-    get: todo('get'),
-    rename: todo('rename'),
-    delete: todo('delete'),
-    markRead: todo('markRead'),
+    list: async () =>
+      (await store.list()).filter((s) => s.parentSessionId === undefined).map(toSummary),
+    create: async ({ message }) => {
+      const session = await store.create(
+        message ? titleFromMessage(message.text) : NEW_SESSION_TITLE,
+      )
+      const opened = await tabs.open(session.id)
+      bus.sessionsChanged()
+      if (message) {
+        try {
+          await deps.chat.send(session.id, { ...message }, 'queue')
+        } catch (err) {
+          if (opened.kind === 'ok') await tabs.close(session.id)
+          await store.delete(session.id)
+          bus.sessionsChanged()
+          throw err
+        }
+      }
+      const tabsNow = opened.kind === 'ok' ? { kind: 'ok' as const, tabs: await tabs.read() } : opened
+      return { session: toSummary((await store.get(session.id)) ?? session), tabs: tabsNow }
+    },
+    get: (id) => store.get(id),
+    rename: async (id, title) => {
+      await mustGet(id)
+      const s = await store.rename(id, title.trim())
+      bus.sessionsChanged()
+      return toSummary(s)
+    },
+    delete: async (id) => {
+      const session = await mustGet(id)
+      await store.update(id, (s) => ({ state: { ...s.state, waitingOn: [] } }), { touch: false })
+      await deps.turns.cancel(id)
+      const jobs = await deps.jobs.list({ sessionId: id })
+      for (const j of jobs.filter((j) => !TERMINAL_JOB_STATUSES.includes(j.status))) {
+        await deps.jobs.cancel(j.id).catch((err: unknown) => console.error('job cancel failed', err))
+      }
+      await deps.turns.idle(id)
+      await tabs.close(id)
+      await deps.trash.put(join(deps.dataDir, 'sessions', id), {
+        kind: 'session',
+        title: session.title,
+      })
+      bus.sessionsChanged()
+    },
+    markRead: async (id) => {
+      const s = await mustGet(id)
+      if (!s.unread) return
+      await store.update(id, { unread: false }, { touch: false })
+      bus.sessionsChanged()
+    },
   }
 }

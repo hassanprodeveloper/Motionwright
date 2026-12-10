@@ -1,79 +1,132 @@
 import { useState } from 'react'
 import type { ReactNode } from 'react'
-import { AppShell } from '@astryxdesign/core/AppShell'
-import { Stack } from '@astryxdesign/core/Stack'
-import { AppSideNav } from './components/AppSideNav'
-import { PageHeader } from './components/PageHeader'
+import { Banner } from '@astryxdesign/core/Banner'
+import { BottomBar } from './components/shell/BottomBar'
+import { HarnessShell } from './components/shell/HarnessShell'
+import { HomeLanding } from './components/shell/HomeLanding'
+import { SessionChat } from './components/shell/SessionChat'
+import { SessionSidebar } from './components/shell/SessionSidebar'
+import { SessionTabs } from './components/shell/SessionTabs'
+import { ShellDialogs, type SessionDialog } from './components/shell/ShellDialogs'
+import { ShellNav, ShellPage } from './components/shell/ShellNav'
 import { ReadinessScreen } from './components/ReadinessScreen'
-import { SetupPage } from './components/SetupPage'
-import { VoicesLibrary } from './components/VoicesLibrary'
 import { SettingsDialog } from './components/settings/SettingsDialog'
-import { allNavItems } from './lib/nav-view'
-import type { Page } from './lib/nav-view'
+import { useElements } from './lib/chat/use-elements'
+import { moduleHealthNote, type Page } from './lib/nav-view'
 import { OpenSetupProvider } from './lib/open-setup'
-import { useClaudeStatus } from './lib/use-claude-status'
-import { useClaudeUsage } from './lib/use-claude-usage'
+import { recentSessions, sidebarRows } from './lib/sessions/sidebar'
+import { tabItems } from './lib/sessions/tab-strip'
+import { useEngine } from './lib/sessions/use-engine'
+import { useSessions } from './lib/sessions/use-sessions'
 import { useModules } from './lib/use-modules'
 
-/** A page whose harness view is not built yet (BUILD-PLAN phase 0); W4/W7 replace these in phase 1. */
-function NotBuiltYet({ page }: { page: Page }): ReactNode {
-  const label = allNavItems().find((p) => p.id === page)?.label ?? ''
-  return <PageHeader title={label} subtitle="Not built yet." />
-}
+/** What fills the content area: the active tab's chat, Home, or a page from the nav. */
+type View = { kind: 'chat' } | { kind: 'home' } | { kind: 'page'; page: Page }
 
 /**
- * Phase 0 shell: the readiness gate, Setup, voices and Settings work; every harness page is a static
- * placeholder because W4's shell view-models are still stubs (spec 050 P1-20 wires the real shell).
+ * The harness shell (spec 050 P1-20): readiness gate on `engine:*`, then sidebar of sessions, tab
+ * strip, the active chat / Home / a page, and the bottom bar with W3's queue.
  */
 export function App(): ReactNode {
-  const claude = useClaudeStatus()
-  const usage = useClaudeUsage()
+  const engine = useEngine()
   const { modules } = useModules()
-  const [page, setPage] = useState<Page>('home')
-  const [behind, setBehind] = useState<Page>('home')
+  const sessions = useSessions()
+  const elements = useElements()
   const [showShell, setShowShell] = useState(false)
+  const [view, setView] = useState<View>({ kind: 'home' })
+  const [isSettings, setIsSettings] = useState(false)
+  const [dialog, setDialog] = useState<SessionDialog>(null)
 
-  if (!showShell) return <ReadinessScreen claude={claude} onContinue={() => setShowShell(true)} />
-  const isSettings = page === 'settings'
-  const shown: Page = isSettings ? behind : page
-  const go = (next: Page) => {
-    if (next !== 'settings') setBehind(next)
-    setPage(next)
+  if (!showShell) return <ReadinessScreen engine={engine} onContinue={() => setShowShell(true)} />
+
+  const { strip } = sessions
+  const activeId = strip.tabs.active
+  const active = sessions.sessions.find((s) => s.id === activeId)
+  const showChat = view.kind === 'chat' && activeId !== null
+  const go = (page: Page): void => {
+    if (page === 'settings') setIsSettings(true)
+    else setView(page === 'home' ? { kind: 'home' } : { kind: 'page', page })
   }
+  const openChat = (id: string): void => {
+    setView({ kind: 'chat' })
+    void sessions.open(id)
+  }
+  const tabs = strip.tabs.open.length > 0 && (
+    <SessionTabs
+      items={tabItems(strip.tabs, sessions.sessions).map((i) => ({
+        ...i,
+        isActive: showChat && i.isActive,
+      }))}
+      onActivate={(id) => {
+        setView({ kind: 'chat' })
+        void sessions.activate(id)
+      }}
+      onClose={(id) => void sessions.close(id)}
+      onReorder={(open) => void sessions.reorder(open)}
+      onNew={() => setView({ kind: 'home' })}
+    />
+  )
   return (
     <OpenSetupProvider value={() => go('setup')}>
       <div className="mw-frame">
-        <AppShell
-          contentPadding={6}
-          sideNav={<AppSideNav page={page} modules={modules} onGo={go} />}
+        <HarnessShell
+          sidebar={
+            <SessionSidebar
+              rows={sidebarRows(
+                sessions.sessions,
+                showChat ? strip.tabs : { ...strip.tabs, active: null },
+              )}
+              onNew={() => setView({ kind: 'home' })}
+              onOpen={openChat}
+              onRename={(id) => setDialog({ kind: 'rename', id })}
+              onDelete={(id) => setDialog({ kind: 'delete', id })}
+              nav={<ShellNav page={view.kind === 'page' ? view.page : null} onGo={go} />}
+            />
+          }
+          tabs={tabs || undefined}
+          bottomBar={
+            <BottomBar
+              onOpenSession={openChat}
+              health={moduleHealthNote(modules)}
+              onOpenSetup={() => go('setup')}
+            />
+          }
         >
-          <Stack gap={4}>
-            {shown === 'setup' ? (
-              <SetupPage />
-            ) : shown === 'library' ? (
-              <Stack gap={4}>
-                <PageHeader title="Voices" subtitle="The rest of the library is not built yet." />
-                <VoicesLibrary onInstallPack={() => go('setup')} />
-              </Stack>
-            ) : (
-              <NotBuiltYet page={shown} />
-            )}
-          </Stack>
-        </AppShell>
+          {sessions.error && (
+            <Banner
+              status="error"
+              title={sessions.error}
+              isDismissable
+              onDismiss={sessions.clearError}
+            />
+          )}
+          {showChat && active ? (
+            <SessionChat
+              key={active.id}
+              sessionId={active.id}
+              status={active.status}
+              elements={elements}
+            />
+          ) : view.kind === 'page' ? (
+            <ShellPage page={view.page} onGo={go} />
+          ) : (
+            <HomeLanding
+              recent={recentSessions(sessions.sessions)}
+              elements={elements}
+              onOpen={openChat}
+              onStart={(input) => {
+                setView({ kind: 'chat' })
+                void sessions.create(input)
+              }}
+            />
+          )}
+        </HarnessShell>
+        <ShellDialogs sessions={sessions} dialog={dialog} onClose={() => setDialog(null)} />
         <SettingsDialog
           isOpen={isSettings}
-          onClose={() => setPage(behind)}
+          onClose={() => setIsSettings(false)}
           onGo={go}
-          claude={{
-            status: claude.status,
-            usage,
-            isBusy: claude.isBusy,
-            onRefresh: () => void claude.recheck(),
-            onOpenSetup: () => {
-              setPage(behind)
-              setShowShell(false)
-            },
-          }}
+          engine={engine}
         />
       </div>
     </OpenSetupProvider>

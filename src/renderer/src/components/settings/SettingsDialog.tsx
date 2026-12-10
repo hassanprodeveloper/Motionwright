@@ -13,13 +13,13 @@ import { VStack } from '@astryxdesign/core/VStack'
 import { DEFAULT_SETTINGS_PANEL, SETTINGS_PANELS } from '../../lib/settings-view'
 import type { SettingsPanelId } from '../../lib/settings-view'
 import type { Page } from '../../lib/nav-view'
+import type { EngineHook } from '../../lib/sessions/use-engine'
 import { SettingsPanelBody } from './SettingsPanelBody'
-import type { SettingsClaude } from './SettingsPanelBody'
 
 type Props = {
   isOpen: boolean
   onClose: () => void
-  claude: SettingsClaude
+  engine: EngineHook
   onGo: (page: Page) => void
 }
 
@@ -29,7 +29,7 @@ const FRAME = { height: 'min(46rem, calc(100dvh - 4rem))' }
  * Settings as a dialog, after the settings-dialog template (MIT, Meta Platforms; ADR 0018): category
  * list left, panel right. The header and the list stay put; only the panel scrolls (spec 022).
  */
-export function SettingsDialog({ isOpen, onClose, claude, onGo }: Props) {
+export function SettingsDialog({ isOpen, onClose, engine, onGo }: Props) {
   const [panel, setPanel] = useState<SettingsPanelId>(DEFAULT_SETTINGS_PANEL)
   const titleId = useId()
   const isNarrow = useMediaQuery('(max-width: 640px)')
@@ -55,7 +55,7 @@ export function SettingsDialog({ isOpen, onClose, claude, onGo }: Props) {
             {active.description}
           </Text>
         </VStack>
-        <SettingsPanelBody panel={panel} claude={claude} onGo={onGo} />
+        <SettingsPanelBody panel={panel} engine={engine} onGo={onGo} />
       </VStack>
     </div>
   )

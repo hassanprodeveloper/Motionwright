@@ -1,9 +1,10 @@
 import type { ReactNode } from 'react'
+import { ChatMessageList } from '@astryxdesign/core/Chat'
 import type { ChatBlock } from '@shared/chat-blocks'
 import type { OutputDetail } from '@shared/assets/gallery'
-import type { BlockRenderers } from './ChatBlockView'
+import { Text } from '@astryxdesign/core/Text'
+import { ChatBlockView, type BlockRenderers } from './ChatBlockView'
 import type { ChatActions } from './ChatView'
-import { notImplemented } from '../../lib/sessions/not-implemented'
 
 type Props = {
   blocks: ChatBlock[]
@@ -13,6 +14,16 @@ type Props = {
   Pick<ChatActions, 'onSend' | 'onRetry'>
 
 /** AC-40: one ChatBlockView per block in order; `turn` blocks show as "Worked for <n>s". */
-export function ChatTranscript(props: Props): ReactNode {
-  return notImplemented(`ChatTranscript(${props.blocks.length})`)
+export function ChatTranscript({ blocks, isRunning, ...rest }: Props): ReactNode {
+  return (
+    <ChatMessageList
+      isStreaming={isRunning}
+      gap={3}
+      emptyState={<Text type="supporting">Say what you want to make.</Text>}
+    >
+      {blocks.map((block, i) => (
+        <ChatBlockView key={block.id} block={block} isLast={i === blocks.length - 1} {...rest} />
+      ))}
+    </ChatMessageList>
+  )
 }

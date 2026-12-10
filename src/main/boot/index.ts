@@ -1,6 +1,7 @@
 import type { JobQueue } from '../harness/ports'
-import { notImplemented } from '../harness/not-implemented'
 import type { SessionStore } from '../sessions/store'
+import { pruneStaleTabs } from './prune-tabs'
+import { resetStaleSessions } from './stale'
 
 export type BootReport = { resetIds: string[] }
 
@@ -13,5 +14,7 @@ export async function bootHarness(
   store: SessionStore,
   jobs: Pick<JobQueue, 'get'>,
 ): Promise<BootReport> {
-  return notImplemented(`bootHarness(${typeof store}, ${typeof jobs})`)
+  const resetIds = await resetStaleSessions(store, jobs)
+  await pruneStaleTabs(store)
+  return { resetIds }
 }

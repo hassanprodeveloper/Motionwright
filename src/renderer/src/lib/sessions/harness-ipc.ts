@@ -1,5 +1,6 @@
 import type { z } from 'zod'
 import type { HarnessContract, harnessEvents } from '@shared/ipc/harness/contract'
+import { invoke, onEvent } from '../ipc'
 
 export type HarnessChannel = keyof HarnessContract
 export type HarnessInput<C extends HarnessChannel> = z.input<HarnessContract[C]['input']>
@@ -7,24 +8,20 @@ export type HarnessOutput<C extends HarnessChannel> = z.output<HarnessContract[C
 export type HarnessEvent = keyof typeof harnessEvents
 export type HarnessEventPayload<E extends HarnessEvent> = z.output<(typeof harnessEvents)[E]>
 
-type Bridge = {
-  invoke: (channel: string, input?: unknown) => Promise<unknown>
-  on: (event: string, listener: (payload: unknown) => void) => () => void
-}
-// Until Phase 0 step 5 (BUILD-PLAN) `window.api` is typed on the old contract; the harness preload has the same shape.
-const bridge = (): Bridge => window.api as unknown as Bridge
-
-/** Typed call into the harness IPC. Replaced by `lib/ipc.ts` on the harness contract in Phase 0 step 5 (BUILD-PLAN). */
+/**
+ * Typed call into the harness IPC. Kept as a thin alias of `lib/ipc.ts` (the preload is on the full
+ * contract since Phase 0) because W3's `lib/jobs/use-queue.ts` imports it.
+ */
 export function invokeHarness<C extends HarnessChannel>(
   channel: C,
   input?: HarnessInput<C>,
 ): Promise<HarnessOutput<C>> {
-  return bridge().invoke(channel, input) as Promise<HarnessOutput<C>>
+  return invoke(channel, input)
 }
 
 export function onHarnessEvent<E extends HarnessEvent>(
   event: E,
   listener: (payload: HarnessEventPayload<E>) => void,
 ): () => void {
-  return bridge().on(event, (payload) => listener(payload as HarnessEventPayload<E>))
+  return onEvent(event, listener)
 }
