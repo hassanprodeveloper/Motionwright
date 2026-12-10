@@ -18,6 +18,7 @@ import { createOutputService } from '../../outputs/service'
 import { createOutputStore } from '../../outputs/store'
 import { createThumbnailer } from '../../outputs/thumbnail'
 import { restoreKit } from '../../tools/packs/brand-kit/store'
+import { registerBrandKitRestore } from './brand-restore'
 import type { JobQueue } from '../ports'
 import type { Busy } from './busy'
 import type { Core } from './core'
@@ -40,6 +41,7 @@ export function composeAssets(
 
   const trash = deps.overrides?.trash ?? createTrash({ dataDir, now, newId })
   registerSessionRestore(trash, core.bus.sessionsChanged)
+  registerBrandKitRestore(trash, dataDir)
   const outputFiles = deps.overrides?.outputs ?? createOutputStore({ dataDir, now, newId, trash })
   const sessionTitles = async () =>
     new Map((await core.store.list()).map((s) => [s.id, s.title] as const))
