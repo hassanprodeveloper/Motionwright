@@ -1,11 +1,9 @@
 import { installerInvocation } from '@shared/claude-install'
 import type { ClaudeService } from '../../claude/service'
-import type { SettingsStore } from '../../settings/store'
 import type { IpcHandlers } from '../register'
 
 export const claudeHandlers = (
   claude: ClaudeService,
-  store: SettingsStore,
   openTerminal: () => void,
 ): Pick<
   IpcHandlers,
@@ -17,7 +15,6 @@ export const claudeHandlers = (
   | 'claude:update'
   | 'claude:openTerminal'
   | 'claude:installCommand'
-  | 'settings:get'
 > => ({
   'claude:status': () => claude.getStatus(),
   'claude:recheck': () => claude.recheck(),
@@ -27,5 +24,4 @@ export const claudeHandlers = (
   'claude:update': () => claude.update(),
   'claude:openTerminal': () => openTerminal(),
   'claude:installCommand': () => installerInvocation(process.platform)?.display ?? null,
-  'settings:get': () => store.load(),
 })

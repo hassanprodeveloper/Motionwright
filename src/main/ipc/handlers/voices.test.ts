@@ -5,7 +5,6 @@ import { describe, expect, it, vi } from 'vitest'
 import { VOICE_SAMPLES } from '@shared/voice-samples'
 import { voicePackDir } from '../../voices/pack'
 import { createStateStore } from '../../modules/state'
-import { createSettingsStore } from '../../settings/store'
 import { createVoicesService } from '../../voices/service'
 import { makeZip } from '../../voices/zip-fixture'
 import { voicesHandlers } from './voices'
@@ -19,7 +18,6 @@ describe('voices:importPack', () => {
     const recheckAll = vi.fn(async () => [])
     const handlers = voicesHandlers(
       createVoicesService({ toolsDir, state: createStateStore(toolsDir), modules: { recheckAll } }),
-      createSettingsStore(dir),
     )
     expect(await handlers['voices:importPack']({ path: zip })).toEqual({ imported: 1 })
     expect(recheckAll).toHaveBeenCalledOnce()
@@ -35,7 +33,6 @@ describe('voices:list and voices:sampleUrl', () => {
         state: createStateStore(toolsDir),
         modules: { recheckAll: async () => [] },
       }),
-      createSettingsStore(toolsDir),
     )
     return { toolsDir, handlers }
   }
@@ -80,7 +77,6 @@ describe('voices:pickPack', () => {
         modules: { recheckAll },
         pickFile,
       }),
-      createSettingsStore(dir),
     )
     return { dir, handlers, recheckAll }
   }
@@ -106,27 +102,5 @@ describe('voices:pickPack', () => {
     await writeFile(bad, 'not a zip')
     const { handlers } = await make(async () => bad)
     await expect(handlers['voices:pickPack']()).rejects.toThrow(/not a valid voice pack/)
-  })
-})
-
-describe('settings:setVoicePackSkipped', () => {
-  it('saves the choice and returns the settings; skipping can be undone', async () => {
-    const dir = await mkdtemp(join(tmpdir(), 'mw-vs-'))
-    const settings = createSettingsStore(dir)
-    const handlers = voicesHandlers(
-      createVoicesService({
-        toolsDir: dir,
-        state: createStateStore(dir),
-        modules: { recheckAll: async () => [] },
-      }),
-      settings,
-    )
-    expect((await handlers['settings:setVoicePackSkipped']({ skipped: true })).voicePack).toEqual({
-      skipped: true,
-    })
-    expect((await settings.load()).voicePack.skipped).toBe(true)
-    expect(
-      (await handlers['settings:setVoicePackSkipped']({ skipped: false })).voicePack.skipped,
-    ).toBe(false)
   })
 })
