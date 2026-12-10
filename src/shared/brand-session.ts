@@ -156,6 +156,8 @@ export const PaletteOption = z.object({
   swatches: z.array(z.object({ role: ColorRole, hex: HexColor })).length(5),
   badges: z.array(z.object({ label: z.string(), ratio: z.number(), pass: z.boolean() })),
   recommended: z.boolean().optional(),
+  /** Plain-language colour-blindness warnings the code could not fix (spec 049); absent in old sessions. */
+  warnings: z.array(z.string().max(120)).default([]),
 })
 export type PaletteOption = z.infer<typeof PaletteOption>
 
