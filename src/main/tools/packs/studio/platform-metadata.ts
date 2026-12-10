@@ -1,8 +1,7 @@
 import { z } from 'zod'
 import { ToolManifest } from '@shared/tools/manifest'
-import { notImplemented } from '../../../harness/not-implemented'
 import { defineTool } from '../../types'
-import { Chapter } from './youtube-rules'
+import { Chapter, checkYoutubeMetadata } from './youtube-rules'
 
 export const CheckPlatformMetadataInput = z
   .object({
@@ -48,5 +47,12 @@ export const checkPlatformMetadataManifest = ToolManifest.parse({
 export const checkPlatformMetadata = defineTool({
   manifest: checkPlatformMetadataManifest,
   input: CheckPlatformMetadataInput,
-  run: async () => notImplemented('studio_check_platform_metadata'),
+  run: async ({ title, description, chapters, videoSeconds }) => {
+    const issues = checkYoutubeMetadata({ title, description, chapters, videoSeconds })
+    const summary =
+      issues.length === 0
+        ? 'The YouTube text passes every check.'
+        : issues.map((i) => `${i.field}: ${i.message} (${i.source})`).join('\n')
+    return { status: 'ok', summary, handles: [] }
+  },
 })
