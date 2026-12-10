@@ -54,7 +54,8 @@ A Claude-Code-style harness for content creators: one chat agent that discusses 
   - Each tool has a manifest: stable `<pack>_<verb>` name, version + schema hash, keyword-first one-line summary, example phrasings, core flag, deprecation info.
   - One in-memory catalog (MiniSearch, MIT) plus tombstones for removed tools. We own `find_tools`, `load_tools`, `run_tool` so it works on any engine.
   - 5-10 core tools always loaded; the starting pack's tools preloaded; the rest on demand. Core tools and system prompt stay fixed for a session (prompt-cache safe); breaking changes get a new name with a deprecated alias.
-  - Claude CLI adapter: switch `--tools ''` to `--tools ToolSearch` with core tools pinned (`anthropic/alwaysLoad`); needs an ADR note (relaxes ADR 0011) and a minimum CLI version check. Other engines: server lists core + discovery + loaded tools.
+  - **The harness owns tool loading, not the engine.** Same behaviour on every engine: the MCP server lists only core tools + `find_tools`/`load_tools`/`run_tool` + tools this session has loaded, rebuilt each turn. We do NOT rely on the Claude CLI's `ToolSearch`; `--tools ''` stays, so ADR 0011 is unchanged.
+  - **Engine port:** `Engine` = spawn/resume a turn, stream normalised events, connect to our MCP server, report capabilities (resume, images, min version). Claude CLI is the first adapter; Gemini/DeepSeek/Codex adapters implement only that port. No engine-specific logic in tools, catalog or sessions.
   - Gate in `pnpm check`: offline test that the right tool is in the top 5 for 90%+ of 100+ sample requests.
 - **Concurrency:** many sessions/tabs are fine (tab cap stays). One global **job queue** for render, voice, still and later model calls, with worker count sized to the machine. Users see when a job waits.
 - **Generation queue UI:** a bottom-bar button opens a sheet listing every job (session, step, status). A session waits for its job; on completion an event resumes the agent turn.
@@ -82,7 +83,7 @@ Choice: reuse the existing harness, MCP bridge and local modules; adapt LogoLoom
 ## Tasks (vertical slices, one commit each task)
 
 Slice A, Sessions: [ ] `Session` schema + store + `sessions:*` IPC · [ ] rename generation→session across chat · [ ] sidebar list + New chat · [ ] tabs + persistence · [ ] wipe old data on launch.
-Slice B, One agent: [ ] Phase 0: `--tools ToolSearch` + pinned core + ADR · [ ] manifest + catalog + find/load tools + search eval ·  [ ] tool-pack registry (`ToolPack` Zod type, tier/requires gating), drop scope · [ ] wrap existing video/still/voice tools as packs · [ ] unified system prompt · [ ] remove brand-session code and page.
+Slice B, One agent: [ ] `Engine` port + Claude adapter (move `agent/claude-*`) · [ ] manifest + catalog + find/load tools + search eval ·  [ ] tool-pack registry (`ToolPack` Zod type, tier/requires gating), drop scope · [ ] wrap existing video/still/voice tools as packs · [ ] unified system prompt · [ ] remove brand-session code and page.
 Slice C, Brand tools: [ ] `brand_create/update/set_logo/set_palette` tools · [ ] BrandPage read-only viewer.
 Slice D, Content tools: [ ] logo (SVG) tool · [ ] still/poster/PDF tool · [ ] video tool · [ ] module-missing install prompt.
 Slice E, Outputs: [ ] artifact panel + gallery read from session outputs.
