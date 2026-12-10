@@ -44,8 +44,8 @@ function settle(name: string, raw: unknown): ToolOutcome {
 
 const message = (e: unknown): string => (e instanceof Error ? e.message : String(e)) || 'Failed.'
 
-/** Refusal for a call that must not run, or undefined when the tool may run. */
-async function refusal(deps: DispatchDeps, name: string): Promise<ToolOutcome | undefined> {
+/** Refusal for a call that must not run (tombstone, unknown, unavailable), or undefined when it may run. */
+export async function refusal(deps: DispatchDeps, name: string): Promise<ToolOutcome | undefined> {
   const tomb = deps.catalog.tombstone(name)
   if (tomb) {
     const use = tomb.replacedBy ? `; use ${tomb.replacedBy}` : ''
