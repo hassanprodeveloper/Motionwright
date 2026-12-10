@@ -148,7 +148,7 @@ The task lists live in each spec ("Tasks" section): one task = one Conventional 
 |---|---|---|---|
 | W1 | 047 | 13 | Task with tool labels goes after W2 builds `src/shared/tools/labels.ts`; until then its 2 adapter tests stay red (allowed). |
 | W2 | 048 | 13 | Build `labels.ts` early (W1 waits on it). Search eval gate is switched on in Phase 2. |
-| W3 | 049 | 17 | Own folders only; the Phase 2 W4 wiring task is not W3's. |
+| W3 | 049 | 15 (+2 Phase 2) | Done, merged. Tasks 16–17 are Phase 2 wiring. |
 | W4 | 050 | P1-1..P1-20 | P1-13 `composeHandlers` replaces Phase 0's filler. |
 | W5 | 051 | 16 | |
 | W6 | 052 | 18 | |
