@@ -2,6 +2,7 @@ import { join } from 'node:path'
 import { readFile } from 'node:fs/promises'
 import { app, dialog, BrowserWindow, nativeImage } from 'electron'
 import { LOGO_EXTENSIONS } from '@shared/brand'
+import type { BrandKit } from '@shared/brand'
 import type { Agent } from '../agent/port'
 import { createBrandAssets } from '../brand/assets'
 import type { BrandService } from '../brand/service'
@@ -108,18 +109,24 @@ export function createRealBrandSession(d: Deps) {
 
   let chosen: string | undefined
   const assets = createBrandAssets({ store: d.brandStore, pickFile: async () => chosen })
+  const importWith = async (
+    kitId: string,
+    role: 'logo' | 'heading-font' | 'body-font',
+    path: string,
+  ): Promise<BrandKit | null> => {
+    chosen = path
+    try {
+      return await assets.importAsset(kitId, role)
+    } finally {
+      chosen = undefined
+    }
+  }
   const service = createBrandSessionService({
     store,
     brand: d.brand,
     pickLogo,
-    importLogo: async (kitId, path) => {
-      chosen = path
-      try {
-        return await assets.importAsset(kitId, 'logo')
-      } finally {
-        chosen = undefined
-      }
-    },
+    importLogo: (kitId, path) => importWith(kitId, 'logo', path),
+    importFont: importWith,
   })
   return {
     service,

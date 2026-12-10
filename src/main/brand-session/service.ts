@@ -7,6 +7,8 @@ import { sniffLogo } from '../brand/sniff'
 import type { BrandService } from '../brand/service'
 import { applyEdit, draftOfKit } from './draft-ops'
 import { addFontFile } from './font-add'
+import { importDraftFiles } from './save-files'
+import type { ImportFont } from './save-files'
 import type { BrandSessionStore } from './store'
 
 const MIME = {
@@ -23,12 +25,20 @@ type Deps = {
   brand: Pick<BrandService, 'get' | 'create' | 'update' | 'remove'>
   /** Copies a file into a kit as its logo through the spec 010 asset import (size and content rules). */
   importLogo: (kitId: string, path: string) => Promise<BrandKit | null>
+  /** The same for a font the user added in the chat (heading and body roles). */
+  importFont: ImportFont
   /** The native open dialog, shown by main. Undefined when the user cancels. */
   pickLogo: () => Promise<string | undefined>
 }
 
 /** What the renderer can do with brand kit sessions (spec 012). Save and discard are user buttons, never agent tools. */
-export function createBrandSessionService({ store, brand, importLogo, pickLogo }: Deps) {
+export function createBrandSessionService({
+  store,
+  brand,
+  importLogo,
+  importFont,
+  pickLogo,
+}: Deps) {
   const need = async (id: string) => {
     const s = await store.get(id)
     if (!s || s.status !== 'open') throw new Error('That draft no longer exists.')
@@ -135,15 +145,12 @@ export function createBrandSessionService({ store, brand, importLogo, pickLogo }
       const saved = s.kitId
         ? await brand.update(s.kitId, parsed.data)
         : await brand.create(parsed.data)
-      const file = d.logo ? await store.candidatePath(id, d.logo) : undefined
-      let result = saved
-      if (file) {
-        try {
-          result = (await importLogo(saved.id, file)) ?? saved
-        } catch (e) {
-          if (!s.kitId) await brand.remove(saved.id)
-          throw e
-        }
+      let result: BrandKit
+      try {
+        result = await importDraftFiles({ store, importLogo, importFont }, id, d, saved)
+      } catch (e) {
+        if (!s.kitId) await brand.remove(saved.id)
+        throw e
       }
       await store.close(id, 'saved')
       return result
