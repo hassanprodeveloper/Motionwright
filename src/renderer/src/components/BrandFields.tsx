@@ -11,16 +11,35 @@ import { VoiceSamplePicker } from './VoiceSamplePicker'
 
 type Props = {
   draft: KitDraft
-  styles: readonly { id: string; name: string }[]
   onChange: (patch: Partial<KitDraft>) => void
 }
 
-/** The text, colour, style, voice and tone fields of the kit editor. Files are handled in BrandAssets. */
-export function BrandFields({ draft, styles, onChange }: Props) {
-  const voices = useVoices()
+/** Step 1: the name and the motion style. */
+export function BasicsFields({
+  draft,
+  styles,
+  onChange,
+}: Props & { styles: readonly { id: string; name: string }[] }) {
   return (
-    <Stack gap={3}>
+    <Stack gap={4}>
       <TextInput label="Name" value={draft.name} onChange={(name) => onChange({ name })} />
+      <Selector
+        label="Style"
+        options={[
+          { value: '', label: 'No style' },
+          ...styles.map((s) => ({ value: s.id, label: s.name })),
+        ]}
+        value={draft.style}
+        onChange={(style) => onChange({ style: style ?? '' })}
+      />
+    </Stack>
+  )
+}
+
+/** Step 2: the five colours. */
+export function ColourFields({ draft, onChange }: Props) {
+  return (
+    <Stack gap={4}>
       {colorFields.map(({ key, label }) => (
         <ColorField
           key={key}
@@ -29,6 +48,14 @@ export function BrandFields({ draft, styles, onChange }: Props) {
           onChange={(v) => onChange({ [key]: v })}
         />
       ))}
+    </Stack>
+  )
+}
+
+/** Step 3: heading and body font names. */
+export function FontFields({ draft, onChange }: Props) {
+  return (
+    <Stack gap={4}>
       <TextInput
         label="Heading font"
         value={draft.headingFamily}
@@ -40,15 +67,15 @@ export function BrandFields({ draft, styles, onChange }: Props) {
         value={draft.bodyFamily}
         onChange={(bodyFamily) => onChange({ bodyFamily })}
       />
-      <Selector
-        label="Style"
-        options={[
-          { value: '', label: 'No style' },
-          ...styles.map((s) => ({ value: s.id, label: s.name })),
-        ]}
-        value={draft.style}
-        onChange={(style) => onChange({ style: style ?? '' })}
-      />
+    </Stack>
+  )
+}
+
+/** Step 4: the narration voice and the tone of voice. */
+export function VoiceFields({ draft, onChange }: Props) {
+  const voices = useVoices()
+  return (
+    <Stack gap={4}>
       <Selector
         label="Voice"
         options={voiceChoiceOptions(draft.voiceId, voices.data.uploads)}

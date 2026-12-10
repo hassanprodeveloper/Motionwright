@@ -29,7 +29,7 @@ export function BrandPage({ onSessionChange }: Props) {
     { kit: BrandKit; count: number; collections: number } | undefined
   >()
 
-  const isSessionOpen = Boolean(ai.openId)
+  const isSessionOpen = Boolean(ai.openId) || editing !== null
   useEffect(() => {
     onSessionChange?.(isSessionOpen)
     return () => onSessionChange?.(false)
