@@ -90,7 +90,7 @@ body,
   color: var(--color-icon-accent);
 }
 .mw-usage-track {
-  width: calc(var(--spacing-6) * 4);
+  width: calc(var(--spacing-6) * 2);
   height: var(--spacing-2);
   overflow: hidden;
   border-radius: 999px;
