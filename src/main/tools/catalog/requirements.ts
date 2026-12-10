@@ -1,5 +1,4 @@
 import type { Availability, Requirement } from '@shared/tools/manifest'
-import { notImplemented } from '../../harness/not-implemented'
 
 /** Answers whether one requirement is met on this machine right now. */
 export type RequirementChecker = {
@@ -21,9 +20,21 @@ export type RequirementProbes = {
  * module → `Install <id> in Settings → Modules.`; setting → `Turn on <id> in Settings.`;
  * credential → `Add your <id> key in Settings.` A probe that throws counts as not met.
  */
+const FIX: Record<Requirement['kind'], (id: string) => string> = {
+  module: (id) => `Install ${id} in Settings → Modules.`,
+  setting: (id) => `Turn on ${id} in Settings.`,
+  credential: (id) => `Add your ${id} key in Settings.`,
+}
+
 export function createRequirementChecker(probes: RequirementProbes): RequirementChecker {
-  void probes
-  return notImplemented('createRequirementChecker')
+  return {
+    check: async (req) => {
+      const met = await Promise.resolve()
+        .then(() => probes[req.kind](req.id))
+        .catch(() => false)
+      return met ? { met: true } : { met: false, fix: FIX[req.kind](req.id) }
+    },
+  }
 }
 
 /**
@@ -34,7 +45,18 @@ export async function availabilityOf(
   checker: RequirementChecker,
   requires: readonly Requirement[],
 ): Promise<Availability> {
-  void checker
-  void requires
-  return notImplemented('availabilityOf')
+  const unique = new Map(requires.map((r) => [`${r.kind}:${r.id}`, r]))
+  const results = await Promise.all(
+    [...unique.values()].map(async (req) => ({ req, res: await checker.check(req) })),
+  )
+  const missing: Requirement[] = []
+  const fixes: string[] = []
+  for (const { req, res } of results) {
+    if (res.met) continue
+    missing.push(req)
+    fixes.push(res.fix)
+  }
+  return missing.length > 0
+    ? { state: 'missing', missing, fix: fixes.join(' ') }
+    : { state: 'ready' }
 }
