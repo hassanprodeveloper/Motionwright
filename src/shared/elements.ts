@@ -14,6 +14,8 @@ export const Element = z.object({
   /** Path inside the app data folder; served through `app-media://` (ADR 0016). */
   file: z.string().min(1),
   source: z.enum(['upload', 'output', 'pack']),
+  /** Length of audio or video elements. */
+  seconds: z.number().positive().optional(),
   tags: z.array(z.string().trim().min(1).max(30)).max(10).default([]),
   createdAt: z.iso.datetime(),
 })

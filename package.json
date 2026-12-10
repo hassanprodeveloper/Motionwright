@@ -21,7 +21,7 @@
     "test:watch": "vitest",
     "pack:voices": "node scripts/build-voice-pack.mjs",
     "check": "pnpm typecheck && pnpm lint && pnpm test",
-    "test:pending": "MW_PENDING=1 vitest run"
+    "test:pending": "MW_PENDING=1 vitest run --passWithNoTests"
   },
   "dependencies": {
     "@astryxdesign/core": "^0.7.19",

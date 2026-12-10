@@ -1,9 +1,15 @@
 import { JobEvent } from '../../jobs'
 import { SessionEvent, SessionsChanged } from '../../session-events'
+import { elementsEvents } from './contract-elements'
+import { engineEvents } from './contract-engine'
+import { outputsEvents } from './contract-outputs'
 
-/** Events pushed from main to the renderer by the harness. Owners may add entries for their domain. */
+/** Events pushed from main to the renderer by the harness. Domains add theirs via their contract file. */
 export const harnessEvents = {
   'session:event': SessionEvent,
   'sessions:changed': SessionsChanged,
   'jobs:changed': JobEvent,
+  ...engineEvents,
+  ...outputsEvents,
+  ...elementsEvents,
 } as const

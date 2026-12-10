@@ -3,20 +3,31 @@ import type { PackManifest, ToolManifest, ToolOutcome } from '@shared/tools/mani
 import type { ChatBlock } from '@shared/chat-blocks'
 import type { Job, JobLane } from '@shared/jobs'
 import type { Session } from '@shared/sessions'
-import type { OutputStore } from '../harness/ports'
+import type { ElementResolver, JobQueue, OutputStore } from '../harness/ports'
 
 /** What a tool may use while it runs. Everything a tool touches goes through here, so tests can fake it. */
 export type ToolContext = {
   session: Session
   /** `<data>/sessions/<id>`; tools write only inside it. */
   sessionDir: string
+  /** `<data>`; for app-wide stores such as brand kits. */
+  dataDir: string
+  /** Id of the running turn; per-turn limits key on it. */
+  turnId: string
   signal: AbortSignal
   /** Adds a block to the chat (questions card, plan, note). Returns the block id. */
   emit: (block: ChatBlock) => Promise<string>
+  /** Changes a block this tool added earlier (saved). */
+  patchBlock: (blockId: string, patch: Record<string, unknown>) => Promise<void>
   /** Changes the bearings (brief, plan, notes, brand kit). */
   updateState: (patch: Partial<Session['state']>) => Promise<Session>
   outputs: OutputStore
+  elements: ElementResolver
+  jobs: Pick<JobQueue, 'get' | 'list' | 'cancel'>
+  /** Queues a job; the harness posts the `job` chat block and, when `waitedOn`, adds it to `state.waitingOn`. */
   enqueue: (spec: JobSpec) => Promise<{ jobId: string; position: number }>
+  /** Absolute path of an installed module's program or folder, or undefined when missing. */
+  modulePath: (moduleId: string) => Promise<string | undefined>
 }
 
 export type ToolDefinition<I extends z.ZodType = z.ZodType> = {
@@ -48,15 +59,30 @@ export type JobRunContext = {
   job: Job
   signal: AbortSignal
   sessionDir: string
+  dataDir: string
   outputs: OutputStore
+  elements: ElementResolver
+  modulePath: (moduleId: string) => Promise<string | undefined>
   /** Reports step text and progress to the queue sheet. */
   report: (update: { step?: string; progress?: number }) => void
 }
+
+export type JobResult = { summary: string; handles: { outputId: string; versionId: string }[] }
 
 /** Does the work of one job kind. Payload is validated by `payload` before `run`. */
 export type JobRunner<P extends z.ZodType = z.ZodType> = {
   kind: string
   lane: JobLane
   payload: P
-  run: (payload: z.output<P>, ctx: JobRunContext) => Promise<{ summary: string; handles: { outputId: string; versionId: string }[] }>
+  run: (payload: z.output<P>, ctx: JobRunContext) => Promise<JobResult>
 }
+
+/**
+ * Lets a tool with a concrete input schema sit in `PackDefinition.tools`. Safe because the dispatcher
+ * parses input with `def.input` before `run`.
+ */
+export const defineTool = <I extends z.ZodType>(def: ToolDefinition<I>): ToolDefinition =>
+  def as unknown as ToolDefinition
+
+export const defineRunner = <P extends z.ZodType>(runner: JobRunner<P>): JobRunner =>
+  runner as unknown as JobRunner

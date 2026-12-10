@@ -11,7 +11,13 @@ export const SessionEvent = z.intersection(
   z.object({ sessionId: z.uuid(), seq: z.number().int().nonnegative() }),
   z.discriminatedUnion('type', [
     z.object({ type: z.literal('block'), block: ChatBlock }),
-    z.object({ type: z.literal('patch'), id: z.string(), patch: z.record(z.string(), z.unknown()) }),
+    z.object({
+      type: z.literal('patch'),
+      id: z.string(),
+      patch: z.record(z.string(), z.unknown()),
+      /** Screen only (streaming text); not written to `chat.ndjson`. */
+      transient: z.boolean().optional(),
+    }),
     z.object({
       type: z.literal('status'),
       status: SessionStatus,

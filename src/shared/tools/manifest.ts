@@ -34,7 +34,9 @@ export const ToolManifest = z.object({
   pack: PackId,
   /** Semver. A breaking input change needs a new name instead (ADR 0021). */
   version: z.string().regex(/^\d+\.\d+\.\d+$/),
-  /** Keyword-first one line; what `find_tools` shows. */
+  /** Plain words for the chat while the tool runs, for example "Rendering the video". */
+  label: z.string().trim().min(3).max(60),
+  /** Keyword-first one line; what `tools_find` shows. */
   summary: z.string().trim().min(10).max(SUMMARY_MAX),
   /** Full description given to the engine once the tool is loaded. */
   description: z.string().trim().min(10).max(2000),
@@ -92,6 +94,7 @@ export const OutputHandle = z.object({ outputId: z.uuid(), versionId: z.string()
 export type OutputHandle = z.infer<typeof OutputHandle>
 
 export const RESULT_SUMMARY_MAX = 2000
+export const DETAIL_MAX = 20_000
 
 /**
  * What every tool returns to the agent (ADR 0021): small, with handles, never raw media.
@@ -104,6 +107,8 @@ export const ToolOutcome = z.discriminatedUnion('status', [
     handles: z.array(OutputHandle).default([]),
     /** Absolute path of a small PNG preview the engine may show the model. */
     preview: z.string().optional(),
+    /** Longer text the agent needs once, for example a pack skill and input schemas from `tools_load`. */
+    detail: z.string().max(DETAIL_MAX).optional(),
   }),
   z.object({
     status: z.literal('queued'),

@@ -34,11 +34,17 @@ export const Job = z.object({
     .object({ summary: z.string().max(2000), handles: z.array(OutputHandle).default([]) })
     .optional(),
   error: z.string().max(2000).optional(),
+  /** The job this one retries (a retry gets a new id). */
+  retryOf: z.uuid().optional(),
 })
 export type Job = z.infer<typeof Job>
 
+/** A job as the renderer sees it: no payload. */
+export const JobSummary = Job.omit({ payload: true })
+export type JobSummary = z.infer<typeof JobSummary>
+
 /** Pushed on `jobs:changed` whenever a job is added or changes. */
-export const JobEvent = z.object({ job: Job })
+export const JobEvent = z.object({ job: JobSummary })
 export type JobEvent = z.infer<typeof JobEvent>
 
 /** Worker counts per lane for this machine. */

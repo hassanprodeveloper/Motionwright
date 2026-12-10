@@ -17,6 +17,8 @@ export const OutputVersion = z.object({
   seconds: z.number().positive().optional(),
   /** What changed, in a few words. */
   note: z.string().max(200).optional(),
+  /** Source files (HTML, SVG, composition) relative to the session folder, so verify and revise can find them. */
+  source: z.array(z.string().min(1)).optional(),
 })
 export type OutputVersion = z.infer<typeof OutputVersion>
 
