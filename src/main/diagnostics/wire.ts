@@ -4,7 +4,7 @@ import { createDiagnosticsService, type DiagnosticsDeps } from './service'
 
 /** Real-process wiring: app and runtime versions from Electron, the system clipboard from main. */
 export function createRealDiagnostics(
-  services: Pick<DiagnosticsDeps, 'claude' | 'modules' | 'machine' | 'errors'>,
+  services: Pick<DiagnosticsDeps, 'claude' | 'modules' | 'machine' | 'errors' | 'counts'>,
 ) {
   return createDiagnosticsService({
     ...services,

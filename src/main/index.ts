@@ -1,58 +1,82 @@
 import { existsSync } from 'node:fs'
 import { join } from 'node:path'
 import { app, BrowserWindow, ipcMain, shell } from 'electron'
-import { harnessContract } from '@shared/ipc/harness/contract'
 import { createAppSettings, settingsBackend } from './boot/app-settings'
-import { wipeLegacyData } from './boot/legacy-wipe'
-import { createRealClaudeService, openTerminal } from './claude/wire'
+import { createRealEngineSetup } from './engine/claude-cli/wire'
 import { installErrorLog } from './diagnostics/error-log'
 import { createRealDiagnostics } from './diagnostics/wire'
+import { createClaudeEngine, createHarness } from './harness/compose'
+import type { Push } from './harness/events'
+import { createNative } from './harness/compose/native'
 import { createKeptHandlers } from './ipc/handlers'
-import { appHandlers } from './ipc/harness/handlers/app'
-import { registerHarnessIpc } from './ipc/harness/register'
+import { registerChannels } from './ipc/harness/register'
 import { registerKeptIpc } from './ipc/register'
+import { harnessContract } from '@shared/ipc/harness/contract'
 import { registerMediaProtocol, registerMediaScheme } from './media/protocol'
 import { createRealModules } from './modules/wire'
 import { createSettingsStore } from './settings/store'
+import { processHost } from './verify/process'
 import { createMainWindow } from './window'
 
 const errorLog = installErrorLog() // recent main-process errors for "Copy diagnostics"
 app.setName('Motionwright')
 registerMediaScheme() // must run before the app is ready (ADR 0016)
 
-/**
- * Phase 0 boot (BUILD-PLAN): kept services plus the harness IPC. Harness channels without a built
- * handler reject with "Not built yet"; phase 2 wires the real services and the full boot order.
- */
+/** Sends one harness push event to every window. */
+const push: Push = (event, payload) => {
+  for (const win of BrowserWindow.getAllWindows()) win.webContents.send(event, payload)
+}
+
+/** Boot (BUILD-PLAN phase 2): kept services, then `createHarness` with the real W1 to W7 services. */
 void app.whenReady().then(async () => {
   const dockIcon = join(import.meta.dirname, '../../resources/icon.png')
   if (process.platform === 'darwin' && existsSync(dockIcon)) app.dock?.setIcon(dockIcon)
   registerMediaProtocol()
-  const store = createSettingsStore(app.getPath('userData'))
+  const root = app.getPath('userData')
+  const store = createSettingsStore(root)
   await store.load()
-  const dataDir = join(app.getPath('userData'), 'data')
-  // Boot order step 1 (review round 2): the wipe runs before anything reads the data folder.
-  await wipeLegacyData(dataDir).catch((e: unknown) => errorLog.add(`legacy wipe failed: ${e}`))
-  const claude = createRealClaudeService(store)
+  const dataDir = join(root, 'data')
+  const { setup, service: claude } = createRealEngineSetup(store)
   const { modules, machine, voices } = createRealModules()
   const appSettings = createAppSettings(settingsBackend(store))
   await appSettings.load()
-  registerHarnessIpc(ipcMain, harnessContract, {
-    ...appHandlers(appSettings, () => ({
+  const harness = await createHarness({
+    dataDir,
+    root,
+    appVersion: app.getVersion(),
+    push,
+    settings: appSettings,
+    modules,
+    engineSetup: setup,
+    engines: [createClaudeEngine(claude, setup)],
+    host: processHost,
+    native: createNative(processHost, (id) => modules.pathOf(id)),
+    appInfo: () => ({
       name: app.getName(),
       version: app.getVersion(),
       platform: process.platform,
-    })),
+    }),
+    log: (message, error) => errorLog.add(`${message}${error ? `: ${error}` : ''}`),
   })
+  // Boot order: wipeLegacyData → queue.recover → bootHarness → startAutoResume.
+  await harness.start().catch((e: unknown) => errorLog.add(`harness start failed: ${e}`))
+  registerChannels(ipcMain, harnessContract, harness.handlers)
   registerKeptIpc(
     createKeptHandlers({
-      claude,
       modules,
       machine,
-      openTerminal,
       voices,
       dataFolder: { path: dataDir, reveal: (path) => shell.showItemInFolder(path) },
-      diagnostics: createRealDiagnostics({ claude, modules, machine, errors: errorLog }),
+      diagnostics: createRealDiagnostics({
+        claude,
+        modules,
+        machine,
+        errors: errorLog,
+        counts: async () => ({
+          sessions: (await harness.store.list()).length,
+          outputs: (await harness.outputs.list()).length,
+        }),
+      }),
     }),
   )
   createMainWindow()
@@ -61,6 +85,14 @@ void app.whenReady().then(async () => {
 
   app.on('activate', () => {
     if (BrowserWindow.getAllWindows().length === 0) createMainWindow()
+  })
+  // Quit order: auto-resume stops, then the queue shuts down (running jobs become interrupted).
+  let quitting = false
+  app.on('before-quit', (event) => {
+    if (quitting) return
+    event.preventDefault()
+    quitting = true
+    void harness.stop().finally(() => app.quit())
   })
 })
 

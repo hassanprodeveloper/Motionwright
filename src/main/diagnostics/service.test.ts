@@ -25,6 +25,7 @@ function deps(over: Partial<DiagnosticsDeps> = {}): DiagnosticsDeps {
     },
     machine: async () => ({ os: 'darwin', arch: 'x64', ramBytes: 2 ** 33, freeDiskBytes: 2 ** 36 }),
     errors,
+    counts: async () => ({ sessions: 2, outputs: 5 }),
     env: { appVersion: '0.1.0', electron: '45', node: '24', chrome: '150', home: HOME },
     writeClipboard: vi.fn(),
     ...over,

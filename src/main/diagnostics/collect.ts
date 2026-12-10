@@ -12,8 +12,8 @@ export type DiagnosticsContext = {
   modules: { id: string; version: string; state: string; error?: string }[]
   /** Claude readiness state only, for example "ready"; no paths or account data. */
   claudeState: string
-  generationCount: number
-  versionCount: number
+  sessionCount: number
+  outputCount: number
   /** Most recent last. */
   errorLines: string[]
   home: string
@@ -41,7 +41,7 @@ export function collectDiagnostics(ctx: DiagnosticsContext): string {
     `System: ${ctx.os} ${ctx.arch}`,
     `Memory: ${gb(ctx.ramBytes)}, free disk: ${gb(ctx.freeDiskBytes)}`,
     `Claude: ${ctx.claudeState}`,
-    `Generations: ${ctx.generationCount}, versions: ${ctx.versionCount}`,
+    `Sessions: ${ctx.sessionCount}, outputs: ${ctx.outputCount}`,
     '',
     'Modules:',
     ...ctx.modules.map(

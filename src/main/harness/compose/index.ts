@@ -49,6 +49,7 @@ export async function createHarness(deps: HarnessDeps) {
     chat: core.chat,
     bus: core.bus,
     trash: assets.trash,
+    outputs: assets.outputFiles,
     tools,
     /** Boot order from the review: wipe, recover jobs, reset stale sessions, then start auto-resume. */
     start: async (): Promise<void> => {

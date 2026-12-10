@@ -1,16 +1,13 @@
-import { ClaudeStatus, ClaudeUsage } from '../claude'
 import { ModuleView } from '../modules'
 import type { z } from 'zod'
 import { appDataContract } from './contract-appdata'
-import { coreContract } from './contract-core'
 import { diagnosticsContract } from './contract-diagnostics'
 import { modulesContract } from './contract-modules'
 import { voicesContract } from './contract-voices'
 import { harnessContract, harnessEvents } from './harness/contract'
 
-/** Domains kept from the old app (Claude readiness, data folder, modules, voices, diagnostics). */
+/** Domains kept from the old app (data folder, modules, voices, diagnostics). */
 export const keptContract = {
-  ...coreContract,
   ...appDataContract,
   ...modulesContract,
   ...voicesContract,
@@ -28,8 +25,6 @@ export const ipcContract = { ...harnessContract, ...keptContract } as const
 
 /** Events kept from the old app, pushed from main to the renderer. */
 export const keptEvents = {
-  'claude:statusChanged': ClaudeStatus,
-  'claude:usageChanged': ClaudeUsage,
   'modules:changed': ModuleView,
 } as const
 

@@ -13,6 +13,8 @@ export type DiagnosticsDeps = {
   modules: Pick<ModuleService, 'list'>
   machine: () => Promise<MachineInfo>
   errors: ErrorLog
+  /** How many chats and outputs the app holds, for the report. */
+  counts: () => Promise<{ sessions: number; outputs: number }>
   /** Facts about the running app; real values come from `wire.ts`. */
   env: {
     appVersion: string
@@ -28,10 +30,11 @@ export type DiagnosticsDeps = {
 export function createDiagnosticsService(deps: DiagnosticsDeps): DiagnosticsService {
   return {
     copy: async () => {
-      const [status, modules, machine] = await Promise.all([
+      const [status, modules, machine, counts] = await Promise.all([
         deps.claude.getStatus(),
         deps.modules.list(),
         deps.machine(),
+        deps.counts().catch(() => ({ sessions: 0, outputs: 0 })),
       ])
       const text = collectDiagnostics({
         ...deps.env,
@@ -41,9 +44,8 @@ export function createDiagnosticsService(deps: DiagnosticsDeps): DiagnosticsServ
         freeDiskBytes: machine.freeDiskBytes,
         modules: modules.map(moduleLine),
         claudeState: status.state,
-        // Generations are gone (ADR 0023); session counts come back with W4's sessions in phase 2.
-        generationCount: 0,
-        versionCount: 0,
+        sessionCount: counts.sessions,
+        outputCount: counts.outputs,
         errorLines: deps.errors.lines(),
         privateStrings: [],
       })

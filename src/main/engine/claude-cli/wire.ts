@@ -34,11 +34,9 @@ export function createRealEngineSetup(store: SettingsStore): {
       ),
     onChange: (status) => {
       sendEvent('engine:statusChanged', status)
-      sendEvent('claude:statusChanged', status)
     },
     onUsageChange: (usage) => {
       sendEvent('engine:usageChanged', usage)
-      sendEvent('claude:usageChanged', usage)
     },
   })
   const setup = createClaudeCliSetup({ service, openTerminal, platform: process.platform })

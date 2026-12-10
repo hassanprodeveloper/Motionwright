@@ -27,10 +27,10 @@ describe('ipcContract', () => {
 })
 
 describe('kept channels', () => {
-  it('declares the readiness and module channels and their events', () => {
-    for (const c of ['claude:status', 'claude:recheck', 'claude:installCommand', 'modules:list'])
+  it('declares the engine readiness and module channels and their events', () => {
+    for (const c of ['engine:status', 'engine:recheck', 'engine:installCommand', 'modules:list'])
       expect(Object.keys(ipcContract)).toContain(c)
-    for (const e of ['claude:statusChanged', 'modules:changed'])
+    for (const e of ['engine:statusChanged', 'modules:changed'])
       expect(Object.keys(ipcEvents)).toContain(e)
   })
 
