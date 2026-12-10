@@ -22,6 +22,17 @@ describe('claude-cli failure classification', () => {
     expect(classifyFailure('').message.length).toBeGreaterThan(0)
   })
 
+  it('redacts bearer values, turn tokens and the temp folder (security review L2)', () => {
+    const token = 'ab12'.repeat(12)
+    const out = redact(
+      `Authorization: Bearer ${token} at /var/tmp/x/mcp.json t=${token}`,
+      '/Users/me',
+      '/var/tmp',
+    )
+    expect(out).not.toContain(token)
+    expect(out).toContain('<tmp>/x/mcp.json')
+  })
+
   it('AC-7 redacts the home folder and e-mail addresses', () => {
     expect(redact('boom in /Users/me/x for a.b@c.io', '/Users/me')).toBe('boom in ~/x for <email>')
   })

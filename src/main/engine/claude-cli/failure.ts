@@ -1,3 +1,4 @@
+import { tmpdir } from 'node:os'
 import type { EngineEvent } from '@shared/engine'
 
 export type EngineError = Extract<EngineEvent, { type: 'error' }>
@@ -25,6 +26,15 @@ export const classifyFailure = (message: string): EngineError => {
   return { type: 'error', message: message || 'Claude stopped without an answer.', code: 'failed' }
 }
 
-/** Replaces the home folder with `~` and e-mail addresses with `<email>` before text reaches the UI. */
-export const redact = (text: string, home: string): string =>
-  (home ? text.split(home).join('~') : text).replace(/[\w.+-]+@[\w-]+\.[\w.]+/g, '<email>')
+/**
+ * Replaces the home folder with `~`, e-mail addresses with `<email>`, bearer values and long hex strings
+ * (turn tokens) with `<secret>`, and the temp folder with `<tmp>` before text reaches the UI.
+ */
+export const redact = (text: string, home: string, tmp: string = tmpdir()): string => {
+  const noHome = home ? text.split(home).join('~') : text
+  const noTmp = tmp.length > 1 ? noHome.split(tmp).join('<tmp>') : noHome
+  return noTmp
+    .replace(/Bearer\s+\S+/gi, 'Bearer <secret>')
+    .replace(/\b[0-9a-f]{32,}\b/gi, '<secret>')
+    .replace(/[\w.+-]+@[\w-]+\.[\w.]+/g, '<email>')
+}
