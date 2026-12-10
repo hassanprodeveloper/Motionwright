@@ -1,9 +1,9 @@
 import { z } from 'zod'
 import { ToolManifest } from '@shared/tools/manifest'
-import { notImplemented } from '../../../harness/not-implemented'
 import { defineTool } from '../../types'
 import type { AudioToolDeps } from './ports'
 import { Mood, elementOf } from './schemas'
+import type { MusicPayload } from './schemas'
 
 export const MusicInput = z
   .object({
@@ -50,12 +50,48 @@ export const musicManifest = ToolManifest.parse({
   async: true,
 })
 
+/** The same number for the same session, a different one for another session. */
+const seedOf = (sessionId: string): number => {
+  let h = 2166136261
+  for (const ch of sessionId) h = Math.imul(h ^ ch.charCodeAt(0), 16777619)
+  return h >>> 0
+}
+
 export const createMusic = (deps: AudioToolDeps) =>
   defineTool({
     manifest: musicManifest,
     input: MusicInput,
-    run: async () => {
+    run: async ({ title, source, mood, seconds, track }, ctx) => {
       void deps
-      return notImplemented('audio_music')
+      if (source === 'library' && track && !(await ctx.elements.get(track)))
+        return {
+          status: 'error',
+          error: 'That music track is not in the library.',
+          fix: 'Ask the user to pick a track, or use source "generated".',
+        }
+      const payload: MusicPayload = {
+        sessionId: ctx.session.id,
+        title,
+        seconds,
+        source:
+          source === 'library' && track
+            ? { kind: 'library', track }
+            : { kind: 'generated', mood, seed: seedOf(ctx.session.id) },
+      }
+      const { jobId, position } = await ctx.enqueue({
+        sessionId: ctx.session.id,
+        lane: 'audio',
+        kind: 'audio.music',
+        payload,
+        label: `Music: ${title}`,
+        waitedOn: true,
+      })
+      return {
+        status: 'queued',
+        summary:
+          'Music queued. End your turn now; you are resumed with the audio output when it is ready.',
+        jobId,
+        position,
+      }
     },
   })
