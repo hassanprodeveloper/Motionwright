@@ -75,6 +75,9 @@ function clauses(text: string): string[] {
 const defaultCue = (text: string): PauseCue =>
   text.endsWith('?') || wordCount(text) >= 12 ? 'beat' : 'short'
 
+/** Seconds of silence after a line, as `planDelivery` puts it between lines. */
+export const pauseSeconds = (line: ScriptLine): number => PAUSE[line.pause ?? defaultCue(line.text)]
+
 /** Decides how every line is paced and where the pauses go. Pure, so it is tested without any audio. */
 export function planDelivery(input: PlanInput, baseSpeed = 1): Plan {
   const source = input.lines ?? linesFromScript(input.script ?? '')
