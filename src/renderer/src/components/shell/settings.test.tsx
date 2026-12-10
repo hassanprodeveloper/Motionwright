@@ -16,7 +16,7 @@ describe('AC-48 general settings', () => {
   it('AC-48 shows the research switch and the current turn limit', () => {
     const html = renderToStaticMarkup(
       <GeneralSettings
-        settings={{ researchEnabled: true, maxConcurrentTurns: 5, voicePackSkipped: false }}
+        settings={{ researchEnabled: true, maxConcurrentTurns: 5, voicePackSkipped: false, memory: 'on' }}
         onChange={noop}
       />,
     )

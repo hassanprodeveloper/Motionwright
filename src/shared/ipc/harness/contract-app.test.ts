@@ -7,6 +7,7 @@ describe('spec 050 AC-30 app settings schema', () => {
       researchEnabled: true,
       maxConcurrentTurns: 3,
       voicePackSkipped: false,
+      memory: 'on',
     })
   })
   it('settings:update takes any one key, including voicePackSkipped, and refuses an empty patch', () => {
