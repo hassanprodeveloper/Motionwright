@@ -10,24 +10,20 @@ import {
   SideNavItem,
   SideNavSection,
 } from '@astryxdesign/core/SideNav'
-import { StatusDot } from '@astryxdesign/core/StatusDot'
-import type { ModuleView } from '@shared/modules'
-import { NAV_FOOTER, NAV_GROUPS, NEW_LABEL, moduleHealthNote } from '../lib/nav-view'
+import { NAV_GROUPS, NEW_LABEL } from '../lib/nav-view'
 import type { NavItem, Page } from '../lib/nav-view'
 import { LogoSymbol } from './BrandMark'
 import { NAV_ICONS, NEW_ICON, SIDEBAR_ICON } from './NavIcons'
 
 type Props = {
   page: Page
-  modules: ModuleView[]
   onGo: (page: Page) => void
   /** Opens the New with Agent dialog (an action, not a page). */
   onNew: () => void
 }
 
 /** Collapsible, resizable rail after the shell-side-nav template (MIT, Astryx page templates). */
-export function AppSideNav({ page, modules, onGo, onNew }: Props): ReactNode {
-  const note = moduleHealthNote(modules)
+export function AppSideNav({ page, onGo, onNew }: Props): ReactNode {
   const [isCollapsed, setCollapsed] = useState(false)
   const collapse = { isCollapsed, onCollapsedChange: setCollapsed, hasButton: false }
   const toggle = (
@@ -69,19 +65,6 @@ export function AppSideNav({ page, modules, onGo, onNew }: Props): ReactNode {
         )
       }
       topContent={isCollapsed ? toggle : undefined}
-      footer={
-        <>
-          <SideNavSection title="App" isHeaderHidden>
-            {NAV_FOOTER.map(item)}
-          </SideNavSection>
-          <SideNavItem
-            label={note.label}
-            size="sm"
-            icon={<StatusDot variant={note.status} label={note.label} />}
-            onClick={() => onGo('setup')}
-          />
-        </>
-      }
     >
       {NAV_GROUPS.map((g, n) => (
         <div key={g.title}>

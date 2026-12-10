@@ -19,6 +19,7 @@ import { useModules } from '../lib/use-modules'
 import { OpenSetupProvider } from '../lib/open-setup'
 import { CollectionsPage } from './CollectionsPage'
 import { NewAgentDialog } from './NewAgentDialog'
+import { moduleHealthNote } from '../lib/nav-view'
 import { StatusBar } from './StatusBar'
 import { PageHeader } from './PageHeader'
 
@@ -65,6 +66,10 @@ export function Shell({
   const [isBrandSession, setBrandSession] = useState(false)
   const isSettings = page === 'settings'
   const shown: Page = isSettings ? behind : page
+  const go = (next: Page): void => {
+    if (next !== 'settings') onOpen(null) // Settings opens over the open chat
+    onNavigate(next)
+  }
   return (
     <OpenSetupProvider
       value={() => {
@@ -75,17 +80,7 @@ export function Shell({
       <div className="mw-frame">
         <AppShell
           contentPadding={openId || (shown === 'brand' && isBrandSession) ? 0 : 6}
-          sideNav={
-            <AppSideNav
-              page={page}
-              modules={modules}
-              onNew={() => setStarting(true)}
-              onGo={(next) => {
-                if (next !== 'settings') onOpen(null) // Settings opens over the open chat
-                onNavigate(next)
-              }}
-            />
-          }
+          sideNav={<AppSideNav page={page} onNew={() => setStarting(true)} onGo={go} />}
         >
           {openId ? (
             <ChatPage
@@ -149,8 +144,10 @@ export function Shell({
           status={status}
           usage={usage}
           isBusy={isCheckingClaude}
+          tools={moduleHealthNote(modules)}
           onRefresh={onRefreshClaude}
           onOpenStatus={onOpenStatus}
+          onGo={go}
         />
       </div>
     </OpenSetupProvider>
