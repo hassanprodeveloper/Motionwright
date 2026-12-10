@@ -2,11 +2,15 @@ import type { GalleryFilter, GalleryItem, OutputDetail } from '@shared/assets/ga
 import type { Output, OutputRef, VersionId } from '@shared/outputs'
 import type { TrashStore } from '../assets/trash/store'
 import { todo } from '../assets/pending'
+import { BUSY, cardOf, checkTitle, detailOf } from './cards'
+import type { Thumbnailer } from './cards'
+import { exportOutput } from './export'
 import type { FolderDialog, SaveDialog } from './export'
+import { filterItems, newestFirst } from './gallery'
 import type { OutputFiles } from './store'
 
 /** `createThumbnailer` (./thumbnail.ts): makes `<vN>/thumb.jpg` for a video version once. */
-export type Thumbnailer = (video: string, target: string, seconds?: number) => Promise<boolean>
+export type { Thumbnailer } from './cards'
 
 export type OutputServiceDeps = {
   store: OutputFiles
@@ -47,18 +51,67 @@ export type OutputService = {
   rollback: (ref: OutputRef, to: VersionId) => Promise<Output>
 }
 
+/** `sessions/<sid>/outputs/<oid>` → the ref. */
+const refOfOrigin = (origin: string | undefined): OutputRef | undefined => {
+  const parts = origin?.split(/[\\/]/) ?? []
+  const [sessions, sessionId, outputs, outputId] = parts
+  if (sessions !== 'sessions' || outputs !== 'outputs' || !sessionId || !outputId) return undefined
+  return { sessionId, outputId }
+}
+
 /**
  * Registers trash hooks at creation: an `output` restore re-lists it, a `versions` restore calls
  * `store.adoptVersions` and unmarks the chat blocks.
  */
 export function createOutputService(deps: OutputServiceDeps): OutputService {
+  const { store } = deps
+  const card = async (o: Output): Promise<GalleryItem> =>
+    cardOf(store, deps.thumbnailer, o, await deps.sessionTitles())
+  const load = async (ref: OutputRef): Promise<Output> => {
+    const o = await store.get(ref.sessionId, ref.outputId)
+    if (!o) throw new Error('This output does not exist.')
+    return o
+  }
+  deps.trash.onRestore('output', async (_path, meta) => {
+    deps.changed(refOfOrigin(meta.origins[0])?.sessionId)
+  })
+
   return {
-    list: (filter) => todo('OutputService.list', deps, filter),
-    get: (ref) => todo('OutputService.get', ref),
-    rename: (ref, title) => todo('OutputService.rename', ref, title),
-    export: (ref, versionId) => todo('OutputService.export', ref, versionId),
-    delete: (ref) => todo('OutputService.delete', ref),
-    restore: (trashId) => todo('OutputService.restore', trashId),
+    list: async (filter) => {
+      const titles = await deps.sessionTitles()
+      const outputs = await store.list(filter.sessionId)
+      const items = await Promise.all(
+        outputs.map((o) => cardOf(store, deps.thumbnailer, o, titles)),
+      )
+      return newestFirst(filterItems(items, filter))
+    },
+    get: async (ref) => {
+      const o = await store.get(ref.sessionId, ref.outputId)
+      return o ? detailOf(store, o) : null
+    },
+    rename: async (ref, title) => {
+      const o = await store.rename(ref.sessionId, ref.outputId, checkTitle(title))
+      deps.changed(ref.sessionId)
+      return card(o)
+    },
+    export: async (ref, versionId) => {
+      const o = await load(ref)
+      const absolutePath = (rel: string): string => store.absolutePath(o.sessionId, o.id, rel)
+      return exportOutput({ absolutePath, dialog: deps.dialog, folder: deps.folder }, o, versionId)
+    },
+    delete: async (ref) => {
+      if (deps.isBusy(ref.sessionId)) throw new Error(BUSY)
+      const trashId = await store.remove(ref.sessionId, ref.outputId)
+      deps.changed(ref.sessionId)
+      return { trashId }
+    },
+    restore: async (trashId) => {
+      const meta = await deps.trash.get(trashId)
+      const ref = meta?.kind === 'output' ? refOfOrigin(meta.origins[0]) : undefined
+      if (!ref) throw new Error('This item is not an output in the trash.')
+      await deps.trash.restore(trashId)
+      return card(await load(ref))
+    },
     rollback: (ref, to) => todo('OutputService.rollback', ref, to),
   }
 }
