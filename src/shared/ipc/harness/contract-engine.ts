@@ -15,7 +15,7 @@ export type EngineUsage = z.infer<typeof EngineUsage>
 
 /**
  * IPC channels of the `engine` domain (spec 047 AC-33). They replace the old `claude:*` channels one to one;
- * `engine:info` is new. Handlers: `src/main/ipc/handlers/engine.ts` (W4 wiring) over `EngineSetup`
+ * `engine:info` is new. Handlers: `src/main/ipc/harness/handlers/engine.ts` (composed by W4) over `EngineSetup`
  * (`src/main/engine/setup.ts`).
  */
 export const engineContract = {

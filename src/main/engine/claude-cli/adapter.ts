@@ -3,7 +3,7 @@ import { mkdtemp, rm, writeFile } from 'node:fs/promises'
 import { homedir, tmpdir } from 'node:os'
 import { join } from 'node:path'
 import type { UsageWindow } from '@shared/claude'
-import type { EngineEvent } from '@shared/engine'
+import type { EngineCapabilities, EngineEvent } from '@shared/engine'
 import type { Engine, EngineTurnInput } from '../port'
 import { buildArgv } from './argv'
 import { classifyFailure, redact } from './failure'
@@ -12,6 +12,15 @@ import { runClaudeChild } from './child'
 
 /** Lowest Claude Code version the adapter is tested against (stream shapes, isolation flags). */
 export const CLAUDE_CLI_MIN_VERSION = '2.1.339'
+
+/** What the Claude CLI engine can do (spec 047 AC-9). */
+export const CLAUDE_CLI_CAPABILITIES: EngineCapabilities = {
+  id: 'claude-cli',
+  label: 'Claude Code',
+  resume: true,
+  images: true,
+  minVersion: CLAUDE_CLI_MIN_VERSION,
+}
 
 export type ClaudeCliDeps = {
   /** Path of the user's `claude`, or undefined when it is not installed or not ready. */
@@ -97,13 +106,7 @@ export const createClaudeCliEngine = (deps: ClaudeCliDeps): Engine => {
     }
   }
   return {
-    capabilities: {
-      id: 'claude-cli',
-      label: 'Claude Code',
-      resume: true,
-      images: true,
-      minVersion: CLAUDE_CLI_MIN_VERSION,
-    },
+    capabilities: CLAUDE_CLI_CAPABILITIES,
     runTurn,
   }
 }
