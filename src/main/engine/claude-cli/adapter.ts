@@ -94,14 +94,10 @@ export const createClaudeCliEngine = (deps: ClaudeCliDeps): Engine => {
           usage: result.usage,
         }
       const tail = redact(stderr.trim(), deps.home ?? homedir())
-      yield {
-        type: 'error',
-        message: tail || `Claude exited with code ${String(code)} without an answer.`,
-        code: 'failed',
-      }
+      yield classifyFailure(tail || `Claude exited with code ${String(code)} without an answer.`)
     } catch (err) {
       if (turn.signal.aborted) return yield cancelled
-      yield { type: 'error', message: redact(String(err), deps.home ?? homedir()), code: 'failed' }
+      yield classifyFailure(redact(String(err), deps.home ?? homedir()))
     } finally {
       await rm(tmp, { recursive: true, force: true })
     }
