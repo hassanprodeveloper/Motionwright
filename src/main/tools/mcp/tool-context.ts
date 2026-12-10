@@ -1,7 +1,7 @@
 import type { Session } from '@shared/sessions'
-import { notImplemented } from '../../harness/not-implemented'
 import type { ChatLog, ElementResolver, JobQueue, OutputStore } from '../../harness/ports'
 import type { StatePatch, ToolContext } from '../types'
+import { createJobTracker } from './track-job'
 
 /** Services the tool context is built from (W4 sessions and chat, W3 queue, W7 outputs/elements, modules). */
 export type ToolContextDeps = {
@@ -43,6 +43,48 @@ export class SessionGoneError extends Error {
 export function createContextFactory(
   deps: ToolContextDeps,
 ): (sessionId: string, turnId: string, signal: AbortSignal) => Promise<ToolContext> {
-  void deps
-  return notImplemented('createContextFactory')
+  const trackJob = createJobTracker({
+    loadSession: deps.loadSession,
+    updateState: deps.updateState,
+    chat: deps.chat,
+    now: deps.now,
+    newId: deps.newId,
+  })
+  const { enqueue, get, list, cancel } = deps.jobs
+
+  return async (sessionId, turnId, signal) => {
+    const session = await deps.loadSession(sessionId)
+    if (!session) throw new SessionGoneError(sessionId)
+    const ctx: ToolContext = {
+      session,
+      sessionDir: deps.sessionDir(sessionId),
+      dataDir: deps.dataDir,
+      turnId,
+      signal,
+      emit: async (block) => {
+        await deps.chat.add(sessionId, block)
+        return block.id
+      },
+      patchBlock: async (blockId, patch) => {
+        await deps.chat.patch(sessionId, blockId, patch)
+      },
+      updateState: async (patch) => (ctx.session = await deps.updateState(sessionId, patch)),
+      outputs: deps.outputs,
+      elements: deps.elements,
+      jobs: { get, list, cancel },
+      enqueue: async (spec) => {
+        const { job, position } = await enqueue({ ...spec, sessionId })
+        await trackJob(sessionId, {
+          id: job.id,
+          lane: spec.lane,
+          label: spec.label,
+          waitedOn: spec.waitedOn,
+        })
+        ctx.session = (await deps.loadSession(sessionId)) ?? ctx.session
+        return { jobId: job.id, position }
+      },
+      modulePath: deps.modulePath,
+    }
+    return ctx
+  }
 }

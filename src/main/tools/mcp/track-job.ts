@@ -1,7 +1,7 @@
+import { randomUUID } from 'node:crypto'
 import type { Job } from '@shared/jobs'
 import type { Session } from '@shared/sessions'
 import type { StatePatch } from '../types'
-import { notImplemented } from '../../harness/not-implemented'
 import type { ChatLog } from '../../harness/ports'
 
 export type JobTrackerDeps = {
@@ -29,6 +29,30 @@ export type TrackJob = (
  * hook, by W3's `jobs:retry` handler so a retried waited job resumes the session.
  */
 export function createJobTracker(deps: JobTrackerDeps): TrackJob {
-  void deps
-  return notImplemented('createJobTracker')
+  const now = deps.now ?? Date.now
+  const newId = deps.newId ?? randomUUID
+  const gone = async (sessionId: string): Promise<boolean> =>
+    (await deps.loadSession(sessionId)) === undefined
+
+  return async (sessionId, job) => {
+    if (await gone(sessionId)) return
+    try {
+      await deps.chat.add(sessionId, {
+        type: 'job',
+        at: now(),
+        id: newId(),
+        jobId: job.id,
+        lane: job.lane,
+        label: job.label,
+      })
+      if (!job.waitedOn) return
+      await deps.updateState(sessionId, (state) =>
+        state.waitingOn.includes(job.id) ? {} : { waitingOn: [...state.waitingOn, job.id] },
+      )
+    } catch (e) {
+      // The session was deleted while we wrote to it: nothing left to track.
+      if (await gone(sessionId)) return
+      throw e
+    }
+  }
 }
