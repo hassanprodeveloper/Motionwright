@@ -67,7 +67,15 @@ const probeWith =
   async (file) => {
     const bin = await ffprobe()
     if (!bin) throw new Error('ffprobe is not installed. Open Setup to install it, then retry.')
-    const args = ['-v', 'error', '-show_entries', 'format=duration:stream=codec_type', '-of', 'json', file]
+    const args = [
+      '-v',
+      'error',
+      '-show_entries',
+      'format=duration:stream=codec_type',
+      '-of',
+      'json',
+      file,
+    ]
     const r = await host.run({ file: bin, args }, { signal: new AbortController().signal })
     const info = Probed.parse(JSON.parse(r.stdout))
     return {
@@ -84,13 +92,15 @@ export const createNative = (
 ): Native => ({
   imageTools,
   saveFile: async ({ defaultName, extension }) => {
-    const options = { defaultPath: defaultName, filters: [{ name: extension, extensions: [extension] }] }
+    const options = {
+      defaultPath: defaultName,
+      filters: [{ name: extension, extensions: [extension] }],
+    }
     const win = BrowserWindow.getFocusedWindow()
     const r = win ? await dialog.showSaveDialog(win, options) : await dialog.showSaveDialog(options)
     return r.canceled ? undefined : r.filePath
   },
-  chooseFolder: async () =>
-    (await open({ properties: ['openDirectory', 'createDirectory'] }))[0],
+  chooseFolder: async () => (await open({ properties: ['openDirectory', 'createDirectory'] }))[0],
   exportTarget: async () => {
     const r = await dialog.showSaveDialog({
       defaultPath: 'Motionwright backup.zip',
@@ -100,7 +110,6 @@ export const createNative = (
   },
   pickElementFiles: (kind) =>
     open({ properties: ['openFile', 'multiSelections'], filters: [FILTERS[kind]] }),
-  pickImages: () =>
-    open({ properties: ['openFile', 'multiSelections'], filters: [FILTERS.image] }),
+  pickImages: () => open({ properties: ['openFile', 'multiSelections'], filters: [FILTERS.image] }),
   probe: probeWith(host, () => modulePath('ffprobe')),
 })

@@ -9,7 +9,10 @@ import type { HarnessDeps } from './types'
 /** Session store, event bus, saved chat and its readers: what everything else is built on. */
 export function composeCore(deps: HarnessDeps) {
   const { dataDir } = deps
-  const store = createSessionStore(dataDir, deps.now ? () => new Date(deps.now?.() ?? 0) : undefined)
+  const store = createSessionStore(
+    dataDir,
+    deps.now ? () => new Date(deps.now?.() ?? 0) : undefined,
+  )
   const bus = createEventBus({
     savedSeq: (sessionId) => lastSeqSync(dataDir, sessionId),
     push: deps.push,

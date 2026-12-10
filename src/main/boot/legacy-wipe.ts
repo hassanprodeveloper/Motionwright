@@ -1,4 +1,4 @@
-import { access, rm, writeFile } from 'node:fs/promises'
+import { access, mkdir, rm, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 
 /**
@@ -23,6 +23,7 @@ export async function wipeLegacyData(dataDir: string): Promise<boolean> {
   if (isDone) return false
   for (const folder of LEGACY_FOLDERS)
     await rm(join(dataDir, folder), { recursive: true, force: true })
+  await mkdir(dataDir, { recursive: true }) // first launch: the folder does not exist yet
   await writeFile(marker, new Date().toISOString())
   return true
 }

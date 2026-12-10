@@ -27,7 +27,12 @@ import type { HarnessDeps } from './types'
  * The W7 services (trash, outputs, collections, elements, attachments, storage, activity) on the core, wired
  * against their current signatures. `queue` is passed as a getter: the queue needs the outputs built here.
  */
-export function composeAssets(deps: HarnessDeps, core: Core, busy: Busy, jobs: () => Pick<JobQueue, 'list'>) {
+export function composeAssets(
+  deps: HarnessDeps,
+  core: Core,
+  busy: Busy,
+  jobs: () => Pick<JobQueue, 'list'>,
+) {
   const { dataDir, native } = deps
   const now = deps.now ? () => new Date(deps.now?.() ?? 0) : () => new Date()
   const newId = deps.newId ?? randomUUID
@@ -40,7 +45,10 @@ export function composeAssets(deps: HarnessDeps, core: Core, busy: Busy, jobs: (
     new Map((await core.store.list()).map((s) => [s.id, s.title] as const))
 
   const run = async (bin: string, args: string[], signal?: AbortSignal): Promise<void> => {
-    const r = await deps.host.run({ file: bin, args }, { signal: signal ?? new AbortController().signal })
+    const r = await deps.host.run(
+      { file: bin, args },
+      { signal: signal ?? new AbortController().signal },
+    )
     if (r.code !== 0) throw new Error(r.stderr || `${bin} exited with ${r.code}`)
   }
   const outputs = createOutputService({
@@ -121,7 +129,9 @@ export function composeAssets(deps: HarnessDeps, core: Core, busy: Busy, jobs: (
     titles: async () => ({
       sessionTitles: await sessionTitles(),
       outputs: new Map(
-        (await outputFiles.list()).map((o) => [`${o.sessionId}/${o.id}`, { title: o.title, current: o.current }] as const),
+        (await outputFiles.list()).map(
+          (o) => [`${o.sessionId}/${o.id}`, { title: o.title, current: o.current }] as const,
+        ),
       ),
     }),
     dialog: native.exportTarget,
