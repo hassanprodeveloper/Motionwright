@@ -1,9 +1,12 @@
 import { z } from 'zod'
 import { ToolManifest } from '@shared/tools/manifest'
-import { notImplemented } from '../../../harness/not-implemented'
+import type { ToolOutcome } from '@shared/tools/manifest'
 import { defineTool } from '../../types'
+import { kitPresetId, presetOfPackId } from './kit-voice'
+import { NO_VOICE_MODULE } from './list-voices'
 import type { AudioToolDeps } from './ports'
-import { ScriptLine } from './schemas'
+import { PresetVoiceId, ScriptLine } from './schemas'
+import type { VoiceoverPayload } from './schemas'
 
 /** `lines` (written for the ear) wins over `script`. `voice`: a preset id; else the brand kit's. Recordings: audio_use_recording. */
 export const VoiceoverInput = z
@@ -56,12 +59,53 @@ export const voiceoverManifest = ToolManifest.parse({
   ],
 })
 
+export const QUEUED_SUMMARY =
+  'Voiceover queued. End your turn now; you are resumed with the audio output and its sentence times when it is done.'
+
+const err = (error: string, fix?: string): ToolOutcome => ({
+  status: 'error',
+  error,
+  ...(fix ? { fix } : {}),
+})
+const PICK = 'Call audio_list_voices and pick a preset voice id, or ask the user.'
+
 export const createVoiceover = (deps: AudioToolDeps) =>
   defineTool({
     manifest: voiceoverManifest,
     input: VoiceoverInput,
-    run: async () => {
-      void deps
-      return notImplemented('audio_voiceover')
+    run: async ({ title, lines, script, voice, speed }, ctx) => {
+      let id = voice ? presetOfPackId(voice) : undefined
+      let kitSpeed: number | undefined
+      if (!id) {
+        const kitId = ctx.session.state.brandKitId
+        const kit = kitId ? await deps.brandVoice(kitId) : undefined
+        if (!kit) return err('No voice was given and the brand kit has none.', PICK)
+        id = kitPresetId(kit)
+        if (!id) return err('The brand kit voice is a recording.', USE_RECORDING_FIX)
+        if (kit.kind === 'preset') kitSpeed = kit.speed
+      }
+      const presets = await deps.presetVoices()
+      if (!presets) return err(NO_VOICE_MODULE)
+      if (!presets.some((v) => v.id === id)) {
+        return PresetVoiceId.safeParse(id).success
+          ? err(`"${id}" is not a preset voice.`, PICK)
+          : err(`"${id}" is not a preset voice; it looks like a recording.`, USE_RECORDING_FIX)
+      }
+      const payload: VoiceoverPayload = {
+        sessionId: ctx.session.id,
+        title,
+        ...(lines ? { lines } : { script: script ?? '' }),
+        voice: id,
+        speed: speed ?? kitSpeed ?? 1,
+      }
+      const { jobId, position } = await ctx.enqueue({
+        sessionId: ctx.session.id,
+        lane: 'audio',
+        kind: 'audio.voiceover',
+        payload,
+        label: `Voiceover: ${title}`,
+        waitedOn: true,
+      })
+      return { status: 'queued', summary: QUEUED_SUMMARY, jobId, position }
     },
   })
