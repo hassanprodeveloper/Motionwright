@@ -1,7 +1,6 @@
 import type { SessionSummary, TabsState } from '@shared/sessions'
 import type { TabsResult } from '@shared/ipc/harness/contract-sessions'
-import { notImplemented } from './not-implemented'
-import type { StatusView } from './status-view'
+import { statusView, type StatusView } from './status-view'
 
 export type TabItem = {
   id: string
@@ -13,7 +12,17 @@ export type TabItem = {
 
 /** AC-36: one item per open tab in tab order; a tab whose summary is missing shows "Loading…" idle. */
 export function tabItems(tabs: TabsState, sessions: SessionSummary[]): TabItem[] {
-  return notImplemented(`tabItems(${tabs.open.length}, ${sessions.length})`)
+  const byId = new Map(sessions.map((s) => [s.id, s]))
+  return tabs.open.map((id) => {
+    const s = byId.get(id)
+    return {
+      id,
+      title: s?.title ?? 'Loading…',
+      status: statusView(s?.status ?? 'idle'),
+      unread: s?.unread ?? false,
+      isActive: tabs.active === id,
+    }
+  })
 }
 
 /** What the tab strip shows: the tabs and, after a `tab-limit` result, the "close which tab?" prompt. */
@@ -26,7 +35,16 @@ export type TabStripAction =
 
 /** AC-35: `tab-limit` keeps the tabs and opens the prompt; `ok`/`tabs` replace the tabs and close it. */
 export function tabStripReducer(state: TabStripState, action: TabStripAction): TabStripState {
-  return notImplemented(`tabStripReducer(${state.tabs.open.length}, ${action.type})`)
+  switch (action.type) {
+    case 'result':
+      return action.result.kind === 'tab-limit'
+        ? { tabs: state.tabs, limitPrompt: { requested: action.result.requested } }
+        : { tabs: action.result.tabs, limitPrompt: null }
+    case 'tabs':
+      return { tabs: action.tabs, limitPrompt: null }
+    case 'dismiss-limit':
+      return { tabs: state.tabs, limitPrompt: null }
+  }
 }
 
 /** AC-35: the `sessions:openTab` input for the tab the user chose to close; null when no prompt is open. */
@@ -34,5 +52,5 @@ export function chooseTabToClose(
   state: TabStripState,
   closeId: string,
 ): { id: string; closeId: string } | null {
-  return notImplemented(`chooseTabToClose(${closeId})`)
+  return state.limitPrompt ? { id: state.limitPrompt.requested, closeId } : null
 }
