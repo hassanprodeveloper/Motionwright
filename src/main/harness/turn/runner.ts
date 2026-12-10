@@ -7,7 +7,7 @@ export const STEER_NOTE =
 
 /**
  * The turn runner (ADR 0020, 0022, 0023; spec 047 AC-16..AC-28, AC-34..AC-36). Per session at most one turn
- * runs; across sessions at most `maxConcurrentTurns()` (FIFO via `createTurnLimiter`).
+ * runs; across sessions at most `settings.current().maxConcurrentTurns` (FIFO via `createTurnLimiter`).
  *
  * One turn: take everything waiting in the inbox → if any user message: `resetVerifyBudget(sessionDir)` →
  * add user `text` blocks (and harness `note` blocks) → status `working` (store + `status` event +
@@ -18,7 +18,8 @@ export const STEER_NOTE =
  * `done` save engineSessionId; on `session-lost` clear it and run again once with `transcriptOf(chat)` and no
  * engineSessionId; on another error add an `error` block (canRetry) → always: finish blocks, add a `turn`
  * block (done|stopped|failed), close the endpoint, release the slot, set `endStatus` (working while waited
- * jobs are pending), notify `onTurnEnd`, then start the next turn if the inbox has items.
+ * jobs are pending), notify `onTurnEnd`, then start the next turn if the inbox has items. W1 is the only
+ * writer of `status`/`unread` apart from W4's `markRead` and boot reset.
  *
  * `send` resolves once the message is accepted (delivered or queued), never when the turn ends; `idle` waits.
  * `queue` while running: waits in the inbox (queue events). `interrupt` while running: aborts the running turn
@@ -27,4 +28,5 @@ export const STEER_NOTE =
  * delivered). `retry`: after a failed turn, runs the last delivered user prompt again without a new user
  * block; rejects when a turn runs or nothing failed.
  */
-export const createTurnRunner: (deps: TurnDeps) => TurnRunnerService = () => notImplemented('createTurnRunner')
+export const createTurnRunner: (deps: TurnDeps) => TurnRunnerService = () =>
+  notImplemented('createTurnRunner')

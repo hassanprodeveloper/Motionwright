@@ -59,6 +59,18 @@ describe('AC-21 restart', () => {
   })
 })
 
+describe('AC-23 currentSeq', () => {
+  it('AC-23 counts live-only events too and seeds from the saved seq', () => {
+    saved.set(a, 4)
+    const bs = bus()
+    expect(bs.currentSeq(a)).toBe(4)
+    bs.session({ sessionId: a, type: 'patch', id: 'x', patch: { text: 'y' }, transient: true })
+    bs.session({ sessionId: a, type: 'status', status: 'working' })
+    expect(bs.currentSeq(a)).toBe(6)
+    expect(bs.currentSeq(b)).toBe(0)
+  })
+})
+
 describe('AC-22 pushes', () => {
   it('AC-22 pushes every session event on session:event with its seq', () => {
     const e = bus().session({ sessionId: a, type: 'status', status: 'working' })

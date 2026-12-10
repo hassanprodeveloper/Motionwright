@@ -11,7 +11,8 @@ export type ToolContextDeps = {
   /** Saves a bearings patch to `session.json` and returns the new session (W4). */
   updateState: (sessionId: string, patch: Partial<Session['state']>) => Promise<Session>
   chat: ChatLog
-  outputs: OutputStore
+  /** Tools never roll back (W7's OutputService does). */
+  outputs: Omit<OutputStore, 'rollback'>
   elements: ElementResolver
   jobs: Pick<JobQueue, 'enqueue' | 'get' | 'list' | 'cancel'>
   modulePath: (moduleId: string) => Promise<string | undefined>
@@ -23,9 +24,8 @@ export type ToolContextDeps = {
 /**
  * Builds the ToolContext for one call (spec 048). `session` is read fresh per call and refreshed after
  * every `updateState`. `emit` → `chat.add` (returns the block id); `patchBlock` → `chat.patch`.
- * `enqueue(spec)`: forces `spec.sessionId` to this session, calls `jobs.enqueue`, posts a `job` chat block
- * `{ jobId, lane, label }`, and when `waitedOn` appends the job id to `state.waitingOn` (no duplicates);
- * returns `{ jobId, position }`. A queue refusal (pending cap) propagates as a thrown error, which
+ * `enqueue(spec)`: forces `spec.sessionId` to this session, calls `jobs.enqueue`, then `trackJob` (job
+ * block + `waitingOn`, see track-job.ts), then refreshes `ctx.session`; returns `{ jobId, position }`. A queue refusal (pending cap) propagates as a thrown error, which
  * `dispatch` turns into an `error` outcome.
  */
 export function createContextFactory(

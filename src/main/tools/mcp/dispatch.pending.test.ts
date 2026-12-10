@@ -18,8 +18,18 @@ const logo = fakePack('logo', [
     throw new Error('disk full')
   }),
   tool('logo_bad', async () => ({ status: 'weird' }) as unknown as ToolOutcome),
-  tool('logo_long', async () => ({ status: 'ok', summary: 'x'.repeat(RESULT_SUMMARY_MAX + 500), handles: [] })),
-  tool('logo_wait', (_input, ctx) => new Promise((_resolve, reject) => ctx.signal.addEventListener('abort', () => reject(new Error('aborted'))))),
+  tool('logo_long', async () => ({
+    status: 'ok',
+    summary: 'x'.repeat(RESULT_SUMMARY_MAX + 500),
+    handles: [],
+  })),
+  tool(
+    'logo_wait',
+    (_input, ctx) =>
+      new Promise((_resolve, reject) =>
+        ctx.signal.addEventListener('abort', () => reject(new Error('aborted'))),
+      ),
+  ),
 ])
 
 const setup = () => {
@@ -45,7 +55,11 @@ describe('spec 048 dispatch', () => {
     const out = await dispatch(deps, 'logo_ok', { text: 5 }, ctx)
     expect(out.status === 'error' && out.fix).toMatch(/text/)
     expect(ran).toBe(0)
-    expect(await dispatch(deps, 'logo_ok', { text: 'go' }, ctx)).toEqual({ status: 'ok', summary: 'fine', handles: [] })
+    expect(await dispatch(deps, 'logo_ok', { text: 'go' }, ctx)).toEqual({
+      status: 'ok',
+      summary: 'fine',
+      handles: [],
+    })
     expect(ran).toBe(1)
   })
 

@@ -17,6 +17,7 @@ export type KitDetailView = KitCardView & {
   /** "Heading: Poppins 700 · Body: Inter 400, 700" */
   fonts: string
   tone: string | null
+  /** "Preset voice af_heart at 1.1x" or "Library voice"; null without one. */
   voice: string | null
   hasLogo: boolean
   dos: string[]

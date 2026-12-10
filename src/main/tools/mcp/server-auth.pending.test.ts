@@ -59,14 +59,20 @@ describe('spec 048 MCP server: turns and auth', () => {
     open = server
     const s = addSession(['video_render_old'])
     const turn = await server.openTurn(s.id, 'turn-1', new AbortController().signal)
-    sessions.set(s.id, { ...s, state: { ...s.state, loadedTools: ['video_render_old', 'video_create'] } })
+    sessions.set(s.id, {
+      ...s,
+      state: { ...s.state, loadedTools: ['video_render_old', 'video_create'] },
+    })
     const client = await connect(turn.url, turn.token)
     const tools = (await client.listTools()).tools
     expect(tools.map((t) => t.name)).toEqual(turn.allowedTools)
     expect(tools.map((t) => t.name)).not.toContain('video_create')
     const old = tools.find((t) => t.name === 'video_render_old')
     expect(old?.description).toMatch(/^Deprecated, use video_render_draft\./)
-    expect(old?.inputSchema).toMatchObject({ type: 'object', properties: { text: { type: 'string' } } })
+    expect(old?.inputSchema).toMatchObject({
+      type: 'object',
+      properties: { text: { type: 'string' } },
+    })
     await client.close()
   })
 })

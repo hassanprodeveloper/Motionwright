@@ -20,8 +20,8 @@ describe('AC-41 brand kit viewer components', () => {
     )
     expect(html).toContain('Acme')
     expect(html).toContain('#c2410c')
-    expect(html).toContain('Edit in chat')
-    expect(html).toContain('Open')
+    expect(html).toMatch(/>Edit in chat</)
+    expect(html).toMatch(/>Open</)
   })
   it('detail is read-only: palette, fonts, rules, Edit in chat and Delete, no inputs', () => {
     const html = renderToStaticMarkup(
@@ -32,10 +32,10 @@ describe('AC-41 brand kit viewer components', () => {
       'Heading: Poppins 700',
       'Sentence case headlines',
       'No emoji icons',
-      'Edit in chat',
-      'Delete',
     ])
       expect(html).toContain(text)
+    expect(html).toMatch(/>Edit in chat</)
+    expect(html).toMatch(/>Delete</)
     expect(html).not.toMatch(/<input|<textarea|<select/)
   })
 })

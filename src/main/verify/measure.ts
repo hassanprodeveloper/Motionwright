@@ -6,7 +6,7 @@ import type { CreativeHost } from './host'
 /**
  * Layout measurement in Chrome headless (`--dump-dom`): a copy of the page gets MEASURE_SCRIPT, which walks
  * the DOM and writes a JSON Layout into `<script type="application/json" id="mw-layout">`. Offline: the copy's
- * CSP allows only that inline script and local files. Pages (pdf-post sections, carousel slides) are measured
+ * CSP allows only that inline script and local files. Pages (linkedin-document sections, carousel slides) are measured
  * with `page` set.
  */
 export const MEASURE_SCRIPT_ID = 'mw-layout'

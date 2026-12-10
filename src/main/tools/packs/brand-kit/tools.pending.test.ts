@@ -54,6 +54,28 @@ describe('AC-26 brand_update, brand_get, brand_list, brand_apply', () => {
       { status: 'error', fix: expect.stringContaining('brand_list') },
     )
   })
+  it('update from a session with no output for the kit creates a brand-kit output there', async () => {
+    const { kits, pack, ctx } = await setup()
+    await runTool(pack, 'brand_create', draftKit(), ctx)
+    const [k] = await kits.list()
+    const other = await fakeToolContext({ dataDir: ctx.dataDir })
+    const o = await runTool(pack, 'brand_update', { id: k!.id, patch: { tone: 'calm' } }, other)
+    expect(o).toMatchObject({ status: 'ok', handles: [{ versionId: 'v1' }] })
+    expect(other.outputs.all).toHaveLength(1)
+    expect(other.outputs.all[0]).toMatchObject({ kind: 'brand-kit', sessionId: other.session.id })
+    expect((await kits.get(k!.id))!.version).toBe(2)
+  })
+  it('get by id returns that kit even when another is applied', async () => {
+    const { kits, pack, ctx } = await setup()
+    await runTool(pack, 'brand_create', draftKit({ name: 'Podcast' }), ctx)
+    await runTool(pack, 'brand_create', draftKit({ name: 'Bakery' }), ctx)
+    const pod = (await kits.list()).find((k) => k.name === 'Podcast')!
+    const o = await runTool(pack, 'brand_get', { id: pod.id }, ctx)
+    expect(o.status === 'ok' && o.summary).toContain('Podcast')
+    expect(await runTool(pack, 'brand_get', { id: randomUUID() }, ctx)).toMatchObject({
+      status: 'error',
+    })
+  })
   it('get returns the session kit as text, or says there is none', async () => {
     const { pack, ctx } = await setup()
     expect(await runTool(pack, 'brand_get', {}, ctx)).toMatchObject({

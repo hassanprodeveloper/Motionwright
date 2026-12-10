@@ -3,8 +3,7 @@ import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { Output } from '@shared/outputs'
 import { createTrash } from '../assets/trash/store'
-import { SID, SID2, exists, makeKit, readJson } from '../assets/test-kit'
-import type { Kit } from '../assets/test-kit'
+import { SID, SID2, exists, makeKit, readJson, type Kit } from '../assets/test-kit'
 import { createOutputStore } from './store'
 
 let kit: Kit
@@ -19,10 +18,17 @@ const dirOf = (sid: string, oid: string) => join(kit.dataDir, 'sessions', sid, '
 async function withVersions(n: number, sid = SID) {
   const store = storeOf()
   kit.tick(1000)
-  let out = await store.create({ sessionId: sid, kind: 'image', title: 'Thumb', files: [await kit.source('t1.png')] })
+  let out = await store.create({
+    sessionId: sid,
+    kind: 'image',
+    title: 'Thumb',
+    files: [await kit.source('t1.png')],
+  })
   for (let i = 2; i <= n; i++) {
     kit.tick(1000)
-    out = await store.addVersion({ sessionId: sid, outputId: out.id }, [await kit.source(`t${i}.png`)])
+    out = await store.addVersion({ sessionId: sid, outputId: out.id }, [
+      await kit.source(`t${i}.png`),
+    ])
   }
   return { store, out }
 }
@@ -43,17 +49,25 @@ describe('AC-2 a revision adds the next version and makes it current', () => {
   it('keeps v1, makes v2 current, saves meta and moves updatedAt', async () => {
     const { store, out: v1 } = await withVersions(1)
     kit.tick(5000)
-    const v2 = await store.addVersion({ sessionId: SID, outputId: v1.id }, [await kit.source('b.png')], {
-      width: 1280,
-      height: 720,
-      note: 'Bigger title',
-    })
+    const v2 = await store.addVersion(
+      { sessionId: SID, outputId: v1.id },
+      [await kit.source('b.png')],
+      {
+        width: 1280,
+        height: 720,
+        note: 'Bigger title',
+      },
+    )
     expect(v2.current).toBe('v2')
     expect(v2.versions.map((v) => v.id)).toEqual(['v1', 'v2'])
     expect(v2.versions[1]).toMatchObject({ width: 1280, height: 720, note: 'Bigger title' })
-    const v3 = await store.addVersion({ sessionId: SID, outputId: v1.id }, [await kit.source('c.png')], {
-      source: ['work/poster.html'],
-    })
+    const v3 = await store.addVersion(
+      { sessionId: SID, outputId: v1.id },
+      [await kit.source('c.png')],
+      {
+        source: ['work/poster.html'],
+      },
+    )
     expect(v3.versions[2]?.source).toEqual(['work/poster.html'])
     expect(Date.parse(v2.updatedAt)).toBeGreaterThan(Date.parse(v1.updatedAt))
   })
@@ -69,7 +83,13 @@ describe('AC-3 get and list read outputs back', () => {
   it('list filters by session, lists all sessions newest first and skips a corrupt file', async () => {
     const a = await withVersions(1, SID)
     const b = await withVersions(1, SID2)
-    const bad = join(kit.dataDir, 'sessions', SID, 'outputs', '33333333-3333-4333-8333-333333333333')
+    const bad = join(
+      kit.dataDir,
+      'sessions',
+      SID,
+      'outputs',
+      '33333333-3333-4333-8333-333333333333',
+    )
     await mkdir(bad, { recursive: true })
     await writeFile(join(bad, 'output.json'), '{ not json')
     expect((await a.store.list(SID)).map((o) => o.id)).toEqual([a.out.id])
@@ -86,7 +106,9 @@ describe('AC-4 rollback makes an older version current and trashes the newer one
     expect(await exists(join(dirOf(SID, out.id), 'v2'))).toBe(false)
     const trashed = await createTrash(kit).list()
     expect(trashed).toMatchObject([{ kind: 'versions' }])
-    const next = await store.addVersion({ sessionId: SID, outputId: out.id }, [await kit.source('n.png')])
+    const next = await store.addVersion({ sessionId: SID, outputId: out.id }, [
+      await kit.source('n.png'),
+    ])
     expect(next.current).toBe('v4')
   })
 
@@ -96,16 +118,15 @@ describe('AC-4 rollback makes an older version current and trashes the newer one
     await expect(store.rollback(SID, out.id, 'v9')).rejects.toThrow(/does not exist/i)
   })
 })
-
 describe('AC-5 absolutePath stays inside the output folder', () => {
   it('resolves a version file and refuses paths that could leave the folder', async () => {
     const { store, out } = await withVersions(1)
-    expect(store.absolutePath(SID, out.id, 'v1/t1.png')).toBe(join(dirOf(SID, out.id), 'v1', 't1.png'))
+    const inside = join(dirOf(SID, out.id), 'v1', 't1.png')
+    expect(store.absolutePath(SID, out.id, 'v1/t1.png')).toBe(inside)
     for (const bad of ['../x', 'v1/../../x', '/etc/passwd', 'C:\\x', 'v1\\..\\x', '', 'v1/./a'])
-      expect(() => store.absolutePath(SID, out.id, bad)).toThrow()
+      expect(() => store.absolutePath(SID, out.id, bad)).toThrow(/not a file of this output/i)
   })
 })
-
 describe('AC-6 a failed version leaves nothing behind', () => {
   it('refuses a missing source file and keeps the output as it was', async () => {
     const { store, out } = await withVersions(1)
@@ -119,7 +140,9 @@ describe('AC-6 a failed version leaves nothing behind', () => {
   it('create with a missing file writes no output folder', async () => {
     const store = storeOf()
     const missing = join(kit.srcDir, 'missing.png')
-    await expect(store.create({ sessionId: SID2, kind: 'image', title: 'X', files: [missing] })).rejects.toThrow()
+    await expect(
+      store.create({ sessionId: SID2, kind: 'image', title: 'X', files: [missing] }),
+    ).rejects.toThrow(/could not be read/i)
     expect(await store.list(SID2)).toEqual([])
   })
 })

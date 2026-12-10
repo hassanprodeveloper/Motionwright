@@ -1,3 +1,4 @@
+import type { AppSettings } from '@shared/ipc/harness/contract-app'
 import type { Job } from '@shared/jobs'
 import type { Session } from '@shared/sessions'
 import type { Engine, ModelImage } from '../../engine/port'
@@ -21,14 +22,17 @@ export type TurnDeps = {
   jobs: Pick<JobQueue, 'get'>
   /** The engine for the session's `engine` id. */
   engineFor: (session: Session) => Engine
-  /** Applied brand kit text for the bearings; wired to W5 `kitText(store.get(id))`; undefined when gone. */
+  /** Applied brand kit text for the bearings; wired to W5's `brandSummary(dataDir)` adapter; undefined when gone. */
   brandSummary: (brandKitId: string) => Promise<string | undefined>
   /** W7 `createTurnInputResolver` (`elements/turn-input.ts`): images + `<references>` text. Throws a plain reason. */
-  resolveInput: (sessionId: string, prompt: TurnPrompt) => Promise<{ text: string; images: ModelImage[] }>
+  resolveInput: (
+    sessionId: string,
+    prompt: TurnPrompt,
+  ) => Promise<{ text: string; images: ModelImage[] }>
   /** W5 `resetVerifyBudgets(sessionDir)` (`verify/budget.ts`); called before each turn that delivers a user message. */
   resetVerifyBudget: (sessionDir: string) => Promise<void>
-  /** Settings `turns.maxConcurrent` (W4), read at every slot request. */
-  maxConcurrentTurns: () => number
+  /** W4 `AppSettingsService` (sync `current()` snapshot); `maxConcurrentTurns` is read at every slot request. */
+  settings: { current: () => Pick<AppSettings, 'maxConcurrentTurns'> }
   now: () => number
   newId: () => string
   /** Streaming patch throttle; 50 ms by default, 0 in tests. */

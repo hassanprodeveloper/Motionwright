@@ -1,3 +1,4 @@
+import type { ElementRef } from '@shared/elements'
 import { notImplemented } from '../../../harness/not-implemented'
 import type { Mood, ScriptLine, Sentence, Word } from './schemas'
 
@@ -26,6 +27,13 @@ export type Music = {
 export type PresetVoice = { id: string; name: string; language: string }
 
 /**
+ * A brand kit's voice (lead decision, review round 1; W5's brand-kit schema): a Kokoro preset, or a voice
+ * element (a recording). Mirrored here until W5 exports it; then import it from `@shared/brand-kit`.
+ */
+export type KitVoice =
+  { kind: 'preset'; id: string; speed?: number } | { kind: 'element'; ref: ElementRef }
+
+/**
  * What the audio tools read beyond `ToolContext` (library elements come from `ctx.elements`). Phase 2 wires
  * `presetVoices` from the installed Kokoro module (`ctx.modulePath`) and `brandVoice` from W5's kit store.
  */
@@ -33,7 +41,7 @@ export type AudioToolDeps = {
   /** Preset voices of the installed speech module, or undefined when the module is not installed. */
   presetVoices: () => Promise<PresetVoice[] | undefined>
   /** The voice of a brand kit, if it has one. */
-  brandVoice: (brandKitId: string) => Promise<{ id: string; speed: number } | undefined>
+  brandVoice: (brandKitId: string) => Promise<KitVoice | undefined>
 }
 
 /**

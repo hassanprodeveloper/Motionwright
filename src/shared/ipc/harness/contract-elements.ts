@@ -3,6 +3,7 @@ import { ElementKind } from '../../elements'
 import { OutputRef, VersionId } from '../../outputs'
 import { AttachBatch } from '../../attachments'
 import {
+  ElementId,
   ElementName,
   ElementSearchInput,
   ElementTags,
@@ -11,8 +12,7 @@ import {
 } from '../../assets/library'
 import { TrashId } from '../../assets/storage'
 
-/** Library ids are UUIDs; voice-pack elements are `pack-<catalogue id>`. */
-const ElementId = z.object({ id: z.string().min(1).max(80) })
+const ElementIdInput = z.object({ id: ElementId })
 const Bytes = z.instanceof(Uint8Array)
 
 /**
@@ -22,7 +22,10 @@ const Bytes = z.instanceof(Uint8Array)
  */
 export const elementsContract = {
   /** Newest first; one kind or all. */
-  'elements:list': { input: z.object({ kind: ElementKind.optional() }), output: z.array(ElementView) },
+  'elements:list': {
+    input: z.object({ kind: ElementKind.optional() }),
+    output: z.array(ElementView),
+  },
   /** Ranked for the @-mention picker (same ranking as `searchElements`). */
   'elements:search': { input: ElementSearchInput, output: z.array(ElementView) },
   /** Opens the native file dialog in main for this kind (several files allowed). */
@@ -32,12 +35,12 @@ export const elementsContract = {
     input: z.object({ kind: ElementKind, name: z.string().max(260), data: Bytes }),
     output: ImportBatch,
   },
-  'elements:rename': { input: ElementId.extend({ name: ElementName }), output: ElementView },
-  'elements:setTags': { input: ElementId.extend({ tags: ElementTags }), output: ElementView },
+  'elements:rename': { input: ElementIdInput.extend({ name: ElementName }), output: ElementView },
+  'elements:setTags': { input: ElementIdInput.extend({ tags: ElementTags }), output: ElementView },
   /** How many sent messages mention it; shown before delete (copies made from it stay). */
-  'elements:usage': { input: ElementId, output: z.object({ count: z.number().int().min(0) }) },
+  'elements:usage': { input: ElementIdInput, output: z.object({ count: z.number().int().min(0) }) },
   /** Moves the element to the trash; restore goes through `storage:trashRestore`. */
-  'elements:delete': { input: ElementId, output: z.object({ trashId: TrashId }) },
+  'elements:delete': { input: ElementIdInput, output: z.object({ trashId: TrashId }) },
   /** Copies a version's main file into the library (PRD R7 "outputs they pin"). */
   'elements:pinOutput': {
     input: OutputRef.extend({
@@ -61,7 +64,7 @@ export const elementsContract = {
   'attachments:pick': { input: z.object({ sessionId: z.uuid() }), output: AttachBatch },
   /** Copies image or logo elements into the session as attachments. */
   'attachments:fromElements': {
-    input: z.object({ sessionId: z.uuid(), elementIds: z.array(z.uuid()).min(1).max(20) }),
+    input: z.object({ sessionId: z.uuid(), elementIds: z.array(ElementId).min(1).max(20) }),
     output: AttachBatch,
   },
   /** Removes a staged image; a no-op for one already sent. */

@@ -37,13 +37,17 @@ export function fixturePacks() {
     ],
     { skill: 'VIDEO SKILL', runners: [fakeRunner('video.render')] },
   )
-  const image = fakePack('image-design', [
-    fakeTool('image_write', 'image-design', {
-      summary: 'Design a poster, YouTube thumbnail, ad or social post as an image.',
-      keywords: ['poster', 'thumbnail', 'ad', 'social', 'image'],
-      examples: ['make a youtube thumbnail', 'design a poster for my concert'],
-    }),
-  ], { skill: 'IMAGE SKILL' })
+  const image = fakePack(
+    'image-design',
+    [
+      fakeTool('image_write', 'image-design', {
+        summary: 'Design a poster, YouTube thumbnail, ad or social post as an image.',
+        keywords: ['poster', 'thumbnail', 'ad', 'social', 'image'],
+        examples: ['make a youtube thumbnail', 'design a poster for my concert'],
+      }),
+    ],
+    { skill: 'IMAGE SKILL' },
+  )
   const audio = fakePack(
     'audio',
     [

@@ -114,12 +114,19 @@ describe('AC-31 rows: session title, detail and actions', () => {
       canRetry: true,
       tone: 'error',
     })
-    expect(rows[3]).toMatchObject({ sessionTitle: DELETED_SESSION_TITLE, canRetry: true })
+    expect(rows[3]).toMatchObject({ sessionTitle: DELETED_SESSION_TITLE, canRetry: false })
     expect(rows[4]).toMatchObject({
       detail: 'Rendered 30 s MP4.',
       canCancel: false,
       canRetry: false,
     })
+  })
+
+  it('hides Retry for a job that already has a retry', () => {
+    const failed = job({ status: 'failed', error: 'boom', endedAt: at(5) })
+    const again = job({ retryOf: failed.id, createdAt: at(6) })
+    const rows = jobRows([failed, again], titles)
+    expect(rows.find((r) => r.id === failed.id)?.canRetry).toBe(false)
   })
 
   it('shows "Starting" for a running job that has not reported a step', () => {

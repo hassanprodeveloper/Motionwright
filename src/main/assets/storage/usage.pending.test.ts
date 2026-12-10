@@ -50,7 +50,13 @@ describe('AC-35 usage shows a session → output → version tree', () => {
       sessionTitles: new Map([[SID, 'Channel refresh']]),
       outputs: new Map([[`${SID}/${OID}`, { title: 'Thumb', current: 'v2' }]]),
     })
-    expect(usage.categories).toMatchObject({ outputs: 20, history: 10, sessions: 5, library: 7, modules: 100 })
+    expect(usage.categories).toMatchObject({
+      outputs: 20,
+      history: 10,
+      sessions: 5,
+      library: 7,
+      modules: 100,
+    })
     expect(usage.modules).toEqual([{ id: 'ffmpeg', bytes: 100 }])
     const [session] = usage.sessions
     expect(session).toMatchObject({ id: SID, title: 'Channel refresh', own: 5 })

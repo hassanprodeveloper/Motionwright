@@ -14,7 +14,8 @@ export type SessionLog = { id: string; title: string; blocks: readonly ChatBlock
 export const turnRuns = (log: SessionLog): ActivityRun[] => todo('turnRuns', log)
 
 /** One run per job: label, lane, status, progress, step as the only step, error; times from ISO stamps. */
-export const jobRun = (job: Job, sessionTitle: string | undefined): ActivityRun => todo('jobRun', job, sessionTitle)
+export const jobRun = (job: Job, sessionTitle: string | undefined): ActivityRun =>
+  todo('jobRun', job, sessionTitle)
 
 /** All runs, newest `startedAt` first (runs without a time last), at most ACTIVITY_LIMIT. */
 export const mergeRuns = (runs: readonly ActivityRun[]): ActivityRun[] => todo('mergeRuns', runs)
@@ -29,6 +30,7 @@ export type ActivityDeps = {
 /** Behind `activity:list`. */
 export function createActivityService(deps: ActivityDeps) {
   return {
-    list: (filter: { sessionId?: string }): Promise<ActivityRun[]> => todo('ActivityService.list', deps, filter),
+    list: (filter: { sessionId?: string }): Promise<ActivityRun[]> =>
+      todo('ActivityService.list', deps, filter),
   }
 }

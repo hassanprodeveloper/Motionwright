@@ -18,7 +18,8 @@ export function createGatedEngine(): GatedEngine {
         }
         turn.signal.addEventListener('abort', drop, { once: true })
       })
-      if (turn.signal.aborted) return yield { type: 'error', message: 'Cancelled', code: 'cancelled' }
+      if (turn.signal.aborted)
+        return yield { type: 'error', message: 'Cancelled', code: 'cancelled' }
       yield { type: 'done', engineSessionId: `gated-${turns.length}` }
     },
   }

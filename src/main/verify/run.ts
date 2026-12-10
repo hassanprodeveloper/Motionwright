@@ -5,8 +5,10 @@ import { notImplemented } from '../harness/not-implemented'
 import type { CreativeHost } from './host'
 
 /**
- * What every verify tool passes in. Sources are found from the version's `source` (kernel v2), files
- * relative to the session folder; a version without `source` → error "render it again".
+ * What every verify tool passes in. Only the output's current version is verified (its sources in the work
+ * folder match it); a `versionId` other than current → error "only the current version can be verified".
+ * Sources come from the version's `source` (kernel v2), relative to the session folder; none → error
+ * "render it again".
  */
 export type VerifyRequest = { ctx: ToolContext; outputId: string; versionId?: string }
 
@@ -25,7 +27,7 @@ export const verifyStill: (
 
 /**
  * Video (video_verify): take a pass; `hyperframes lint` + timing + canvas checks on the composition; brand
- * check on its sources; `frames` keyframes of the version's video via ffmpeg; contact sheet labelled with times.
+ * check (colours and fonts) on its HTML/CSS sources when the session has a kit; `frames` keyframes of the version's video via ffmpeg; contact sheet labelled with times.
  */
 export const verifyVideo: (
   req: VerifyRequest & { frames: number },
@@ -33,6 +35,9 @@ export const verifyVideo: (
   host: CreativeHost,
 ) => Promise<ToolOutcome> = () => notImplemented('verifyVideo')
 
-/** Logo (logo_verify): take a pass; SVG checks + brand palette on every SVG of the version; sheet at LOGO_PREVIEW_SIZES. */
+/**
+ * Logo (logo_verify): take a pass; SVG checks on every SVG of the version, plus the brand palette check
+ * (fills/strokes outside the kit palette) when the session has a kit; sheet at LOGO_PREVIEW_SIZES.
+ */
 export const verifyLogo: (req: VerifyRequest, host: CreativeHost) => Promise<ToolOutcome> = () =>
   notImplemented('verifyLogo')

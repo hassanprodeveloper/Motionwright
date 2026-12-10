@@ -25,7 +25,11 @@ const item = (over: Partial<GalleryItem> = {}): GalleryItem => ({
 
 describe('AC-43 gallery view-model', () => {
   it('chips: All plus kinds that have items, in fixed order with counts', () => {
-    const chips = kindChips([item({ kind: 'logo' }), item({ kind: 'video' }), item({ kind: 'video' })])
+    const chips = kindChips([
+      item({ kind: 'logo' }),
+      item({ kind: 'video' }),
+      item({ kind: 'video' }),
+    ])
     expect(chips).toEqual([
       { kind: 'all', label: 'All', count: 3 },
       { kind: 'video', label: 'Video', count: 2 },
@@ -52,7 +56,9 @@ describe('AC-43 gallery view-model', () => {
   })
 
   it('rollback prompt lists the versions that go to the trash', () => {
-    expect(rollbackPrompt(['v1', 'v2', 'v3'], 'v1')).toBe('Make v1 current? v2 and v3 move to the trash.')
+    expect(rollbackPrompt(['v1', 'v2', 'v3'], 'v1')).toBe(
+      'Make v1 current? v2 and v3 move to the trash.',
+    )
   })
 
   it('isFiltered is false for an empty filter', () => {

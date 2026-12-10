@@ -14,5 +14,4 @@ export const endStatus: (
   outcome: TurnOutcome,
   blocks: readonly ChatBlock[],
   waitingOn: number,
-) => { status: SessionStatus; unread: boolean } =
-  () => notImplemented('endStatus')
+) => { status: SessionStatus; unread: boolean } = () => notImplemented('endStatus')

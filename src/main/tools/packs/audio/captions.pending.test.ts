@@ -2,7 +2,7 @@ import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import { basename, dirname, join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { fakeCtx } from '../studio/fakes'
-import { SENTENCE_CAPTIONS_WARNING, captions } from './captions'
+import { NO_TIMES_ERROR, NO_TIMES_FIX, SENTENCE_CAPTIONS_WARNING, captions } from './captions'
 import { buildCues } from './cues'
 import { Cue } from './schemas'
 import type { VoiceoverTimings, Word } from './schemas'
@@ -93,16 +93,25 @@ describe('audio_captions (spec 052)', () => {
     expect(res.summary).not.toContain(SENTENCE_CAPTIONS_WARNING)
   })
 
-  it('AC-20: without word times, cues follow sentences and the summary carries the warning', async () => {
+  it('AC-20: voiceover-shaped timings (sentence precision, estimated words) still carry the warning', async () => {
     const ctx = await fakeCtx()
     const sentences = [
       { text: 'Hello there.', start: 0, end: 1.5 },
       { text: 'Welcome to the launch.', start: 1.8, end: 4 },
     ]
-    const out = await audioOutput(ctx, { seconds: 4, sentences, words: [], precision: 'sentence' })
+    const w = words('Hello there. Welcome to the launch.', 0.6, 0.5)
+    const out = await audioOutput(ctx, { seconds: 4, sentences, words: w, precision: 'sentence' })
     const res = await captions.run(captions.input.parse({ audioOutputId: out.id }), ctx)
     if (res.status !== 'ok') return expect.fail(res.status)
     expect(res.summary).toContain(SENTENCE_CAPTIONS_WARNING)
+  })
+
+  it('AC-20: precision none is an error with a fix (pass the script or install Whisper)', async () => {
+    const ctx = await fakeCtx()
+    const out = await audioOutput(ctx, { seconds: 6, sentences: [], words: [], precision: 'none' })
+    const res = await captions.run(captions.input.parse({ audioOutputId: out.id }), ctx)
+    expect(res).toEqual({ status: 'error', error: NO_TIMES_ERROR, fix: NO_TIMES_FIX })
+    expect(ctx.outputs.added).toHaveLength(0)
   })
 
   it('AC-20: an audio output without timings, or an unknown output, is an error', async () => {

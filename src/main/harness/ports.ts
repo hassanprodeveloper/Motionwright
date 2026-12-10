@@ -45,6 +45,8 @@ export type Trash = {
   put: (path: string, meta: { kind: string; title: string }) => Promise<string>
   restore: (trashId: string) => Promise<void>
   empty: () => Promise<void>
+  /** Runs after an item of `kind` is restored (e.g. W7 pushes `sessionsChanged` for sessions). */
+  onRestore: (kind: string, handler: (restoredPath: string) => Promise<void>) => void
 }
 
 /** The global queue (ADR 0022). Owned by W3. */
@@ -66,7 +68,10 @@ export type JobQueue = {
 export type Catalog = {
   manifests: () => ToolManifest[]
   core: () => ToolManifest[]
-  find: (query: string, opts: { loaded: string[]; limit?: number; pack?: string }) => Promise<ToolCard[]>
+  find: (
+    query: string,
+    opts: { loaded: string[]; limit?: number; pack?: string },
+  ) => Promise<ToolCard[]>
   availability: (name: string) => Promise<Availability>
   tombstone: (name: string) => Tombstone | undefined
   /** One line per available pack, for the fixed system prompt. */
@@ -87,7 +92,12 @@ export type EventBus = {
  */
 export type ChatLog = {
   add: (sessionId: string, block: ChatBlock) => Promise<SessionEvent>
-  patch: (sessionId: string, id: string, patch: Record<string, unknown>, opts?: { transient?: boolean }) => Promise<SessionEvent>
+  patch: (
+    sessionId: string,
+    id: string,
+    patch: Record<string, unknown>,
+    opts?: { transient?: boolean },
+  ) => Promise<SessionEvent>
   read: (sessionId: string) => Promise<{ blocks: ChatBlock[]; lastSeq: number }>
 }
 
@@ -96,7 +106,11 @@ export type ChatLog = {
  * The listing is core + discovery + `session.state.loadedTools`, fixed for the turn.
  */
 export type ToolServer = {
-  openTurn: (sessionId: string, turnId: string, signal: AbortSignal) => Promise<McpEndpoint & { close: () => Promise<void> }>
+  openTurn: (
+    sessionId: string,
+    turnId: string,
+    signal: AbortSignal,
+  ) => Promise<McpEndpoint & { close: () => Promise<void> }>
 }
 
 /** Starts turns for sessions; used by chat IPC (W4) and auto-resume (W1). Owned by W1. */

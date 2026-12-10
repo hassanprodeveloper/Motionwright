@@ -40,7 +40,12 @@ export type ElementService = {
    * Allowed: image → image|logo, logo → logo|image, audio → voice|music, video → video. A pdf or brand kit,
    * or a kind that does not fit, is refused with a plain reason. Name defaults to the output title.
    */
-  pinOutput: (ref: OutputRef, kind: ElementKind, versionId?: VersionId, name?: string) => Promise<ElementView>
+  pinOutput: (
+    ref: OutputRef,
+    kind: ElementKind,
+    versionId?: VersionId,
+    name?: string,
+  ) => Promise<ElementView>
 }
 
 export function createElementService(deps: ElementServiceDeps): ElementService {
@@ -53,6 +58,7 @@ export function createElementService(deps: ElementServiceDeps): ElementService {
     setTags: (id, tags) => todo('ElementService.setTags', id, tags),
     usage: (id) => todo('ElementService.usage', id),
     delete: (id) => todo('ElementService.delete', id),
-    pinOutput: (ref, kind, versionId, name) => todo('ElementService.pinOutput', ref, kind, versionId, name),
+    pinOutput: (ref, kind, versionId, name) =>
+      todo('ElementService.pinOutput', ref, kind, versionId, name),
   }
 }

@@ -2,9 +2,9 @@ import { mkdir, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import type { BrandKit } from '@shared/brand-kit'
-import { DESIGN_TARGETS, VIDEO_TARGETS } from '@shared/design-targets'
+import { DESIGN_TARGETS } from '@shared/design-targets'
 import { takeVerifyPass } from './budget'
-import { verifyLogo, verifyStill, verifyVideo } from './run'
+import { verifyStill } from './run'
 import { fakeToolContext } from './testing/fake-context'
 import { chromeWithLayout, fakeHost } from './testing/fake-host'
 import { savedKit, textBox } from './testing/fixtures'
@@ -62,6 +62,13 @@ describe('AC-37 verify orchestration', () => {
     )
     expect(o2.status === 'ok' && o2.summary).not.toContain('[off-font]')
   })
+  it('a custom canvas sizes the browser window', async () => {
+    const { ctx, outputId } = await stillSetup()
+    const square = { width: 1000, height: 1000 }
+    const host = fakeHost(chromeWithLayout({ canvas: square, boxes: [textBox()] }))
+    await verifyStill({ ctx, outputId }, DESIGN_TARGETS['ad-square'], square, host)
+    expect(host.calls[0]!.args).toContain('--window-size=1000,1000')
+  })
   it('refuses without running checks once 3 passes are used', async () => {
     const { ctx, outputId } = await stillSetup()
     for (let i = 0; i < 3; i++) await takeVerifyPass(ctx.sessionDir, outputId)
@@ -71,64 +78,17 @@ describe('AC-37 verify orchestration', () => {
     })
     expect(host.calls).toHaveLength(0)
   })
-  it('unknown output, version, or a version without source is an error and costs no pass', async () => {
+  it('unknown output, a non-current version, or no source is an error and costs no pass', async () => {
     const { ctx, outputId } = await stillSetup()
     const host = chrome()
     const unknown = '6f2feee9-84db-43e0-a597-1c2f42e5b0b8'
     const r1 = await verifyStill({ ctx, outputId: unknown }, yt, yt.canvas, host)
     expect(r1).toMatchObject({ status: 'error', fix: expect.any(String) })
-    const r2 = await verifyStill({ ctx, outputId, versionId: 'v9' }, yt, yt.canvas, host)
-    expect(r2).toMatchObject({ status: 'error' })
     await ctx.outputs.addVersion({ sessionId: ctx.session.id, outputId }, ['/r/x.png'])
-    const r3 = await verifyStill({ ctx, outputId, versionId: 'v2' }, yt, yt.canvas, host)
+    const r2 = await verifyStill({ ctx, outputId, versionId: 'v1' }, yt, yt.canvas, host)
+    expect(r2).toMatchObject({ status: 'error', error: expect.stringMatching(/current version/) })
+    const r3 = await verifyStill({ ctx, outputId }, yt, yt.canvas, host)
     expect(r3).toMatchObject({ status: 'error', fix: expect.stringMatching(/again/) })
     expect(await takeVerifyPass(ctx.sessionDir, outputId)).toMatchObject({ pass: 1 })
-  })
-  it('video: hyperframes lint, timing checks and ffmpeg keyframes in one sheet', async () => {
-    const ctx = await fakeToolContext()
-    const root = join(ctx.sessionDir, 'work', 'video', 'launch')
-    await mkdir(root, { recursive: true })
-    await writeFile(
-      join(root, 'index.html'),
-      '<div id="root" data-composition-id="main" data-duration="90" data-width="1080" data-height="1920"></div>',
-    )
-    const out = await ctx.outputs.create({
-      sessionId: ctx.session.id,
-      kind: 'video',
-      title: 'Launch',
-      files: ['/r/draft.mp4'],
-      meta: { seconds: 90, source: ['work/video/launch/index.html'] },
-    })
-    const host = fakeHost(async (call) => {
-      if (call.args.includes('lint')) return { code: 1, stdout: '{"findings":[]}', stderr: '' }
-      return chromeWithLayout({ canvas: yt.canvas, boxes: [] })(call)
-    })
-    const o = await verifyVideo(
-      { ctx, outputId: out.id, frames: 4 },
-      VIDEO_TARGETS['youtube-short'],
-      host,
-    )
-    expect(o.status === 'ok' && o.summary).toContain('[timing-bounds]')
-    expect(host.calls.some((c) => c.args.includes('lint'))).toBe(true)
-    expect(host.calls.filter((c) => c.file === '/fake/ffmpeg')).toHaveLength(4)
-  })
-  it('logo: svg checks on the version files and a small-size sheet', async () => {
-    const ctx = await fakeToolContext()
-    const dir = join(ctx.sessionDir, 'work', 'logo', 'acme')
-    await mkdir(dir, { recursive: true })
-    await writeFile(
-      join(dir, 'logo.svg'),
-      '<svg xmlns="http://www.w3.org/2000/svg"><script/></svg>',
-    )
-    const out = await ctx.outputs.create({
-      sessionId: ctx.session.id,
-      kind: 'logo',
-      title: 'Acme logo',
-      files: [join(dir, 'logo.svg')],
-      meta: { source: ['work/logo/acme/logo.svg'] },
-    })
-    ctx.outputs.absolutePath = (_s, _o, rel) => join(dir, rel.replace(/^v\d+\//, ''))
-    const o = await verifyLogo({ ctx, outputId: out.id }, chrome())
-    expect(o.status === 'ok' && o.summary).toContain('[svg-unsafe]')
   })
 })

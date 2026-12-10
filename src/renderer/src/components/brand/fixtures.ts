@@ -17,6 +17,6 @@ export const kit = BrandKit.parse({
     body: { family: 'Inter', weights: [400, 700] },
   },
   tone: 'warm, direct',
-  voiceId: 'kokoro:af_heart',
+  voice: { kind: 'preset', id: 'af_heart', speed: 1.1 },
   rules: { do: ['Sentence case headlines'], dont: ['No emoji icons'] },
 })

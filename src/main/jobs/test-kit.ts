@@ -4,15 +4,16 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { z } from 'zod'
 import type { Job, JobLane, LaneLimits } from '@shared/jobs'
-import type { ElementResolver, OutputStore } from '../harness/ports'
 import type { JobRunContext, JobRunner, JobSpec } from '../tools/types'
 import type { Clock } from './clock'
-import type { DeviceInfo } from './lanes'
 import { createJobQueue } from './queue'
 import type { JobQueueService } from './queue'
 import { createRunnerRegistry } from './registry'
 import { createJobStore } from './store'
+import { highEndDevice, noElements, noModulePath, noOutputs } from './test-fakes'
 import type { JobStore } from './store'
+
+export * from './test-fakes'
 
 /** Test helpers for spec 049: fake clock, controllable runners, tmp data dirs. Not shipped code. */
 
@@ -23,27 +24,6 @@ export const fakeClock = (start = Date.parse('2026-12-11T10:00:00.000Z')): FakeC
 }
 
 export const tmpDataDir = (): Promise<string> => mkdtemp(join(tmpdir(), 'mw-jobs-'))
-
-export const highEndDevice: DeviceInfo = {
-  cpus: 16,
-  totalMemBytes: 64 * 1024 ** 3,
-  freeMemBytes: 24 * 1024 ** 3,
-}
-
-export const noOutputs: OutputStore = {
-  create: () => Promise.reject(new Error('outputs not used in this test')),
-  addVersion: () => Promise.reject(new Error('outputs not used in this test')),
-  get: () => Promise.resolve(undefined),
-  list: () => Promise.resolve([]),
-  rollback: () => Promise.reject(new Error('outputs not used in this test')),
-  absolutePath: (s, o, r) => join('/tmp', s, o, r),
-}
-
-export const noElements: ElementResolver = {
-  get: () => Promise.resolve(undefined),
-  resolve: () => Promise.reject(new Error('elements not used in this test')),
-  search: () => Promise.resolve([]),
-}
 
 type Result = { summary: string; handles: { outputId: string; versionId: string }[] }
 type Call = {
@@ -123,7 +103,12 @@ export type QueueSetup = {
 /** Real store in a tmp dir, fake clock, fixed limits (`still` 1 unless given). */
 export async function setupQueue(
   runners: JobRunner[],
-  opts: { limits?: Partial<LaneLimits>; dataDir?: string; cancelGraceMs?: number } = {},
+  opts: {
+    limits?: Partial<LaneLimits>
+    dataDir?: string
+    cancelGraceMs?: number
+    deletedSessions?: string[]
+  } = {},
 ): Promise<QueueSetup> {
   const dataDir = opts.dataDir ?? (await tmpDataDir())
   const clock = fakeClock()
@@ -138,7 +123,8 @@ export async function setupQueue(
     sessionDir: (id) => join(dataDir, 'sessions', id),
     outputs: noOutputs,
     elements: noElements,
-    modulePath: () => Promise.resolve(undefined),
+    modulePath: noModulePath,
+    sessionExists: (id) => Promise.resolve(!(opts.deletedSessions ?? []).includes(id)),
     cancelGraceMs: opts.cancelGraceMs ?? 60_000,
   })
   const changes: Job[] = []

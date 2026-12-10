@@ -5,7 +5,8 @@ import { statuses, until } from './test-fakes'
 import { createGatedEngine } from './test-engines'
 import { createRunnerRig } from './test-setup'
 
-const userTexts = (blocks: ChatBlock[]): string[] => blocks.flatMap((b) => (b.type === 'text' && b.role === 'user' ? [b.text] : []))
+const userTexts = (blocks: ChatBlock[]): string[] =>
+  blocks.flatMap((b) => (b.type === 'text' && b.role === 'user' ? [b.text] : []))
 
 async function running() {
   const gated = createGatedEngine()
@@ -41,7 +42,9 @@ describe('messages during a turn', () => {
     expect(gated.turns[0]?.signal.aborted).toBe(true)
     expect(gated.turns[1]?.prompt.startsWith(STEER_NOTE)).toBe(true)
     expect(gated.turns[1]?.prompt).toContain('make it red instead')
-    expect(rig.chat.blocks(s.id)).toContainEqual(expect.objectContaining({ type: 'turn', state: 'stopped' }))
+    expect(rig.chat.blocks(s.id)).toContainEqual(
+      expect.objectContaining({ type: 'turn', state: 'stopped' }),
+    )
     gated.finish()
     await rig.runner.idle(s.id)
   })
@@ -49,9 +52,13 @@ describe('messages during a turn', () => {
   it('AC-28 a queued message can be taken back before delivery; afterwards it is a no-op', async () => {
     const { gated, rig, s } = await running()
     await rig.runner.send(s.id, { text: 'never mind' }, 'queue')
-    const queued = rig.bus.events.flatMap((e) => (e.type === 'queue' ? [e.change.item.id] : []))[0] ?? ''
+    const queued =
+      rig.bus.events.flatMap((e) => (e.type === 'queue' ? [e.change.item.id] : []))[0] ?? ''
     await rig.runner.cancelQueued(s.id, queued)
-    expect(rig.bus.events.flatMap((e) => (e.type === 'queue' ? [e.change.op] : []))).toEqual(['queued', 'cancelled'])
+    expect(rig.bus.events.flatMap((e) => (e.type === 'queue' ? [e.change.op] : []))).toEqual([
+      'queued',
+      'cancelled',
+    ])
     gated.finish()
     await rig.runner.idle(s.id)
     expect(gated.turns).toHaveLength(1)
@@ -69,7 +76,9 @@ describe('messages during a turn', () => {
     expect(rig.chat.blocks(s.id).at(-1)).toMatchObject({ type: 'turn', state: 'stopped' })
     expect(statuses(rig.bus, s.id).at(-1)).toBe('idle')
     expect(await rig.sessions.get(s.id)).toMatchObject({ status: 'idle', unread: false })
-    expect(rig.bus.events.flatMap((e) => (e.type === 'queue' ? [e.change.op] : []))).toContain('cancelled')
+    expect(rig.bus.events.flatMap((e) => (e.type === 'queue' ? [e.change.op] : []))).toContain(
+      'cancelled',
+    )
   })
 
   it('AC-23 cancel on an idle session does nothing', async () => {
@@ -85,10 +94,16 @@ describe('messages during a turn', () => {
     const { gated, rig, s } = await running()
     gated.finish()
     await rig.runner.idle(s.id)
-    await rig.runner.resume(s.id, '<background-result>job done</background-result>', 'Resumed: render finished')
+    await rig.runner.resume(
+      s.id,
+      '<background-result>job done</background-result>',
+      'Resumed: render finished',
+    )
     await until(() => gated.turns.length === 2)
     expect(gated.turns[1]?.prompt).toBe('<background-result>job done</background-result>')
-    expect(rig.chat.blocks(s.id)).toContainEqual(expect.objectContaining({ type: 'note', text: 'Resumed: render finished' }))
+    expect(rig.chat.blocks(s.id)).toContainEqual(
+      expect.objectContaining({ type: 'note', text: 'Resumed: render finished' }),
+    )
     expect(userTexts(rig.chat.blocks(s.id))).toEqual(['first'])
     gated.finish()
     await rig.runner.idle(s.id)

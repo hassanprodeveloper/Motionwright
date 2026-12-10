@@ -17,10 +17,13 @@ export type TurnCall = { op: string; sessionId: string; args: unknown[] }
 
 export function fakeTurns(
   running: ReadonlySet<string> = new Set(),
+  ops: string[] = [],
 ): TurnRunner & { calls: TurnCall[] } {
   const calls: TurnCall[] = []
-  const log = (op: string, sessionId: string, ...args: unknown[]): void =>
-    void calls.push({ op, sessionId, args })
+  const log = (op: string, sessionId: string, ...args: unknown[]): void => {
+    ops.push(`turns.${op}`)
+    calls.push({ op, sessionId, args })
+  }
   return {
     calls,
     send: async (id, prompt, mode) => log('send', id, prompt, mode),
@@ -32,13 +35,14 @@ export function fakeTurns(
   }
 }
 
-export function fakeJobs(jobs: Job[]): JobControl & { cancelled: string[] } {
+export function fakeJobs(jobs: Job[], ops: string[] = []): JobControl & { cancelled: string[] } {
   const cancelled: string[] = []
   return {
     cancelled,
     list: async (filter) =>
       jobs.filter((j) => !filter?.sessionId || j.sessionId === filter.sessionId),
     cancel: async (jobId) => {
+      ops.push('jobs.cancel')
       cancelled.push(jobId)
       const job = jobs.find((j) => j.id === jobId)
       if (!job) throw new Error('no job')
@@ -70,6 +74,7 @@ export function fakeBus(): HarnessEventBus & {
     jobChanged: (job: Job): void => void bus.jobs.push(job),
     sessionsChanged: (): void => void bus.changed++,
     lastQueue: (sessionId: string): QueuedMessage[] => bus.queues.get(sessionId) ?? [],
+    currentSeq: (sessionId: string): number => seqs.get(sessionId) ?? 0,
   }
   return bus
 }

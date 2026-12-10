@@ -69,13 +69,22 @@ export const fakeChecker = (missing: string[] = []): RequirementChecker => ({
 const unused = (): never => {
   throw new Error('OutputStore is not used by this test')
 }
-export const fakeOutputs = (): OutputStore =>
-  new Proxy({} as OutputStore, { get: () => unused })
-export const fakeElements = (): ElementResolver => ({ get: unused, resolve: unused, search: unused })
+export const fakeOutputs = (): OutputStore => new Proxy({} as OutputStore, { get: () => unused })
+export const fakeElements = (): ElementResolver => ({
+  get: unused,
+  resolve: unused,
+  search: unused,
+})
 
 export function fakeSession(loadedTools: string[] = []): Session {
   const now = new Date().toISOString()
-  return Session.parse({ id: randomUUID(), title: 'Test', createdAt: now, updatedAt: now, state: { loadedTools } })
+  return Session.parse({
+    id: randomUUID(),
+    title: 'Test',
+    createdAt: now,
+    updatedAt: now,
+    state: { loadedTools },
+  })
 }
 
 /** A ToolContext whose `updateState` really patches `session` and records each patch. */

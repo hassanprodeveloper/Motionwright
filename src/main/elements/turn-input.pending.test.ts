@@ -34,11 +34,13 @@ function resolver(missing = false) {
         asked.push([...ids])
         return ids.map(() => ref)
       },
-      modelImages: async (_sid, refs) => refs.map(() => ({ mime: 'image/png' as const, base64: 'AAA' })),
+      modelImages: async (_sid, refs) =>
+        refs.map(() => ({ mime: 'image/png' as const, base64: 'AAA' })),
     },
     elements: {
       resolveMentions: async () => {
-        if (missing) throw new ElementNotFound('The element @Logo dark is no longer in the library.')
+        if (missing)
+          throw new ElementNotFound('The element @Logo dark is no longer in the library.')
         return [{ element: logo, path: '/abs/l.svg' }]
       },
     },
@@ -60,7 +62,9 @@ describe('AC-48 a turn gets image attachments and @-mention references', () => {
     })
     expect(asked).toEqual([[ref.id]])
     expect(out.images).toEqual([{ mime: 'image/png', base64: 'AAA' }])
-    expect(out.text).toBe(`use @Logo dark\n\n<references>\n- @Logo dark: logo element ${logo.id}\n</references>`)
+    expect(out.text).toBe(
+      `use @Logo dark\n\n<references>\n- @Logo dark: logo element ${logo.id}\n</references>`,
+    )
     expect(out.text).not.toContain('/abs/')
   })
 

@@ -14,7 +14,9 @@ export function discoveryFixture(missing = ['speech'], extra: PackDefinition[] =
     if (!wired.registry || !wired.catalog) throw new Error('discovery used before wiring')
     return { registry: wired.registry, catalog: wired.catalog }
   })
-  const registry = createRegistry([discovery, ...fixturePacks(), ...extra], { tombstones: [TOMBSTONE] })
+  const registry = createRegistry([discovery, ...fixturePacks(), ...extra], {
+    tombstones: [TOMBSTONE],
+  })
   const catalog = createCatalog({ registry, requirements: fakeChecker(missing) })
   Object.assign(wired, { registry, catalog })
   const tool = (name: string): ToolDefinition => {
@@ -22,5 +24,12 @@ export function discoveryFixture(missing = ['speech'], extra: PackDefinition[] =
     if (!t) throw new Error(name)
     return t
   }
-  return { registry, catalog, discovery, find: tool('tools_find'), load: tool('tools_load'), run: tool('tools_run') }
+  return {
+    registry,
+    catalog,
+    discovery,
+    find: tool('tools_find'),
+    load: tool('tools_load'),
+    run: tool('tools_run'),
+  }
 }

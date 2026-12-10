@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { UserMessage } from '../../chat-blocks'
+import { MAX_MENTIONS_PER_MESSAGE, Mention } from '../../elements'
 import { MAX_TABS, SESSION_TITLE_MAX, Session, SessionSummary, TabsState } from '../../sessions'
 
 const id = z.uuid()
@@ -14,16 +14,32 @@ export const TabsResult = z.discriminatedUnion('kind', [
 ])
 export type TabsResult = z.infer<typeof TabsResult>
 
+/**
+ * The first message of a session started from Home: text and mentions only. Attachments belong to a
+ * session folder that does not exist yet, so Home creates the session first and then sends images
+ * with `chat:send` (spec 050 AC-4).
+ */
+export const FirstMessage = z
+  .strictObject({
+    kind: z.literal('text'),
+    text: z.string().trim(),
+    mentions: z.array(Mention).max(MAX_MENTIONS_PER_MESSAGE).optional(),
+  })
+  .refine((m) => m.text.length > 0 || (m.mentions?.length ?? 0) > 0, {
+    message: 'Write a message or mention an element.',
+  })
+export type FirstMessage = z.infer<typeof FirstMessage>
+
 /** Sessions, the sidebar and the tab strip (spec 050, PRD R1, ADR 0023). */
 export const sessionsContract = {
-  /** Every session, newest created first. */
+  /** Every session, newest activity (`updatedAt`) first. */
   'sessions:list': { input: z.void(), output: z.array(SessionSummary) },
   /**
-   * Creates a session and opens it as the active tab. With a first message (kind `text` only) the
-   * title comes from the message and the message is sent as the first turn.
+   * Creates a session and opens it as the active tab. With a first message the title comes from it and
+   * it goes through the same checks as `chat:send`; a refused message leaves no session behind.
    */
   'sessions:create': {
-    input: z.object({ message: UserMessage.optional() }),
+    input: z.object({ message: FirstMessage.optional() }),
     output: z.object({ session: SessionSummary, tabs: TabsResult }),
   },
   'sessions:get': { input: z.object({ id }), output: Session.nullable() },
@@ -31,7 +47,7 @@ export const sessionsContract = {
     input: z.object({ id, title: z.string().trim().min(1).max(SESSION_TITLE_MAX) }),
     output: SessionSummary,
   },
-  /** Stops a running turn and the session's unfinished jobs first, then deletes it and its tab. */
+  /** Stops a running turn and the session's unfinished jobs, closes its tab, moves it to the trash. */
   'sessions:delete': { input: z.object({ id }), output: z.void() },
   /** The user looked at the session: clears `unread`. */
   'sessions:markRead': { input: z.object({ id }), output: z.void() },

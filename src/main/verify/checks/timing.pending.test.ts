@@ -5,7 +5,7 @@ import { VIDEO_TARGETS } from '@shared/design-targets'
 import { checkTiming } from './timing'
 
 const html = (name: string) => readFile(join(__dirname, '..', 'fixtures', name), 'utf8')
-const short = VIDEO_TARGETS['youtube-short']
+const short = VIDEO_TARGETS['instagram-story-video']
 
 describe('AC-32 video timing checks', () => {
   it('passes a composition inside the target limits', async () => {

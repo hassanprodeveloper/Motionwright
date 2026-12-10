@@ -31,13 +31,13 @@ describe('AC-40 brand kit view models', () => {
     expect(v.fonts).toBe('Heading: Poppins 700 · Body: Inter 400, 700')
     expect(v).toMatchObject({
       tone: 'warm, direct',
-      voice: 'kokoro:af_heart',
+      voice: 'Preset voice af_heart at 1.1x',
       hasLogo: false,
       dos: ['Sentence case headlines'],
       donts: ['No emoji icons'],
     })
     expect(
-      kitDetailView(BrandKit.parse({ ...kit, tone: '', voiceId: undefined }), 'en-GB'),
+      kitDetailView(BrandKit.parse({ ...kit, tone: '', voice: undefined }), 'en-GB'),
     ).toMatchObject({ tone: null, voice: null })
   })
   it('edit in chat asks the agent to update this kit by id', () => {

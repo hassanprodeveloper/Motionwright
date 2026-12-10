@@ -1,8 +1,11 @@
 import { z } from 'zod'
+import { DESIGN_TARGETS } from './design-targets-still'
+import { VIDEO_TARGETS } from './design-targets-video'
 
 /**
- * Where a creative output goes (spec 051): canvas, safe area and limits. Tool input, not chat state (ADR 0023).
- * Safe-area values are app defaults unless noted; they are not platform guarantees.
+ * THE destination registry (spec 051, review round 1): every place an output can go, with canvas, safe area,
+ * keep-outs, page/length limits and whether the values were read on an official page (`verified`).
+ * Safe areas are app defaults everywhere. W6 keys its platform rules (metadata, notes, sources) by these ids.
  */
 export const Size = z.object({
   width: z.number().int().positive(),
@@ -32,6 +35,7 @@ export type KeepOut = z.infer<typeof KeepOut>
 export const StillFormat = z.enum(['png', 'jpg', 'pdf'])
 export type StillFormat = z.infer<typeof StillFormat>
 
+/** Image targets (image-design pack). */
 export const DesignTargetId = z.enum([
   'youtube-thumbnail',
   'poster',
@@ -40,103 +44,64 @@ export const DesignTargetId = z.enum([
   'ad-vertical',
   'instagram-post',
   'instagram-story',
+  'instagram-carousel',
   'linkedin-post',
-  'carousel',
-  'pdf-post',
+  'linkedin-document',
 ])
 export type DesignTargetId = z.infer<typeof DesignTargetId>
 
-export type DesignTarget = {
-  id: DesignTargetId
+/** Video targets (video pack). Ids never repeat an image id. */
+export const VideoTargetId = z.enum([
+  'youtube-video',
+  'youtube-short',
+  'instagram-reel',
+  'instagram-story-video',
+  'tiktok-video',
+  'video-ad',
+  'square-video',
+])
+export type VideoTargetId = z.infer<typeof VideoTargetId>
+
+/** Any destination. */
+export const TargetId = z.union([DesignTargetId, VideoTargetId])
+export type TargetId = z.infer<typeof TargetId>
+
+type Common = {
   label: string
   canvas: Size
   safe: SafeInsets
   keepOut: KeepOut[]
+  /** True only when canvas and limits were read on an official page; app defaults are false. */
+  verified: boolean
+  maxBytes?: number
+}
+
+export type DesignTarget = Common & {
+  id: DesignTargetId
+  media: 'still'
   /** single: index.html · slides: slides/01.html.. · pages: index.html with <section class="page"> per page. */
   layout: 'single' | 'slides' | 'pages'
   maxPages: number
   formats: StillFormat[]
 }
 
-const EVEN: SafeInsets = { top: 0.05, right: 0.05, bottom: 0.05, left: 0.05 }
-const VERTICAL: SafeInsets = { top: 0.14, right: 0.06, bottom: 0.2, left: 0.06 }
-const single = (
-  id: DesignTargetId,
-  label: string,
-  width: number,
-  height: number,
-  safe = EVEN,
-): DesignTarget => ({
-  id,
-  label,
-  canvas: { width, height },
-  safe,
-  keepOut: [],
-  layout: 'single',
-  maxPages: 1,
-  formats: ['png', 'jpg'],
-})
-
-export const DESIGN_TARGETS: Record<DesignTargetId, DesignTarget> = {
-  'youtube-thumbnail': {
-    ...single('youtube-thumbnail', 'YouTube thumbnail', 1280, 720),
-    keepOut: [{ label: 'video length badge', x: 0.82, y: 0.84, w: 0.18, h: 0.16 }],
-  },
-  poster: single('poster', 'Poster', 1080, 1620),
-  'ad-square': single('ad-square', 'Square ad', 1080, 1080),
-  'ad-landscape': single('ad-landscape', 'Landscape ad', 1200, 628),
-  'ad-vertical': single('ad-vertical', 'Vertical ad', 1080, 1920, VERTICAL),
-  'instagram-post': single('instagram-post', 'Instagram post', 1080, 1350),
-  'instagram-story': single('instagram-story', 'Instagram story', 1080, 1920, VERTICAL),
-  'linkedin-post': single('linkedin-post', 'LinkedIn post', 1200, 628),
-  carousel: {
-    ...single('carousel', 'Carousel (slider)', 1080, 1350),
-    layout: 'slides',
-    maxPages: 10,
-  },
-  'pdf-post': {
-    ...single('pdf-post', 'PDF post', 1080, 1350),
-    layout: 'pages',
-    maxPages: 20,
-    formats: ['pdf'],
-  },
-}
-
-export const VideoTargetId = z.enum([
-  'youtube-video',
-  'youtube-short',
-  'instagram-reel',
-  'square-video',
-])
-export type VideoTargetId = z.infer<typeof VideoTargetId>
-
-export type VideoTarget = {
+export type VideoTarget = Common & {
   id: VideoTargetId
-  label: string
-  canvas: Size
-  safe: SafeInsets
+  media: 'video'
   fps: number
+  /** Seconds the app builds at most. */
   maxSeconds: number
 }
 
-const video = (
-  id: VideoTargetId,
-  label: string,
-  width: number,
-  height: number,
-  maxSeconds: number,
-): VideoTarget => ({
-  id,
-  label,
-  canvas: { width, height },
-  safe: height > width ? VERTICAL : EVEN,
-  fps: 30,
-  maxSeconds,
-})
+export type Target = DesignTarget | VideoTarget
 
-export const VIDEO_TARGETS: Record<VideoTargetId, VideoTarget> = {
-  'youtube-video': video('youtube-video', 'YouTube video', 1920, 1080, 600),
-  'youtube-short': video('youtube-short', 'YouTube Short', 1080, 1920, 60),
-  'instagram-reel': video('instagram-reel', 'Instagram Reel', 1080, 1920, 90),
-  'square-video': video('square-video', 'Square video', 1080, 1080, 120),
-}
+export { DESIGN_TARGETS, VIDEO_TARGETS }
+
+/** Every target, images first, in id order. */
+export const TARGETS: readonly Target[] = [
+  ...DesignTargetId.options.map((id) => DESIGN_TARGETS[id]),
+  ...VideoTargetId.options.map((id) => VIDEO_TARGETS[id]),
+]
+
+export const targetOf = (id: TargetId): Target =>
+  (DESIGN_TARGETS as Record<string, Target>)[id] ?? (VIDEO_TARGETS as Record<string, Target>)[id]!

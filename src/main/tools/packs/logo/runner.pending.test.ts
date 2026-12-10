@@ -1,5 +1,6 @@
 import { mkdir, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
+import { parseHTML } from 'linkedom'
 import { describe, expect, it } from 'vitest'
 import { fakeRunContext, fakeToolContext } from '../../../verify/testing/fake-context'
 import { fakeHost } from '../../../verify/testing/fake-host'
@@ -57,11 +58,22 @@ describe('AC-23 logo.export runner', () => {
     const runner = createLogoExportRunner(fakeHost())
     await expect(runner.run(runner.payload.parse(payload), ctx)).rejects.toThrow(/not installed/)
   })
-  it('the page shows the svg at exactly the size on the background, without scripts', () => {
-    const html = logoPageHtml(svg, 64, '#ffffff')
-    expect(html).toContain('width: 64px')
-    expect(html).toContain('#ffffff')
-    expect(logoPageHtml(svg, 64, 'transparent')).toContain('background: transparent')
-    expect(html).not.toMatch(/<script/i)
+  it('the page holds only the svg, inline and without scripts', () => {
+    const { document } = parseHTML(logoPageHtml(svg, 64, '#ffffff'))
+    expect(document.querySelectorAll('body svg')).toHaveLength(1)
+    expect(document.querySelector('circle')).not.toBeNull()
+    expect(document.querySelector('script')).toBeNull()
+  })
+  it('a transparent background makes Chrome capture with an alpha channel', async () => {
+    const { ctx, payload } = await setup([64])
+    const host = fakeHost()
+    const runner = createLogoExportRunner(host)
+    await runner.run(runner.payload.parse(payload), ctx)
+    expect(host.calls[0]!.args).toContain('--default-background-color=00000000')
+    const white = await setup([64])
+    const h2 = fakeHost()
+    const r2 = createLogoExportRunner(h2)
+    await r2.run(r2.payload.parse({ ...white.payload, background: '#ffffff' }), white.ctx)
+    expect(h2.calls[0]!.args).not.toContain('--default-background-color=00000000')
   })
 })

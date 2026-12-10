@@ -88,6 +88,14 @@ describe('AC-11 placeElementFile copies a library file into assets/', () => {
     expect(r).toEqual({ ok: true, path: 'assets/face.png', width: 1, height: 1 })
     expect(await readFile(join(dir, 'assets', 'face.png'))).toEqual(PNG)
   })
+  it('places fonts without a pixel size', async () => {
+    const src = join(await mkdtemp(join(tmpdir(), 'mw-el-')), 'inter.woff2')
+    await writeFile(src, 'font')
+    expect(await placeElementFile(dir, src, 'inter.woff2')).toEqual({
+      ok: true,
+      path: 'assets/inter.woff2',
+    })
+  })
   it('refuses names that leave assets/ and missing sources', async () => {
     expect((await placeElementFile(dir, '/nope/face.png', 'face.png')).ok).toBe(false)
     const src = join(await mkdtemp(join(tmpdir(), 'mw-el-')), 'a.png')

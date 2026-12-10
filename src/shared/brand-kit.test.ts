@@ -59,11 +59,19 @@ describe('AC-7 BrandKit schema', () => {
     expect(BrandKit.safeParse({ ...draft, ...kitMeta, version: 0 }).success).toBe(false)
     expect(BrandKit.safeParse({ ...draft, ...kitMeta, extra: true }).success).toBe(false)
   })
+  it('voice is a preset (id, optional speed) or a voice element', () => {
+    const ok = (voice: unknown) => BrandKitDraft.safeParse({ ...draft, voice }).success
+    expect(ok({ kind: 'preset', id: 'af_heart', speed: 1.1 })).toBe(true)
+    expect(ok({ kind: 'element', ref: { id: 'v1', kind: 'voice' } })).toBe(true)
+    expect(ok({ kind: 'element', ref: { id: 'i1', kind: 'image' } })).toBe(false)
+    expect(ok({ kind: 'preset', id: 'af_heart', speed: 3 })).toBe(false)
+    expect(ok('af_heart')).toBe(false)
+  })
   it('a patch is partial and can remove logo and voice with null', () => {
     expect(BrandKitPatch.parse({ tone: 'calm' })).toEqual({ tone: 'calm' })
-    expect(BrandKitPatch.parse({ logo: null, voiceId: null })).toEqual({
+    expect(BrandKitPatch.parse({ logo: null, voice: null })).toEqual({
       logo: null,
-      voiceId: null,
+      voice: null,
     })
     expect(BrandKitPatch.safeParse({ nope: 1 }).success).toBe(false)
   })

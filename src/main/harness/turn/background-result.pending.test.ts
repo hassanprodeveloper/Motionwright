@@ -23,7 +23,14 @@ describe('background result', () => {
     const p = backgroundResultPrompt([done])
     expect(p.match(/<background-result/g)).toHaveLength(1)
     expect(p).toContain('</background-result>')
-    for (const s of [done.id, 'done', 'Rendering Launch video', 'Rendered 30 s at 1080p.', `${OUT}/v2`]) expect(p).toContain(s)
+    for (const s of [
+      done.id,
+      'done',
+      'Rendering Launch video',
+      'Rendered 30 s at 1080p.',
+      `${OUT}/v2`,
+    ])
+      expect(p).toContain(s)
   })
 
   it('AC-30 lists several jobs in the same element, failed ones with their error', () => {

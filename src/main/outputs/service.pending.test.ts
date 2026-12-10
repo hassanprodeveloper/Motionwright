@@ -20,11 +20,16 @@ function setup(busy = new Set<string>()) {
   const service = createOutputService({
     store,
     trash,
-    sessionTitles: async () => new Map([[SID, 'Channel refresh'], [SID2, 'Launch']]),
+    sessionTitles: async () =>
+      new Map([
+        [SID, 'Channel refresh'],
+        [SID2, 'Launch'],
+      ]),
     isBusy: (sid) => busy.has(sid),
     markRemoved: async (ref, versions, removed) => {
       marks.push({ ref, versions, removed })
     },
+    thumbnailer: async () => false,
     restoreKit: async (o) => {
       kits.push(`${o.id}:${o.current}`)
     },
@@ -32,12 +37,24 @@ function setup(busy = new Set<string>()) {
     folder: async () => undefined,
     changed: () => undefined,
   })
-  const make = async (sid: string, title: string, versions = 1, kind: 'image' | 'brand-kit' = 'image') => {
+  const make = async (
+    sid: string,
+    title: string,
+    versions = 1,
+    kind: 'image' | 'brand-kit' = 'image',
+  ) => {
     kit.tick(1000)
-    const o = await store.create({ sessionId: sid, kind, title, files: [await kit.source(`${title}0.png`)] })
+    const o = await store.create({
+      sessionId: sid,
+      kind,
+      title,
+      files: [await kit.source(`${title}0.png`)],
+    })
     for (let i = 1; i < versions; i++) {
       kit.tick(1000)
-      await store.addVersion({ sessionId: sid, outputId: o.id }, [await kit.source(`${title}${i}.png`)])
+      await store.addVersion({ sessionId: sid, outputId: o.id }, [
+        await kit.source(`${title}${i}.png`),
+      ])
     }
     return { sessionId: sid, outputId: o.id }
   }
@@ -67,8 +84,8 @@ describe('AC-9 rename an output', () => {
   it('refuses an empty or too long title', async () => {
     const { service, make } = setup()
     const ref = await make(SID, 'Old')
-    await expect(service.rename(ref, '  ')).rejects.toThrow()
-    await expect(service.rename(ref, 'x'.repeat(81))).rejects.toThrow()
+    await expect(service.rename(ref, '  ')).rejects.toThrow(/title is empty/i)
+    await expect(service.rename(ref, 'x'.repeat(81))).rejects.toThrow(/80 characters/i)
   })
 })
 
@@ -114,5 +131,14 @@ describe('AC-50 rolling back a brand-kit output restores the kit', () => {
     await service.rollback(kitRef, 'v2')
     await service.rollback(imgRef, 'v1')
     expect(kits).toEqual([`${kitRef.outputId}:v2`])
+  })
+
+  it('restoring the trashed versions of a brand kit restores the kit to the newest again', async () => {
+    const { service, trash, kits, make } = setup()
+    const kitRef = await make(SID, 'Kit', 3, 'brand-kit')
+    await service.rollback(kitRef, 'v1')
+    const [item] = await trash.list()
+    await trash.restore(item?.id ?? '')
+    expect(kits).toEqual([`${kitRef.outputId}:v1`, `${kitRef.outputId}:v3`])
   })
 })

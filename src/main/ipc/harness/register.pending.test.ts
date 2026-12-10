@@ -3,6 +3,7 @@ import { appContract } from '@shared/ipc/harness/contract-app'
 import { chatContract } from '@shared/ipc/harness/contract-chat'
 import { sessionsContract } from '@shared/ipc/harness/contract-sessions'
 import { appHandlers } from './handlers/app'
+import type { HandlerGroup } from './handlers/index'
 import { registerHarnessIpc, type HarnessHandlers, type IpcMainLike } from './register'
 import { createAppSettings } from '../../boot/app-settings'
 
@@ -67,11 +68,29 @@ function never(): never {
 }
 
 describe('AC-29 composition', () => {
-  it('AC-29 composeHandlers keeps every group and refuses a channel handled twice', async () => {
+  const small = { 'app:getInfo': {}, 'settings:get': {} }
+  const getInfo = { 'app:getInfo': () => info } as HandlerGroup
+  const getSettings = {
+    'settings:get': () => ({ researchEnabled: true, maxConcurrentTurns: 3 }),
+  } as HandlerGroup
+  it('AC-29 merges groups when every channel is handled once', async () => {
     const { composeHandlers } = await import('./handlers/index')
-    const w4 = { 'app:getInfo': () => info } as never
-    const other = { 'engine:status': () => null } as unknown as Partial<HarnessHandlers>
-    expect(Object.keys(composeHandlers(w4, [other]))).toEqual(['app:getInfo', 'engine:status'])
-    expect(() => composeHandlers(w4, [{ 'app:getInfo': () => info }])).toThrow('app:getInfo')
+    expect(Object.keys(composeHandlers(small, [getInfo, getSettings])).sort()).toEqual([
+      'app:getInfo',
+      'settings:get',
+    ])
+  })
+  it('AC-29 a missing channel throws naming it', async () => {
+    const { composeHandlers } = await import('./handlers/index')
+    expect(() => composeHandlers(small, [getInfo])).toThrow('settings:get')
+  })
+  it('AC-29 a channel handled twice throws naming it', async () => {
+    const { composeHandlers } = await import('./handlers/index')
+    expect(() => composeHandlers(small, [getInfo, getSettings, getInfo])).toThrow('app:getInfo')
+  })
+  it('AC-29 a handler for an unknown channel throws', async () => {
+    const { composeHandlers } = await import('./handlers/index')
+    const extra = { 'engine:nope': () => null } as unknown as HandlerGroup
+    expect(() => composeHandlers(small, [getInfo, getSettings, extra])).toThrow('engine:nope')
   })
 })

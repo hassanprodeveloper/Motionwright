@@ -10,7 +10,10 @@ describe('bearings', () => {
     const text = buildBearings({
       state: state({
         brief: 'A 30 s launch video for Acme',
-        plan: [{ title: 'Write script', done: true }, { title: 'Render', done: false }],
+        plan: [
+          { title: 'Write script', done: true },
+          { title: 'Render', done: false },
+        ],
         notes: ['user wants calm pace'],
         loadedTools: ['video_render', 'audio_voiceover'],
         waitingOn: [JOB],
@@ -18,7 +21,14 @@ describe('bearings', () => {
       brandKit: 'Acme: primary #c2410c, font Poppins',
       waitingJobs: [{ id: JOB, label: 'Rendering Launch video', status: 'running' }],
     })
-    const order = ['Brief:', 'Brand kit:', 'Plan:', 'Notes:', 'Loaded tools:', 'Waiting on jobs:'].map((h) => text.indexOf(h))
+    const order = [
+      'Brief:',
+      'Brand kit:',
+      'Plan:',
+      'Notes:',
+      'Loaded tools:',
+      'Waiting on jobs:',
+    ].map((h) => text.indexOf(h))
     expect(order.every((i) => i >= 0)).toBe(true)
     expect([...order].sort((a, b) => a - b)).toEqual(order)
     expect(text).toContain('A 30 s launch video for Acme')
@@ -39,7 +49,10 @@ describe('bearings', () => {
   })
 
   it('AC-15 never exceeds the cap: drops oldest notes first, then shortens the brief', () => {
-    const notes = Array.from({ length: 50 }, (_, i) => `note ${String(i).padStart(2, '0')} ${'x'.repeat(280)}`)
+    const notes = Array.from(
+      { length: 50 },
+      (_, i) => `note ${String(i).padStart(2, '0')} ${'x'.repeat(280)}`,
+    )
     const text = buildBearings({ state: state({ brief: 'b'.repeat(4000), notes }) })
     expect(text.length).toBeLessThanOrEqual(BEARINGS_MAX)
     expect(text).toContain('note 49')
@@ -47,7 +60,10 @@ describe('bearings', () => {
   })
 
   it('AC-15 marks a shortened brief', () => {
-    const text = buildBearings({ state: state({ brief: 'b'.repeat(4000) }), brandKit: 'k'.repeat(3000) })
+    const text = buildBearings({
+      state: state({ brief: 'b'.repeat(4000) }),
+      brandKit: 'k'.repeat(3000),
+    })
     expect(text.length).toBeLessThanOrEqual(BEARINGS_MAX)
     expect(text).toContain('…(shortened)')
   })

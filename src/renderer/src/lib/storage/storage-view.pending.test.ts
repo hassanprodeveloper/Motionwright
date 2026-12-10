@@ -26,17 +26,35 @@ const sessions: StorageUsage['sessions'] = [
 describe('AC-46 storage view-model', () => {
   it('tree: sessions biggest first, outputs under them, versions newest first', () => {
     const rows = treeRows(sessions)
-    expect(rows.map((r) => [r.name, r.total])).toEqual([['Big', 35], ['Small', 1]])
+    expect(rows.map((r) => [r.name, r.total])).toEqual([
+      ['Big', 35],
+      ['Small', 1],
+    ])
     const output = rows[0]?.children?.[0]
     expect(output).toMatchObject({ level: 'output', current: 20, history: 10, total: 30 })
-    expect(output?.children?.map((v) => [v.name, v.isCurrent])).toEqual([['v2', true], ['v1', false]])
+    expect(output?.children?.map((v) => [v.name, v.isCurrent])).toEqual([
+      ['v2', true],
+      ['v1', false],
+    ])
   })
 
   it('bars: non-empty categories, biggest first, with shares', () => {
     const bars = categoryBars({
-      categories: { sessions: 0, outputs: 75, history: 25, attachments: 0, library: 0, trash: 0, modules: 0, other: 0 },
+      categories: {
+        sessions: 0,
+        outputs: 75,
+        history: 25,
+        attachments: 0,
+        library: 0,
+        trash: 0,
+        modules: 0,
+        other: 0,
+      },
     })
-    expect(bars.map((b) => [b.label, b.share])).toEqual([['Outputs', 0.75], ['Older versions', 0.25]])
+    expect(bars.map((b) => [b.label, b.share])).toEqual([
+      ['Outputs', 0.75],
+      ['Older versions', 0.25],
+    ])
   })
 
   it('trash rows say when it was deleted and how long it stays', () => {
@@ -50,12 +68,27 @@ describe('AC-46 storage view-model', () => {
       restorable: true,
     }
     expect(trashRows([item], new Date('2026-12-11T10:00:00.000Z'))).toEqual([
-      { id: 'trash-0001', name: 'Thumb', kindLabel: 'Output', detail: 'Deleted 2 days ago · 12 days left', canRestore: true },
+      {
+        id: 'trash-0001',
+        name: 'Thumb',
+        kindLabel: 'Output',
+        detail: 'Deleted 2 days ago · 12 days left',
+        canRestore: true,
+      },
     ])
   })
 
   it('disk level and byte formatting', () => {
-    expect([10 * 1024 ** 3, 4 * 1024 ** 3, 512 * 1024 ** 2].map(diskLevel)).toEqual(['ok', 'warn', 'error'])
-    expect([0, 12 * 1024, 340 * 1024 ** 2, 1.2 * 1024 ** 3].map(formatBytes)).toEqual(['0 B', '12 KB', '340 MB', '1.2 GB'])
+    expect([10 * 1024 ** 3, 4 * 1024 ** 3, 512 * 1024 ** 2].map(diskLevel)).toEqual([
+      'ok',
+      'warn',
+      'error',
+    ])
+    expect([0, 12 * 1024, 340 * 1024 ** 2, 1.2 * 1024 ** 3].map(formatBytes)).toEqual([
+      '0 B',
+      '12 KB',
+      '340 MB',
+      '1.2 GB',
+    ])
   })
 })

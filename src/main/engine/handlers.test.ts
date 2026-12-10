@@ -20,7 +20,13 @@ describe('engine IPC handlers', () => {
     }
     const h = engineHandlers(setup)
     expect(await h['engine:info']()).toEqual({ active: setup.info() })
-    for (const c of ['engine:status', 'engine:recheck', 'engine:login', 'engine:install', 'engine:update'] as const)
+    for (const c of [
+      'engine:status',
+      'engine:recheck',
+      'engine:login',
+      'engine:install',
+      'engine:update',
+    ] as const)
       expect(await h[c]()).toEqual(status)
     expect(await h['engine:usage']()).toBeNull()
     h['engine:openTerminal']()

@@ -18,5 +18,7 @@ export function registerMediaProtocol(): void {
   const brand = join(app.getPath('userData'), 'data', 'brand-kits')
   const sessions = join(app.getPath('userData'), 'data', 'brand-sessions')
   const tools = join(app.getPath('userData'), 'tools')
-  protocol.handle(MEDIA_SCHEME, (request) => serveMedia(root, request, library, brand, sessions, tools))
+  protocol.handle(MEDIA_SCHEME, (request) =>
+    serveMedia(root, request, library, brand, sessions, tools),
+  )
 }

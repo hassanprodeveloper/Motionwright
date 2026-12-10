@@ -10,7 +10,12 @@ export const PACK_ID_PREFIX = 'pack-'
  * (`samplePath`, installed check). No pack installed → no elements.
  */
 export type PackVoices = {
-  /** One element per catalogue sample that is installed; `file` is `voice-pack/<sample file>` (under tools). */
+  /**
+   * One element per installed catalogue sample, `seconds` from `wavSeconds` of the sample's header.
+   * Exception to kernel `Element.file` ("inside the app data folder"): pack files live under `<tools>`, so
+   * `file` is `tools:voice-pack/<sample file>` and is never served by the `element` media host (ADR 0024);
+   * the renderer uses `url` (`voice-sample` host) and tools use `path`.
+   */
   list: () => Promise<Element[]>
   /** Absolute path of a pack element's file, or undefined when the id is unknown or the pack is gone. */
   path: (elementId: string) => Promise<string | undefined>

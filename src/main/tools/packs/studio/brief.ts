@@ -1,8 +1,8 @@
 import { z } from 'zod'
-import { DestinationId } from '@shared/studio-destinations'
 import { ToolManifest } from '@shared/tools/manifest'
 import { notImplemented } from '../../../harness/not-implemented'
 import { defineTool } from '../../types'
+import { TargetId } from './targets'
 
 /** The brief slots, in the order they are written to `state.brief` as `Label: value` lines. */
 export const BRIEF_SLOTS = [
@@ -23,7 +23,8 @@ export const UpdateBriefInput = z
   .object({
     goal: slot.optional(),
     audience: slot.optional(),
-    destination: z.union([DestinationId, slot]).optional(),
+    /** A design target id (`@shared/design-targets`) or free words when none fits. */
+    destination: z.union([TargetId, slot]).optional(),
     length: slot.optional(),
     tone: slot.optional(),
     mustInclude: slot.optional(),
@@ -44,7 +45,7 @@ export const updateBriefManifest = ToolManifest.parse({
   summary:
     'Set or change the session brief: goal, audience, destination, length, tone, must-include and avoid.',
   description:
-    'Writes the brief that is shown to you at the start of every turn, so it survives long chats. Call it when the user states or changes what they want. Only the slots you give change; an empty string clears a slot; replace=true starts a new brief. Destination may be a destination preset id such as youtube-short.',
+    'Writes the brief that is shown to you at the start of every turn, so it survives long chats. Call it when the user states or changes what they want. Only the slots you give change; an empty string clears a slot; replace=true starts a new brief. Destination should be a design target id such as youtube-short (see studio_destination_presets).',
   keywords: [
     'brief',
     'goal',

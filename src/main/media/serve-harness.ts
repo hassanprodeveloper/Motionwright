@@ -4,7 +4,17 @@ import { todo } from '../assets/pending'
  * Extensions the `app-media` protocol may serve for W7 files (ADR 0024).
  * Never `.json`, `.ndjson`, `.html` or `.pdf` (PDFs leave only through export).
  */
-export const OUTPUT_EXTENSIONS = ['.mp4', '.webm', '.png', '.jpg', '.webp', '.svg', '.wav', '.mp3', '.m4a']
+export const OUTPUT_EXTENSIONS = [
+  '.mp4',
+  '.webm',
+  '.png',
+  '.jpg',
+  '.webp',
+  '.svg',
+  '.wav',
+  '.mp3',
+  '.m4a',
+]
 export const ELEMENT_EXTENSIONS = [
   ...['.png', '.jpg', '.jpeg', '.webp', '.gif', '.svg'],
   ...['.ttf', '.otf', '.woff2'],

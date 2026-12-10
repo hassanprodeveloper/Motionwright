@@ -1,41 +1,43 @@
 import { describe, expect, it } from 'vitest'
-import { DESTINATIONS } from '@shared/studio-destinations-all'
 import { destinationPresets } from './destinations'
 import { fakeCtx } from './fakes'
+import { PLATFORM_RULES } from './platform-rules-data'
+import { TARGETS, targetOf } from './targets'
 
-const run = async (raw: unknown) =>
-  destinationPresets.run(destinationPresets.input.parse(raw), await fakeCtx())
 const text = async (raw: unknown): Promise<string> => {
-  const out = await run(raw)
+  const out = await destinationPresets.run(destinationPresets.input.parse(raw), await fakeCtx())
   if (out.status !== 'ok') throw new Error(`expected ok, got ${out.status}`)
   return out.summary
 }
+const lineOf = (all: string, id: string) => all.split('\n').find((l) => l.startsWith(`${id}:`))
 
 describe('studio_destination_presets (spec 052)', () => {
-  it('AC-11: with no id lists one line per destination with id, size and ratio', async () => {
-    const lines = (await text({})).split('\n').filter((l) => l.includes('x'))
-    for (const d of DESTINATIONS) {
-      const line = lines.find((l) => l.startsWith(d.id))
-      expect(line).toContain(`${d.canvas.width}x${d.canvas.height}`)
-      expect(line).toContain(d.ratio)
-    }
+  it('AC-11: with no id lists one line per design target with its registry size', async () => {
+    const all = await text({})
+    for (const t of TARGETS)
+      expect(lineOf(all, t.id)).toContain(`${t.canvas.width}x${t.canvas.height}`)
   })
 
-  it('AC-11: filters by kind and platform', async () => {
-    const images = await text({ kind: 'image' })
-    expect(images).toContain('youtube-thumbnail')
-    expect(images).not.toContain('tiktok-video')
+  it('AC-11: filters by media and platform', async () => {
+    const stills = await text({ media: 'still' })
+    for (const t of TARGETS) expect(lineOf(stills, t.id) !== undefined).toBe(t.media === 'still')
     const yt = await text({ platform: 'youtube' })
-    expect(yt).toContain('youtube-short')
-    expect(yt).not.toContain('instagram-reel')
+    for (const [id, r] of Object.entries(PLATFORM_RULES))
+      expect(lineOf(yt, id) !== undefined).toBe(r.platform === 'youtube')
   })
 
-  it('AC-11: with an id returns the full preset with safe area and documented vs app-default limits', async () => {
-    const reel = await text({ id: 'instagram-reel' })
-    expect(reel).toContain('1080x1920')
-    expect(reel).toMatch(/safe area/i)
-    expect(reel).toMatch(/documented.*https:\/\/developers\.facebook\.com/)
-    expect(reel).toMatch(/app default/i)
-    expect(reel).toContain('90')
+  it('AC-11: with an id returns size, length, safe area and each limit as documented (source) or app default', async () => {
+    const reel = targetOf('instagram-reel')
+    const rules = PLATFORM_RULES['instagram-reel']
+    const detail = await text({ id: 'instagram-reel' })
+    expect(detail).toContain(`${reel.canvas.width}x${reel.canvas.height}`)
+    if (reel.media === 'video') expect(detail).toContain(String(reel.maxSeconds))
+    expect(detail).toMatch(/safe area/i)
+    for (const l of rules.limits) {
+      expect(detail).toContain(l.value)
+      if (l.source) expect(detail).toContain(l.source)
+    }
+    expect(detail).toMatch(/documented/i)
+    expect(detail).toMatch(/app default/i)
   })
 })

@@ -11,8 +11,8 @@ import { harnessEvents } from './events'
 
 /**
  * The harness IPC contract (ADR 0020–0023). At cutover (BUILD-PLAN phase 0) it replaces
- * `src/shared/ipc/contract.ts`; kept domain files (modules, voices, storage, activity, diagnostics,
- * appdata, media, core) are spread in by their owners.
+ * `src/shared/ipc/contract.ts`; only the kept domains (modules, voices, diagnostics) are spread in beside it.
+ * Storage, activity, media, attachments and collections live in the W7 contracts; their old files are deleted.
  */
 export const harnessContract = {
   ...sessionsContract,

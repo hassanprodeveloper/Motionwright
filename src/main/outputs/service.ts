@@ -5,21 +5,26 @@ import { todo } from '../assets/pending'
 import type { FolderDialog, SaveDialog } from './export'
 import type { OutputFiles } from './store'
 
-/** Makes a video thumbnail (`<vN>/thumb.jpg`) once; W5 provides it from the video pack (ffmpeg or Chrome). */
-export type Thumbnailer = (video: string, target: string) => Promise<boolean>
+/** `createThumbnailer` (./thumbnail.ts): makes `<vN>/thumb.jpg` for a video version once. */
+export type Thumbnailer = (video: string, target: string, seconds?: number) => Promise<boolean>
 
 export type OutputServiceDeps = {
   store: OutputFiles
   trash: Pick<TrashStore, 'restore' | 'onRestore' | 'get'>
   /** Session titles by id (W4 `SessionStore.list`). */
   sessionTitles: () => Promise<Map<string, string>>
-  /** True while a turn or a job of this session runs (W1 `TurnRunner.isRunning`, W3 queue). */
+  /**
+   * True while a turn runs or any job of the session is queued or running (`TurnRunner.isRunning` or
+   * `JobQueue.list({ sessionId })`). Stricter than the `working` status (turn or waited job): a job nobody
+   * waits on can still add a version, so delete and rollback wait for it too.
+   */
   isBusy: (sessionId: string) => boolean
   /** Marks the chat `output` blocks of these versions as removed (true) or back (false). W4 provides it. */
   markRemoved: (ref: OutputRef, versionIds: VersionId[], removed: boolean) => Promise<void>
-  thumbnailer?: Thumbnailer
+  thumbnailer: Thumbnailer
   /**
-   * After a `brand-kit` output's current version changed (rollback or versions restore): W5 copies that
+   * After a `brand-kit` output's current version changed (rollback, or a `versions` trash item restored):
+   * W5's `restoreKit(dataDir, outputs)` result. It copies that
    * version's kit file back to `<data>/kits/<id>.json`, so the kit matches the output.
    */
   restoreKit: (output: Output) => Promise<void>

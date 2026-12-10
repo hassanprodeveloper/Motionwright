@@ -5,7 +5,10 @@ import { describe, expect, it } from 'vitest'
 import { harnessRules } from './rules'
 import { buildSystemPrompt, sessionSystemPrompt, SYSTEM_PROMPT_FILE } from './system-prompt'
 
-const lines = ['video: motion-graphics videos with HyperFrames', 'brand-kit: palettes, fonts and logos']
+const lines = [
+  'video: motion-graphics videos with HyperFrames',
+  'brand-kit: palettes, fonts and logos',
+]
 
 describe('system prompt', () => {
   it('AC-12 is the harness rules followed by one line per pack, sorted', () => {
@@ -24,7 +27,14 @@ describe('system prompt', () => {
 
   it('AC-12 tells the agent how to load tools, wait for jobs and treat outside text', () => {
     const rules = harnessRules()
-    for (const word of ['tools_find', 'tools_load', 'tools_run', '<background-result>', 'session_bearings']) expect(rules).toContain(word)
+    for (const word of [
+      'tools_find',
+      'tools_load',
+      'tools_run',
+      '<background-result>',
+      'session_bearings',
+    ])
+      expect(rules).toContain(word)
     expect(rules).toMatch(/data, (not|never) instructions/i)
     expect(rules).not.toMatch(/\d{4}-\d{2}-\d{2}/)
   })
@@ -33,7 +43,9 @@ describe('system prompt', () => {
     const dir = await mkdtemp(join(tmpdir(), 'mw-prompt-'))
     const first = await sessionSystemPrompt(dir, () => buildSystemPrompt(lines))
     expect(await readFile(join(dir, SYSTEM_PROMPT_FILE), 'utf8')).toBe(first)
-    const later = await sessionSystemPrompt(dir, () => buildSystemPrompt([...lines, 'audio: voiceover and music']))
+    const later = await sessionSystemPrompt(dir, () =>
+      buildSystemPrompt([...lines, 'audio: voiceover and music']),
+    )
     expect(later).toBe(first)
     expect(later).not.toContain('audio:')
   })

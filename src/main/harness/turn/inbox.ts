@@ -34,5 +34,7 @@ export type TurnInbox = {
  * a user item calls `onChange` with the whole visible queue after it (`queued`, `dequeued`, `cancelled`);
  * harness items never show.
  */
-export const createTurnInbox: (onChange: (sessionId: string, change: QueueChange) => void, now: () => number) => TurnInbox =
-  () => notImplemented('createTurnInbox')
+export const createTurnInbox: (
+  onChange: (sessionId: string, change: QueueChange) => void,
+  now: () => number,
+) => TurnInbox = () => notImplemented('createTurnInbox')

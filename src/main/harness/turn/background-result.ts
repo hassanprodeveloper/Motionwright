@@ -11,4 +11,5 @@ export const backgroundResultPrompt: (jobs: readonly FinishedJob[]) => string = 
   notImplemented('backgroundResultPrompt')
 
 /** The chat note shown when a session resumes, for example "Resumed: Rendering Launch video finished". */
-export const resumeNote: (jobs: readonly FinishedJob[]) => string = () => notImplemented('resumeNote')
+export const resumeNote: (jobs: readonly FinishedJob[]) => string = () =>
+  notImplemented('resumeNote')

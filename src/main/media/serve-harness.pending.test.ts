@@ -25,7 +25,9 @@ const resolve = (url: string) => resolveW7File(kit.dataDir, new URL(url))
 
 describe('AC-38 app-media addresses for outputs, elements and attachments', () => {
   it('builds encoded URLs', () => {
-    expect(outputMediaUrl(SID, OID, 'v2/my thumb.png')).toBe(`app-media://output/${SID}/${OID}/v2/my%20thumb.png`)
+    expect(outputMediaUrl(SID, OID, 'v2/my thumb.png')).toBe(
+      `app-media://output/${SID}/${OID}/v2/my%20thumb.png`,
+    )
     expect(elementMediaUrl(EID, 'logo #1.svg')).toBe(`app-media://element/${EID}/logo%20%231.svg`)
     expect(attachmentMediaUrl(SID, 'attachments/a.png')).toBe(`app-media://attachment/${SID}/a.png`)
   })
@@ -39,12 +41,15 @@ describe('AC-38 app-media addresses for outputs, elements and attachments', () =
     expect(await resolve(attachmentMediaUrl(SID, 'attachments/a.png'))).toBe(a)
   })
 
-  it('refuses escapes, records, non-uuids, other extensions and symlinks out', async () => {
+  it('refuses escapes, records, non-uuids (pack elements use voice-sample), other extensions and symlinks out', async () => {
     await put(`sessions/${SID}/outputs/${OID}/output.json`)
     await put(`library/logo/${EID}/element.json`)
     await put('secret.png')
     await mkdir(join(kit.dataDir, `sessions/${SID}/outputs/${OID}/v1`), { recursive: true })
-    await symlink(join(kit.dataDir, 'secret.png'), join(kit.dataDir, `sessions/${SID}/outputs/${OID}/v1/link.png`))
+    await symlink(
+      join(kit.dataDir, 'secret.png'),
+      join(kit.dataDir, `sessions/${SID}/outputs/${OID}/v1/link.png`),
+    )
     for (const bad of [
       `app-media://output/${SID}/${OID}/output.json`,
       `app-media://output/${SID}/${OID}/v1/..%2F..%2Foutput.json`,
@@ -52,6 +57,7 @@ describe('AC-38 app-media addresses for outputs, elements and attachments', () =
       `app-media://output/not-a-uuid/${OID}/v1/a.png`,
       `app-media://element/${EID}/element.json`,
       `app-media://attachment/${SID}/a.json`,
+      'app-media://element/pack-arlo/arlo.wav',
     ])
       expect(await resolve(bad)).toBeUndefined()
   })

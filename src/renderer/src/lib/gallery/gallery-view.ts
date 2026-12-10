@@ -2,7 +2,14 @@ import type { GalleryFilter, GalleryItem } from '@shared/assets/gallery'
 import type { OutputKind } from '@shared/outputs'
 import { pending } from '@shared/assets/pending'
 
-export const KIND_ORDER: readonly OutputKind[] = ['video', 'image', 'logo', 'pdf', 'audio', 'brand-kit']
+export const KIND_ORDER: readonly OutputKind[] = [
+  'video',
+  'image',
+  'logo',
+  'pdf',
+  'audio',
+  'brand-kit',
+]
 
 export const OUTPUT_KIND_LABEL: Record<OutputKind, string> = {
   video: 'Video',

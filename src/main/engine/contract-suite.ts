@@ -16,7 +16,12 @@ export const engineTurn = (overrides: Partial<EngineTurnInput> = {}): EngineTurn
   systemPrompt: 'You are a test agent.',
   bearings: 'Brief: (none)',
   workingDir: tmpdir(),
-  mcp: { serverName: 'motionwright', url: 'http://127.0.0.1:1/mcp', token: 't', allowedTools: ['studio_ask'] },
+  mcp: {
+    serverName: 'motionwright',
+    url: 'http://127.0.0.1:1/mcp',
+    token: 't',
+    allowedTools: ['studio_ask'],
+  },
   signal: new AbortController().signal,
   ...overrides,
 })
@@ -39,7 +44,8 @@ export function runEngineContract(name: string, make: EngineFactories): void {
     })
 
     it('AC-10 emits only schema-valid events', async () => {
-      for (const e of await collectEvents(make.normal(), engineTurn())) expect(EngineEvent.safeParse(e).success).toBe(true)
+      for (const e of await collectEvents(make.normal(), engineTurn()))
+        expect(EngineEvent.safeParse(e).success).toBe(true)
     })
 
     it('AC-10 closes every streamed block after its deltas', async () => {
@@ -55,7 +61,8 @@ export function runEngineContract(name: string, make: EngineFactories): void {
     it('AC-10 reports an engine session id on done when it can resume', async () => {
       const engine = make.normal()
       const done = (await collectEvents(engine, engineTurn())).at(-1)
-      if (engine.capabilities.resume) expect(done).toMatchObject({ type: 'done', engineSessionId: expect.any(String) })
+      if (engine.capabilities.resume)
+        expect(done).toMatchObject({ type: 'done', engineSessionId: expect.any(String) })
     })
 
     it('AC-10 stops promptly and reports cancelled when aborted', async () => {

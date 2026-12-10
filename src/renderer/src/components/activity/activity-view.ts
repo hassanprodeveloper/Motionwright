@@ -12,8 +12,10 @@ export const STATUS_LABEL: Record<RunStatus, string> = {
 }
 
 /** "42s", "3m 05s", "1h 02m"; undefined without both times (running uses `now`). */
-export const durationText = (run: Pick<ActivityRun, 'startedAt' | 'endedAt' | 'status'>, now: number): string | undefined =>
-  pending('durationText', run, now)
+export const durationText = (
+  run: Pick<ActivityRun, 'startedAt' | 'endedAt' | 'status'>,
+  now: number,
+): string | undefined => pending('durationText', run, now)
 
 /** One list row: title (turn: "Agent turn", job: its label), session, status label, duration, tone. */
 export const activityRow = (

@@ -7,7 +7,10 @@ const MB = 1024 * 1024
  * What the library accepts per element kind (spec 053): file extensions (checked against the bytes for
  * images) and the largest file. Fonts and logos are small; videos may be large.
  */
-export const IMPORT_RULES: Record<ElementKind, { extensions: readonly string[]; maxBytes: number }> = {
+export const IMPORT_RULES: Record<
+  ElementKind,
+  { extensions: readonly string[]; maxBytes: number }
+> = {
   image: { extensions: ['png', 'jpg', 'jpeg', 'webp', 'gif'], maxBytes: 25 * MB },
   logo: { extensions: ['svg', 'png'], maxBytes: 5 * MB },
   font: { extensions: ['ttf', 'otf', 'woff2'], maxBytes: 10 * MB },
@@ -18,6 +21,10 @@ export const IMPORT_RULES: Record<ElementKind, { extensions: readonly string[]; 
 
 /** Longest voice recording and music track, in minutes (kept from spec 008). */
 export const MAX_AUDIO_MINUTES: Record<'voice' | 'music', number> = { voice: 15, music: 20 }
+
+/** Element ids in every W7 contract: a UUID for library elements, `pack-<catalogue id>` for voice-pack samples. */
+export const ElementId = z.union([z.uuid(), z.string().regex(/^pack-[a-z0-9-]{1,60}$/)])
+export type ElementId = z.infer<typeof ElementId>
 
 export const ElementName = z.string().trim().min(1).max(ELEMENT_NAME_MAX)
 export const ElementTag = z.string().trim().min(1).max(30)

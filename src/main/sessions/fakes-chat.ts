@@ -41,11 +41,18 @@ export function fakeChatLog(
 }
 
 /** Records `put` calls; returns a fake trash id. */
-export function fakeTrash(): SessionTrash & {
+export function fakeTrash(ops: string[] = []): SessionTrash & {
   items: { path: string; kind: string; title: string }[]
 } {
   const items: { path: string; kind: string; title: string }[] = []
-  return { items, put: async (path, meta) => (items.push({ path, ...meta }), crypto.randomUUID()) }
+  return {
+    items,
+    put: async (path, meta) => {
+      ops.push('trash.put')
+      items.push({ path, ...meta })
+      return crypto.randomUUID()
+    },
+  }
 }
 
 export const blocks = {

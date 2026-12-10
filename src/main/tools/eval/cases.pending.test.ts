@@ -19,12 +19,26 @@ describe('spec 048 search eval fixture', () => {
 
   it('AC-36 covers every pack and every expected non-core tool at least once', () => {
     const used = new Set(EVAL_CASES.flatMap((c) => c.expected))
-    for (const names of Object.values(EXPECTED_TOOLS)) for (const n of names) expect(used.has(n)).toBe(true)
+    for (const names of Object.values(EXPECTED_TOOLS))
+      for (const n of names) expect(used.has(n)).toBe(true)
   })
 
   it('AC-36 covers the creator topics of the PRD', () => {
     const all = EVAL_CASES.map((c) => c.request).join('\n')
-    for (const topic of [/video/i, /thumbnail/i, /poster/i, /\bad\b/i, /logo/i, /brand kit/i, /voice/i, /music/i, /caption/i, /search/i, /preset/i, /title/i])
+    for (const topic of [
+      /video/i,
+      /thumbnail/i,
+      /poster/i,
+      /\bad\b/i,
+      /logo/i,
+      /brand kit/i,
+      /voice/i,
+      /music/i,
+      /caption/i,
+      /search/i,
+      /preset/i,
+      /title/i,
+    ])
       expect(all).toMatch(topic)
   })
 

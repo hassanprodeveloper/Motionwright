@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import type { Job } from '@shared/jobs'
 import { controlledRunner, okResult, setupQueue, spec, waitFor } from './test-kit'
@@ -5,17 +7,20 @@ import { controlledRunner, okResult, setupQueue, spec, waitFor } from './test-ki
 describe('AC-16 onChange pushes every saved change', () => {
   it('sends queued → running → done for one job, in order, after each is saved', async () => {
     const runner = controlledRunner()
-    const { queue, store, changes } = await setupQueue([runner])
-    const seenOnDisk: (string | undefined)[] = []
-    queue.onChange((j) => void store.get(j.id).then((s) => seenOnDisk.push(s?.status)))
+    const { queue, dataDir, changes } = await setupQueue([runner])
+    const seenOnDisk: string[] = []
+    // Read synchronously inside the listener: the file must already hold this change.
+    queue.onChange((j) => {
+      const raw = readFileSync(join(dataDir, 'jobs', `${j.id}.json`), 'utf8')
+      seenOnDisk.push((JSON.parse(raw) as { status: string }).status)
+    })
     const { job } = await queue.enqueue(spec())
     await waitFor(() => runner.calls.length === 1)
     runner.calls[0]?.finish(okResult())
     await waitFor(() => changes.some((c) => c.status === 'done'))
     const mine = changes.filter((c) => c.id === job.id).map((c) => c.status)
     expect(mine).toEqual(['queued', 'running', 'done'])
-    await waitFor(() => seenOnDisk.length === 3)
-    expect(seenOnDisk).toContain('done')
+    expect(seenOnDisk).toEqual(['queued', 'running', 'done'])
   })
 
   it('stops calling a listener after unsubscribe', async () => {

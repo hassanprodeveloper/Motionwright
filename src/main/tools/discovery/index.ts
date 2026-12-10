@@ -5,7 +5,13 @@ import type { Registry } from '../registry'
 import { runFind } from './find'
 import { runLoad } from './load'
 import { runRun } from './run'
-import { DISCOVERY_PACK, DISCOVERY_SKILL, FIND_MANIFEST, LOAD_MANIFEST, RUN_MANIFEST } from './manifests'
+import {
+  DISCOVERY_PACK,
+  DISCOVERY_SKILL,
+  FIND_MANIFEST,
+  LOAD_MANIFEST,
+  RUN_MANIFEST,
+} from './manifests'
 import { FindInput, LoadInput, RunInput } from './schemas'
 
 export type DiscoveryDeps = { catalog: ToolCatalog; registry: Registry }

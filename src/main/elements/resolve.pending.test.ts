@@ -47,8 +47,12 @@ describe('AC-25 tools get an absolute file for a reference, never an invented on
   it('a missing element or a wrong kind throws ElementNotFound with a plain message', async () => {
     const { add, resolver } = await setup()
     const logo = await add('Logo')
-    await expect(resolver.resolve({ id: 'gone', kind: 'logo' })).rejects.toBeInstanceOf(ElementNotFound)
-    await expect(resolver.resolve({ id: logo.id, kind: 'font' })).rejects.toThrow(/not in the library/i)
+    await expect(resolver.resolve({ id: 'gone', kind: 'logo' })).rejects.toBeInstanceOf(
+      ElementNotFound,
+    )
+    await expect(resolver.resolve({ id: logo.id, kind: 'font' })).rejects.toThrow(
+      /not in the library/i,
+    )
     expect(await resolver.get({ id: 'gone', kind: 'logo' })).toBeUndefined()
   })
 
@@ -61,7 +65,10 @@ describe('AC-25 tools get an absolute file for a reference, never an invented on
       { id: a.id, kind: 'logo' as const, name: 'A' },
       { id: b.id, kind: 'image' as const, name: 'B' },
     ]
-    expect((await resolver.resolveMentions(mentions)).map((r) => r.element.name)).toEqual(['B', 'A'])
+    expect((await resolver.resolveMentions(mentions)).map((r) => r.element.name)).toEqual([
+      'B',
+      'A',
+    ])
   })
 
   it('search ranks library and pack elements together, filtered by kind', async () => {
@@ -75,7 +82,9 @@ describe('AC-25 tools get an absolute file for a reference, never an invented on
 describe('AC-51 voice-pack samples are read-only voice elements', () => {
   it('a pack voice resolves to its file in the tools folder', async () => {
     const { resolver } = await setup()
-    expect(await resolver.resolve({ id: 'pack-arlo', kind: 'voice' })).toBe('/tools/voice-pack/arlo.wav')
+    expect(await resolver.resolve({ id: 'pack-arlo', kind: 'voice' })).toBe(
+      '/tools/voice-pack/arlo.wav',
+    )
   })
 })
 
@@ -84,7 +93,9 @@ describe('AC-23 a deleted element no longer resolves', () => {
     const { add, store, resolver } = await setup()
     const logo = await add('Logo')
     await store.remove(logo.id)
-    await expect(resolver.resolve({ id: logo.id, kind: 'logo' })).rejects.toThrow(/no longer in the library/i)
+    await expect(resolver.resolve({ id: logo.id, kind: 'logo' })).rejects.toThrow(
+      /no longer in the library/i,
+    )
   })
 })
 

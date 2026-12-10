@@ -39,7 +39,11 @@ export type AttachmentStore = {
   get: (sessionId: string, id: string) => Promise<AttachmentRef | undefined>
   list: (sessionId: string) => Promise<AttachmentRef[]>
   /** Removes the files unless `isSent` says the message went out; returns true when removed. */
-  discard: (sessionId: string, id: string, isSent: (id: string) => Promise<boolean>) => Promise<boolean>
+  discard: (
+    sessionId: string,
+    id: string,
+    isSent: (id: string) => Promise<boolean>,
+  ) => Promise<boolean>
   /** Absolute path of the original, for main only. */
   pathOf: (sessionId: string, ref: Pick<AttachmentRef, 'file'>) => string
 }

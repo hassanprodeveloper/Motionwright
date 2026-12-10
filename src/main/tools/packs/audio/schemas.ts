@@ -55,7 +55,8 @@ export type VoiceoverTimings = z.infer<typeof VoiceoverTimings>
 export const TIMINGS_FILE = 'timings.json'
 export const VOICEOVER_FILE = 'voiceover.wav'
 export const MUSIC_FILE = 'music.wav'
-export const RECORDING_FILE = 'recording.wav'
+/** `recording<ext>`: a recording keeps its source extension (`.m4a`, `.mp3`, `.wav`), never re-encoded. */
+export const RECORDING_BASENAME = 'recording'
 /** Captions live inside the audio (or video) output version, not as an output of their own. */
 export const CAPTIONS_FILE = 'captions.json'
 

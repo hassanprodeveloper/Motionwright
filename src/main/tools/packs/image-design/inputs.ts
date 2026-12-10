@@ -1,22 +1,7 @@
 import { z } from 'zod'
 import { CustomSize, DesignTargetId, Size, StillFormat } from '@shared/design-targets'
-import { ElementRef } from '@shared/elements'
 import { VersionId } from '@shared/outputs'
-import { FileWrite, WorkName } from '../../../verify/workspace'
-
-/** A library element (user image or logo, usually an @-mention) to copy into the work folder. */
-export const PlacedElement = z.strictObject({
-  ref: ElementRef.refine(
-    (r) => r.kind === 'image' || r.kind === 'logo',
-    'Only image and logo elements can be placed.',
-  ),
-  as: z
-    .string()
-    .regex(/^[a-z0-9][a-z0-9-]*\.(png|jpe?g|webp|gif|svg)$/, 'A file name like photo.png')
-    .optional()
-    .describe('File name under assets/; defaults to the element name.'),
-})
-export type PlacedElement = z.infer<typeof PlacedElement>
+import { FileWrite, PlacedElement, WorkName } from '../../../verify/workspace'
 
 export const ImageWriteInput = z.strictObject({
   name: WorkName.describe('Work folder, e.g. launch-thumbnail. Reuse it to edit.'),

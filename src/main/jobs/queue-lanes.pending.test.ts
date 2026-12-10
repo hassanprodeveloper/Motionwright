@@ -70,6 +70,7 @@ describe('AC-7 lane limits follow the device at each start', () => {
       outputs: noOutputs,
       elements: noElements,
       modulePath: () => Promise.resolve(undefined),
+      sessionExists: () => Promise.resolve(true),
     })
     for (const name of ['a', 'b', 'c', 'd'])
       await queue.enqueue(spec({ sessionId: sessionB, payload: { name } }))

@@ -4,7 +4,8 @@ import { createFakeEngine } from '../../engine/fake'
 import { statuses } from './test-fakes'
 import { createRunnerRig } from './test-setup'
 
-const userTexts = (blocks: ChatBlock[]): string[] => blocks.flatMap((b) => (b.type === 'text' && b.role === 'user' ? [b.text] : []))
+const userTexts = (blocks: ChatBlock[]): string[] =>
+  blocks.flatMap((b) => (b.type === 'text' && b.role === 'user' ? [b.text] : []))
 const JOB = '6f1c1c3e-1a2b-4c3d-8e9f-0a1b2c3d4e5f'
 
 describe('turn runner status, retry and verify budget', () => {
@@ -30,7 +31,9 @@ describe('turn runner status, retry and verify budget', () => {
   })
 
   it('AC-35 retry re-runs the last user prompt after a failed turn without a new user block', async () => {
-    const engine = createFakeEngine((_t, i) => (i === 0 ? [{ fail: 'network down' }] : [{ stream: 'ok' }]))
+    const engine = createFakeEngine((_t, i) =>
+      i === 0 ? [{ fail: 'network down' }] : [{ stream: 'ok' }],
+    )
     const rig = await createRunnerRig(() => engine)
     const s = await rig.newSession()
     await rig.runner.send(s.id, { text: 'make a poster' }, 'queue')

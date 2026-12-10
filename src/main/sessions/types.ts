@@ -18,7 +18,6 @@ export type SessionTrash = Pick<Trash, 'put'>
 /** User-facing refusals of the sessions and chat services. */
 export const SessionErrors = {
   missing: 'This session does not exist.',
-  firstMessageKind: 'Start a chat with a written message.',
   tabNotOpen: 'Open the tab first.',
   badOrder: 'The new tab order must list exactly the open tabs.',
   badMention: 'A mentioned element no longer exists. Pick it again.',

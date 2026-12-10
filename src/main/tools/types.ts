@@ -21,7 +21,8 @@ export type ToolContext = {
   patchBlock: (blockId: string, patch: Record<string, unknown>) => Promise<void>
   /** Changes the bearings (brief, plan, notes, brand kit). */
   updateState: (patch: Partial<Session['state']>) => Promise<Session>
-  outputs: OutputStore
+  /** No rollback here: rollback goes through the outputs service so chat and kits stay in step. */
+  outputs: Omit<OutputStore, 'rollback'>
   elements: ElementResolver
   jobs: Pick<JobQueue, 'get' | 'list' | 'cancel'>
   /** Queues a job; the harness posts the `job` chat block and, when `waitedOn`, adds it to `state.waitingOn`. */

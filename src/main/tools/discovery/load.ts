@@ -13,7 +13,11 @@ import type { LoadInput } from './schemas'
  * when already loaded, to recover after compaction — and each accepted tool's input JSON Schema.
  * `error` only when nothing was accepted and something was refused.
  */
-export async function runLoad(deps: DiscoveryDeps, input: LoadInput, ctx: ToolContext): Promise<ToolOutcome> {
+export async function runLoad(
+  deps: DiscoveryDeps,
+  input: LoadInput,
+  ctx: ToolContext,
+): Promise<ToolOutcome> {
   void deps
   void input
   void ctx

@@ -2,7 +2,9 @@ import type { ElementKind } from '@shared/elements'
 import { todo } from '../assets/pending'
 
 /** What main learns about a media file (ffprobe, W6's audio pack provides it). */
-export type Probe = (file: string) => Promise<{ seconds: number; hasAudio: boolean; hasVideo: boolean }>
+export type Probe = (
+  file: string,
+) => Promise<{ seconds: number; hasAudio: boolean; hasVideo: boolean }>
 
 export type FileFacts = {
   /** The name the user knows (file name). */

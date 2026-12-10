@@ -24,7 +24,7 @@ describe('AC-29 safe area and keep-out zones', () => {
     const f = checkSafeArea(at(1080, 620, 120, 40), yt)
     expect(f[0]!.message).toMatch(/video length badge/)
   })
-  it('uses story insets (top 14%, bottom 20%) for vertical targets', () => {
+  it('uses story insets (top 12%, bottom 20%) for vertical targets', () => {
     expect(checkSafeArea(at(100, 1600, 600, 100, story.canvas), story)[0]?.message).toMatch(
       /bottom/,
     )

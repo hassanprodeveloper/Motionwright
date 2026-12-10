@@ -39,6 +39,15 @@ describe('AC-11 tab limit', () => {
   })
 })
 
+describe('AC-11 closeId must be open', () => {
+  it('AC-11 a closeId that is not open is refused', () => {
+    const open = ids(MAX_TABS)
+    expect(() =>
+      openTab({ open, active: open[0] ?? null }, crypto.randomUUID(), crypto.randomUUID()),
+    ).toThrow(SessionErrors.tabNotOpen)
+  })
+})
+
 describe('AC-12 close a tab', () => {
   const [a, b, c] = ids(3) as [string, string, string]
   it('AC-12 closing the active tab activates the right neighbour', () => {

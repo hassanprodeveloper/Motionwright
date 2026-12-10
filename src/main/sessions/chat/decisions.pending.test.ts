@@ -47,7 +47,10 @@ describe('AC-25 answers', () => {
     ])
     const sent = turns.calls[0]
     expect(sent?.op).toBe('send')
-    expect(JSON.stringify(sent?.args)).toContain('Bold')
+    const prompt = JSON.stringify(sent?.args)
+    expect(prompt).toContain('Style')
+    expect(prompt).toContain('Bold')
+    expect(prompt).not.toContain('Calm')
   })
   it('AC-25 refuses answered, superseded, missing or unknown-question answers', async () => {
     const answered = { ...blocks.questions('qa'), answers } as ChatBlock

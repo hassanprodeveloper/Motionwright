@@ -5,7 +5,7 @@ import { notImplemented } from '../harness/not-implemented'
 /**
  * Pure tab-strip rules (spec 050 AC-10..AC-13, AC-18). Already open → only activates. Full (MAX_TABS)
  * and no `closeId` → `tab-limit` with the tabs unchanged. `closeId` is closed first, then `id` opens
- * at the end and becomes active.
+ * at the end and becomes active; a `closeId` that is not open throws SessionErrors.tabNotOpen.
  */
 export function openTab(tabs: TabsState, id: string, closeId?: string): TabsResult {
   return notImplemented(`openTab(${tabs.open.length}, ${id}, ${closeId ?? '-'})`)

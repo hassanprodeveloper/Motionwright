@@ -3,6 +3,8 @@ import { elementOf } from './fixtures'
 import {
   acceptFor,
   deleteElementPrompt,
+  elementActions,
+  voiceSections,
   elementFacts,
   importMessage,
   libraryTabs,
@@ -47,7 +49,28 @@ describe('AC-45 library view-model', () => {
   })
 
   it('facts and mention hint', () => {
-    expect(elementFacts(elementOf('M', { kind: 'music', bytes: 1_258_291, seconds: 42 }))).toBe('1.2 MB · 0:42')
+    expect(elementFacts(elementOf('M', { kind: 'music', bytes: 1_258_291, seconds: 42 }))).toBe(
+      '1.2 MB · 0:42',
+    )
     expect(mentionHint({ name: 'Logo dark' })).toBe('@Logo dark')
+  })
+})
+
+describe('AC-52 the Voices tab lists recordings and pack voices', () => {
+  const rec = elementOf('My narration', { kind: 'voice' })
+  const arlo = elementOf('Arlo', { kind: 'voice', id: 'pack-arlo', source: 'pack' })
+
+  it('splits recordings and pack voices; offers the pack install only when missing', () => {
+    expect(voiceSections([rec, arlo, elementOf('Hero')], true)).toEqual({
+      recordings: [rec],
+      pack: [arlo],
+      showPackInstall: false,
+    })
+    expect(voiceSections([rec], false).showPackInstall).toBe(true)
+  })
+
+  it('pack voices only play and mention', () => {
+    expect(elementActions(arlo)).toEqual(['play', 'mention'])
+    expect(elementActions(rec)).toEqual(['play', 'mention', 'rename', 'tags', 'delete'])
   })
 })

@@ -18,7 +18,8 @@ export type TreeRow = {
  * Sessions → outputs → versions, biggest total first at every level; versions newest number first. A
  * session total includes its own files (`own`, counted as current).
  */
-export const treeRows = (sessions: StorageUsage['sessions']): TreeRow[] => pending('treeRows', sessions)
+export const treeRows = (sessions: StorageUsage['sessions']): TreeRow[] =>
+  pending('treeRows', sessions)
 
 export const CATEGORY_LABEL: Record<StorageCategory, string> = {
   sessions: 'Chats',
@@ -45,7 +46,8 @@ export const trashRows = (
   pending('trashRows', items, now)
 
 /** `ok`, `warn` (under 5 GB) or `error` (under 1 GB). */
-export const diskLevel = (freeBytes: number): 'ok' | 'warn' | 'error' => pending('diskLevel', freeBytes)
+export const diskLevel = (freeBytes: number): 'ok' | 'warn' | 'error' =>
+  pending('diskLevel', freeBytes)
 
 /** "1.2 GB", "340 MB", "12 KB", "0 B": 1024 based, one decimal when under 10 of the unit. */
 export const formatBytes = (bytes: number): string => pending('formatBytes', bytes)

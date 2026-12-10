@@ -1,5 +1,8 @@
 import { z } from 'zod'
+import { BrandVoice } from './brand-voice'
 import { ElementRef } from './elements'
+
+export { BrandVoice }
 
 /**
  * Brand kit for the harness (spec 051, PRD R4/R6). Replaces `src/shared/brand.ts` in Phase 1.
@@ -89,20 +92,20 @@ export const BrandKitDraft = z.strictObject({
   ).optional(),
   /** How the brand sounds, a few words: "warm, direct, no jargon". */
   tone: z.string().trim().max(200).default(''),
-  /** A voice id from the voice library, used by audio tools as the default narrator. */
-  voiceId: z.string().trim().min(1).max(80).optional(),
+  /** The default narrator for audio tools. */
+  voice: BrandVoice.optional(),
   rules: BrandRules.default({ do: [], dont: [] }),
 })
 export type BrandKitDraft = z.infer<typeof BrandKitDraft>
 
-/** A partial change (brand_update): only the fields given change (no defaults). `logo`/`voiceId` null remove them. */
+/** A partial change (brand_update): only the fields given change (no defaults). `logo`/`voice` null remove them. */
 export const BrandKitPatch = z.strictObject({
   name: BrandKitDraft.shape.name.optional(),
   palette: Palette.optional(),
   fonts: z.strictObject({ heading: BrandFont, body: BrandFont }).partial().optional(),
   logo: BrandKitDraft.shape.logo.unwrap().nullable().optional(),
   tone: z.string().trim().max(200).optional(),
-  voiceId: z.string().trim().min(1).max(80).nullable().optional(),
+  voice: BrandVoice.nullable().optional(),
   rules: z
     .strictObject({
       do: z.array(BrandRule).max(MAX_RULES),

@@ -13,5 +13,7 @@ export type PreviewModel =
  * Chooses the player for a version: by the main file's extension (png/jpg/webp/svg image, mp4/webm video,
  * wav/mp3/m4a audio), a pdf shows its first page image when it has one. Unknown output or version → removed.
  */
-export const previewOf = (detail: OutputDetail | null | undefined, versionId: string): PreviewModel =>
-  pending('previewOf', detail, versionId)
+export const previewOf = (
+  detail: OutputDetail | null | undefined,
+  versionId: string,
+): PreviewModel => pending('previewOf', detail, versionId)

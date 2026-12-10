@@ -1,5 +1,6 @@
 import { join } from 'node:path'
 import { z } from 'zod'
+import { ElementRef } from '@shared/elements'
 import { notImplemented } from '../harness/not-implemented'
 
 /**
@@ -61,9 +62,34 @@ export async function writeWorkFiles(
   return notImplemented('writeWorkFiles')
 }
 
+const IMAGE_FILE = /\.(png|jpe?g|webp|gif|svg)$/
+const FONT_FILE = /\.(ttf|otf|woff2)$/
+
+/**
+ * A library element (user image, logo or font, usually an @-mention) to copy into a work folder's assets/.
+ * Fonts are placed for CSS @font-face; `as` must match the kind (image name for image/logo, font for font).
+ */
+export const PlacedElement = z
+  .strictObject({
+    ref: ElementRef.refine(
+      (r) => r.kind === 'image' || r.kind === 'logo' || r.kind === 'font',
+      'Only image, logo and font elements can be placed.',
+    ),
+    as: z
+      .string()
+      .regex(/^[a-z0-9][a-z0-9-]*\.[a-z0-9]+$/, 'A file name like photo.png or heading.woff2')
+      .optional()
+      .describe('File name under assets/; defaults to the element name.'),
+  })
+  .refine(
+    (p) => !p.as || (p.ref.kind === 'font' ? FONT_FILE : IMAGE_FILE).test(p.as),
+    'Use .ttf, .otf or .woff2 for fonts and .png, .jpg, .webp, .gif or .svg for images and logos.',
+  )
+export type PlacedElement = z.infer<typeof PlacedElement>
+
 /**
  * Copies a library element's file into `<root>/assets/<as>` (same path rules as writeWorkFiles) and returns
- * the relative path and pixel size, so the agent can place it with `<img src>` or CSS url().
+ * the relative path and pixel size (images only; fonts have none), for `<img src>`, CSS url() or @font-face.
  */
 export async function placeElementFile(
   root: string,

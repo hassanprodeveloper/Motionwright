@@ -7,7 +7,10 @@ import type { ToolCatalog } from './index'
  * Answer of `tools:list`: every pack except the discovery pack, sorted by id, each tool sorted by name
  * with its availability; the pack is `ready` only when all its tools are.
  */
-export async function listPackStatus(registry: Registry, catalog: ToolCatalog): Promise<PackStatus[]> {
+export async function listPackStatus(
+  registry: Registry,
+  catalog: ToolCatalog,
+): Promise<PackStatus[]> {
   void registry
   void catalog
   return notImplemented('listPackStatus')

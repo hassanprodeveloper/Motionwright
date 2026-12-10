@@ -9,7 +9,11 @@ import type { RunInput } from './schemas'
  * `loadedTools` (fix: call tools_load first); otherwise returns `dispatch(name, input, ctx)` unchanged,
  * so validation, availability, tombstones and errors behave exactly like a native call.
  */
-export async function runRun(deps: DiscoveryDeps, input: RunInput, ctx: ToolContext): Promise<ToolOutcome> {
+export async function runRun(
+  deps: DiscoveryDeps,
+  input: RunInput,
+  ctx: ToolContext,
+): Promise<ToolOutcome> {
   void deps
   void input
   void ctx

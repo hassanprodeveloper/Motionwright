@@ -1,6 +1,6 @@
 /**
  * Renderer copy of the contract-phase stub marker (the renderer may not import `src/main`).
- * Removed when the last W4 renderer stub is built (spec 050 P1-14).
+ * Removed when the last W4 renderer stub is built (spec 050 P1-20).
  */
 export class NotImplementedError extends Error {
   constructor(what: string) {

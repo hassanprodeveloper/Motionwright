@@ -42,6 +42,15 @@ describe('AC-32 status view and sidebar rows', () => {
   })
 })
 
+describe('AC-32 failed off-tab', () => {
+  it('AC-32 a failed, unread session that is not the active tab shows Failed and unread', () => {
+    const f = s('F', { status: 'failed', unread: true, updatedAt: '2026-12-11T12:00:00.000Z' })
+    const other = s('O')
+    const [row] = sidebarRows([f, other], { open: [f.id, other.id], active: other.id })
+    expect(row).toMatchObject({ unread: true, isActive: false, status: statusView('failed') })
+  })
+})
+
 describe('AC-41 recent sessions', () => {
   it('AC-41 takes the first five by default', () => {
     const all = Array.from({ length: 7 }, (_, i) => s(`S${i}`))

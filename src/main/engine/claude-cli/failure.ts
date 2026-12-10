@@ -12,4 +12,5 @@ export const classifyFailure: (message: string) => EngineError = () =>
   notImplemented('claude-cli classifyFailure')
 
 /** Replaces the home folder with `~` and e-mail addresses with `<email>` before text reaches the UI. */
-export const redact: (text: string, home: string) => string = () => notImplemented('claude-cli redact')
+export const redact: (text: string, home: string) => string = () =>
+  notImplemented('claude-cli redact')

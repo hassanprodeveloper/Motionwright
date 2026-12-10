@@ -5,7 +5,7 @@ import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { BrandKit, MAX_BRAND_KITS } from '@shared/brand-kit'
 import { draftKit } from '../../../verify/testing/fixtures'
-import { createBrandKitStore, kitSummary, kitText, kitsDir, restoreKitFromOutput } from './store'
+import { createBrandKitStore, kitSummary, kitText, kitsDir } from './store'
 
 let tick = 0
 const store = async () => {
@@ -24,10 +24,10 @@ describe('AC-24 brand kit store', () => {
   })
   it('update merges the patch, bumps the version and removes fields set to null', async () => {
     const { s } = await store()
-    const kit = await s.create(draftKit({ voiceId: 'kokoro:af_heart' }))
-    const next = await s.update(kit.id, { tone: 'calm', voiceId: null })
+    const kit = await s.create(draftKit({ voice: { kind: 'preset', id: 'af_heart' } }))
+    const next = await s.update(kit.id, { tone: 'calm', voice: null })
     expect(next).toMatchObject({ version: 2, tone: 'calm', name: 'Acme' })
-    expect(next!.voiceId).toBeUndefined()
+    expect(next!.voice).toBeUndefined()
     expect(next!.updatedAt > kit.updatedAt).toBe(true)
     expect(await s.update(randomUUID(), { tone: 'x' })).toBeUndefined()
   })
@@ -66,26 +66,5 @@ describe('AC-24 brand kit store', () => {
       'No emoji icons',
     ])
       expect(text).toContain(part)
-  })
-})
-
-describe('AC-42 rolling back a brand-kit output restores the kit file', () => {
-  it('restores the kit from a version kit.json, even after a delete', async () => {
-    const { data, s } = await store()
-    const v1 = await s.create(draftKit())
-    await s.update(v1.id, { tone: 'loud' })
-    const file = join(data, 'v1-kit.json')
-    await writeFile(file, JSON.stringify(v1))
-    expect(await restoreKitFromOutput(data, file)).toEqual(v1)
-    expect(await s.get(v1.id)).toEqual(v1)
-    await s.remove(v1.id)
-    expect(await s.restore(v1)).toEqual(v1)
-    expect(await s.get(v1.id)).toEqual(v1)
-  })
-  it('refuses a file that is not a brand kit', async () => {
-    const { data } = await store()
-    const file = join(data, 'bad.json')
-    await writeFile(file, '{"name":"x"}')
-    await expect(restoreKitFromOutput(data, file)).rejects.toThrow(/brand kit/i)
   })
 })

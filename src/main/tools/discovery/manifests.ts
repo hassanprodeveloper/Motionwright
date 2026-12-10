@@ -20,7 +20,8 @@ export const FIND_MANIFEST = ToolManifest.parse({
   ...base,
   name: 'tools_find',
   label: 'Finding tools',
-  summary: 'Search tools by what you want to do; returns short cards (name, summary, ready or what is missing).',
+  summary:
+    'Search tools by what you want to do; returns short cards (name, summary, ready or what is missing).',
   description:
     'Search the tool catalog when no listed tool fits the task. Describe the task in plain words ' +
     '(for example "youtube thumbnail from a photo"). Optional `pack` narrows to one pack, `limit` up to 8. ' +

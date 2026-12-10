@@ -5,6 +5,7 @@ import { beforeEach, describe, expect, it } from 'vitest'
 import { MAX_TABS } from '@shared/sessions'
 import { createSessionStore, type SessionStore } from './store'
 
+const pause = (): Promise<void> => new Promise((r) => setTimeout(r, 5))
 let data: string
 let store: SessionStore
 beforeEach(async () => {
@@ -23,6 +24,7 @@ describe('session store', () => {
 
   it('lists newest first and returns undefined for unknown ids', async () => {
     const a = await store.create('A')
+    await pause()
     const b = await store.create('B')
     expect((await store.list()).map((s) => s.id)).toEqual([b.id, a.id])
     expect(await store.get('00000000-0000-4000-8000-000000000000')).toBeUndefined()
@@ -52,5 +54,46 @@ describe('session store', () => {
     expect(await store.readTabs()).toEqual({ open: [a.id], active: a.id })
     const many = Array.from({ length: MAX_TABS + 1 }, () => crypto.randomUUID())
     await expect(store.writeTabs({ open: many, active: null })).rejects.toThrow()
+  })
+
+  it('sorts by last activity: an update moves a session to the top', async () => {
+    const a = await store.create('A')
+    await pause()
+    const b = await store.create('B')
+    await pause()
+    await store.update(a.id, { status: 'done' })
+    expect((await store.list()).map((s) => s.id)).toEqual([a.id, b.id])
+  })
+
+  it('touch: false keeps updatedAt, so the order does not change', async () => {
+    const a = await store.create('A')
+    await pause()
+    const b = await store.create('B')
+    await pause()
+    const r = await store.update(a.id, { unread: false }, { touch: false })
+    expect(r.updatedAt).toBe(a.updatedAt)
+    expect((await store.list()).map((s) => s.id)).toEqual([b.id, a.id])
+  })
+
+  it('serialises concurrent updates of one session so no field is lost', async () => {
+    const a = await store.create('A')
+    await Promise.all([
+      store.update(a.id, { status: 'working' }),
+      store.update(a.id, { engineSessionId: 'e1' }),
+      store.update(a.id, { title: 'Renamed' }),
+      store.update(a.id, { unread: true }),
+    ])
+    expect(await store.get(a.id)).toMatchObject({
+      status: 'working',
+      engineSessionId: 'e1',
+      title: 'Renamed',
+      unread: true,
+    })
+  })
+
+  it('a failed update does not block the next one', async () => {
+    const a = await store.create('A')
+    await expect(store.update(a.id, { title: '  ' })).rejects.toThrow()
+    expect((await store.update(a.id, { title: 'Ok' })).title).toBe('Ok')
   })
 })

@@ -19,7 +19,12 @@ export type AttachmentServiceDeps = {
 
 /** Staging, sending and promoting a session's images (spec 026 behaviour, on sessions and elements). */
 export type AttachmentService = {
-  add: (sessionId: string, name: string, data: Uint8Array, source: 'paste' | 'drop' | 'upload') => Promise<AttachBatch>
+  add: (
+    sessionId: string,
+    name: string,
+    data: Uint8Array,
+    source: 'paste' | 'drop' | 'upload',
+  ) => Promise<AttachBatch>
   pick: (sessionId: string) => Promise<AttachBatch>
   /** Copies image and logo elements in; other kinds and missing ids are rejected with a reason. */
   fromElements: (sessionId: string, elementIds: string[]) => Promise<AttachBatch>
@@ -37,7 +42,8 @@ export type AttachmentService = {
 
 export function createAttachmentService(deps: AttachmentServiceDeps): AttachmentService {
   return {
-    add: (sessionId, name, data, source) => todo('AttachmentService.add', deps, sessionId, name, data, source),
+    add: (sessionId, name, data, source) =>
+      todo('AttachmentService.add', deps, sessionId, name, data, source),
     pick: (sessionId) => todo('AttachmentService.pick', sessionId),
     fromElements: (sessionId, ids) => todo('AttachmentService.fromElements', sessionId, ids),
     discard: (sessionId, id) => todo('AttachmentService.discard', sessionId, id),

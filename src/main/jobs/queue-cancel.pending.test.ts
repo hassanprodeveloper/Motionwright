@@ -75,35 +75,18 @@ describe('AC-14 cancel is idempotent', () => {
     expect(changes.length).toBe(before)
   })
 
-  it('cancelling twice gives cancelled both times', async () => {
-    const { queue } = await setupQueue([controlledRunner()])
+  it('cancelling twice gives cancelled both times and pushes one change', async () => {
+    const { queue, changes } = await setupQueue([controlledRunner()])
     const { job } = await queue.enqueue(spec())
     await queue.cancel(job.id)
+    const before = changes.length
     expect((await queue.cancel(job.id)).status).toBe('cancelled')
+    expect(changes.length).toBe(before)
   })
 
   it('throws not-found for an unknown id', async () => {
     const { queue } = await setupQueue([controlledRunner()])
     const err = await queue.cancel(randomUUID()).catch((e: unknown) => e)
     expect((err as JobQueueError).code).toBe('not-found')
-  })
-})
-
-describe('AC-20 shutdown on app quit', () => {
-  it('aborts running jobs, marks them interrupted, starts nothing and refuses new jobs', async () => {
-    const runner = controlledRunner()
-    const { queue } = await setupQueue([runner])
-    const a = await queue.enqueue(spec())
-    const b = await queue.enqueue(spec())
-    await waitFor(() => runner.calls.length === 1)
-    await queue.shutdown()
-    expect(runner.calls[0]?.ctx.signal.aborted).toBe(true)
-    expect((await queue.get(a.job.id))?.status).toBe('interrupted')
-    expect((await queue.get(b.job.id))?.status).toBe('queued')
-    runner.calls[0]?.fail(new Error('aborted'))
-    await new Promise((r) => setTimeout(r, 30))
-    expect(runner.calls).toHaveLength(1)
-    const err = await queue.enqueue(spec()).catch((e: unknown) => e)
-    expect((err as JobQueueError).code).toBe('closed')
   })
 })

@@ -31,8 +31,10 @@ describe('studio_update_brief (spec 052)', () => {
     const ctx = await fakeCtx({ brief: 'Goal: Launch' })
     for (const key of ['goal', 'audience', 'destination', 'length', 'tone', 'mustInclude', 'avoid'])
       await run(ctx, { [key]: 'x'.repeat(400) })
+    const before = ctx.session.state.brief
     const out = await run(ctx, { other: 'y'.repeat(1500) })
     expect(out.status).toBe('error')
-    expect(ctx.session.state.brief.length).toBeLessThanOrEqual(4000)
+    expect(ctx.session.state.brief).toBe(before)
+    expect(before.length).toBeLessThanOrEqual(4000)
   })
 })

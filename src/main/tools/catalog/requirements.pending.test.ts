@@ -35,7 +35,12 @@ describe('spec 048 requirement checker', () => {
   it('AC-13 availabilityOf lists every unmet requirement once and joins the fixes', async () => {
     const c = createRequirementChecker(probes(['ffmpeg']))
     const chrome = { kind: 'module', id: 'chrome' } as const
-    const res = await availabilityOf(c, [chrome, { kind: 'module', id: 'ffmpeg' }, chrome, { kind: 'setting', id: 'research' }])
+    const res = await availabilityOf(c, [
+      chrome,
+      { kind: 'module', id: 'ffmpeg' },
+      chrome,
+      { kind: 'setting', id: 'research' },
+    ])
     expect(res).toEqual({
       state: 'missing',
       missing: [chrome, { kind: 'setting', id: 'research' }],

@@ -26,10 +26,23 @@ export function createMemoryChat(bus: RecordingBus = createRecordingBus()): Memo
     },
     patch: async (sessionId, id, patch, opts) => {
       if (opts?.transient) transients.push({ id, patch })
-      else all.set(sessionId, list(sessionId).map((b) => (b.id === id ? ({ ...b, ...patch } as ChatBlock) : b)))
-      return bus.session({ sessionId, type: 'patch', id, patch, ...(opts?.transient ? { transient: true } : {}) })
+      else
+        all.set(
+          sessionId,
+          list(sessionId).map((b) => (b.id === id ? ({ ...b, ...patch } as ChatBlock) : b)),
+        )
+      return bus.session({
+        sessionId,
+        type: 'patch',
+        id,
+        patch,
+        ...(opts?.transient ? { transient: true } : {}),
+      })
     },
-    read: async (sessionId) => ({ blocks: list(sessionId), lastSeq: bus.events.filter((e) => e.sessionId === sessionId).length - 1 }),
+    read: async (sessionId) => ({
+      blocks: list(sessionId),
+      lastSeq: bus.events.filter((e) => e.sessionId === sessionId).length - 1,
+    }),
   }
 }
 
@@ -56,7 +69,9 @@ export function createRecordingBus(): RecordingBus {
 
 export type FakeToolServer = ToolServer & { opened: string[]; turnIds: string[]; closed: number }
 
-export function createFakeToolServer(allowedTools: string[] = ['studio_ask', 'tools_find', 'tools_load']): FakeToolServer {
+export function createFakeToolServer(
+  allowedTools: string[] = ['studio_ask', 'tools_find', 'tools_load'],
+): FakeToolServer {
   const server: FakeToolServer = {
     opened: [],
     turnIds: [],
@@ -76,13 +91,18 @@ export function createFakeToolServer(allowedTools: string[] = ['studio_ask', 'to
   return server
 }
 
-export type FakeJobs = Pick<JobQueue, 'get' | 'onChange'> & { put: (job: Job) => void; emit: (job: Job) => void }
+export type FakeJobs = Pick<JobQueue, 'get' | 'list' | 'onChange'> & {
+  put: (job: Job) => void
+  emit: (job: Job) => void
+}
 
 export function createFakeJobs(): FakeJobs {
   const jobs = new Map<string, Job>()
   const listeners = new Set<(job: Job) => void>()
   return {
     get: async (id) => jobs.get(id),
+    list: async (filter) =>
+      [...jobs.values()].filter((j) => !filter?.sessionId || j.sessionId === filter.sessionId),
     onChange: (listener) => {
       listeners.add(listener)
       return () => void listeners.delete(listener)

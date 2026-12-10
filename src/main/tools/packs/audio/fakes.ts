@@ -13,14 +13,22 @@ export const fakeToolDeps = (over: Partial<AudioToolDeps> = {}): AudioToolDeps =
   ...over,
 })
 
-/** A narration recording (voice) and a music track in the library. */
+/** A narration recording (.m4a), a voice-pack sample and a music track in the library. */
 export const libraryElements = (dir = '/library'): Element[] => [
   element({
     id: 'rec-1',
     kind: 'voice',
     name: 'My narration',
-    file: `${dir}/rec-1.wav`,
+    file: `${dir}/rec-1.m4a`,
     seconds: 6,
+  }),
+  element({
+    id: 'pack-af_heart',
+    kind: 'voice',
+    name: 'Heart sample',
+    source: 'pack',
+    file: `${dir}/pack-af_heart.wav`,
+    seconds: 3,
   }),
   element({
     id: 'song-1',

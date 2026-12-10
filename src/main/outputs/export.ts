@@ -2,7 +2,10 @@ import type { Output, VersionId } from '@shared/outputs'
 import { todo } from '../assets/pending'
 
 /** Asks the user where to save one file; undefined when they cancel. Opened by main. */
-export type SaveDialog = (options: { defaultName: string; extension: string }) => Promise<string | undefined>
+export type SaveDialog = (options: {
+  defaultName: string
+  extension: string
+}) => Promise<string | undefined>
 /** Asks the user for a folder; undefined when they cancel. Opened by main. */
 export type FolderDialog = () => Promise<string | undefined>
 

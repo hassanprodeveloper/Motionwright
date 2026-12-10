@@ -28,7 +28,10 @@ describe('spec 048 tools_find', () => {
 
   it('AC-19 narrows to a pack and honours the limit', async () => {
     const { find } = discoveryFixture()
-    const out = await find.run({ query: 'render video draft', pack: 'video', limit: 1 }, fakeContext().ctx)
+    const out = await find.run(
+      { query: 'render video draft', pack: 'video', limit: 1 },
+      fakeContext().ctx,
+    )
     if (out.status !== 'ok') throw new Error(out.status)
     expect(cardsOf(out.summary).map((c) => c.name)).toEqual(['video_render_draft'])
   })

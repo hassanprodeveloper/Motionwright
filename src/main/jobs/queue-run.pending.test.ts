@@ -5,6 +5,9 @@ import { z } from 'zod'
 import {
   controlledRunner,
   instantRunner,
+  noElements,
+  noModulePath,
+  noOutputs,
   okResult,
   sessionA,
   setupQueue,
@@ -28,6 +31,26 @@ describe('AC-8 a started job runs with a parsed payload and its context', () => 
     const running = await queue.get(job.id)
     expect(running?.status).toBe('running')
     expect(running?.startedAt).toBe(new Date(clock.now()).toISOString())
+    expect(call?.ctx.outputs).toBe(noOutputs)
+    expect(call?.ctx.elements).toBe(noElements)
+    expect(call?.ctx.modulePath).toBe(noModulePath)
+  })
+
+  it('saves running before the runner is called', async () => {
+    const seen: (string | undefined)[] = []
+    const runner = controlledRunner()
+    const { queue, store } = await setupQueue([
+      {
+        ...runner,
+        run: async (payload, ctx) => {
+          seen.push((await store.get(ctx.job.id))?.status)
+          return runner.run(payload, ctx)
+        },
+      },
+    ])
+    await queue.enqueue(spec())
+    await waitFor(() => runner.calls.length === 1)
+    expect(seen).toEqual(['running'])
   })
 })
 

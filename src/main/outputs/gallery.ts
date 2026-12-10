@@ -21,4 +21,5 @@ export const filterItems = (items: readonly GalleryItem[], filter: GalleryFilter
   todo('filterItems', items, filter)
 
 /** Newest `updatedAt` first; ties by title. */
-export const newestFirst = (items: readonly GalleryItem[]): GalleryItem[] => todo('newestFirst', items)
+export const newestFirst = (items: readonly GalleryItem[]): GalleryItem[] =>
+  todo('newestFirst', items)

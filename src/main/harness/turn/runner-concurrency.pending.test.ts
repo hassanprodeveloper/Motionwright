@@ -6,7 +6,9 @@ import { createRunnerRig } from './test-setup'
 describe('turn concurrency', () => {
   it('AC-24 runs at most maxConcurrentTurns and starts waiting sessions in FIFO order', async () => {
     const gated = createGatedEngine()
-    const rig = await createRunnerRig(() => gated.engine, { maxConcurrentTurns: () => 1 })
+    const rig = await createRunnerRig(() => gated.engine, {
+      settings: { current: () => ({ maxConcurrentTurns: 1 }) },
+    })
     const [a, b, c] = [await rig.newSession(), await rig.newSession(), await rig.newSession()]
     if (!a || !b || !c) throw new Error('sessions')
     await rig.runner.send(a.id, { text: 'a' }, 'queue')
@@ -17,7 +19,10 @@ describe('turn concurrency', () => {
     expect(gated.turns).toHaveLength(1)
     expect(rig.runner.isRunning(b.id)).toBe(false)
     const waiting = rig.bus.events.find((e) => e.sessionId === b.id && e.type === 'status')
-    expect(waiting).toMatchObject({ status: 'working', activity: { label: expect.stringMatching(/wait/i) } })
+    expect(waiting).toMatchObject({
+      status: 'working',
+      activity: { label: expect.stringMatching(/wait/i) },
+    })
     gated.finish()
     await until(() => gated.turns.length === 2)
     expect(gated.turns[1]?.workingDir).toBe(rig.deps.sessionDir(b.id))
@@ -30,7 +35,9 @@ describe('turn concurrency', () => {
 
   it('AC-25 cancelling a session that waits for a slot removes it without running', async () => {
     const gated = createGatedEngine()
-    const rig = await createRunnerRig(() => gated.engine, { maxConcurrentTurns: () => 1 })
+    const rig = await createRunnerRig(() => gated.engine, {
+      settings: { current: () => ({ maxConcurrentTurns: 1 }) },
+    })
     const a = await rig.newSession()
     const b = await rig.newSession()
     await rig.runner.send(a.id, { text: 'a' }, 'queue')

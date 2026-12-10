@@ -6,7 +6,7 @@ type Channel = keyof HarnessContract
 type Event = keyof typeof harnessEvents
 
 /**
- * The harness preload (spec 050). Replaces `src/preload/index.ts` at cutover (P0-3); same shape, typed
+ * The harness preload (spec 050). Replaces `src/preload/index.ts` in Phase 0 step 5 (BUILD-PLAN); same shape, typed
  * on the harness contract. Type-only contract import keeps it tiny and sandbox-safe.
  */
 const api = {

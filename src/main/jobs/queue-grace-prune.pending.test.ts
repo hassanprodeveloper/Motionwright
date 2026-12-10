@@ -18,6 +18,20 @@ describe('AC-34 a runner that ignores abort loses its slot after the grace time'
     await waitFor(() => runner.calls.length === 2, 1000)
     expect((await queue.get(stuck.job.id))?.status).toBe('cancelled')
   })
+
+  it('does not free the slot twice when the late runner finally settles', async () => {
+    const runner = controlledRunner()
+    const { queue } = await setupQueue([runner], { cancelGraceMs: 50 })
+    const stuck = await queue.enqueue(spec())
+    await queue.enqueue(spec())
+    await queue.enqueue(spec())
+    await waitFor(() => runner.calls.length === 1)
+    await queue.cancel(stuck.job.id)
+    await waitFor(() => runner.calls.length === 2, 1000)
+    runner.calls[0]?.fail(new Error('aborted at last'))
+    await new Promise((r) => setTimeout(r, 30))
+    expect(runner.calls).toHaveLength(2) // still limit 1: job 3 waits for job 2
+  })
 })
 
 describe('AC-35 recover prunes finished job files older than 30 days', () => {

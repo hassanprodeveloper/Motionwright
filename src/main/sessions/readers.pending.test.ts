@@ -70,13 +70,14 @@ describe('AC-46 isSent', () => {
 })
 
 describe('AC-47 logs', () => {
-  it('AC-47 one session or all, with title and blocks', async () => {
+  it('AC-47 one session or all (newest activity first), with title and blocks', async () => {
     const a = await store.create('A')
+    await new Promise((r) => setTimeout(r, 5))
     const b = await store.create('B')
     log.seed(a.id, [blocks.userText('u1', 'hi')])
     expect(await readers().logs(a.id)).toEqual([
       { id: a.id, title: 'A', blocks: [blocks.userText('u1', 'hi')] },
     ])
-    expect((await readers().logs()).map((l) => l.id).sort()).toEqual([a.id, b.id].sort())
+    expect((await readers().logs()).map((l) => l.id)).toEqual([b.id, a.id])
   })
 })

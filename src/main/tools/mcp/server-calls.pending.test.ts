@@ -19,7 +19,8 @@ const slow = fakePack('logo', [
   }),
 ])
 
-const textOf = (r: unknown) => JSON.parse((r as { content: { text: string }[] }).content[0]?.text ?? 'null')
+const textOf = (r: unknown) =>
+  JSON.parse((r as { content: { text: string }[] }).content[0]?.text ?? 'null')
 
 async function turnWith(loaded: string[]) {
   const { server, addSession } = await serverFixture([slow])
@@ -49,24 +50,38 @@ describe('spec 048 MCP server: calls', () => {
     const notListed = await client.callTool({ name: 'video_create', arguments: { text: 'x' } })
     expect(notListed.isError).toBe(true)
     expect(textOf(notListed).fix).toMatch(/tools_run/)
-    expect(textOf(await client.callTool({ name: 'nope_tool', arguments: {} })).fix).toMatch(/tools_find/)
-    expect(JSON.stringify(textOf(await client.callTool({ name: 'video_render', arguments: {} })))).toMatch(/video_render_draft/)
+    expect(textOf(await client.callTool({ name: 'nope_tool', arguments: {} })).fix).toMatch(
+      /tools_find/,
+    )
+    expect(
+      JSON.stringify(textOf(await client.callTool({ name: 'video_render', arguments: {} }))),
+    ).toMatch(/video_render_draft/)
   })
 
   it('AC-30 discovery tools work through the server (find → load → run in one turn)', async () => {
     const { client } = await turnWith([])
-    const found = textOf(await client.callTool({ name: 'tools_find', arguments: { query: 'youtube thumbnail' } }))
+    const found = textOf(
+      await client.callTool({ name: 'tools_find', arguments: { query: 'youtube thumbnail' } }),
+    )
     expect(found.status).toBe('ok')
-    const loaded = await client.callTool({ name: 'tools_load', arguments: { names: ['image_write'] } })
+    const loaded = await client.callTool({
+      name: 'tools_load',
+      arguments: { names: ['image_write'] },
+    })
     expect(loaded.isError).toBe(false)
-    const ran = await client.callTool({ name: 'tools_run', arguments: { name: 'image_write', input: { text: 'a' } } })
+    const ran = await client.callTool({
+      name: 'tools_run',
+      arguments: { name: 'image_write', input: { text: 'a' } },
+    })
     expect(textOf(ran)).toMatchObject({ status: 'ok' })
   })
 
   it('AC-33 aborting the turn aborts in-flight calls and drops the turn', async () => {
     const { client, ac, turn } = await turnWith(['logo_slow'])
     seenAbort = false
-    const call = client.callTool({ name: 'logo_slow', arguments: { text: 'go' } }).catch(() => undefined)
+    const call = client
+      .callTool({ name: 'logo_slow', arguments: { text: 'go' } })
+      .catch(() => undefined)
     await new Promise((r) => setTimeout(r, 50))
     ac.abort()
     await call

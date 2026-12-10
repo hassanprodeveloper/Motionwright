@@ -40,7 +40,9 @@ describe('AC-10 export copies a version where the user picks', () => {
     const target = join(kit.dataDir, 'out.png')
     await exportOutput(deps(target), outputOf({ n: 2 }), 'v1')
     expect(await readFile(target, 'utf8')).toBe('first')
-    await expect(exportOutput(deps(target), outputOf({ n: 2 }), 'v7')).rejects.toThrow(/does not exist/i)
+    await expect(exportOutput(deps(target), outputOf({ n: 2 }), 'v7')).rejects.toThrow(
+      /does not exist/i,
+    )
   })
 
   it('cancel saves nothing', async () => {

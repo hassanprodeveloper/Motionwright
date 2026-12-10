@@ -6,8 +6,12 @@ import { VideoFinalInput, VideoRenderInput, VideoVerifyInput, VideoWriteInput } 
 import { videoRenderDraft, videoRenderFinal, videoVerify, videoWrite } from './manifest'
 
 /**
- * video_write: writeWorkFiles(workDir(sessionDir,'video',name), files) and composition.json {target};
- * refused → error (nothing written) with a fix; ok → "Wrote N files: …" + the canvas and length limit.
+ * video_write: check first, so a refused call writes nothing: every element resolves (unknown → error naming
+ * the id); `audio`, when given, is an output of kind audio whose version exists (else error with fix
+ * "pass an audio output handle"). Then writeWorkFiles(workDir(sessionDir,'video',name), files),
+ * placeElementFile per element, copy the audio version's main file and its captions.json (when present) to
+ * `audio/`, and composition.json { target, audio? }. ok → "Wrote N files: …", placed assets (pixel size for
+ * images), audio paths, the canvas and length limit.
  */
 export const videoWriteTool: ToolDefinition = defineTool({
   manifest: videoWrite,

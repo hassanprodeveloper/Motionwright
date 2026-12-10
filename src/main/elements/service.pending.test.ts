@@ -23,9 +23,18 @@ function setup(picked: string[] = [], mentioned: string[] = []) {
     store,
     packs: {
       list: async () => [
-        { id: 'pack-arlo', kind: 'voice' as const, name: 'Arlo', file: 'voice-pack/arlo.wav', source: 'pack' as const, tags: [], createdAt: '2026-12-01T00:00:00.000Z' },
+        {
+          id: 'pack-arlo',
+          kind: 'voice' as const,
+          name: 'Arlo',
+          file: 'tools:voice-pack/arlo.wav',
+          source: 'pack' as const,
+          seconds: 2.5,
+          tags: [],
+          createdAt: '2026-12-01T00:00:00.000Z',
+        },
       ],
-      path: async () => '/tools/voice-pack/arlo.wav',
+      path: async () => join(kit.srcDir, 'arlo.wav'),
       url: (id) => `app-media://voice-sample/${id.slice(5)}`,
     },
     outputs,
@@ -86,7 +95,12 @@ describe('AC-22 usage counts the sent messages that mention an element', () => {
 describe('AC-24 pinning an output version makes it an element', () => {
   async function output(kind: 'image' | 'pdf' | 'audio', file: string) {
     const s = setup()
-    const o = await s.outputs.create({ sessionId: SID, kind, title: 'Launch thumb', files: [await kit.source(file, pngBytes())] })
+    const o = await s.outputs.create({
+      sessionId: SID,
+      kind,
+      title: 'Launch thumb',
+      files: [await kit.source(file, pngBytes())],
+    })
     return { ...s, ref: { sessionId: SID, outputId: o.id } }
   }
 
@@ -106,9 +120,18 @@ describe('AC-24 pinning an output version makes it an element', () => {
 })
 
 describe('AC-51 voice-pack samples are read-only voice elements', () => {
-  it('voice lists include pack voices with their sample url; image lists do not', async () => {
+  it('voice lists include pack voices with url, file size and length; image lists do not', async () => {
+    await kit.source('arlo.wav', Buffer.alloc(1000))
     const { service } = setup()
-    expect(await service.list('voice')).toMatchObject([{ id: 'pack-arlo', source: 'pack', url: 'app-media://voice-sample/arlo' }])
+    expect(await service.list('voice')).toMatchObject([
+      {
+        id: 'pack-arlo',
+        source: 'pack',
+        url: 'app-media://voice-sample/arlo',
+        bytes: 1000,
+        seconds: 2.5,
+      },
+    ])
     expect(await service.list('image')).toEqual([])
   })
 

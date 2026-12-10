@@ -12,7 +12,10 @@ export const SUPPORT_CASES: readonly CaseRow[] = [
   ['fetch the page at https://example.com/about', 'research_fetch_page'],
   ['check my youtube title and description against the limits', 'studio_check_platform_metadata'],
   ['is my video title too long for youtube', 'studio_check_platform_metadata'],
-  ['validate the chapters and timestamps for my video description', 'studio_check_platform_metadata'],
+  [
+    'validate the chapters and timestamps for my video description',
+    'studio_check_platform_metadata',
+  ],
   ['write a youtube description and check it fits', 'studio_check_platform_metadata'],
   ['what size should an instagram reel be', 'studio_destination_presets'],
   ['show me the presets for social platforms', 'studio_destination_presets'],

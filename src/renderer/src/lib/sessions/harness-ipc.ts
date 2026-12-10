@@ -11,10 +11,10 @@ type Bridge = {
   invoke: (channel: string, input?: unknown) => Promise<unknown>
   on: (event: string, listener: (payload: unknown) => void) => () => void
 }
-// Until cutover (P0-3) `window.api` is typed on the old contract; the harness preload has the same shape.
+// Until Phase 0 step 5 (BUILD-PLAN) `window.api` is typed on the old contract; the harness preload has the same shape.
 const bridge = (): Bridge => window.api as unknown as Bridge
 
-/** Typed call into the harness IPC. Replaced by `lib/ipc.ts` on the harness contract at cutover (P0-4). */
+/** Typed call into the harness IPC. Replaced by `lib/ipc.ts` on the harness contract in Phase 0 step 5 (BUILD-PLAN). */
 export function invokeHarness<C extends HarnessChannel>(
   channel: C,
   input?: HarnessInput<C>,

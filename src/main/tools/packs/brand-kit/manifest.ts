@@ -54,7 +54,7 @@ export const brandUpdate: ToolManifest = {
   summary:
     'Update a brand kit: change palette colours, fonts, logo, tone, voice or rules; makes a new kit version.',
   description:
-    'Applies a partial change to an existing kit (only the fields given; logo or voiceId null removes them) and bumps its version. Snapshots the new version as a brand-kit output version in this session. Unknown id: call brand_list first. Sessions using the kit see the change on their next turn.',
+    'Applies a partial change to an existing kit (only the fields given; logo or voice null removes them) and bumps its version. Snapshots the new version as a brand-kit output version in this session. Unknown id: call brand_list first. Sessions using the kit see the change on their next turn.',
   keywords: [
     'brand',
     'brand kit',

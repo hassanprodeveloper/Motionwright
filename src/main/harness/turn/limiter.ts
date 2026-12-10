@@ -19,4 +19,5 @@ export type TurnLimiter = {
  * Global turn limit (ADR 0020, spec 047 AC-24, AC-25). `max` is read at every acquire and release; when it
  * rises, waiters are served oldest first.
  */
-export const createTurnLimiter: (max: () => number) => TurnLimiter = () => notImplemented('createTurnLimiter')
+export const createTurnLimiter: (max: () => number) => TurnLimiter = () =>
+  notImplemented('createTurnLimiter')

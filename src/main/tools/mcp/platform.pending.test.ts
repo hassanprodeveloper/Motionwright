@@ -20,7 +20,12 @@ describe('spec 048 tool platform composition', () => {
   it('AC-35 adds the discovery pack in front; core() = discovery + pack core tools', async () => {
     made = await createToolPlatform({ ...base, packs: fixturePacks() })
     expect(made.registry.packs[0]?.manifest.id).toBe('tools')
-    expect(made.catalog.core().map((m) => m.name)).toEqual(['studio_ask_questions', 'tools_find', 'tools_load', 'tools_run'])
+    expect(made.catalog.core().map((m) => m.name)).toEqual([
+      'studio_ask_questions',
+      'tools_find',
+      'tools_load',
+      'tools_run',
+    ])
     expect(made.catalog.skillFor('video')).toBe('VIDEO SKILL')
   })
 

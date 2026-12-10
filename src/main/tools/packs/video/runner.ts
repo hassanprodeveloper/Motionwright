@@ -12,7 +12,8 @@ export const VIDEO_RENDER_KIND = 'video.render'
  * renderEnv via host.run, rendering `<sessionDir>/work/video/<name>` to `<work>/renders/<stage>.mp4`; each
  * stdout line → parseProgressLine → ctx.report({ step, progress }); exit ≠ 0 → throw failureMessage; exit 0
  * without file → throw "wrote no video file". Then ctx.outputs.create (kind video, destination = target,
- * title, files [mp4]) when no outputId, else addVersion; meta { width, height, seconds, note "draft"|"final",
+ * title, files [mp4, plus `<work>/audio/captions.json` when composition.json has audio and the file exists])
+ * when no outputId, else addVersion; meta { width, height, seconds, note "draft"|"final",
  * source: composition files relative to the session folder }. Returns summary + the version handle.
  */
 export const createVideoRenderRunner = (host: CreativeHost): JobRunner =>

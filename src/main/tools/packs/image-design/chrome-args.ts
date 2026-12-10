@@ -11,9 +11,13 @@ export const OFFLINE_CSP =
 type Common = { page: string; out: string; profileDir: string }
 
 /** --headless, --disable-gpu, --hide-scrollbars, --host-resolver-rules=MAP * ~NOTFOUND, profile, scale 1,
- * --window-size=W,H, --screenshot=<out> (.png or .jpg decides the format), then the page's file URL. */
+ * --window-size=W,H, --screenshot=<out>, then the page's file URL. Chrome always writes PNG (lead decision):
+ * `out` must end in .png, else throw. */
 export const screenshotArgs: (c: Common & { canvas: Size }) => string[] = () =>
   notImplemented('screenshotArgs')
 
 /** Same base flags, --no-pdf-header-footer, --print-to-pdf=<out>, the page's file URL. */
 export const pdfArgs: (c: Common) => string[] = () => notImplemented('pdfArgs')
+
+/** JPG is made from Chrome's PNG by ffmpeg: -y -i <png> -q:v 2 <jpg> (quality 2 = near lossless). */
+export const jpegArgs: (png: string, jpg: string) => string[] = () => notImplemented('jpegArgs')

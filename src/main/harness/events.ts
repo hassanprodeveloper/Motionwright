@@ -23,6 +23,11 @@ export type EventBusDeps = {
 export type HarnessEventBus = EventBus & {
   /** The queue of the last `queue` event seen for the session (for `chat:open`); [] when none. */
   lastQueue: (sessionId: string) => QueuedMessage[]
+  /**
+   * Highest seq stamped for the session so far (saved or live-only, e.g. transient patches); seeds
+   * from `savedSeq` like `session()`. `chat:open` returns max(saved lastSeq, this) (review round 1).
+   */
+  currentSeq: (sessionId: string) => number
 }
 
 /**
@@ -40,5 +45,6 @@ export function createEventBus(deps: EventBusDeps): HarnessEventBus {
     jobChanged: todo('jobChanged'),
     sessionsChanged: todo('sessionsChanged'),
     lastQueue: todo('lastQueue'),
+    currentSeq: todo('currentSeq'),
   }
 }

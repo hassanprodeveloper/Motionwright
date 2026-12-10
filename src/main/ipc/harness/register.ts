@@ -22,7 +22,7 @@ export type ContractEntry = { input: z.ZodType; output: z.ZodType }
 /**
  * AC-29: registers each channel of `contract` that has a handler. Input is parsed before the handler
  * runs (a bad input rejects and the handler is not called) and the result is parsed with the output
- * schema. At cutover (P0-2) `handlers` becomes the full HarnessHandlers and `contract` the harness one.
+ * schema. In Phase 0 (BUILD-PLAN step 4) `handlers` becomes the full HarnessHandlers and `contract` the harness one.
  */
 export function registerHarnessIpc(
   ipc: IpcMainLike,

@@ -14,9 +14,14 @@ describe('spec 048 tools_load', () => {
   it('AC-20 appends new names once, in order, with one updateState call', async () => {
     const { load } = discoveryFixture()
     const { ctx, patches } = fakeContext(fakeSession(['video_create']))
-    const out = await load.run({ names: ['video_render_draft', 'video_create', 'image_write'] }, ctx)
+    const out = await load.run(
+      { names: ['video_render_draft', 'video_create', 'image_write'] },
+      ctx,
+    )
     expect(out.status).toBe('ok')
-    expect(patches).toEqual([{ loadedTools: ['video_create', 'video_render_draft', 'image_write'] }])
+    expect(patches).toEqual([
+      { loadedTools: ['video_create', 'video_render_draft', 'image_write'] },
+    ])
   })
 
   it('AC-20 core tools and already-loaded tools change nothing', async () => {
@@ -40,7 +45,10 @@ describe('spec 048 tools_load', () => {
 
   it('AC-21 returns the skill again for an already loaded pack (recovery after compaction)', async () => {
     const { load } = discoveryFixture()
-    const again = await load.run({ names: ['video_create'] }, fakeContext(fakeSession(['video_create'])).ctx)
+    const again = await load.run(
+      { names: ['video_create'] },
+      fakeContext(fakeSession(['video_create'])).ctx,
+    )
     expect(again.status === 'ok' && again.detail).toContain('VIDEO SKILL')
     expect(text(again)).not.toContain('IMAGE SKILL')
   })
@@ -48,7 +56,10 @@ describe('spec 048 tools_load', () => {
   it('AC-22 refuses unknown, tombstoned and unavailable tools with a hint, loading the rest', async () => {
     const { load } = discoveryFixture(['speech'])
     const { ctx, patches } = fakeContext()
-    const out = await load.run({ names: ['nope_tool', 'video_render', 'audio_make_voiceover', 'video_create'] }, ctx)
+    const out = await load.run(
+      { names: ['nope_tool', 'video_render', 'audio_make_voiceover', 'video_create'] },
+      ctx,
+    )
     expect(out.status).toBe('ok')
     expect(text(out)).toMatch(/tools_find/)
     expect(text(out)).toMatch(/video_render_draft/)

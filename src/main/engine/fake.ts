@@ -15,7 +15,11 @@ export type FakeStep =
   /** Waits until the turn's signal aborts. */
   | { hang: true }
 
-export type FakeToolCall = (mcp: McpEndpoint, tool: string, input: unknown) => Promise<{ ok: boolean; text: string }>
+export type FakeToolCall = (
+  mcp: McpEndpoint,
+  tool: string,
+  input: unknown,
+) => Promise<{ ok: boolean; text: string }>
 
 export type FakeEngineOptions = {
   /** Engine session id reported in `done`; defaults to `fake-session`. */

@@ -45,13 +45,15 @@ describe('studio_ask_questions (spec 052)', () => {
   it.each(['questions', 'plan'] as const)(
     'AC-5: refuses with an error and no card while a %s card is open',
     async (open) => {
-      const ctx = await fakeCtx()
+      const plan0 = [{ title: 'Keep me', done: true }]
+      const ctx = await fakeCtx({ plan: plan0 })
       const ask = createAskQuestions(deps(open))
       const plan = createShowPlan(deps(open))
       expect((await ask.run(ask.input.parse(input), ctx)).status).toBe('error')
       const planInput = { title: 'Plan', summary: 'A short', steps: [{ title: 'Write' }] }
       expect((await plan.run(plan.input.parse(planInput), ctx)).status).toBe('error')
       expect(ctx.blocks).toHaveLength(0)
+      expect(ctx.session.state.plan).toEqual(plan0)
     },
   )
 })

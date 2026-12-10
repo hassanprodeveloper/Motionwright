@@ -32,4 +32,5 @@ export type StreamBlocks = {
  * saves `{ detail, label }`, `tool-result` saves `{ state: done|failed, result (≤ 400 chars), endedAt }`.
  * `retry` sets activity `retrying` "Retrying (2 of 5)".
  */
-export const createStreamBlocks: (deps: StreamBlocksDeps) => StreamBlocks = () => notImplemented('createStreamBlocks')
+export const createStreamBlocks: (deps: StreamBlocksDeps) => StreamBlocks = () =>
+  notImplemented('createStreamBlocks')

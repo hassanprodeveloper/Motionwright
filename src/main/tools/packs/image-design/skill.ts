@@ -25,7 +25,7 @@ ${targets}
 Technical rules (export refuses otherwise)
 - html, body: margin 0, exactly the canvas size, overflow hidden, a solid or gradient background.
 - No <script>, nothing remote, no web fonts by URL. Images only from assets/ (placed elements) or inline SVG/CSS. Brand fonts via @font-face from placed font files, else system fonts.
-- carousel: slides/01.html, slides/02.html… each a full page of the canvas size; no index.html. pdf-post: index.html with one <section class="page"> per page, each the canvas size; no @page rules.
+- carousel: slides/01.html, slides/02.html… each a full page of the canvas size; no index.html. linkedin-document: index.html with one <section class="page"> per page, each the canvas size; no @page rules.
 
 YouTube thumbnail
 - Readable at 168x94 (the size in search): at most 4-5 words, text at least 1/6 of the height, heavy weight, outlined or on a solid band.
@@ -39,10 +39,10 @@ Poster
 
 Ad (square, landscape, vertical)
 - One message and one call to action in a button-like shape. Logo visible but small. Product or benefit first.
-- Text short (headline ≤ 7 words). Vertical ads follow story safe areas (top 14%, bottom 20%).
+- Text short (headline ≤ 7 words). Vertical ads follow story safe areas (top 12%, bottom 20%).
 
 Instagram post / story, LinkedIn post
-- Post: 1080x1350 portrait fills the feed; headline in the top half. Story: keep text out of the top 14% and bottom 20%.
+- Post: 1080x1350 portrait fills the feed; headline in the top half. Story: keep text out of the top 12% and bottom 20%.
 - LinkedIn: professional and clear; a chart, a quote or a bold statement; the logo in a corner.
 
 Carousel (slider) and PDF post

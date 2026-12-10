@@ -4,7 +4,9 @@ import { pngBytes } from '../assets/test-kit'
 import { checkImport, nameFromFile } from './rules'
 
 const facts = (name: string, head: Buffer, bytes = head.length) => ({ name, head, bytes })
-const audio = (seconds: number, hasAudio = true) => async () => ({ seconds, hasAudio, hasVideo: false })
+const audio =
+  (seconds: number, hasAudio = true) =>
+  async () => ({ seconds, hasAudio, hasVideo: false })
 const noProbe = async () => ({ seconds: 0, hasAudio: false, hasVideo: false })
 
 describe('AC-18 import rules per kind, refusals with a reason', () => {
@@ -23,7 +25,11 @@ describe('AC-18 import rules per kind, refusals with a reason', () => {
   })
 
   it('refuses a file over the size limit of its kind', async () => {
-    const r = await checkImport('logo', facts('a.png', pngBytes(), IMPORT_RULES.logo.maxBytes + 1), noProbe)
+    const r = await checkImport(
+      'logo',
+      facts('a.png', pngBytes(), IMPORT_RULES.logo.maxBytes + 1),
+      noProbe,
+    )
     expect(r).toEqual({ ok: false, reason: expect.stringMatching(/larger than 5 MB/i) })
   })
 
@@ -34,7 +40,10 @@ describe('AC-18 import rules per kind, refusals with a reason', () => {
 
   it('probes audio: no sound or too long is refused, the length is returned', async () => {
     const head = Buffer.from('ID3')
-    expect(await checkImport('music', facts('m.mp3', head), audio(90))).toEqual({ ok: true, seconds: 90 })
+    expect(await checkImport('music', facts('m.mp3', head), audio(90))).toEqual({
+      ok: true,
+      seconds: 90,
+    })
     expect((await checkImport('music', facts('m.mp3', head), audio(90, false))).ok).toBe(false)
     const long = await checkImport('voice', facts('v.mp3', head), audio(16 * 60))
     expect(long).toEqual({ ok: false, reason: expect.stringMatching(/longer than 15 minutes/i) })

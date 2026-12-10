@@ -28,6 +28,12 @@ describe('AC-37 apply session events', () => {
       reload: false,
     })
   })
+  it('AC-37 after open with lastSeq = bus seq, the next live event applies without reload (no loop)', () => {
+    const s = opened(7)
+    const r = applySessionEvent(s, { sessionId: SID, seq: 8, type: 'status', status: 'working' })
+    expect(r.reload).toBe(false)
+    expect(r.state.lastSeq).toBe(8)
+  })
   it('AC-37 a gap asks for a reload and leaves the state alone', () => {
     const s = opened()
     expect(applySessionEvent(s, blockEvent(5, text('x', 'user', 'x')))).toEqual({

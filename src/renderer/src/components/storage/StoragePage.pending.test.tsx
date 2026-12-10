@@ -5,7 +5,16 @@ import { StoragePage } from './StoragePage'
 
 const noop = () => undefined
 const usage: StorageUsage = {
-  categories: { sessions: 5, outputs: 20, history: 10, attachments: 0, library: 0, trash: 0, modules: 0, other: 0 },
+  categories: {
+    sessions: 5,
+    outputs: 20,
+    history: 10,
+    attachments: 0,
+    library: 0,
+    trash: 0,
+    modules: 0,
+    other: 0,
+  },
   modules: [],
   sessions: [{ id: 's2', title: 'Channel refresh', own: 5, outputs: [] }],
   freeBytes: 512 * 1024 ** 2,

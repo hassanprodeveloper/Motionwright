@@ -40,7 +40,10 @@ export const outputsContract = {
 
   'collections:list': { input: z.void(), output: z.array(CollectionSummary) },
   'collections:create': { input: z.object({ name: CollectionName }), output: Collection },
-  'collections:rename': { input: z.object({ id: z.uuid(), name: CollectionName }), output: Collection },
+  'collections:rename': {
+    input: z.object({ id: z.uuid(), name: CollectionName }),
+    output: Collection,
+  },
   /** `items` says whether its outputs stay (and only leave the collection) or go to the trash too. */
   'collections:delete': {
     input: z.object({ id: z.uuid(), items: ItemsChoice }),

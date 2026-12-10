@@ -1,10 +1,11 @@
 import { describe, expect, it } from 'vitest'
 import { AskQuestionsInput } from '@shared/questions'
-import { DESTINATION_IDS, Destination } from '@shared/studio-destinations'
-import { DESTINATIONS } from '@shared/studio-destinations-all'
 import { MAX_CORE_TOOLS, PackManifest, SUMMARY_MAX, ToolManifest } from '@shared/tools/manifest'
 import { createStudioPack } from './index'
 import { liveStudioDeps } from './deps'
+import { PlatformRules } from './platform-rules'
+import { PLATFORM_RULES } from './platform-rules-data'
+import { TARGETS } from './targets'
 
 const pack = createStudioPack(liveStudioDeps)
 
@@ -63,16 +64,14 @@ describe('studio pack contract (spec 052)', () => {
     ).toBe(false)
   })
 
-  it('AC-10: destination presets cover every id, parse, and documented limits cite an https page', () => {
-    expect(DESTINATIONS.map((d) => d.id)).toEqual([...DESTINATION_IDS])
-    for (const d of DESTINATIONS) {
-      expect(Destination.safeParse(d).success).toBe(true)
-      for (const l of d.limits)
+  it('AC-10: platform rules cover every design target id and documented limits cite an https page and a date', () => {
+    expect(Object.keys(PLATFORM_RULES).sort()).toEqual(TARGETS.map((t) => t.id).sort())
+    for (const rules of Object.values(PLATFORM_RULES)) {
+      expect(PlatformRules.safeParse(rules).success).toBe(true)
+      for (const l of rules.limits)
         if (l.status === 'documented')
           expect(l.source?.startsWith('https://') && l.checkedAt).toBeTruthy()
     }
-    for (const id of ['tiktok-video', 'instagram-story', 'youtube-thumbnail', 'ad-square'] as const)
-      expect(DESTINATIONS.some((d) => d.id === id)).toBe(true)
   })
 
   it('AC-32: the skill names every core tool', () => {

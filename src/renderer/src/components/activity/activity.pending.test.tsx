@@ -27,7 +27,10 @@ describe('AC-47 activity view-model', () => {
   })
 
   it('rows: job label as title, tone by status', () => {
-    const row = activityRow(run({ kind: 'job', label: 'Rendering Launch video', status: 'failed' }), 0)
+    const row = activityRow(
+      run({ kind: 'job', label: 'Rendering Launch video', status: 'failed' }),
+      0,
+    )
     expect(row).toMatchObject({ title: 'Rendering Launch video', status: 'Failed', tone: 'danger' })
     expect(activityRow(run({ status: 'running' }), 0).tone).toBe('progress')
   })
@@ -42,7 +45,14 @@ describe('AC-47 activity view-model', () => {
 
 describe('AC-47 the activity log', () => {
   const html = (runs: ActivityRun[]) =>
-    renderToStaticMarkup(<ActivityLog runs={runs} onSession={() => undefined} onOpenSession={() => undefined} now={0} />)
+    renderToStaticMarkup(
+      <ActivityLog
+        runs={runs}
+        onSession={() => undefined}
+        onOpenSession={() => undefined}
+        now={0}
+      />,
+    )
 
   it('lists runs with session and status, or an empty state', () => {
     const out = html([run()])

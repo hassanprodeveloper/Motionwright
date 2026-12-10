@@ -63,8 +63,11 @@ describe('AC-3 async and requirements', () => {
     expect(byName('video_render_draft').requires).toEqual(render)
     expect(byName('video_render_final').requires).toEqual(render)
     expect(byName('video_write').requires).toEqual([])
-    expect(byName('video_verify').requires).toEqual([module('ffmpeg'), module('browser')])
-    for (const n of ['image_export', 'image_verify', 'logo_export', 'logo_verify'])
+    expect(byName('video_verify').requires).toEqual(
+      ['ffmpeg', 'browser', 'hyperframes'].map(module),
+    )
+    expect(byName('image_export').requires).toEqual([module('browser'), module('ffmpeg')])
+    for (const n of ['image_verify', 'logo_export', 'logo_verify'])
       expect(byName(n).requires).toEqual([module('browser')])
     for (const n of ['image_write', 'logo_create', 'logo_refine', 'brand_create', 'brand_apply'])
       expect(byName(n).requires).toEqual([])

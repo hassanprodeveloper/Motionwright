@@ -9,7 +9,12 @@ import type { SessionStore } from '../../sessions/store'
 import { createTurnRunner } from './runner'
 import type { TurnDeps, TurnRunnerService } from './types'
 import type { FakeJobs, FakeToolServer, MemoryChat, RecordingBus } from './test-fakes'
-import { createFakeJobs, createFakeToolServer, createMemoryChat, createRecordingBus } from './test-fakes'
+import {
+  createFakeJobs,
+  createFakeToolServer,
+  createMemoryChat,
+  createRecordingBus,
+} from './test-fakes'
 
 export type RunnerRig = {
   runner: TurnRunnerService
@@ -27,7 +32,10 @@ export type RunnerRig = {
 }
 
 /** A runner on a tmp data folder with a real SessionStore and in-memory fakes (spec 047 tests). */
-export async function createRunnerRig(engineFor: (session: Session) => Engine, overrides: Partial<TurnDeps> = {}): Promise<RunnerRig> {
+export async function createRunnerRig(
+  engineFor: (session: Session) => Engine,
+  overrides: Partial<TurnDeps> = {},
+): Promise<RunnerRig> {
   const dataDir = await mkdtemp(join(tmpdir(), 'mw-turn-'))
   const sessions = createSessionStore(dataDir)
   const bus = createRecordingBus()
@@ -49,7 +57,7 @@ export async function createRunnerRig(engineFor: (session: Session) => Engine, o
     brandSummary: async () => 'Acme: primary #c2410c, font Poppins',
     resolveInput: async (_id, prompt) => ({ text: prompt.text, images: [] }),
     resetVerifyBudget: async (dir) => void budgetResets.push(dir),
-    maxConcurrentTurns: () => 3,
+    settings: { current: () => ({ maxConcurrentTurns: 3 }) },
     now: () => (clock += 10),
     newId: () => randomUUID(),
     throttleMs: 0,
@@ -59,5 +67,17 @@ export async function createRunnerRig(engineFor: (session: Session) => Engine, o
     const s = await sessions.create('Test chat')
     return Object.keys(patch).length ? sessions.update(s.id, patch) : s
   }
-  return { runner: createTurnRunner(deps), deps, sessions, chat, bus, tools, jobs, dataDir, packLines, budgetResets, newSession }
+  return {
+    runner: createTurnRunner(deps),
+    deps,
+    sessions,
+    chat,
+    bus,
+    tools,
+    jobs,
+    dataDir,
+    packLines,
+    budgetResets,
+    newSession,
+  }
 }

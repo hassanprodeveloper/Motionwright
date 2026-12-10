@@ -9,6 +9,8 @@ const base = {
   async: false,
 } satisfies Partial<ToolManifest>
 const BROWSER: Requirement[] = [{ kind: 'module', id: 'browser' }]
+/** Chrome writes PNG; ffmpeg converts to JPG (lead decision). */
+const BROWSER_FFMPEG: Requirement[] = [...BROWSER, { kind: 'module', id: 'ffmpeg' }]
 
 export const imagePackManifest: PackManifest = {
   id: 'image-design',
@@ -27,7 +29,7 @@ export const imageWrite: ToolManifest = {
   summary:
     'Design a YouTube thumbnail, poster, ad, Instagram post/story, LinkedIn post, carousel or PDF post as HTML/CSS/SVG.',
   description:
-    'Writes whole files into the session\'s image work folder `name` for a target (canvas size, safe area and page rules come from the target; pass size { width, height } only for a custom canvas). single targets: index.html; carousel: slides/01.html, slides/02.html…; pdf-post: index.html with one <section class="page"> per page. Static only: no scripts, nothing remote. Pass the user\'s images or logos as elements ({ ref: { id, kind }, as: "photo.png" }); each is copied to assets/<as> and the result gives its path and pixel size for <img src> or CSS url(). Next: image_export.',
+    'Writes whole files into the session\'s image work folder `name` for a target (canvas size, safe area and page rules come from the target; pass size { width, height } only for a custom canvas). single targets: index.html; carousel: slides/01.html, slides/02.html…; linkedin-document: index.html with one <section class="page"> per page. Static only: no scripts, nothing remote. Pass the user\'s images or logos as elements ({ ref: { id, kind }, as: "photo.png" }); each is copied to assets/<as> and the result gives its path and pixel size for <img src> or CSS url(). Next: image_export.',
   keywords: [
     'thumbnail',
     'youtube thumbnail',
@@ -61,7 +63,7 @@ export const imageExport: ToolManifest = {
   summary:
     'Export an image design to PNG, JPG or PDF in the background; creates the output or adds a new version.',
   description:
-    'Queues an export of work folder `name` on the still lane and returns { jobId, position } at once; end your turn, the session resumes with the output handle. Format must be one the target allows (pdf only for pdf-post; png or jpg otherwise; default the first). Without outputId it makes a new output titled `title` (kind image, or pdf); with outputId it adds a version. Carousel exports one PNG per slide in one version.',
+    'Queues an export of work folder `name` on the still lane and returns { jobId, position } at once; end your turn, the session resumes with the output handle. Format must be one the target allows (pdf only for linkedin-document; png or jpg otherwise; default the first). Without outputId it makes a new output titled `title` (kind image, or pdf); with outputId it adds a version. Carousel exports one PNG per slide in one version.',
   keywords: ['export', 'render', 'png', 'jpg', 'pdf', 'download', 'image', 'save'],
   examples: [
     'export the thumbnail as PNG',
@@ -69,7 +71,7 @@ export const imageExport: ToolManifest = {
     'make the PDF',
     'give me a JPG of the poster',
   ],
-  requires: BROWSER,
+  requires: BROWSER_FFMPEG,
   async: true,
 }
 

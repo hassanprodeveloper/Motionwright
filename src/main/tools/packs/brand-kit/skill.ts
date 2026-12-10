@@ -11,7 +11,7 @@ Building a kit (brand_create)
 - Derive from the logo when there is one: primary = its dominant colour, accent = its second colour.
 - Fonts: one heading, one body (they may be the same family). Prefer widely available families (Inter, Roboto, Montserrat, Poppins, Lora, Playfair Display, Source Sans) or an uploaded font element. Never more than two families.
 - Tone: 3-6 words ("warm, direct, no jargon"). Rules: short, testable lines ("Headlines in sentence case", "Never use stock photos of handshakes").
-- Voice: a voice id from the voice library when the user wants narration in a consistent voice.
+- Voice: { kind: 'preset', id, speed? } for a library preset voice, or { kind: 'element', ref } for a voice element (the user's recording), when the user wants narration in a consistent voice.
 - A kit applies to the session by default. Say in one line what you saved and show the palette as hex values.
 
 Changing a kit (brand_update)

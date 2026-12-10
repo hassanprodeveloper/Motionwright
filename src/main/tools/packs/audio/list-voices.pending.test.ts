@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto'
 import { describe, expect, it } from 'vitest'
 import { fakeCtx } from '../studio/fakes'
 import { fakeToolDeps, libraryElements } from './fakes'
-import { NO_VOICE_MODULE, createListVoices } from './list-voices'
+import { NO_VOICE_MODULE, RECORDINGS_HEADING, createListVoices } from './list-voices'
 
 const text = async (
   tool: ReturnType<typeof createListVoices>,
@@ -33,7 +33,9 @@ describe('audio_list_voices (spec 052)', () => {
 
   it('AC-22: marks the brand kit voice as the default', async () => {
     const tool = createListVoices(
-      fakeToolDeps({ brandVoice: async () => ({ id: 'bm_george', speed: 1 }) }),
+      fakeToolDeps({
+        brandVoice: async () => ({ kind: 'preset' as const, id: 'bm_george', speed: 1 }),
+      }),
     )
     expect(await text(tool, {}, await fakeCtx({ brandKitId: randomUUID() }))).toMatch(
       /bm_george.*brand kit/i,
@@ -47,5 +49,15 @@ describe('audio_list_voices (spec 052)', () => {
     )
     expect(out).toContain(NO_VOICE_MODULE)
     expect(out).toContain('My narration')
+  })
+
+  it('AC-36: voice-pack samples (source pack) are listed with the presets, never as recordings', async () => {
+    const all = await text(createListVoices(fakeToolDeps()), {})
+    const [presets, recordings] = all.split(RECORDINGS_HEADING)
+    expect(presets).toContain('pack-af_heart')
+    expect(recordings ?? '').not.toContain('Heart sample')
+    expect(recordings ?? '').toContain('My narration')
+    const onlyRecordings = await text(createListVoices(fakeToolDeps()), { kind: 'recording' })
+    expect(onlyRecordings).not.toContain('Heart sample')
   })
 })

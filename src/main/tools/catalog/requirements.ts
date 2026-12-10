@@ -10,7 +10,7 @@ export type RequirementChecker = {
 export type RequirementProbes = {
   /** A module (Chrome, ffmpeg, speech runtime) is installed and healthy. */
   module: (id: string) => Promise<boolean>
-  /** A boolean setting (for example `research`) is on. */
+  /** A boolean setting is on; W4 maps ids to settings keys (`research` → `research.enabled`). */
   setting: (id: string) => Promise<boolean>
   /** A credential is stored. No pack needs one in v1 (paid packs later). */
   credential: (id: string) => Promise<boolean>

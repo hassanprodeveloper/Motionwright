@@ -45,9 +45,17 @@ describe('AC-27 staged images live in the session folder, checked by their bytes
     const { added, rejected } = await service.add(SID, 'shot.png', png(), 'paste')
     expect(rejected).toEqual([])
     const ref = added[0]
-    expect(ref).toMatchObject({ name: 'shot.png', mime: 'image/png', width: 40, height: 30, source: 'paste' })
+    expect(ref).toMatchObject({
+      name: 'shot.png',
+      mime: 'image/png',
+      width: 40,
+      height: 30,
+      source: 'paste',
+    })
     expect(ref?.file).toMatch(/^attachments\/.+\.png$/)
-    expect(store.pathOf(SID, ref ?? { file: '' })).toBe(join(kit.dataDir, 'sessions', SID, ref?.file ?? ''))
+    expect(store.pathOf(SID, ref ?? { file: '' })).toBe(
+      join(kit.dataDir, 'sessions', SID, ref?.file ?? ''),
+    )
     expect(await exists(join(kit.dataDir, 'sessions', SID, ref?.thumb ?? 'none'))).toBe(true)
   })
 
@@ -70,7 +78,9 @@ describe('AC-28 sending resolves staged ids in order, with plain refusals', () =
     expect((await service.resolve(SID, two)).map((r) => r.id)).toEqual(two)
     await expect(service.resolve(SID, [ids[0] ?? '', ids[0] ?? ''])).rejects.toThrow(/twice/)
     await expect(service.resolve(SID, ids)).rejects.toThrow(/at most 5/i)
-    await expect(service.resolve(SID, ['99999999-9999-4999-8999-999999999999'])).rejects.toThrow(/no longer available/)
+    await expect(service.resolve(SID, ['99999999-9999-4999-8999-999999999999'])).rejects.toThrow(
+      /no longer available/,
+    )
   })
 })
 
@@ -90,7 +100,11 @@ describe('AC-30 an attachment can be saved to the library', () => {
   it('promote copies it as an image element with the given or file name', async () => {
     const { service } = setup()
     const a = (await service.add(SID, 'hero.png', png(), 'paste')).added[0]?.id ?? ''
-    expect(await service.promote(SID, a)).toMatchObject({ kind: 'image', name: 'hero.png', source: 'upload' })
+    expect(await service.promote(SID, a)).toMatchObject({
+      kind: 'image',
+      name: 'hero.png',
+      source: 'upload',
+    })
     expect((await service.promote(SID, a, 'Hero')).name).toBe('Hero')
   })
 })
@@ -98,8 +112,18 @@ describe('AC-30 an attachment can be saved to the library', () => {
 describe('AC-31 elements can be attached to a message', () => {
   it('copies an image element in with source "library"; a voice is rejected', async () => {
     const { service, elements } = setup()
-    const img = await elements.add({ kind: 'image', name: 'Hero', from: await kit.source('h.png', pngBytes()), source: 'upload' })
-    const voice = await elements.add({ kind: 'voice', name: 'Me', from: await kit.source('v.wav'), source: 'upload' })
+    const img = await elements.add({
+      kind: 'image',
+      name: 'Hero',
+      from: await kit.source('h.png', pngBytes()),
+      source: 'upload',
+    })
+    const voice = await elements.add({
+      kind: 'voice',
+      name: 'Me',
+      from: await kit.source('v.wav'),
+      source: 'upload',
+    })
     const batch = await service.fromElements(SID, [img.id, voice.id])
     expect(batch.added).toMatchObject([{ name: 'Hero', source: 'library', libraryId: img.id }])
     expect(batch.rejected).toEqual([{ name: 'Me', reason: expect.stringMatching(/only images/i) }])

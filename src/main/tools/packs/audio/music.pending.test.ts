@@ -21,6 +21,13 @@ describe('audio_music (spec 052)', () => {
     const pa = MusicPayload.parse(a?.payload)
     expect(pa).toMatchObject({ seconds: 30, source: { kind: 'generated', mood: 'upbeat' } })
     expect(MusicPayload.parse(b?.payload).source).toEqual(pa.source)
+    const other = await fakeCtx()
+    await tool.run(tool.input.parse({ seconds: 30, mood: 'upbeat' }), other)
+    const seedOf = (p: unknown) => {
+      const src = MusicPayload.parse(p).source
+      return src.kind === 'generated' ? src.seed : -1
+    }
+    expect(seedOf(other.queued[0]?.payload)).not.toBe(seedOf(a?.payload))
   })
 
   it('AC-17: a library track must be a music element in the library, else an error and no job', async () => {

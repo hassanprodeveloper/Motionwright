@@ -8,7 +8,11 @@ import { pending } from './pending'
  * - `app-media://element/<elementId>/<file>` a library element's file
  * - `app-media://attachment/<sessionId>/<file>` an image sent in a chat (or its thumbnail)
  */
-export const MEDIA_HOSTS = { output: 'output', element: 'element', attachment: 'attachment' } as const
+export const MEDIA_HOSTS = {
+  output: 'output',
+  element: 'element',
+  attachment: 'attachment',
+} as const
 
 /** `relative` is the path inside the output folder, for example `v2/thumb.png`. */
 export const outputMediaUrl = (sessionId: string, outputId: string, relative: string): string =>

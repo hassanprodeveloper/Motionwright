@@ -19,15 +19,18 @@ export const VoiceoverInput = z
   })
 export type VoiceoverInput = z.infer<typeof VoiceoverInput>
 
+export const USE_RECORDING_FIX =
+  'That voice is a recording, which cannot say new text. Use audio_use_recording with it.'
+
 export const voiceoverManifest = ToolManifest.parse({
   name: 'audio_voiceover',
   pack: 'audio',
   version: '1.0.0',
   label: 'Queueing the voiceover',
   summary:
-    'Voiceover narration: speak script lines with a preset voice or use a narration recording; returns sentence timings.',
+    'Voiceover narration: speak script lines in a preset voice with delivery and pauses; returns sentence timings.',
   description:
-    'Queues a voiceover job and returns at once; end your turn and you are resumed with the audio output and its sentence times when it is done. Write lines for the ear, one sentence each, with a delivery (neutral, warm, upbeat, calm, emphatic, soft) and a pause after (none, short, beat, long). voice is a preset id from audio_list_voices; without it the brand kit voice is used. For a recording the user made, use audio_use_recording instead. Pace scenes to the returned times; make captions with audio_captions.',
+    'Queues a voiceover job and returns at once; end your turn and you are resumed with the audio output and its sentence times when it is done. Write lines for the ear, one sentence each, with a delivery (neutral, warm, upbeat, calm, emphatic, soft) and a pause after (none, short, beat, long). voice is a preset id from audio_list_voices; without it the brand kit voice is used. A recording (a voice element, or a brand kit voice that is an element) cannot speak new text: use audio_use_recording. Pace scenes to the returned times; make captions with audio_captions.',
   keywords: [
     'voiceover',
     'narration',

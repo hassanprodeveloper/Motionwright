@@ -20,7 +20,10 @@ describe('spec 048 tools_run', () => {
 
   it('AC-24 invalid input → error with the fields to fix; the tool does not run', async () => {
     const { run } = discoveryFixture([], [echo])
-    const out = await run.run({ name: 'logo_create', input: { name: '' } }, fakeContext(fakeSession(['logo_create'])).ctx)
+    const out = await run.run(
+      { name: 'logo_create', input: { name: '' } },
+      fakeContext(fakeSession(['logo_create'])).ctx,
+    )
     expect(out.status).toBe('error')
     expect(out.status === 'error' && out.fix).toMatch(/name/)
     expect(out.status === 'error' && out.fix).toMatch(/concepts/)
@@ -41,7 +44,10 @@ describe('spec 048 tools_run', () => {
 
   it('AC-24 tombstoned names answer with the replacement', async () => {
     const { run } = discoveryFixture()
-    const out = await run.run({ name: 'video_render', input: {} }, fakeContext(fakeSession(['video_render'])).ctx)
+    const out = await run.run(
+      { name: 'video_render', input: {} },
+      fakeContext(fakeSession(['video_render'])).ctx,
+    )
     expect(out.status).toBe('error')
     expect(JSON.stringify(out)).toMatch(/video_render_draft/)
   })

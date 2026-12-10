@@ -29,14 +29,22 @@ async function rig() {
   const jobs = createFakeJobs()
   const bus = createRecordingBus()
   const r = fakeRunner()
-  startAutoResume({ jobs, sessions, runner: r.runner, bus, now: () => 1, newId: () => 'id' })
   const session = await sessions.create('Chat')
-  const waitFor = async (...ids: string[]) => sessions.update(session.id, { state: { ...session.state, waitingOn: ids } })
+  const auto = await startAutoResume({
+    jobs,
+    sessions,
+    runner: r.runner,
+    bus,
+    now: () => 1,
+    newId: () => 'id',
+  })
+  const waitFor = async (...ids: string[]) =>
+    sessions.update(session.id, { state: { ...session.state, waitingOn: ids } })
   const finish = async (job: Job, status: Job['status'] = 'done'): Promise<void> => {
     jobs.emit({ ...job, status, result: { summary: `${job.label} ok`, handles: [] } })
     await tick(10)
   }
-  return { sessions, jobs, bus, ...r, session, waitFor, finish }
+  return { sessions, jobs, bus, ...r, session, waitFor, finish, auto }
 }
 
 describe('auto-resume', () => {
@@ -110,7 +118,49 @@ describe('auto-resume', () => {
     await t.finish(job)
     await t.finish(job)
     expect(t.resumes).toHaveLength(1)
-    expect(['done', 'failed', 'cancelled', 'interrupted'].every((s) => isTerminal({ status: s as Job['status'] }))).toBe(true)
+    expect(
+      ['done', 'failed', 'cancelled', 'interrupted'].every((s) =>
+        isTerminal({ status: s as Job['status'] }),
+      ),
+    ).toBe(true)
     expect(isTerminal({ status: 'running' })).toBe(false)
+  })
+})
+
+describe('auto-resume at boot and quit', () => {
+  it('AC-37 jobs interrupted by a restart set needs-you + unread at start, without a resume', async () => {
+    const sessions = createSessionStore(await mkdtemp(join(tmpdir(), 'mw-boot-')))
+    const jobs = createFakeJobs()
+    const bus = createRecordingBus()
+    const r = fakeRunner()
+    const s = await sessions.create('Chat')
+    const job = makeJob({ sessionId: s.id, status: 'interrupted' })
+    jobs.put(job)
+    await sessions.update(s.id, { status: 'working', state: { ...s.state, waitingOn: [job.id] } })
+    await startAutoResume({
+      jobs,
+      sessions,
+      runner: r.runner,
+      bus,
+      now: () => 1,
+      newId: () => 'id',
+    })
+    expect(r.resumes).toHaveLength(0)
+    expect(await sessions.get(s.id)).toMatchObject({
+      status: 'needs-you',
+      unread: true,
+      state: { waitingOn: [] },
+    })
+    expect(statuses(bus, s.id)).toEqual(['needs-you'])
+  })
+
+  it('AC-37 stop() unsubscribes: jobs ending after quit starts are ignored', async () => {
+    const t = await rig()
+    const job = makeJob({ sessionId: t.session.id })
+    await t.waitFor(job.id)
+    t.auto.stop()
+    await t.finish(job)
+    expect(t.resumes).toHaveLength(0)
+    expect((await t.sessions.get(t.session.id))?.state.waitingOn).toEqual([job.id])
   })
 })

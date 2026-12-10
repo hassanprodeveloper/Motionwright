@@ -17,7 +17,8 @@ function setup() {
     dataDir: '/data',
     sessionDir: (id) => `/data/sessions/${id}`,
     loadSession: async () => session,
-    updateState: async (_id, patch) => (session = { ...session, state: { ...session.state, ...patch } }),
+    updateState: async (_id, patch) =>
+      (session = { ...session, state: { ...session.state, ...patch } }),
     chat: {
       add: async (_id, b) => (blocks.push(b), event),
       patch: async (_id, id, patch) => (patches.push({ id, patch }), event),
@@ -26,7 +27,10 @@ function setup() {
     outputs: fakeOutputs(),
     elements: fakeElements(),
     jobs: {
-      enqueue: async (spec) => ({ job: { id: jobId, sessionId: spec.sessionId } as Job, position: 2 }),
+      enqueue: async (spec) => ({
+        job: { id: jobId, sessionId: spec.sessionId } as Job,
+        position: 2,
+      }),
       get: async () => undefined,
       list: async () => [],
       cancel: async () => ({}) as Job,
@@ -38,7 +42,14 @@ function setup() {
 }
 
 const spec = (waitedOn: boolean) =>
-  ({ sessionId: 'other', lane: 'render', kind: 'video.render', payload: {}, label: 'Rendering', waitedOn }) as const
+  ({
+    sessionId: 'other',
+    lane: 'render',
+    kind: 'video.render',
+    payload: {},
+    label: 'Rendering',
+    waitedOn,
+  }) as const
 
 describe('spec 048 tool context', () => {
   it('AC-39 carries session, dirs, turn id, signal; emit/patchBlock/updateState go to chat and session', async () => {
@@ -46,7 +57,13 @@ describe('spec 048 tool context', () => {
     const s = session()
     const signal = new AbortController().signal
     const ctx = await factory(s.id, 'turn-9', signal)
-    expect([ctx.session.id, ctx.sessionDir, ctx.dataDir, ctx.turnId, ctx.signal]).toEqual([s.id, `/data/sessions/${s.id}`, '/data', 'turn-9', signal])
+    expect([ctx.session.id, ctx.sessionDir, ctx.dataDir, ctx.turnId, ctx.signal]).toEqual([
+      s.id,
+      `/data/sessions/${s.id}`,
+      '/data',
+      'turn-9',
+      signal,
+    ])
     const block = { type: 'text', id: 'b1', role: 'agent', text: 'hi', endedAt: 1 } as ChatBlock
     expect(await ctx.emit(block)).toBe('b1')
     await ctx.patchBlock('b1', { text: 'yo' })

@@ -50,8 +50,33 @@ describe('AC-23 chat:open', () => {
       isRunning: true,
     })
   })
+  it('AC-23 lastSeq includes live-only events, so the next live event is no gap (no reload loop)', async () => {
+    await seed([blocks.userText('u1', 'hi'), blocks.agentText('a1', '')])
+    for (let i = 0; i < 5; i++)
+      bus.session({
+        sessionId: session.id,
+        type: 'patch',
+        id: 'a1',
+        patch: { text: 'x'.repeat(i) },
+        transient: true,
+      })
+    const opened = await chat().open(session.id)
+    expect(opened.lastSeq).toBe(5)
+    const next = bus.session({ sessionId: session.id, type: 'status', status: 'working' })
+    expect(next.seq).toBe(opened.lastSeq + 1)
+  })
   it('AC-23 refuses an unknown session', async () => {
     await expect(chat().open(crypto.randomUUID())).rejects.toThrow(SessionErrors.missing)
+  })
+})
+
+describe('AC-28 unknown sessions', () => {
+  it('AC-28 cancel, cancelQueued and retry refuse an unknown session without calling the TurnRunner', async () => {
+    const gone = crypto.randomUUID()
+    await expect(chat().cancel(gone)).rejects.toThrow(SessionErrors.missing)
+    await expect(chat().cancelQueued(gone, 'q1')).rejects.toThrow(SessionErrors.missing)
+    await expect(chat().retry(gone)).rejects.toThrow(SessionErrors.missing)
+    expect(turns.calls).toEqual([])
   })
 })
 

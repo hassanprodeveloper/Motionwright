@@ -16,6 +16,7 @@ const html = (elements: ElementView[], kind: ElementView['kind'] = 'logo') =>
       onRename={noop}
       onTags={noop}
       onDelete={noop}
+      voicePack={{ installed: false, onInstall: noop }}
     />,
   )
 
@@ -28,5 +29,13 @@ describe('AC-45 the library page', () => {
 
   it('an empty kind explains how to use @', () => {
     expect(html([], 'logo')).toMatch(/No logos yet/)
+  })
+})
+
+describe('AC-52 the Voices tab', () => {
+  it('shows recordings and offers the voice pack when it is not installed', () => {
+    const out = html([elementOf('My narration', { kind: 'voice' })], 'voice')
+    expect(out).toContain('My narration')
+    expect(out).toMatch(/Download the voice pack|Install the voice pack/)
   })
 })

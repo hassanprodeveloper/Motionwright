@@ -9,12 +9,16 @@ describe('spec 048 catalog search', () => {
     const { catalog } = fixtureCatalog()
     expect(names(await catalog.find('youtube thumbnail', { loaded: [] }))[0]).toBe('image_write')
     expect(names(await catalog.find('animated explainer', { loaded: [] }))[0]).toBe('video_create')
-    expect(names(await catalog.find('narrate my script', { loaded: [] }))[0]).toBe('audio_make_voiceover')
+    expect(names(await catalog.find('narrate my script', { loaded: [] }))[0]).toBe(
+      'audio_make_voiceover',
+    )
   })
 
   it('AC-11 never returns core tools or tombstones', async () => {
     const { catalog } = fixtureCatalog()
-    expect(names(await catalog.find('ask the user questions', { loaded: [] }))).not.toContain('studio_ask_questions')
+    expect(names(await catalog.find('ask the user questions', { loaded: [] }))).not.toContain(
+      'studio_ask_questions',
+    )
     expect(names(await catalog.find('video render', { loaded: [] }))).not.toContain('video_render')
   })
 
@@ -30,14 +34,18 @@ describe('spec 048 catalog search', () => {
     expect(cards.find((c) => c.name === 'video_create')?.loaded).toBe(true)
     expect(cards.length).toBeLessThanOrEqual(FIND_LIMIT_DEFAULT)
     expect(await catalog.find('video render draft', { loaded: [], limit: 1 })).toHaveLength(1)
-    expect((await catalog.find('render', { loaded: [], limit: 99 })).length).toBeLessThanOrEqual(FIND_LIMIT_MAX)
+    expect((await catalog.find('render', { loaded: [], limit: 99 })).length).toBeLessThanOrEqual(
+      FIND_LIMIT_MAX,
+    )
     const inPack = await catalog.find('make', { loaded: [], pack: 'image-design' })
     expect(inPack.every((c) => c.pack === 'image-design')).toBe(true)
   })
 
   it('AC-12 returns unavailable tools with what is missing and the fix', async () => {
     const { catalog } = fixtureCatalog(['speech'])
-    const card = (await catalog.find('voiceover', { loaded: [] })).find((c) => c.name === 'audio_make_voiceover')
+    const card = (await catalog.find('voiceover', { loaded: [] })).find(
+      (c) => c.name === 'audio_make_voiceover',
+    )
     expect(card?.availability).toEqual({
       state: 'missing',
       missing: [{ kind: 'module', id: 'speech' }],

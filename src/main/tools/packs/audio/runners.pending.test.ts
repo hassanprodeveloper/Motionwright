@@ -70,7 +70,7 @@ describe('audio job runners (spec 052)', () => {
     await expect(runner.run(payload, ctx)).rejects.toThrow(/voice module/i)
   })
 
-  it('AC-34: a recording with Whisper gets word timings; without it, sentence timing from the script and a warning', async () => {
+  it('AC-34: a recording keeps its extension; with Whisper it gets word timings; without it, sentence timing from the script and a warning', async () => {
     const d = await dir()
     const elements = await library(d)
     const payload = {
@@ -86,7 +86,7 @@ describe('audio job runners (spec 052)', () => {
     const ra = await withWhisper.run(withWhisper.payload.parse(payload), a.ctx)
     expect(a.steps.some((s) => s.step === RECORDING_STEP)).toBe(true)
     expect(a.outputs.added[0]?.files.map((f) => basename(f)).sort()).toEqual([
-      'recording.wav',
+      'recording.m4a',
       'timings.json',
     ])
     expect((await timingsOf(a.outputs.added[0]?.files ?? [])).precision).toBe('word')

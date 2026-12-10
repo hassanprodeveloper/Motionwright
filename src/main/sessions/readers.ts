@@ -15,7 +15,7 @@ export type ChatReaders = {
   mentionedIds: () => Promise<string[]>
   /** True when a user text block of the session lists the attachment. */
   isSent: (sessionId: string, attachmentId: string) => Promise<boolean>
-  /** One session (or every session, newest activity first) with title and folded blocks. */
+  /** One session, or every session newest activity (`updatedAt`) first, with title and folded blocks. */
   logs: (sessionId?: string) => Promise<SessionLog[]>
 }
 

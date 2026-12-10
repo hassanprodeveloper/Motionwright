@@ -5,7 +5,11 @@ import type { Job } from '@shared/jobs'
 import { SID } from '../test-kit'
 import { createActivityService, jobRun, mergeRuns, turnRuns } from './derive'
 
-const tool = (id: string, at: number, state: 'done' | 'failed' | 'running' = 'done'): ChatBlock => ({
+const tool = (
+  id: string,
+  at: number,
+  state: 'done' | 'failed' | 'running' = 'done',
+): ChatBlock => ({
   type: 'tool-call',
   id,
   at,
@@ -44,16 +48,34 @@ describe('AC-37 activity lists turns and jobs across sessions', () => {
     const runs = turnRuns({
       id: SID,
       title: 'Channel refresh',
-      blocks: [tool('a', 100), tool('b', 200, 'failed'), { type: 'error', id: 'e', message: 'Chrome missing', canRetry: true }, turn('t1', 50, 'failed')],
+      blocks: [
+        tool('a', 100),
+        tool('b', 200, 'failed'),
+        { type: 'error', id: 'e', message: 'Chrome missing', canRetry: true },
+        turn('t1', 50, 'failed'),
+      ],
     })
     expect(runs).toHaveLength(1)
     const run = ActivityRun.parse(runs[0])
-    expect(run).toMatchObject({ kind: 'turn', status: 'failed', sessionTitle: 'Channel refresh', error: 'Chrome missing' })
-    expect(run.steps.map((s) => [s.state, s.ms])).toEqual([['done', 500], ['failed', 500], ['failed', undefined]])
+    expect(run).toMatchObject({
+      kind: 'turn',
+      status: 'failed',
+      sessionTitle: 'Channel refresh',
+      error: 'Chrome missing',
+    })
+    expect(run.steps.map((s) => [s.state, s.ms])).toEqual([
+      ['done', 500],
+      ['failed', 500],
+      ['failed', undefined],
+    ])
   })
 
   it('tool calls after the last turn block are a running turn', () => {
-    const runs = turnRuns({ id: SID, title: 'x', blocks: [turn('t1', 0, 'done'), tool('a', 3000, 'running')] })
+    const runs = turnRuns({
+      id: SID,
+      title: 'x',
+      blocks: [turn('t1', 0, 'done'), tool('a', 3000, 'running')],
+    })
     expect(runs.map((r) => r.status).sort()).toEqual(['done', 'running'])
   })
 
@@ -71,7 +93,13 @@ describe('AC-37 activity lists turns and jobs across sessions', () => {
 
   it('merged runs are newest first and capped', () => {
     const many = Array.from({ length: ACTIVITY_LIMIT + 5 }, (_, i) =>
-      jobRun(job({ id: `bbbbbbbb-bbbb-4bbb-8bbb-${String(i).padStart(12, '0')}`, startedAt: new Date(i * 1000).toISOString() }), 'x'),
+      jobRun(
+        job({
+          id: `bbbbbbbb-bbbb-4bbb-8bbb-${String(i).padStart(12, '0')}`,
+          startedAt: new Date(i * 1000).toISOString(),
+        }),
+        'x',
+      ),
     )
     const merged = mergeRuns(many)
     expect(merged).toHaveLength(ACTIVITY_LIMIT)
@@ -80,9 +108,13 @@ describe('AC-37 activity lists turns and jobs across sessions', () => {
 
   it('the service filters by session', async () => {
     const service = createActivityService({
-      logs: async (sid) => (sid === SID ? [{ id: SID, title: 'A', blocks: [turn('t', 0, 'done')] }] : []),
+      logs: async (sid) =>
+        sid === SID ? [{ id: SID, title: 'A', blocks: [turn('t', 0, 'done')] }] : [],
       jobs: async (f) => (f?.sessionId === SID ? [job()] : []),
     })
-    expect((await service.list({ sessionId: SID })).map((r) => r.kind).sort()).toEqual(['job', 'turn'])
+    expect((await service.list({ sessionId: SID })).map((r) => r.kind).sort()).toEqual([
+      'job',
+      'turn',
+    ])
   })
 })

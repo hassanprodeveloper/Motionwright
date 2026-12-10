@@ -13,12 +13,23 @@ describe('spec 048 outcome → MCP result', () => {
     const ok = await toMcpResult({ status: 'ok', summary: 's', handles: [] }, '/tmp')
     expect(ok.isError).toBe(false)
     expect(ok.content).toHaveLength(1)
-    expect(JSON.parse((ok.content[0] as { text: string }).text)).toEqual({ status: 'ok', summary: 's', handles: [] })
-    const queued = await toMcpResult({ status: 'queued', summary: 'q', jobId: randomUUID(), position: 2 }, '/tmp')
+    expect(JSON.parse((ok.content[0] as { text: string }).text)).toEqual({
+      status: 'ok',
+      summary: 's',
+      handles: [],
+    })
+    const queued = await toMcpResult(
+      { status: 'queued', summary: 'q', jobId: randomUUID(), position: 2 },
+      '/tmp',
+    )
     expect(queued.isError).toBe(false)
     const err = await toMcpResult({ status: 'error', error: 'bad', fix: 'do x' }, '/tmp')
     expect(err.isError).toBe(true)
-    expect(JSON.parse((err.content[0] as { text: string }).text)).toEqual({ status: 'error', error: 'bad', fix: 'do x' })
+    expect(JSON.parse((err.content[0] as { text: string }).text)).toEqual({
+      status: 'error',
+      error: 'bad',
+      fix: 'do x',
+    })
   })
 
   it('AC-31 attaches a small PNG preview inside the session folder as image content', async () => {
@@ -26,7 +37,11 @@ describe('spec 048 outcome → MCP result', () => {
     const preview = join(dir, 'p.png')
     await writeFile(preview, PNG)
     const r = await toMcpResult({ status: 'ok', summary: 's', handles: [], preview }, dir)
-    expect(r.content[1]).toEqual({ type: 'image', data: PNG.toString('base64'), mimeType: 'image/png' })
+    expect(r.content[1]).toEqual({
+      type: 'image',
+      data: PNG.toString('base64'),
+      mimeType: 'image/png',
+    })
     expect(JSON.stringify(r.content[0])).not.toContain('p.png')
   })
 

@@ -22,23 +22,52 @@ describe('AC-7 gallery cards across sessions', () => {
 
   it('previews: image main file, first png of a pdf, thumb.jpg of a video, none for audio', () => {
     expect(previewFile(outputOf({ n: 2 }))).toBe('v2/main.png')
-    expect(previewFile(outputOf({ kind: 'pdf', files: () => ['v1/doc.pdf', 'v1/p1.png'] }))).toBe('v1/p1.png')
-    expect(previewFile(outputOf({ kind: 'video', files: () => ['v1/final.mp4'] }))).toBe('v1/thumb.jpg')
+    expect(previewFile(outputOf({ kind: 'pdf', files: () => ['v1/doc.pdf', 'v1/p1.png'] }))).toBe(
+      'v1/p1.png',
+    )
+    expect(previewFile(outputOf({ kind: 'video', files: () => ['v1/final.mp4'] }))).toBe(
+      'v1/thumb.jpg',
+    )
     expect(previewFile(outputOf({ kind: 'audio', files: () => ['v1/voice.wav'] }))).toBeUndefined()
+    expect(
+      previewFile(outputOf({ kind: 'brand-kit', files: () => ['v1/kit.json', 'v1/logo.svg'] })),
+    ).toBeUndefined()
   })
 
   it('newest updatedAt first', () => {
-    const old = itemOf({ outputId: 'a1aaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', updatedAt: '2026-12-01T00:00:00.000Z' })
-    const recent = itemOf({ outputId: 'b1aaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', updatedAt: '2026-12-10T00:00:00.000Z' })
-    expect(newestFirst([old, recent]).map((i) => i.outputId)).toEqual([recent.outputId, old.outputId])
+    const old = itemOf({
+      outputId: 'a1aaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',
+      updatedAt: '2026-12-01T00:00:00.000Z',
+    })
+    const recent = itemOf({
+      outputId: 'b1aaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',
+      updatedAt: '2026-12-10T00:00:00.000Z',
+    })
+    expect(newestFirst([old, recent]).map((i) => i.outputId)).toEqual([
+      recent.outputId,
+      old.outputId,
+    ])
   })
 })
 
 describe('AC-8 gallery filter by kind, collection, session and search', () => {
   const items = [
-    itemOf({ outputId: 'a1aaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', kind: 'video', title: 'Launch video' }),
-    itemOf({ outputId: 'b1aaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', kind: 'logo', title: 'Mark', collectionIds: [C1] }),
-    itemOf({ outputId: 'c1aaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', title: 'Poster', sessionTitle: 'Summer LAUNCH' }),
+    itemOf({
+      outputId: 'a1aaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',
+      kind: 'video',
+      title: 'Launch video',
+    }),
+    itemOf({
+      outputId: 'b1aaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',
+      kind: 'logo',
+      title: 'Mark',
+      collectionIds: [C1],
+    }),
+    itemOf({
+      outputId: 'c1aaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',
+      title: 'Poster',
+      sessionTitle: 'Summer LAUNCH',
+    }),
   ]
   const ids = (f: Parameters<typeof filterItems>[1]) => filterItems(items, f).map((i) => i.title)
 
@@ -47,5 +76,6 @@ describe('AC-8 gallery filter by kind, collection, session and search', () => {
   it('by collection', () => expect(ids({ collectionId: C1 })).toEqual(['Mark']))
   it('search matches title or session title, case-insensitive', () =>
     expect(ids({ search: 'launch' })).toEqual(['Launch video', 'Poster']))
-  it('fields combine', () => expect(ids({ search: 'launch', kind: 'video' })).toEqual(['Launch video']))
+  it('fields combine', () =>
+    expect(ids({ search: 'launch', kind: 'video' })).toEqual(['Launch video']))
 })

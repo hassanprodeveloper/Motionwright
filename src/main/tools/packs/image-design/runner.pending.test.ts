@@ -7,8 +7,8 @@ import { createImageExportRunner } from './runner'
 
 const CANVAS: Record<string, { width: number; height: number }> = {
   'youtube-thumbnail': { width: 1280, height: 720 },
-  carousel: { width: 1080, height: 1350 },
-  'pdf-post': { width: 1080, height: 1350 },
+  'instagram-carousel': { width: 1080, height: 1350 },
+  'linkedin-document': { width: 1080, height: 1350 },
   poster: { width: 1080, height: 1620 },
 }
 
@@ -49,7 +49,10 @@ describe('AC-19 image.export runner', () => {
     expect(host.calls[0]!.args).toEqual(
       expect.arrayContaining(['--window-size=1280,720', '--host-resolver-rules=MAP * ~NOTFOUND']),
     )
-    expect(host.calls[0]!.args.find((a) => a.startsWith('--screenshot='))).toMatch(/\.jpg$/)
+    expect(host.calls[0]!.args.find((a) => a.startsWith('--screenshot='))).toMatch(/\.png$/)
+    expect(host.calls[1]).toMatchObject({ file: '/fake/ffmpeg' })
+    expect(host.calls[1]!.args.at(-1)).toMatch(/\.jpg$/)
+    expect(ctx.outputs.added[0]!.files).toEqual([expect.stringMatching(/image\.jpg$/)])
     expect(ctx.outputs.all[0]).toMatchObject({
       kind: 'image',
       destination: 'youtube-thumbnail',
@@ -65,7 +68,7 @@ describe('AC-19 image.export runner', () => {
   it('exports carousel slides in order as one version', async () => {
     const page = '<html><head></head><body>s</body></html>'
     const { ctx, payload } = await setup(
-      'carousel',
+      'instagram-carousel',
       { 'slides/01.html': page, 'slides/02.html': page, 'slides/03.html': page },
       'png',
     )
@@ -81,13 +84,19 @@ describe('AC-19 image.export runner', () => {
   it('prints a PDF post into a pdf output with page previews', async () => {
     const html =
       '<html><head></head><body><section class="page">1</section><section class="page">2</section></body></html>'
-    const { ctx, payload } = await setup('pdf-post', { 'index.html': html }, 'pdf')
+    const { ctx, payload } = await setup('linkedin-document', { 'index.html': html }, 'pdf')
     const host = fakeHost()
     const runner = createImageExportRunner(host)
     await runner.run(runner.payload.parse(payload), ctx)
     expect(host.calls.some((c) => c.args.some((a) => a.startsWith('--print-to-pdf=')))).toBe(true)
     expect(ctx.outputs.all[0]!.kind).toBe('pdf')
     expect(ctx.outputs.added[0]!.files[0]).toMatch(/\.pdf$/)
+  })
+  it('a jpg export without ffmpeg throws with the Setup hint', async () => {
+    const page = { 'index.html': '<html><head></head><body></body></html>' }
+    const { ctx, payload } = await setup('poster', page, 'jpg', ['ffmpeg'])
+    const runner = createImageExportRunner(fakeHost())
+    await expect(runner.run(runner.payload.parse(payload), ctx)).rejects.toThrow(/Setup/)
   })
   it('throws on a missing browser, a bad plan, or a page pointing outside the folder', async () => {
     const ok = await setup(

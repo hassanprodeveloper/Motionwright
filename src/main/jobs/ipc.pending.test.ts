@@ -1,38 +1,16 @@
 import { randomUUID } from 'node:crypto'
 import { describe, expect, it } from 'vitest'
-import { jobsContract, JobSummary } from '@shared/ipc/harness/contract-jobs'
+import type { Job } from '@shared/jobs'
+import { jobsContract } from '@shared/ipc/harness/contract-jobs'
 import { jobsHandlers } from '../ipc/harness/handlers/jobs'
 import { controlledRunner, sessionA, sessionB, setupQueue, spec, waitFor } from './test-kit'
-
-describe('AC-24 jobs IPC contract', () => {
-  it('has exactly jobs:list, jobs:get, jobs:cancel and jobs:retry', () => {
-    expect(Object.keys(jobsContract).sort()).toEqual([
-      'jobs:cancel',
-      'jobs:get',
-      'jobs:list',
-      'jobs:retry',
-    ])
-  })
-
-  it('job summaries carry no payload', () => {
-    const shape = Object.keys(JobSummary.shape)
-    expect(shape).not.toContain('payload')
-    expect(shape).toEqual(
-      expect.arrayContaining(['id', 'sessionId', 'label', 'status', 'step', 'progress']),
-    )
-  })
-
-  it('validates ids as uuids', () => {
-    expect(jobsContract['jobs:cancel'].input.safeParse({ jobId: 'x' }).success).toBe(false)
-    expect(jobsContract['jobs:list'].input.safeParse({}).success).toBe(true)
-  })
-})
 
 describe('AC-25 jobs handlers call the queue and strip payloads', () => {
   it('lists, gets, cancels and retries through the queue', async () => {
     const runner = controlledRunner()
     const { queue } = await setupQueue([runner])
-    const h = jobsHandlers(queue)
+    const tracked: Job[] = []
+    const h = jobsHandlers({ queue, afterRetry: (j) => void tracked.push(j) })
     const a = await queue.enqueue(spec())
     await queue.enqueue(spec({ sessionId: sessionB }))
     const all = await h['jobs:list']({})
@@ -51,6 +29,10 @@ describe('AC-25 jobs handlers call the queue and strip payloads', () => {
     expect(retried.id).not.toBe(a.job.id)
     expect(retried.retryOf).toBe(a.job.id)
     expect('payload' in retried).toBe(false)
+    // B1: the hook gets the new (waited-on) job so W2's trackJob makes the session resume.
+    expect(tracked.map((j) => [j.id, j.retryOf, j.waitedOn])).toEqual([
+      [retried.id, a.job.id, true],
+    ])
     expect((await h['jobs:cancel']({ jobId: retried.id })).status).toBe('cancelled')
   })
 })

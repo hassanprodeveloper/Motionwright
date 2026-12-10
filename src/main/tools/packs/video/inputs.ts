@@ -1,13 +1,22 @@
 import { z } from 'zod'
 import { VideoTargetId } from '@shared/design-targets'
 import { VersionId } from '@shared/outputs'
-import { FileWrite, WorkName } from '../../../verify/workspace'
+import { OutputHandle } from '@shared/tools/manifest'
+import { FileWrite, PlacedElement, WorkName } from '../../../verify/workspace'
 import { DEFAULT_VIDEO_FRAMES } from '../../../verify/contact-sheet'
 
 export const VideoWriteInput = z.strictObject({
   name: WorkName.describe('Work folder of the composition, e.g. launch-video. Reuse it to edit.'),
   target: VideoTargetId,
   files: z.array(FileWrite).min(1).max(30),
+  elements: z
+    .array(PlacedElement)
+    .max(10)
+    .default([])
+    .describe('Images, logos or fonts from the library, copied to assets/<as>.'),
+  audio: OutputHandle.optional().describe(
+    'An audio output (voiceover) to use: its file and captions.json are copied to audio/.',
+  ),
 })
 export type VideoWriteInput = z.infer<typeof VideoWriteInput>
 
@@ -42,5 +51,8 @@ export const VideoRenderPayload = z.strictObject({
 })
 export type VideoRenderPayload = z.infer<typeof VideoRenderPayload>
 
-/** `<work>/composition.json`, written by video_write: the target the composition is built for. */
-export const CompositionMeta = z.object({ target: VideoTargetId })
+/**
+ * `<work>/composition.json`, written by video_write: the target, and the audio output version used (its file
+ * and captions.json sit in `<work>/audio/`; the runner copies captions.json into the video version).
+ */
+export const CompositionMeta = z.object({ target: VideoTargetId, audio: OutputHandle.optional() })

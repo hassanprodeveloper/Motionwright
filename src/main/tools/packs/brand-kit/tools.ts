@@ -23,14 +23,18 @@ export const brandCreateTool: ToolDefinition = defineTool({
   run: async (input, ctx) => stub('brand_create', input, ctx),
 })
 
-/** brand_update: store.update → unknown id: error "call brand_list"; else kit.json as a new output version (note). */
+/**
+ * brand_update: store.update → unknown id: error "call brand_list"; else kit.json as a new version (note) of this
+ * session's brand-kit output for the kit (found by meta.source `work/brand/<id>/kit.json`); when this session has
+ * none, create one (kind brand-kit, v1) here.
+ */
 export const brandUpdateTool: ToolDefinition = defineTool({
   manifest: brandUpdate,
   input: BrandUpdateInput,
   run: async (input, ctx) => stub('brand_update', input, ctx),
 })
 
-/** brand_get: kitText of the kit (id or the session's); none applied → ok "No brand kit is applied". */
+/** brand_get: kitText of `id` (unknown → error with fix) or of the session's kit; none → ok "No brand kit is applied". */
 export const brandGetTool: ToolDefinition = defineTool({
   manifest: brandGet,
   input: BrandGetInput,

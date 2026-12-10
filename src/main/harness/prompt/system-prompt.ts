@@ -16,5 +16,7 @@ export const buildSystemPrompt: (packLines: readonly string[]) => string = () =>
  * ADR 0021 cache safety). The first call writes `build()` to `<sessionDir>/system-prompt.md`; later calls
  * return the file's bytes unchanged even when packs changed since. Rebuilt (session-lost) turns use it too.
  */
-export const sessionSystemPrompt: (sessionDir: string, build: () => string) => Promise<string> = () =>
-  notImplemented('sessionSystemPrompt')
+export const sessionSystemPrompt: (
+  sessionDir: string,
+  build: () => string,
+) => Promise<string> = () => notImplemented('sessionSystemPrompt')

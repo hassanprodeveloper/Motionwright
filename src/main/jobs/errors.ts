@@ -8,6 +8,8 @@ export type JobQueueErrorCode =
   | 'pending-cap'
   | 'not-found'
   | 'not-retryable'
+  | 'session-deleted'
+  | 'already-retried'
   | 'closed'
 
 /** Plain-words messages; the queue may append detail (for example the Zod issue). */
@@ -18,6 +20,8 @@ export const JOB_ERROR_MESSAGES: Record<JobQueueErrorCode, string> = {
   'pending-cap': `This chat already has ${MAX_PENDING_JOBS_PER_SESSION} jobs waiting or running. Wait for one to finish or cancel one, then try again.`,
   'not-found': 'This job does not exist.',
   'not-retryable': 'Only a failed or interrupted job can be tried again.',
+  'session-deleted': 'The chat of this job was deleted, so it cannot be tried again.',
+  'already-retried': 'This job was already tried again; retry the newer job instead.',
   closed: 'The app is closing; no new jobs can start.',
 }
 

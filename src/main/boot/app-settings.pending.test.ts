@@ -40,6 +40,19 @@ describe('AC-30 settings', () => {
   })
 })
 
+describe('AC-30 sync snapshot', () => {
+  it('AC-30 current() is the defaults before load, the saved value after, and follows update', async () => {
+    const b = backend()
+    await b.write({ researchEnabled: false, maxConcurrentTurns: 2 })
+    const s = createAppSettings(b)
+    expect(s.current()).toEqual({ researchEnabled: true, maxConcurrentTurns: 3 })
+    await s.load()
+    expect(s.current()).toEqual({ researchEnabled: false, maxConcurrentTurns: 2 })
+    await s.update({ maxConcurrentTurns: 7 })
+    expect(s.current().maxConcurrentTurns).toBe(7)
+  })
+})
+
 describe('AC-30 settings.json backend', () => {
   it('AC-30 maps research.enabled and turns.maxConcurrent both ways', async () => {
     const { createSettingsStore } = await import('../settings/store')

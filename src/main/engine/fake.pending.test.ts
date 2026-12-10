@@ -4,7 +4,10 @@ import { createFakeEngine } from './fake'
 
 describe('fake engine', () => {
   it('AC-11 streams text and thinking as deltas with one key per block, then done', async () => {
-    const engine = createFakeEngine([{ stream: 'Let me think', channel: 'thinking' }, { stream: 'Hello there friend' }], { engineSessionId: 'e1' })
+    const engine = createFakeEngine(
+      [{ stream: 'Let me think', channel: 'thinking' }, { stream: 'Hello there friend' }],
+      { engineSessionId: 'e1' },
+    )
     const events = await collectEvents(engine, engineTurn())
     const text = events.flatMap((e) => (e.type === 'delta' && e.channel === 'text' ? [e] : []))
     expect(text.map((d) => d.text).join('')).toBe('Hello there friend')
@@ -35,13 +38,23 @@ describe('fake engine', () => {
   })
 
   it('AC-11 fails with the scripted code and reports retries', async () => {
-    const engine = createFakeEngine([{ retry: { attempt: 1, max: 3 } }, { fail: 'gone', code: 'session-lost' }])
+    const engine = createFakeEngine([
+      { retry: { attempt: 1, max: 3 } },
+      { fail: 'gone', code: 'session-lost' },
+    ])
     const events = await collectEvents(engine, engineTurn())
-    expect(events).toEqual([{ type: 'retry', attempt: 1, max: 3 }, { type: 'error', message: 'gone', code: 'session-lost' }])
+    expect(events).toEqual([
+      { type: 'retry', attempt: 1, max: 3 },
+      { type: 'error', message: 'gone', code: 'session-lost' },
+    ])
   })
 
   it('AC-11 records every turn and can script per turn', async () => {
-    const engine = createFakeEngine((turn, i) => (i === 0 && turn.engineSessionId ? [{ fail: 'lost', code: 'session-lost' }] : [{ stream: 'ok' }]))
+    const engine = createFakeEngine((turn, i) =>
+      i === 0 && turn.engineSessionId
+        ? [{ fail: 'lost', code: 'session-lost' }]
+        : [{ stream: 'ok' }],
+    )
     await collectEvents(engine, engineTurn({ engineSessionId: 'old' }))
     await collectEvents(engine, engineTurn({ prompt: 'second' }))
     expect(engine.turns.map((t) => t.prompt)).toEqual(['hello', 'second'])

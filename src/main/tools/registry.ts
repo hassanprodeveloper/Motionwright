@@ -51,7 +51,10 @@ export class RegistryError extends Error {
  * deprecated and tombstone `replacedBy` name a live, non-deprecated tool; a core tool is not deprecated;
  * tombstones are unique and never share a live tool's name.
  */
-export function validatePacks(packs: readonly PackDefinition[], tombstones: readonly Tombstone[] = []): string[] {
+export function validatePacks(
+  packs: readonly PackDefinition[],
+  tombstones: readonly Tombstone[] = [],
+): string[] {
   void packs
   void tombstones
   return notImplemented('validatePacks')

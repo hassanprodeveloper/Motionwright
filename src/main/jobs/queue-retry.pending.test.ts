@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest'
 import type { Job } from '@shared/jobs'
 import { MAX_PENDING_JOBS_PER_SESSION } from '@shared/jobs'
 import type { JobQueueError } from './errors'
-import { controlledRunner, sessionA, setupQueue, spec, waitFor } from './test-kit'
+import { controlledRunner, okResult, sessionA, setupQueue, spec, waitFor } from './test-kit'
 
 const saved = (over: Partial<Job>): Job => ({
   id: randomUUID(),
@@ -61,6 +61,36 @@ describe('AC-18 retry makes a new job from a failed or interrupted one', () => {
       const err = await queue.retry(id).catch((e: unknown) => e)
       expect((err as JobQueueError).code).toBe('not-retryable')
     }
+  })
+
+  it('refuses a done job and throws not-found for an unknown id', async () => {
+    const runner = controlledRunner()
+    const { queue } = await setupQueue([runner])
+    const { job } = await queue.enqueue(spec())
+    await waitFor(() => runner.calls.length === 1)
+    runner.calls[0]?.finish(okResult())
+    await waitFor(async () => (await queue.get(job.id))?.status === 'done')
+    const done = await queue.retry(job.id).catch((e: unknown) => e)
+    expect((done as JobQueueError).code).toBe('not-retryable')
+    const unknown = await queue.retry(randomUUID()).catch((e: unknown) => e)
+    expect((unknown as JobQueueError).code).toBe('not-found')
+  })
+
+  it('refuses a job whose chat was deleted', async () => {
+    const { queue, store } = await setupQueue([controlledRunner()], { deletedSessions: [sessionA] })
+    const failed = saved({ status: 'failed', error: 'boom', endedAt: '2026-12-11T09:01:00.000Z' })
+    await store.save(failed)
+    const err = await queue.retry(failed.id).catch((e: unknown) => e)
+    expect((err as JobQueueError).code).toBe('session-deleted')
+  })
+
+  it('refuses a job that already has a retry', async () => {
+    const { queue, store } = await setupQueue([controlledRunner()])
+    const failed = saved({ status: 'failed', error: 'boom', endedAt: '2026-12-11T09:01:00.000Z' })
+    await store.save(failed)
+    await queue.retry(failed.id)
+    const err = await queue.retry(failed.id).catch((e: unknown) => e)
+    expect((err as JobQueueError).code).toBe('already-retried')
   })
 
   it('respects the per-session pending cap', async () => {

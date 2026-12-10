@@ -28,21 +28,43 @@ async function fakeClaude(name: string, body: string): Promise<string> {
 }
 
 const engineFor = (bin: string | undefined, more: Partial<ClaudeCliDeps> = {}) =>
-  createClaudeCliEngine({ claudePath: async () => bin, env: () => ({ PATH: process.env['PATH'], KEEP_ME: '1' }), home: dir, ...more })
+  createClaudeCliEngine({
+    claudePath: async () => bin,
+    env: () => ({ PATH: process.env['PATH'], KEEP_ME: '1' }),
+    home: dir,
+    ...more,
+  })
 
 posix('Claude CLI engine with a fake claude', () => {
   it('AC-7 streams text then done with the engine session id and usage', async () => {
     const bin = await fakeClaude('ok', `cat >/dev/null\n${ASSISTANT}\n${RESULT_OK}`)
     const events = await collectEvents(engineFor(bin), engineTurn())
-    expect(events.filter((e) => e.type === 'delta').map((e) => (e.type === 'delta' ? e.text : '')).join('')).toBe('Hello')
-    expect(events.at(-1)).toEqual({ type: 'done', engineSessionId: 'sess-9', usage: { inputTokens: 7, outputTokens: 2 } })
+    expect(
+      events
+        .filter((e) => e.type === 'delta')
+        .map((e) => (e.type === 'delta' ? e.text : ''))
+        .join(''),
+    ).toBe('Hello')
+    expect(events.at(-1)).toEqual({
+      type: 'done',
+      engineSessionId: 'sess-9',
+      usage: { inputTokens: 7, outputTokens: 2 },
+    })
   })
 
   it('AC-8 runs in the session folder with the locked-down argv, mcp config, exact system prompt and stdin', async () => {
     const bin = await fakeClaude('rec', `${RECORD}\n${RESULT_OK}`)
     const work = await mkdtemp(join(tmpdir(), 'mw-session-'))
     const systemPrompt = 'Rules line 1\nRules line 2 — ünïcode\n'
-    await collectEvents(engineFor(bin), engineTurn({ workingDir: work, systemPrompt, bearings: 'Brief: logo', prompt: 'make it calm' }))
+    await collectEvents(
+      engineFor(bin),
+      engineTurn({
+        workingDir: work,
+        systemPrompt,
+        bearings: 'Brief: logo',
+        prompt: 'make it calm',
+      }),
+    )
     const argv = (await readFile(join(dir, 'argv.txt'), 'utf8')).split('\n')
     expect(argv[argv.indexOf('--allowedTools') + 1]).toBe('mcp__motionwright__studio_ask')
     expect(argv[argv.indexOf('--tools') + 1]).toBe('')
@@ -83,8 +105,14 @@ posix('Claude CLI engine with a fake claude', () => {
   })
 
   it('AC-7 reports a lost engine session', async () => {
-    const bin = await fakeClaude('lost', `cat >/dev/null\necho '{"type":"result","is_error":true,"errors":["No conversation found with session ID: abc"]}'\nexit 1`)
-    expect((await collectEvents(engineFor(bin), engineTurn())).at(-1)).toMatchObject({ type: 'error', code: 'session-lost' })
+    const bin = await fakeClaude(
+      'lost',
+      `cat >/dev/null\necho '{"type":"result","is_error":true,"errors":["No conversation found with session ID: abc"]}'\nexit 1`,
+    )
+    expect((await collectEvents(engineFor(bin), engineTurn())).at(-1)).toMatchObject({
+      type: 'error',
+      code: 'session-lost',
+    })
   })
 
   it('AC-7 reports a crash without a result as failed, home folder redacted', async () => {
@@ -95,7 +123,10 @@ posix('Claude CLI engine with a fake claude', () => {
   })
 
   it('AC-9 is not-ready when there is no claude', async () => {
-    expect((await collectEvents(engineFor(undefined), engineTurn())).at(-1)).toMatchObject({ type: 'error', code: 'not-ready' })
+    expect((await collectEvents(engineFor(undefined), engineTurn())).at(-1)).toMatchObject({
+      type: 'error',
+      code: 'not-ready',
+    })
   })
 
   it('AC-9 passes reported rate-limit windows to onLimits', async () => {
@@ -106,7 +137,11 @@ posix('Claude CLI engine with a fake claude', () => {
   })
 
   it('AC-9 reports its capabilities', () => {
-    expect(engineFor('/x').capabilities).toMatchObject({ id: 'claude-cli', resume: true, images: true })
+    expect(engineFor('/x').capabilities).toMatchObject({
+      id: 'claude-cli',
+      resume: true,
+      images: true,
+    })
   })
 })
 

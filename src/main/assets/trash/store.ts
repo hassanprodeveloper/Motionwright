@@ -23,20 +23,29 @@ export type TrashDeps = {
   newId: () => string
 }
 
-/** Called after an item came back, so its owner can re-adopt it (for example unmark removed versions). */
-export type RestoreHook = (meta: TrashMeta) => Promise<void>
+/**
+ * Called after an item came back, so its owner can re-adopt it (for example unmark removed versions).
+ * `restoredPath` is the absolute path of the first origin (kernel shape); `meta` has all of them.
+ */
+export type RestoreHook = (restoredPath: string, meta: TrashMeta) => Promise<void>
 
 /**
  * The kernel `Trash` port plus what W7 needs. Kernel `put(path, {kind, title})` must use a `TrashKind`
  * (`session`, `output`, `versions`, `element`, `collection`); any other kind throws a plain error.
  */
-export type TrashStore = Trash & {
+export type TrashStore = Omit<Trash, 'onRestore'> & {
+  /**
+   * Assignable to the kernel `Trash.onRestore`. `kind` must be a `TrashKind` (else a plain error); one
+   * handler per kind, a second registration replaces the first. Restore succeeds even if the hook throws.
+   */
+  onRestore: (kind: string, hook: RestoreHook) => void
   /** Several folders as one item (rolled-back versions, a collection with its outputs); they come back together. */
-  putMany: (paths: string[], meta: { kind: TrashKind; title: string; extra?: Record<string, unknown> }) => Promise<string>
+  putMany: (
+    paths: string[],
+    meta: { kind: TrashKind; title: string; extra?: Record<string, unknown> },
+  ) => Promise<string>
   list: () => Promise<TrashItem[]>
   get: (trashId: string) => Promise<TrashMeta | undefined>
-  /** Registers what happens after a restore of one kind (outputs, versions, elements, collections, sessions). */
-  onRestore: (kind: TrashKind, hook: RestoreHook) => void
   /** Deletes one item or all; with `dryRun` only returns the bytes that would be freed. */
   drop: (input: { trashId?: string; dryRun?: boolean }) => Promise<{ bytes: number }>
   /** Deletes items older than TRASH_DAYS. */
@@ -60,3 +69,12 @@ export function createTrash(deps: TrashDeps): TrashStore {
     sweep: () => todo('Trash.sweep'),
   }
 }
+
+/**
+ * W7 owns session restore (review round 1): after a `session` item comes back, push `sessionsChanged` so
+ * the sidebar shows it again. W4's delete puts the session folder with `kind: 'session'`.
+ */
+export const registerSessionRestore = (
+  trash: Pick<TrashStore, 'onRestore'>,
+  sessionsChanged: () => void,
+): void => todo('registerSessionRestore', trash, sessionsChanged)

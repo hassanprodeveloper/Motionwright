@@ -25,20 +25,20 @@ export const createW4Handlers = (s: W4Services) => ({
 })
 
 /**
- * Groups written by other workstreams in this folder: `engine.ts` (W1), `tools.ts` (W2), `jobs.ts`
- * (W3), `outputs.ts` + `elements.ts` (W7), `brand.ts` (W5). Each exports a factory returning
- * `Pick<HarnessHandlers, '<its channels>'>`; P0-2 imports them here by name.
+ * Groups written by other workstreams in this folder: `engineHandlers` (W1, engine.ts), `toolsHandlers`
+ * (W2), `jobsHandlers` (W3), `outputsHandlers` + `elementsHandlers` (W7), `brandHandlers` (W5). Phase 2
+ * builds them from the real services and passes them here with `createW4Handlers(...)`.
  */
-export type OtherGroups = Partial<HarnessHandlers>[]
+export type HandlerGroup = Partial<HarnessHandlers>
 
 /**
- * Composes every group into the full table (P0-2). The return type is `HarnessHandlers`, so once every
- * workstream's group is passed TypeScript fails when a harness channel has no handler.
- * A channel handled by two groups throws an error naming the channel (AC-29).
+ * AC-29: merges the groups and checks at runtime that every channel of `contract` is handled exactly
+ * once: a missing channel or one handled by two groups throws an error naming every such channel. A
+ * handler for a channel that is not in `contract` also throws.
  */
 export function composeHandlers(
-  w4: ReturnType<typeof createW4Handlers>,
-  others: OtherGroups,
+  contract: Record<string, unknown>,
+  groups: HandlerGroup[],
 ): HarnessHandlers {
-  return notImplemented(`composeHandlers(${Object.keys(w4).length}, ${others.length})`)
+  return notImplemented(`composeHandlers(${Object.keys(contract).length}, ${groups.length})`)
 }

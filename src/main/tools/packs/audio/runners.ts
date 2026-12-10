@@ -27,7 +27,7 @@ export const createVoiceoverRunner = (deps: AudioRunnerDeps) =>
   })
 
 /**
- * Resolves the voice element (`ctx.elements.resolve`), copies it as `recording.wav` with `timings.json`:
+ * Resolves the voice element (`ctx.elements.resolve`), copies it as `recording<source ext>` (no re-encode) with `timings.json`:
  * words from the transcriber when installed; else sentences of `script` spread over the length (precision
  * `sentence`) or length only (`none`), and the summary carries `NO_WHISPER_WARNING`.
  */

@@ -27,6 +27,8 @@ export type JobQueueDeps = {
   outputs: OutputStore
   elements: ElementResolver
   modulePath: (moduleId: string) => Promise<string | undefined>
+  /** False once the session was deleted; `retry` refuses then (`session-deleted`). */
+  sessionExists: (sessionId: string) => Promise<boolean>
   newId?: () => string
   /** Progress throttle window; defaults to PROGRESS_THROTTLE_MS. */
   throttleMs?: number
@@ -36,15 +38,20 @@ export type JobQueueDeps = {
 
 /**
  * The kernel `JobQueue` (spec 049, ADR 0022):
- * - `enqueue` validates kind, lane and payload, enforces MAX_PENDING_JOBS_PER_SESSION, saves, then
+ * - `enqueue` validates kind, lane and payload, cuts `label` to 120 chars, enforces
+ *   MAX_PENDING_JOBS_PER_SESSION, saves (status `running` is saved before the runner is called), then
  *   starts the job if its lane has a free worker. `position` is 0 when it started at once, else
  *   1 + the queued jobs ahead of it in the same lane. The `job` chat block is posted by
  *   `ctx.enqueue` (W2), not here.
  * - `cancel` is idempotent; a running job gets its signal aborted and is marked `cancelled` at once;
  *   its slot is freed when the runner settles or after `cancelGraceMs`, whichever is first.
  * - `retry` re-queues a failed or interrupted job as a NEW job with `retryOf`; `waitedOn` is copied.
+ *   Refused when the session was deleted (`session-deleted`) or a job with `retryOf` = this id
+ *   exists (`already-retried`). Posting the chat block / `waitingOn` is the IPC handler's hook.
  * - `recover` (boot): running → interrupted, prune finished files older than PRUNE_AFTER_MS, start
- *   queued jobs. `shutdown` (quit): abort running → interrupted, keep queued, start nothing.
+ *   queued jobs. `shutdown` (quit): abort running → interrupted (saved at once), keep queued, start
+ *   nothing; resolves when every aborted runner settled, or after `cancelGraceMs` at the latest.
+ * - A slot freed by the grace timer is not freed again when the late runner finally settles.
  * - Every saved change is pushed to `onChange` listeners after it is written.
  */
 export type JobQueueService = JobQueue

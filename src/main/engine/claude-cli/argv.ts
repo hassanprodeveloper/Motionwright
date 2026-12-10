@@ -32,7 +32,8 @@ export type ArgvInput = {
  * tools, deny-by-default permissions, no user settings or slash commands, only our MCP server, and an
  * `--allowedTools` list naming each allowed tool as `mcp__<server>__<name>` (never a wildcard).
  */
-export const buildArgv: (input: ArgvInput) => string[] = () => notImplemented('claude-cli buildArgv')
+export const buildArgv: (input: ArgvInput) => string[] = () =>
+  notImplemented('claude-cli buildArgv')
 
 /** `mcp__<server>__<name>` for one tool. */
 export const qualifiedToolName: (serverName: string, tool: string) => string = () =>

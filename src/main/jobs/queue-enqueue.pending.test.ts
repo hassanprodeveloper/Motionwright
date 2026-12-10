@@ -28,6 +28,13 @@ describe('AC-1 enqueue saves a job and returns its id and position', () => {
     expect((await readdir(join(dataDir, 'jobs'))).some((f) => f.endsWith('.tmp'))).toBe(false)
   })
 
+  it('cuts a label longer than 120 characters', async () => {
+    const { queue } = await setupQueue([controlledRunner()])
+    const { job } = await queue.enqueue(spec({ label: 'Rendering '.repeat(30) }))
+    expect(job.label.length).toBeLessThanOrEqual(120)
+    expect(job.label.startsWith('Rendering')).toBe(true)
+  })
+
   it('gives each job a new uuid', async () => {
     const { queue } = await setupQueue([controlledRunner()])
     const a = await queue.enqueue(spec())

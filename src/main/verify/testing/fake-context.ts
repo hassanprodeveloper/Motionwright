@@ -19,6 +19,8 @@ export type FakeOptions = {
   /** Element id → library element (its `file` is the absolute path `resolve` returns). */
   elements?: Record<string, Element>
   missing?: string[]
+  /** Reuse another context's data folder (a second session over the same kits). */
+  dataDir?: string
 }
 
 const fakeElements = (elements: Record<string, Element> = {}): ElementResolver => ({
@@ -52,7 +54,7 @@ export async function fakeToolContext(o: FakeOptions = {}): Promise<FakeToolCont
     updatedAt: now,
     state: o.state ?? {},
   })
-  const dataDir = await mkdtemp(join(tmpdir(), 'mw-w5-data-'))
+  const dataDir = o.dataDir ?? (await mkdtemp(join(tmpdir(), 'mw-w5-data-')))
   const sessionDir = join(dataDir, 'sessions', session.id)
   await mkdir(join(dataDir, 'kits'), { recursive: true })
   await mkdir(sessionDir, { recursive: true })
