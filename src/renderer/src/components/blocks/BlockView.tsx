@@ -6,6 +6,7 @@ import { ChoicesBlock } from './ChoicesBlock'
 import { FormBlock } from './FormBlock'
 import { LogoConceptsBlock } from './LogoConceptsBlock'
 import type { LogoPick } from './LogoConceptsBlock'
+import { PaletteOptionsBlock } from './PaletteOptionsBlock'
 import { PlanBlock } from './PlanBlock'
 import { ProgressBlock } from './ProgressBlock'
 import { QuestionsBlock } from './QuestionsBlock'
@@ -90,6 +91,13 @@ export function BlockView({
       )
     case 'logo-concepts':
       return <LogoConceptsBlock block={block} pick={logo} />
+    case 'palette-options':
+      return (
+        <PaletteOptionsBlock
+          block={block}
+          onUse={(paletteId) => send({ kind: 'palette', optionsId: block.id, paletteId })}
+        />
+      )
     case 'research':
       return (
         <ResearchBlock block={block} generationId={generationId} onTurnOff={onTurnOffResearch} />

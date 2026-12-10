@@ -21,6 +21,7 @@ const COLOUR_LABELS: Partial<Record<DraftSource, string>> = {
   site: 'From the site',
   user: 'Typed by you',
   neutral: 'White, black or grey',
+  generated: 'From a palette you picked',
 }
 const TEXT_LABELS: Partial<Record<DraftSource, string>> = {
   user: 'Typed by you',
