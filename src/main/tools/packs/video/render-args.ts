@@ -1,5 +1,6 @@
 import { homedir } from 'node:os'
 import type { HyperframesTools } from '../../../verify/modules'
+import { pickEnv } from '../../../security/env-allowlist'
 
 /**
  * HyperFrames 0.10.25 process details, ported from `src/main/render/{hyperframes-args,progress}.ts`.
@@ -33,7 +34,7 @@ export function renderEnv(
   base: Record<string, string | undefined> = process.env,
 ): Record<string, string | undefined> {
   return {
-    ...base,
+    ...pickEnv(base),
     ELECTRON_RUN_AS_NODE: '1',
     HYPERFRAMES_BROWSER_PATH: tools.browser,
     HYPERFRAMES_FFMPEG_PATH: tools.ffmpeg,

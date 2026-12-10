@@ -6,6 +6,7 @@ import type { ToolOutcome } from '@shared/tools/manifest'
 import type { ToolContext } from '../../types'
 import { placeAll, resolveElements } from '../../../verify/place'
 import { workDir, writeWorkFiles } from '../../../verify/workspace'
+import { remoteRefProblem } from '../../../security/remote-refs'
 import type { VideoWriteInput } from './inputs'
 
 const badAudio = (why: string): ToolOutcome => ({
@@ -45,6 +46,16 @@ export async function videoWrite(input: VideoWriteInput, ctx: ToolContext): Prom
   if (!elements.ok) return elements.outcome
   const audio = input.audio ? await audioFiles(ctx, input.audio) : { ok: true as const, files: [] }
   if (!audio.ok) return audio.outcome
+  for (const f of input.files) {
+    const why = remoteRefProblem(f.path, f.content)
+    if (why) {
+      return {
+        status: 'error',
+        error: why,
+        fix: 'Remove network calls and remote URLs; only the GSAP script URL is allowed.',
+      }
+    }
+  }
   const root = workDir(ctx.sessionDir, 'video', input.name)
   const written = await writeWorkFiles(root, input.files)
   if (!written.ok) {
