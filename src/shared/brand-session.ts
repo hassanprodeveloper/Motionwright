@@ -172,7 +172,10 @@ export const SuggestPaletteInput = z.object({
   attributes: z.array(Words).max(6).optional(),
   audience: Words.optional(),
   usage: Words.optional(),
-  avoid: z.array(HexColor).max(4).optional(),
+  /** Colours to keep away from: names ("brown") or hex codes the user gave. Code filters by hue distance. */
+  avoid: z.array(z.string().trim().min(1).max(30)).max(6).optional(),
+  /** Colours the user wants kept exactly (main, accent, second, in that order); only the other roles are generated. */
+  keep: z.array(HexColor).max(3).optional(),
   count: z.number().int().min(1).max(3).default(3),
 })
 export type SuggestPaletteInput = z.infer<typeof SuggestPaletteInput>

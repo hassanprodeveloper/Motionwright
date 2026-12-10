@@ -1,7 +1,9 @@
 import type { SuggestPaletteInput } from '@shared/brand-session'
 import { fitPalette } from './contrast-fit'
+import { resolveAvoid } from './avoid'
 import { chromaOf, harmonySource, hueDistance } from './harmony'
 import { industrySource } from './industry-source'
+import { applyKeep, withKeep } from './keep'
 import { schemeSource } from './scheme'
 import type { GeneratedPalette, PaletteSource, Proposal } from './types'
 
@@ -21,7 +23,7 @@ const AVOID_HUE = 25
 const MIN_CHROMA = 0.04
 
 const nearAvoided = (p: Proposal, avoid: readonly string[]): boolean =>
-  (['secondary', 'accent'] as const).some(
+  (['primary', 'secondary', 'accent'] as const).some(
     (r) =>
       !p.keep.includes(r) &&
       chromaOf(p[r]) > MIN_CHROMA &&
@@ -33,9 +35,10 @@ const nearAvoided = (p: Proposal, avoid: readonly string[]): boolean =>
  * Every palette returned passes text and accent contrast; the first one is recommended.
  */
 export function suggestPalettes(
-  req: SuggestPaletteInput,
+  input: SuggestPaletteInput,
   sources: readonly PaletteSource[] = DEFAULT_SOURCES,
 ): SuggestResult {
+  const req = withKeep(input)
   const source = sources.find((s) => s.modes.includes(req.mode))
   if (!source)
     return {
@@ -44,9 +47,12 @@ export function suggestPalettes(
     }
   const made = source.propose(req)
   if (!made.ok) return made
-  const avoid = req.avoid?.map((a) => a.toLowerCase()) ?? []
+  const avoided = resolveAvoid(req.avoid)
+  if (!avoided.ok) return avoided
+  const avoid = avoided.hexes
   const palettes: GeneratedPalette[] = []
-  for (const proposal of made.proposals) {
+  for (const raw of made.proposals) {
+    const proposal = applyKeep(raw, req.keep)
     if (palettes.length >= req.count) break
     if (nearAvoided(proposal, avoid)) continue
     const fit = fitPalette(proposal)

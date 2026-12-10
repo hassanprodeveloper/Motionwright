@@ -23,7 +23,7 @@ export async function suggestPalette(
   input: SuggestPaletteInput,
   context: ProposeContext,
 ): Promise<ToolResult> {
-  for (const seed of input.seed ?? [])
+  for (const seed of [...(input.seed ?? []), ...(input.keep ?? [])])
     if (!colourSource(seed, context))
       return {
         ok: false,

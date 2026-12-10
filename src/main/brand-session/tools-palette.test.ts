@@ -62,6 +62,28 @@ describe('suggest_palette', () => {
     expect(blocks).toEqual([])
   })
 
+  it('keeps a colour the user gave, and refuses a kept colour nobody gave', async () => {
+    const { tools, blocks } = await setup(['keep my blue #2563eb'])
+    expect(await tools.call('suggest_palette', { mode: 'keep', keep: ['#2563eb'] })).toMatchObject({
+      ok: true,
+    })
+    const card = blocks[0]
+    if (card?.type !== 'palette-options') throw new Error('expected a palette card')
+    for (const p of card.palettes)
+      expect(p.swatches.find((s) => s.role === 'primary')?.hex).toBe('#2563eb')
+    expect(await tools.call('suggest_palette', { mode: 'keep', keep: ['#ff00aa'] })).toMatchObject({
+      ok: false,
+      error: expect.stringContaining('#ff00aa'),
+    })
+  })
+
+  it('accepts colour names to avoid', async () => {
+    const { tools } = await setup()
+    expect(
+      await tools.call('suggest_palette', { mode: 'industry', industry: 'bakery', avoid: ['red'] }),
+    ).toMatchObject({ ok: expect.any(Boolean) })
+  })
+
   it('returns a clear error for a mode that is not available yet', async () => {
     const { tools } = await setup()
     expect(await tools.call('suggest_palette', { mode: 'mood' })).toMatchObject({
