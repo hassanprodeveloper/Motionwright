@@ -22,15 +22,17 @@ Status and unread are written by W1 only (BUILD-PLAN review round 1). W4 clears 
 
 Sessions and store (`src/main/sessions`):
 
-- [ ] AC-1 `sessions:list` returns every session as a SessionSummary, newest activity (`updatedAt`) first.
+- [ ] AC-1 `sessions:list` returns every top-level session as a SessionSummary, newest activity (`updatedAt`) first.
+- [ ] AC-51 `sessions:list` (and so the sidebar) leaves out sessions with a `parentSessionId` (future sub-agents, kernel `Session.profile`/`parentSessionId`). Deleting a session that has children is out of scope for now.
 - [ ] AC-2 `sessions:create {}` makes an idle "New chat", opens it as the active tab, pushes `sessions:changed`, sends nothing.
 - [ ] AC-3 With a first message the title comes from it (first line, spaces collapsed, ≤ 60 chars at a word boundary + "…") and the message goes through `ChatService.send(id, message, 'queue')` (all `chat:send` checks). A full tab strip still creates the session and returns `tab-limit`.
 - [ ] AC-4 `FirstMessage` (contract) accepts `text` + mentions only: no attachments (Home creates, then sends images with `chat:send`), no other kinds, not empty. A refused first message leaves no session and no tab.
 - [ ] AC-5 `sessions:rename` trims, validates 1..80, bumps `updatedAt`, pushes `sessions:changed`; unknown id → "This session does not exist."
-- [ ] AC-6 `sessions:delete`, in order: clear `state.waitingOn`, cancel the turn and unfinished jobs, `turns.idle`, close the tab, `Trash.put(<data>/sessions/<id>, {kind:'session', title})` (a move, never a hard delete), push `sessions:changed`. An idle session is trashed the same way; unknown id refused.
+- [ ] AC-6 `sessions:delete`, in order: clear `state.waitingOn` (function-form `update`, touch:false, so a parallel tool write is not lost), cancel the turn and unfinished jobs, `turns.idle`, close the tab, `Trash.put(<data>/sessions/<id>, {kind:'session', title})` (a move, never a hard delete), push `sessions:changed`. The test checks `waitingOn` is `[]` before `turns.cancel`, the tabs write is in the op order, and the folder has left `<data>/sessions`. An idle session is trashed the same way; unknown id refused.
 - [ ] AC-7 `sessions:markRead` clears `unread` without moving `updatedAt`; no write when already read.
-- [ ] AC-8 `SessionStore.update` is serialised per session: concurrent updates lose no field; a failed update does not block the next. Every workstream writes `session.json` only through it.
+- [ ] AC-8 `SessionStore.update(id, patch | (current) => patch, opts)` is serialised per session; the function form runs inside the lock on the fresh session, so a concurrent add and remove on `state.waitingOn` both survive. A failed update does not block the next. Every workstream writes `session.json` only through it.
 - [ ] AC-9 `SessionStore.update(..., {touch:false})` keeps `updatedAt`; `list()` sorts by `updatedAt` (ties by id).
+- [ ] AC-50 `createSessionAccess(store)` (`sessions/state-access.ts`, for W2's `createContextFactory`): `loadSession(id)` returns the session or undefined; `updateState(id, StatePatch)` merges an object or function patch (kernel `StatePatch`, `src/main/tools/types.ts`) into the fresh `state` through the function-form update, keeping other keys; parallel function patches on `waitingOn`/`loadedTools` both survive; unknown id → "This session does not exist."
 
 Tabs:
 
@@ -43,8 +45,8 @@ Tabs:
 
 Boot (`src/main/boot`):
 
-- [ ] AC-16 After `queue.recover()`, every `working` session becomes `idle` (touch: false) unless one of its `waitingOn` jobs is still `queued`; other statuses and `unread` stay.
-- [ ] AC-17 The legacy wipe deletes `<data>/{generations,brand-sessions,brand-kits}` once and writes `<data>/.harness-wipe-v1`; `sessions/` and W5's `kits/` are never touched; with the marker present nothing is deleted.
+- [ ] AC-16 `bootHarness(store, jobs)` runs after `queue.recover()`: first every every `working` session becomes `idle` (touch: false) unless one of its `waitingOn` jobs is still `queued`; other statuses and `unread` stay. Then it prunes tabs (AC-18). It never wipes.
+- [ ] AC-17 The legacy wipe deletes `<data>/{generations,brand-sessions,brand-kits}` once and writes `<data>/.harness-wipe-v1`; `sessions/` and W5's `kits/` are never touched; with the marker present nothing is deleted. `wipeLegacyData()` runs first at boot, before `queue.recover()`; built in Phase 0 (tests in `boot/legacy-wipe.pending.test.ts`).
 - [ ] AC-18 Boot drops tabs of deleted sessions (active falls back as in AC-12).
 
 Events and chat log:
@@ -57,7 +59,7 @@ Events and chat log:
 
 Chat (`src/main/sessions/chat`):
 
-- [ ] AC-24 `chat:send` returns once accepted. Text: duplicate mentions, mentions `ElementResolver.get` cannot find, and gone attached images (W7 `AttachmentService.resolve`) are refused before any turn; otherwise text, image ids and mentions go to `TurnRunner.send` with the mode (default `queue`).
+- [ ] AC-24 `chat:send` returns once accepted (queued messages keep their `mentions`, `QueuedMessage.mentions` in `blocks-stream.ts`). Text: duplicate mentions, mentions `ElementResolver.get` cannot find, and gone attached images (W7 `AttachmentService.resolve`) are refused before any turn; otherwise text, image ids and mentions go to `TurnRunner.send` with the mode (default `queue`).
 - [ ] AC-25 Answers: refused when the questions block is missing, answered or superseded, or an answer names an unknown question; else a saved `answers` patch and a prompt naming the chosen answers only.
 - [ ] AC-26 Plan decision: refused when missing or decided; else patched and sent (note included).
 - [ ] AC-27 Output decision: refused when missing, decided or removed; else patched and sent.
@@ -66,8 +68,8 @@ Chat (`src/main/sessions/chat`):
 
 IPC and settings:
 
-- [ ] AC-29 `registerHarnessIpc` parses input before the handler and the output after; Zod defaults apply. `composeHandlers(contract, groups)` checks at runtime that every contract channel is handled exactly once (missing, duplicate and unknown channels throw, naming them).
-- [ ] AC-30 `settings:get` → `{researchEnabled: true, maxConcurrentTurns: 3}` by default; `settings:update` accepts 1..8, saves, notifies listeners; out-of-range saves nothing. `current()` is a sync snapshot (defaults before `load()`, then kept fresh on update). `settingsBackend` maps `research.enabled` / `turns.maxConcurrent` in `settings.json`.
+- [ ] AC-29 `registerHarnessIpc` parses input before the handler ("Invalid input for <channel>: …") and the output after ("Invalid output from <channel>: …"); Zod defaults apply. Phase 0 builds it plus a "not built yet" filler (tests in `ipc/harness/register.pending.test.ts`). `composeHandlers(contract, groups)` (P1-13, tests in `ipc/harness/compose.pending.test.ts`) checks at runtime that every contract channel is handled exactly once (missing, duplicate and unknown channels throw, naming them).
+- [ ] AC-30 `settings:get` → `{researchEnabled: true, maxConcurrentTurns: 3, voicePackSkipped: false}` by default; `settings:update` takes any of the three keys (Setup's voice-pack card sets `voicePackSkipped`), accepts turns 1..8, saves, notifies listeners; out-of-range refuses with `TURNS_RANGE_MESSAGE` ("Choose between 1 and 8 turns at once.") and saves nothing. `current()` is a sync snapshot (defaults before `load()`, then kept fresh on update). `settingsBackend` maps `research.enabled` / `voicePack.skipped` / `turns.maxConcurrent` in `settings.json`.
 - [ ] AC-31 `app:getInfo` returns name, version, platform.
 
 Renderer (`components/{shell,chat}`, `lib/{sessions,chat}`):
@@ -78,7 +80,7 @@ Renderer (`components/{shell,chat}`, `lib/{sessions,chat}`):
 - [ ] AC-35 Tab-strip reducer: `tab-limit` keeps tabs and opens the prompt; choosing a tab yields `{id: requested, closeId}`; ok/tabs/dismiss close the prompt.
 - [ ] AC-36 SessionTabs renders a tab per open session in order (active selected, "Close <title>", New chat); unknown summaries show "Loading…"; TabLimitDialog lists open tabs.
 - [ ] AC-37 `applySessionEvent` ignores other sessions and seq ≤ lastSeq, asks for reload on a gap, applies block (no duplicate ids), patch (only valid merges), status, queue; the event after an open with `lastSeq = bus seq` applies without reload.
-- [ ] AC-38 `fromOpened` + `applyBuffered`: events received during `chat:open` apply in seq order after it, ≤ lastSeq dropped, gap → reload.
+- [ ] AC-38 `fromOpened` + `applyBuffered`: events received during `chat:open` apply in seq order after it, ≤ lastSeq dropped, gap → reload. `openSessionChat` (`lib/chat/open-session-chat.ts`, the core of `use-session-chat`) subscribes first, buffers, then calls `chat:open`, applies the buffer, applies live events, re-opens on a gap and ignores a late open after `stop`.
 - [ ] AC-39 Composer: trimmed text message, deleted mentions dropped (W7 `keepMentionsInText`), empty refused with the schema message; idle vs running view (Stop, "Send now" = interrupt, Enter = queue, never locked).
 - [ ] AC-40 ChatView renders text, questions, plan, job, output, note, error blocks (`data-block`), Approve/Request changes on undecided outputs, "Removed" on rolled-back ones, Retry, queued messages with Remove, Stop/Send now while running. Defaults: job → W3 `JobChip({jobId,label})`, output → W7 `OutputPreview({detail,versionId,size:'block'})`. ChatComposer wires W7 `useMentionPicker` + `MentionPicker` with keys kept in the textarea.
 - [ ] AC-41 Home: "What do you want to make?" prompt box, Recent (first 5) only when sessions exist; a written prompt becomes the `sessions:create` message, empty → blank chat.
@@ -90,14 +92,14 @@ Renderer (`components/{shell,chat}`, `lib/{sessions,chat}`):
 Chat readers for W7 (`sessions/readers.ts`):
 
 - [ ] AC-44 `markRemoved(ref, versionIds, removed)` saves a `{removed}` patch on the matching `output` blocks only.
-- [ ] AC-45 `mentionedIds()` lists element ids mentioned in user messages of all sessions, once each.
+- [ ] AC-45 `mentionCounts()` returns `Map<elementId, number>`: one count per sent user message (across all sessions) that mentions the element; repeats inside one message count once. Two messages mentioning the same element → 2.
 - [ ] AC-46 `isSent(sessionId, attachmentId)` is true only when a user message of that session carries it.
 - [ ] AC-47 `logs(sessionId?)` returns `{id, title, blocks}` for one session or all, newest activity first.
 
 ## Design
 
 - **UI:** `components/shell/` HarnessShell (AppShell), SessionSidebar (SideNav, StatusDot, row menu), SessionRenameDialog, SessionDeleteDialog, SessionTabs, TabLimitDialog, HomeLanding, BottomBar (+ `default-queue.ts`), GeneralSettings, EngineSetupCard. `components/chat/` ChatView, ChatTranscript, ChatBlockView (+ `default-renderers.ts`), ChatComposer, QueuedMessages. Components take props; hooks `lib/sessions/use-sessions.ts` and `lib/chat/use-session-chat.ts` (P1-20) subscribe first, buffer, then `chat:open` (AC-38). Setup page and readiness screen are ported from the kept old files (`git show main:<path>`) onto `engine:*`; the Settings dialog keeps its kept panels and swaps General/Claude for GeneralSettings/EngineSetupCard.
-- **Logic (main):** `sessions/{store,service,tabs-service,tabs,title,chat-log,readers}.ts`, `sessions/chat/{service,validate,prompt}.ts`, `harness/events.ts` (seq, push, `lastQueue`, `currentSeq`; no file writes), `boot/{index,stale,legacy-wipe,prune-tabs,app-settings}.ts`. Test-only: `sessions/fakes{,-chat,-service}.ts`.
+- **Logic (main):** `sessions/{store,service,tabs-service,tabs,title,chat-log,readers}.ts`, `sessions/chat/{service,validate,prompt}.ts`, `harness/events.ts` (seq, push, `lastQueue`, `currentSeq`; no file writes), `sessions/state-access.ts`, `boot/{index,stale,legacy-wipe,prune-tabs,app-settings}.ts`, `lib/chat/open-session-chat.ts`. Test-only: `sessions/fakes{,-chat,-service}.ts`.
 - **IPC:** `contract-sessions.ts` (11 channels, `FirstMessage`, `TabsResult`), `contract-chat.ts` (5 channels, `ChatOpened`), `contract-app.ts` (`app:getInfo`, `settings:get`, `settings:update`). `ipc/harness/register.ts`, `handlers/{sessions,chat,app}.ts`, `handlers/index.ts` (`createW4Handlers`, `composeHandlers`), `preload/harness/index.ts`.
 - **Data:** `<data>/sessions/<id>/session.json` (writes serialised per session), `chat.ndjson` (block/patch SessionEvents with seq), `<data>/ui/tabs.json`, `<data>/.harness-wipe-v1`, `settings.json` `turns.maxConcurrent` (schema in `src/shared/settings.ts`, owned by W4).
 
@@ -107,7 +109,7 @@ Orca (MIT): one status glyph set for rows and tabs, unread instead of OS pings. 
 
 ## Tasks
 
-Phase 0 is defined in `docs/BUILD-PLAN.md` ("Phase 0: cutover"); it deletes all old code, swaps the contract and preload, implements W4's `register.ts` and the legacy wipe (AC-17, AC-29 registry part) and renders W4's shell stubs. No W4 task deletes old code.
+Phase 0 is defined in `docs/BUILD-PLAN.md` ("Phase 0: cutover"); it deletes all old code, swaps the contract and preload, implements W4's `registerHarnessIpc` + a "not built yet" filler and `wipeLegacyData` (AC-17 via `legacy-wipe.pending.test.ts`, AC-29 via `register.pending.test.ts`; rename those on their own); it ports `use-voice-pack.ts` to `settings:update {voicePackSkipped}` and renders W4's shell stubs. No W4 task deletes old code.
 
 Phase 1 (one Conventional Commit each; rename pending tests when green):
 
@@ -116,34 +118,36 @@ Phase 1 (one Conventional Commit each; rename pending tests when green):
 - [ ] P1-3 feat(sessions): chat log fold and files (AC-21 files, AC-23 fold).
 - [ ] P1-4 feat(sessions): ChatLog port (AC-20).
 - [ ] P1-5 feat(sessions): chat readers for W7 (AC-44..47).
+- [ ] P1-5b feat(sessions): session state access for tools (AC-50).
 - [ ] P1-6 feat(harness): EventBus with currentSeq and lastQueue (AC-19, 21, 22, 23 currentSeq).
 - [ ] P1-7 feat(sessions): tabs service (AC-14, 15).
-- [ ] P1-8 feat(sessions): session list, create, rename (AC-1..5).
+- [ ] P1-8 feat(sessions): session list (top-level only), create, rename (AC-1..5, 51).
 - [ ] P1-9 feat(sessions): session delete to trash and markRead (AC-6, 7).
 - [ ] P1-10 feat(chat): chat service open, send, decisions, cancel, retry (AC-23..28).
 - [ ] P1-11 feat(settings): app settings service, snapshot and settings.json backend (AC-30).
-- [ ] P1-12 feat(boot): stale reset, tab pruning, bootHarness (AC-16, 18).
-- [ ] P1-13 feat(ipc): composeHandlers runtime check and app info (AC-29, 31), if not done in Phase 0.
+- [ ] P1-12 feat(boot): stale reset, tab pruning, `bootHarness(store, jobs)` = reset then prune (AC-16, 18).
+- [ ] P1-13 feat(ipc): composeHandlers runtime check (AC-29 composition, `compose.pending.test.ts`) and app handlers (AC-31). Phase 0 built `registerHarnessIpc` + filler.
 - [ ] P1-14 feat(renderer): status, sidebar, tab-strip and home view-models (AC-32, 35, 36 items, 41, 43).
 - [ ] P1-15 feat(renderer): chat event application and composer (AC-37..39).
 - [ ] P1-16 feat(renderer): sidebar, dialogs, tabs, tab-limit dialog (AC-33, 34, 36).
 - [ ] P1-17 feat(renderer): chat view, transcript, block view with W3/W7 defaults, composer with W7 picker, queued (AC-40).
 - [ ] P1-18 feat(renderer): Settings general panel and engine card; port Setup page and readiness screen to `engine:*` (AC-48, 49).
 - [ ] P1-19 feat(renderer): HomeLanding, BottomBar with QueueButton, HarnessShell (AC-41, 42).
-- [ ] P1-20 feat(renderer): `use-sessions`/`use-session-chat` hooks and App wiring; remove `lib/sessions/{not-implemented,harness-ipc}.ts` if Phase 0 left them.
+- [ ] P1-20 feat(renderer): `openSessionChat` (AC-38 hook test), `use-sessions`/`use-session-chat` hooks and App wiring; remove `lib/sessions/{not-implemented,harness-ipc}.ts` if Phase 0 left them.
 
 Phase 2 (integration, W4 part):
 
-- [ ] P2-1 feat(main): build store, bus (`savedSeq = lastSeqSync`), ChatLog, readers (to W7), sessions, tabs, chat, settings (`load()` at boot, `current()` to W1); `composeHandlers(harnessContract, [W4, engine, tools, jobs, outputs, elements, brand])` → `registerHarnessIpc`.
-- [ ] P2-2 feat(main): wire `queue.onChange → bus.jobChanged`; boot order wipe → `queue.recover()` → stale reset → tab pruning.
+- [ ] P2-1 feat(main): build store, bus (`savedSeq = lastSeqSync`), ChatLog, readers (to W7), `createSessionAccess(store)` (`{loadSession, updateState}` to W2's `createContextFactory`), sessions, tabs, chat, settings (`load()` at boot, `current()` to W1); `composeHandlers(harnessContract, [W4, engine, tools, jobs, outputs, elements, brand])` → `registerHarnessIpc`.
+- [ ] P2-2 feat(main): wire `queue.onChange → bus.jobChanged`; boot order `wipeLegacyData()` → `queue.recover()` → `bootHarness()` (stale reset, then tab pruning) → W1 `startAutoResume()`.
 
 ## Cross-workstream requests
 
 - W1: owns session status and unread (sets unread on done/failed/needs-you); writes transcript blocks through `ChatLog` (streaming as `transient`); writes the user block on delivery (rule above); reads `AppSettingsService.current().maxConcurrentTurns`.
 - W3: `QueueButton({onOpenSession})`, `JobChip({jobId,label})` used as written; `JobQueue.list/cancel/get` for delete and boot reset.
-- W7: `MentionPicker`/`useMentionPicker`/`keepMentionsInText`, `OutputPreview` used as written; `ChatReaders` (AC-44..47); session restore via `Trash.onRestore('session')` pushes `sessionsChanged`; `AttachmentService.resolve` as the image check.
+- W2: `createSessionAccess(store)` → `loadSession`, `updateState(sessionId, StatePatch)` (AC-50).
+- W7: `MentionPicker`/`useMentionPicker`/`keepMentionsInText`, `OutputPreview` used as written; `ChatReaders` (AC-44..47; `mentionCounts()` replaces `mentionedIds`); session restore via `Trash.onRestore('session')` pushes `sessionsChanged`; `AttachmentService.resolve` as the image check.
 - All: handler files export a factory returning `Pick<HarnessHandlers, …>` for `composeHandlers`.
 
 ## Open questions
 
-- None. Lead decisions applied (review round 1).
+- None. Lead decisions applied (review rounds 1 and 2).

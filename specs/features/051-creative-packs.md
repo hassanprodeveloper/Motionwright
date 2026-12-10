@@ -39,7 +39,7 @@ Each criterion has tests named `AC-n …`. Files: `P` = passes now (`*.test.ts`)
 Packs and manifests (`src/main/verify/packs.test.ts`, P)
 - [ ] AC-1 `video`, `image-design`, `logo`, `brand-kit` each export `pack: PackDefinition`; the pack manifest parses (tier free, 1.0.0) and every tool manifest parses as ToolManifest (1.0.0, core false, risk local, own pack id, summary ≤ 160, a plain-words `label`).
 - [ ] AC-2 Tool names use the pack prefix = pack id up to its first hyphen (`video_`, `image_`, `logo_`, `brand_`), are unique, and are exactly: video_write, video_render_draft, video_render_final, video_verify · image_write, image_export, image_verify · logo_create, logo_refine, logo_export, logo_verify · brand_create, brand_update, brand_get, brand_list, brand_apply.
-- [ ] AC-3 `async` is true exactly for video_render_draft, video_render_final, image_export, logo_export; `requires` names the modules (render: hyperframes, browser, ffmpeg, ffprobe; video_verify: ffmpeg, browser, hyperframes; image_export: browser, ffmpeg (JPG is converted from Chrome's PNG); image_verify/logo_export/logo_verify: browser; writing tools and brand tools: none).
+- [ ] AC-3 Pack manifests require nothing (`requires: []`), so availability (pack + tool requirements, 048 AC-13) is decided per tool. `async` is true exactly for video_render_draft, video_render_final, image_export, logo_export; `requires` names the modules (render: hyperframes, browser, ffmpeg, ffprobe; video_verify: ffmpeg, browser, hyperframes; image_export: browser, ffmpeg (JPG is converted from Chrome's PNG); image_verify/logo_export/logo_verify: browser; writing tools and brand tools: none).
 - [ ] AC-4 One runner per job kind: `video.render` (render lane), `image.export` (still), `logo.export` (still); kinds match `Job.kind`; payloads are strict.
 - [ ] AC-5 Each skill is ≤ 6000 chars and carries its specialised rules (composition contract and motion timing; thumbnail/poster/ad/social/carousel/PDF rules; logo principles and SVG rules; kit enforcement).
 
@@ -51,11 +51,11 @@ Schemas (P)
 
 Workspace
 - [ ] AC-10 `writeWorkFiles` writes only inside the work folder: refuses absolute, `..`, backslash, NUL, empty, symlinked folders/files, other extensions; a refused call writes nothing; 200 KB per file, 1 MB per call (ported tests of `agent/write-files`).
-- [ ] AC-11 `placeElementFile` copies a library file to `assets/<as>` and returns path and pixel size (none for fonts); refuses names leaving `assets/` and missing sources. `PlacedElement` (in `verify/workspace.ts`) accepts image, logo and font elements; `as` must be .png/.jpg/.webp/.gif/.svg for images and logos, .ttf/.otf/.woff2 for fonts.
+- [ ] AC-11 `placeElementFile` copies a library file to `assets/<as>` and returns path and pixel size (none for fonts); refuses names leaving `assets/` and missing sources. `PlacedElement` (in `verify/workspace.ts`) accepts image, logo and font elements; `as` must be .png/.jpg/.webp/.gif/.svg for images and logos, .ttf/.otf/.woff2 for fonts; without `as`, `defaultAssetName` = slug of the element name + its file extension ("Inter Display" → `inter-display.woff2`).
 
 Video
 - [ ] AC-12 `video_write` writes into `<session>/work/video/<name>/`, records `composition.json {target}`; a refused path → error with fix, nothing written.
-- [ ] AC-45 `video_write` takes `elements` (images, logos, fonts → `assets/`) and an optional `audio` output handle: the audio version's file and its `captions.json` (written by W6) are copied to `audio/` and the handle recorded in `composition.json`; a non-audio output or unknown element → error, nothing written. The `video.render` runner adds `audio/captions.json` to the video version's files (`video/write-assets.pending.test.ts`).
+- [ ] AC-45 `video_write` takes `elements` (images, logos, fonts → `assets/`) and an optional `audio` output handle: the audio version's main file (`files[0]`) and its `captions.json` (written by W6; other files such as `timings.json` stay) are copied to `audio/` and the handle recorded in `composition.json`; a non-audio output or unknown element → error, nothing written. The `video.render` runner's version files are the mp4 then `audio/captions.json` (`video/write-assets.pending.test.ts`).
 - [ ] AC-13 `video_render_draft` enqueues `video.render` (render lane, waitedOn, label "Rendering draft of <title>", payload with target) → `queued`; no `index.html` → error naming video_write, nothing queued.
 - [ ] AC-14 `video_render_final` needs an existing output of kind video and enqueues stage final for it; unknown or wrong-kind output → error.
 - [ ] AC-15 `video.render` runner: HyperFrames (`ctx.modulePath`) run on the app's Node with our tool paths, progress lines → `report`, new output (kind video, destination = target) or new version with width/height/note/`source`; readable failure (✗ text, `<project>`), "no video file" when exit 0 without a file, missing module → "<X> is not installed. Open Setup…".
@@ -76,7 +76,7 @@ Brand kit
 - [ ] AC-24 Store at `<data>/kits/<id>.json`: create (v1), update (merge, v+1, null removes), get, list (newest first, broken files skipped), remove, cap 50; `kitSummary`, `kitText`.
 - [ ] AC-25 `brand_create` saves the kit (sourceSessionId), snapshots `kit.json` as a `brand-kit` output v1, applies it via `ctx.updateState({ brandKitId })` unless `apply: false`.
 - [ ] AC-26 `brand_update` → kit and output new versions, unknown id → error "brand_list"; from a session with no output for that kit it creates a `brand-kit` output (v1) in that session; `brand_get` by `id` returns that kit (unknown → error), else the session kit text or "no brand kit"; `brand_list` filters by name; `brand_apply` sets/clears `brandKitId`, unknown id → error.
-- [ ] AC-27 `brandHandlers(store)` in `src/main/ipc/harness/handlers/brand.ts` serves `brand:list/get/delete` matching the contract.
+- [ ] AC-27 `brandHandlers({ store, dataDir, trash })` in `src/main/ipc/harness/handlers/brand.ts` serves `brand:list/get/delete` matching the contract; delete moves the kit file to W7's Trash (`trash.put(file, { kind: 'brand-kit', title })`, lead decision), unknown id → `{ deleted: false }`. Phase 2: W5 registers `trash.onRestore('brand-kit', …)`.
 
 Verify
 - [ ] AC-28 Overflow: text whose scroll size exceeds its box by > 1 px (`text-overflow`); text/logo outside the canvas (`off-canvas`); images may bleed.
@@ -88,10 +88,12 @@ Verify
 - [ ] AC-34 Budget: 3 passes per output in `<session>/verify/budget.json`, the 4th refused without counting; reset clears; corrupt file counts as empty.
 - [ ] AC-35 Contact sheet path `<session>/verify/<output>/<version>/contact-sheet.png`; even frame times never at the very end; grid HTML with escaped labels, no scripts; ffmpeg keyframe args; Chrome screenshot.
 - [ ] AC-36 Outcome: errors first, deduplicated, "Pass N of 3", counts, at most 10 findings with fixes, "N more", ≤ 2000 chars, contact sheet as `preview`; last pass says to show the user; used budget → error with fix.
-- [ ] AC-37 Orchestration: `verifyStill/verifyVideo/verifyLogo` verify only the output's current version (its sources in the work folder match it), found from `OutputVersion.source`; take a pass, run the checks (video adds `hyperframes lint`; brand only when the session kit exists in `<data>/kits/`: colours/fonts on still and video sources, palette on logo SVGs), make the sheet; budget used → error without running anything; unknown output, a non-current version or a version without `source` → error costing no pass (`verify/run.pending.test.ts`, `verify/run-media.pending.test.ts`).
+- [ ] AC-37 Orchestration: `verifyStill/verifyVideo/verifyLogo` verify only the output's current version, with sources found from `OutputVersion.source`; take a pass, run the checks (video adds `hyperframes lint`; brand only when the session kit exists in `<data>/kits/`: colours/fonts on still and video sources, palette on logo SVGs), make the sheet; budget used → error without running anything; unknown output, a non-current version or a version without `source` → error costing no pass (`verify/run.pending.test.ts`, `verify/run-media.pending.test.ts`).
 - [ ] AC-38 Measurement: `measureScript` uses computed styles and bounding boxes; `parseMeasuredDom` reads the Layout or throws "layout…"; `measureLayout` runs `--dump-dom` per page and merges with page indexes.
 - [ ] AC-39 `parseColor`, `contrastRatio`, `colorDistance`, `colorsIn`, `fontFamiliesIn`.
 - [ ] AC-42 Rolling back a `brand-kit` output restores the kit file: `restoreKit(dataDir, outputs) => (output) => Promise<void>` (W7's OutputService calls it) reads the current version's `kit.json` via `outputs.absolutePath`, writes `<data>/kits/<id>.json` with version = max + 1 (also recreates a deleted kit); a non-brand-kit output throws (`brand-kit/restore.pending.test.ts`).
+- [ ] AC-46 `brandVoice(dataDir) => (kitId) => Promise<BrandVoice | undefined>` for W6's audio tools: the kit's voice, undefined when the kit has none or is gone (`brand-kit/restore.pending.test.ts`).
+- [ ] AC-47 `requireModule(modulePath, id)` returns the path or "<X> is not installed. Open Setup to install it, then retry."; `hyperframesTools(modulePath)` returns all four paths or names the first missing module (order hyperframes, browser, ffmpeg, ffprobe) (`verify/modules.pending.test.ts`).
 - [ ] AC-44 `brandSummary(dataDir) => (kitId) => Promise<string | undefined>`: the kit text for W1's bearings, undefined when the kit is gone (`brand-kit/restore.pending.test.ts`).
 - [ ] AC-43 `hyperframes lint --json` stays a video check: `lintArgs`, `parseLintOutput` (errors/warnings as code `hyperframes`, `studio_*` dropped, file relative; unreadable output throws) (`verify/checks/hyperframes-lint.pending.test.ts`).
 
@@ -106,6 +108,7 @@ Renderer (`src/renderer/src/components/brand/`)
 - **Work folders:** `<session>/work/{video,image,logo,brand}/<name>/` hold sources (`composition.json` / `design.json` record target and custom size). Runners and tools set `OutputVersion.source` (paths relative to the session folder), so verify finds sources from the handle alone. Verify artefacts live in `<session>/verify/`.
 - **Jobs:** tools validate, call `ctx.enqueue` (the harness posts the job block and adds waited jobs to `waitingOn`) and return `queued`; runners do the work, `ctx.outputs.create({ files, meta })` or `addVersion`, and return handles. Runners throw `Error` with an agent-readable message.
 - **Brand kits (lead decision):** `<data>/kits/<id>.json`; each create/update adds a `kit.json` version to a `brand-kit` output; rolling that output back restores the kit file (`restoreKit(dataDir, outputs)`, passed to W7's OutputService). The kit's `voice` is `{kind:'preset', id, speed?}` or `{kind:'element', ref}` (`src/shared/brand-voice.ts`).
+- **Session state:** tools change state only through `ctx.updateState(StatePatch)`. Brand tools set `brandKitId` with a plain patch; any tool that reads state and writes a derived value (arrays) must use the function form `(state) => partial` (runs under the session lock). The verify budget lives in `<session>/verify/budget.json`, not in session state.
 - **Verify budget (lead decision):** `<session>/verify/budget.json`, 3 passes per output; W1 calls `resetVerifyBudgets(sessionDir)` (exported from `src/main/verify/index.ts`) on each user message.
 - **Checks:** palette and fonts are errors; `hyperframes lint` kept for video; the rest of the kit is advisory (skill text). Old style packs are dropped (no skill uses them).
 - **UI:** read-only viewer (`BrandKitCard`, `BrandKitDetail`, view models), Astryx Card/Heading/Text/Button; "Edit in chat" starts a session with `editInChatPrompt`.
@@ -135,11 +138,11 @@ Phase 0 deletes all old code (BUILD-PLAN). Phase 1 tasks delete nothing; builder
 2. feat(verify): layout checks (AC-28, 29, 30).
 3. feat(verify): budget, report outcome (AC-34, 36).
 4. feat(verify): workspace writer and element placement incl. fonts (AC-10, 11).
-5. feat(verify): process runner and module lookup (`host.run`, `modules.ts`).
+5. feat(verify): process runner and module lookup (`host.run`, `modules.ts`) (AC-47).
 6. feat(verify): measurement in Chrome (AC-38).
 7. feat(verify): contact sheet (AC-35).
 8. feat(verify): hyperframes lint (AC-43).
-9. feat(brand-kit): store, restoreKit, brandSummary (AC-24, 42, 44).
+9. feat(brand-kit): store, restoreKit, brandSummary, brandVoice (AC-24, 42, 44, 46).
 10. feat(brand-kit): tools and IPC handlers (AC-25..27).
 11. feat(video): render args, tools incl. elements/audio, runner incl. captions (AC-12..16, 45).
 12. feat(image-design): still plan, args, page copy, tools, runner incl. JPG via ffmpeg and custom canvas (AC-17..20).
@@ -157,9 +160,9 @@ All resolved by kernel v2: `OutputStore.create` takes the first files; ToolConte
 - **W1:** call `resetVerifyBudgets(sessionDir)` (from `src/main/verify`) when a user message starts a turn (not on `<background-result>` turns); wire `brandSummary(dataDir)` (from `brand-kit/store.ts`) as the bearings' `brandSummary`; drop the video/still rules from the old system prompt (now in skills).
 - **W2:** `logo_verify` in `eval/expected-tools.ts` (informed by the lead); registry builds video/image-design/logo with the real `CreativeHost` in Phase 2.
 - **W3:** runner kinds/lanes above; runners throw `Error` with a readable message → `job.error`; `JobRunContext.report` drives the step text.
-- **W4:** compose `brandHandlers` in `register.ts`; brand viewer route; "Edit in chat" opens a new session with `editInChatPrompt(kit)` and `brandKitId` applied; the first-launch wipe must not touch `<data>/kits/`.
-- **W6:** audio uses the kit's `voice` (preset id + speed, or a voice element) by default; write `captions.json` into the audio output version; key platform rules by `DesignTargetId`/`VideoTargetId` from `src/shared/design-targets.ts` (ids renamed: video `ad-landscape` → `video-ad`, video `instagram-story` → `instagram-story-video`; image `carousel` → `instagram-carousel`, `pdf-post` → `linkedin-document`).
-- **W7:** pass `restoreKit(dataDir, outputs)` to the OutputService (called after rollback of a `brand-kit` output); W7 owns video thumbnails (051 makes none); gallery preview for `brand-kit` outputs (`kit.json` → swatch); pin a logo output to the library as a `logo` element.
+- **W4:** compose `brandHandlers({ store, dataDir, trash })` in `register.ts`; brand viewer route; "Edit in chat" opens a new session with `editInChatPrompt(kit)` and `brandKitId` applied; the first-launch wipe must not touch `<data>/kits/`.
+- **W6:** audio uses the kit's `voice` by default via `brandVoice(dataDir)` (type `BrandVoice` from `@shared/brand-voice`); write `captions.json` into the audio output version; key platform rules by `DesignTargetId`/`VideoTargetId` from `src/shared/design-targets.ts` (ids renamed: video `ad-landscape` → `video-ad`, video `instagram-story` → `instagram-story-video`; image `carousel` → `instagram-carousel`, `pdf-post` → `linkedin-document`).
+- **W7:** accept Trash kind `brand-kit` (brand:delete puts kit files there); pass `restoreKit(dataDir, outputs)` to the OutputService (called after rollback of a `brand-kit` output); W7 owns video thumbnails (051 makes none); gallery preview for `brand-kit` outputs (`kit.json` → swatch); pin a logo output to the library as a `logo` element.
 
 ## Out of scope
 

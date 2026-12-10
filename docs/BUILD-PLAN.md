@@ -101,6 +101,30 @@ Seam ownership (one owner each):
 - **Ownership additions:** W7 owns `src/main/assets/**`, `src/shared/assets/**`, renderer `lib/{gallery,library,mentions,storage}/**`. W6 owns nothing in `src/shared/` after the destinations move.
 - **Deletions:** no Phase 1 task deletes old code outside its own new folders. **All old code is deleted in Phase 0** (below). Phase 1 builders port old behaviour from `git show main:<path>`.
 
+## Chat context continuity (2026-12-11, user requirement)
+
+The agent keeps the whole chat context of a session. Owner: W1 (spec 047).
+
+- The engine holds the context: every turn of a session (send, inbox message, retry, answers, plan decision, auto-resume) continues the saved `engineSessionId` (`--resume`).
+- The harness picks the id of a new engine session and saves it before the first turn runs (`EngineTurnInput.newEngineSessionId`, `--session-id`), so a cancelled or failed first turn still leaves a session to continue.
+- When the engine cannot continue (session lost, or an engine without resume), the turn gets the chat transcript instead: newest turns whole, up to `TRANSCRIPT_MAX` = 24000 chars, thinking excluded. A future engine switch uses the same path.
+- One running turn per session, so two tabs never fork the engine session. Bearings (brief, plan, notes, brand kit) are re-sent every turn on top.
+
+## Review round 2: lead decisions (2026-12-11)
+
+- **Read-modify-write of session state:** kernel `ToolContext.updateState(patch: StatePatch)` accepts a function `(state) => Partial<state>` that runs inside the session's write lock on the fresh state. W4 `SessionStore.update` accepts `patch | (session => patch)`, and W4 exports `updateState(sessionId, StatePatch)` + `loadSession` for W2's `createContextFactory`. Every add/remove on `waitingOn`, `notes`, `plan`, `loadedTools` uses the function form (W1 auto-resume, W2 trackJob and `tools_load`, W5 brand, W6 studio). Test: a parallel add and remove on `waitingOn` both survive. Research per-turn counters use a per-session mutex inside the pack.
+- **Voice pack skip flag:** `AppSettings.voicePackSkipped: boolean` (default false), set through `settings:update`; no voices-domain channel. Owner W4.
+- **Boot order:** `wipeLegacyData()` → `queue.recover()` → `bootHarness()` (reset statuses, prune) → `startAutoResume()`. Auto-resume and every session writer treat a missing (deleted) session as a no-op.
+- **Phase 0 registration:** Phase 0 builds `registerHarnessIpc` + a not-built filler; W4 P1-13 owns `composeHandlers`. Tests split so Phase 0 can rename its own.
+- **`jobs:retry` hook:** `afterRetry(job)`; Phase 2 adapter `(j) => trackJob(j.sessionId, j)`; a throwing hook is logged and the retry still returns the new job.
+- **Destinations:** W6 platform rules hold only platform text; sizes and bytes come from `targetOf` (W5). W6 imports `BrandVoice` from `@shared/brand-voice`; a `pack-<id>` element voice maps to preset `<id>`.
+- **Brand kits:** pack-level `requires: []` (modules on tools); `brand:delete` moves the kit to W7's Trash (kind `brand-kit`), restored via `onRestore('brand-kit')` in Phase 2; W5 exports `brandVoice(dataDir)` for W6; W1's dependency is named `resetVerifyBudgets`.
+- **Outputs:** kernel `Output.lastVersion` (highest number ever given); versions are never renumbered, even after the trash is emptied.
+- **Mention counts:** W4 provides `mentionCounts(): Promise<Map<elementId, number>>` (one count per sent message that mentions it), replacing `mentionedIds`; W7 usage reads it.
+- **Kept Voice components** stay where Phase 0 keeps them; W7 imports them; only new wrappers go in `components/library/voices/`.
+- **Sub-agent hooks (future feature, no behaviour now):** kernel `Session.profile` (default `main`) and optional `Session.parentSessionId`. W1's `buildSystemPrompt(packLines, profile = 'main')` takes the profile; only `main` exists now. W4 lists only sessions without a parent in the sidebar. A later spec adds an `agents` pack (spawn/status/send/stop as jobs, results via `<background-result>`), profiles, depth limits and nested UI.
+- **Duplicate channels:** Phase 0 drops `settings:get` and `app:getInfo` from the old `contract-core.ts`; the harness `contract-app.ts` owns them.
+
 ## Phase 0: cutover (one builder, serial, before Phase 1)
 
 Goal: the repo contains only the harness contracts, stubs, kept modules and pending tests; `pnpm check` is green; `pnpm dev` starts to an app shell (features may show "not built yet").
@@ -109,8 +133,8 @@ The Phase 0 builder may edit kernel files and any old file.
 1. **Keep** (old code still used): `src/main/{modules,voices,settings,claude,machine,diagnostics,media}/**`, `src/main/window.ts`, `src/main/env.d.ts`, `src/main/csp.test.ts`, `src/main/audio/sidecar/**`, `src/shared/{blocks-stream,attachments,stamp,settings,research,questions,claude,claude-install,modules,voice-samples,voice-samples-data,canvas}.ts`, themes, and renderer files for Setup/readiness/modules/settings/voices (`SetupPage`, `ReadinessScreen`, `ModuleRow`, `Voice*`, `components/settings/**`, `lib/{modules,readiness,settings,voices,voice-pack,voice-player,usage}-view.ts`, `use-{modules,claude-status,claude-usage,voices,voice-pack,voice-playback,now,load}.ts`, `nav-view.ts`). Plus anything these import (follow typecheck).
 2. **Delete** every other file that exists on `main` under `src/` (old agent, chat, generations, brand-session, brand, build, still, render, guard, knowledge, voiceover, audio (except sidecar), research, platform, presets, brief, versions, gallery, collections, library, storage, activity, attachments, ipc handlers, old shared schemas, old renderer components/lib and their tests). Exception: if a new (non-old) file imports an old file, `git mv` it into the importing workstream's folder instead.
 3. **Contract:** `src/shared/ipc/contract.ts` = `harnessContract` + kept domains (modules, voices, diagnostics, core/app info only if not duplicated); runtime check in a test that no channel name appears twice. `harnessEvents` + kept events. Delete `contract-{storage,activity,media,attachments,collections,brief,brandsession,voiceover}.ts`.
-4. **Main:** `src/main/index.ts` boots kept services and registers every harness channel through W4's `register.ts`; handlers whose services are stubs return a typed "not built yet" error. Legacy wipe runs at boot.
-5. **Preload/renderer:** preload exposes the new contract; `App.tsx` renders W4's shell stubs; Setup still works.
+4. **Main:** `src/main/index.ts` boots kept services and registers every harness channel through W4's `registerHarnessIpc` plus a "not built yet" filler for every channel without a handler (typed error). `composeHandlers` itself is W4 P1-13. Legacy wipe (`wipeLegacyData`) runs at boot. Kept `use-voice-pack.ts` moves to `settings:get`/`settings:update` with `AppSettings.voicePackSkipped`; `use-research.ts` and `use-platform.ts` are deleted (their channels are gone).
+5. **Preload/renderer:** preload exposes the new contract; `App.tsx` renders static placeholders where W4's shell view-models are still stubs (stubs throw while rendering); Setup still works.
 6. One commit per step above (5 commits), `pnpm check` green after each.
 
 ## Phase 1 and Phase 2 task lists

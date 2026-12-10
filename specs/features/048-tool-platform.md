@@ -18,18 +18,19 @@ The agent starts every session with a few core tools and finds, loads and runs a
 
 Reuse-first (ADR 0018), from `docs/research/tool-context-management.md`:
 
-| Source | Licence | Choice |
-|---|---|---|
-| MiniSearch (lucaong/minisearch) | MIT | **Use** for the catalog index. Not installed yet: Phase 1 adds `minisearch` (lead approves the dep). |
-| @modelcontextprotocol/sdk 1.32.2 (installed) | MIT | **Use** the low-level `Server` + `StreamableHTTPServerTransport`, stateless JSON, as the old `src/main/agent/mcp-server.ts` does. |
-| Docker MCP Gateway `mcp-find`/`mcp-add` | MIT | Idea for `tools_find`/`tools_load`. |
-| MCP-Zero (two-level routing) | MIT | Idea: `pack` filter on `tools_find`. |
-| Toolshed / RAG-MCP | papers | Idea: index example phrasings; Recall@5 eval. |
-| zod 4 `z.toJSONSchema` (installed) | MIT | Input JSON Schema for `tools/list` and `tools_load`. |
+| Source                                       | Licence | Choice                                                                                                                            |
+| -------------------------------------------- | ------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| MiniSearch (lucaong/minisearch)              | MIT     | **Use** for the catalog index. Not installed yet: Phase 1 adds `minisearch` (lead approves the dep).                              |
+| @modelcontextprotocol/sdk 1.32.2 (installed) | MIT     | **Use** the low-level `Server` + `StreamableHTTPServerTransport`, stateless JSON, as the old `src/main/agent/mcp-server.ts` does. |
+| Docker MCP Gateway `mcp-find`/`mcp-add`      | MIT     | Idea for `tools_find`/`tools_load`.                                                                                               |
+| MCP-Zero (two-level routing)                 | MIT     | Idea: `pack` filter on `tools_find`.                                                                                              |
+| Toolshed / RAG-MCP                           | papers  | Idea: index example phrasings; Recall@5 eval.                                                                                     |
+| zod 4 `z.toJSONSchema` (installed)           | MIT     | Input JSON Schema for `tools/list` and `tools_load`.                                                                              |
 
 ## Acceptance criteria
 
 Registry (`src/main/tools/registry.ts`)
+
 - [ ] AC-1 `createRegistry(packs, { tombstones })` indexes packs: tools by name (sorted), packs by id, all runners.
 - [ ] AC-2 Rejects duplicate tool names and duplicate pack ids.
 - [ ] AC-3 A tool's `manifest.pack` equals its pack id and its name starts with `toolPrefix(packId)` = the **first hyphen word of the id** + `_` (`image-design` → `image_`, `brand-kit` → `brand_`); no two packs share a prefix.
@@ -41,6 +42,7 @@ Registry (`src/main/tools/registry.ts`)
 - [ ] AC-9 `loadDefaultPacks()` returns the packs of `DEFAULT_PACK_IDS` in order and they validate.
 
 Catalog (`src/main/tools/catalog/`)
+
 - [ ] AC-10 `createCatalog` satisfies the kernel `Catalog`; `manifests()`/`core()` sorted by name; `get(name)`.
 - [ ] AC-11 `find` ranks by name words, keywords, summary, examples; default 5, max 8 cards; never core, discovery or tombstoned tools; deprecated after all others; `loaded` flags; optional `pack` filter; no match → `[]`.
 - [ ] AC-12 Unavailable tools are returned with `availability: missing` and the fix, not hidden.
@@ -52,18 +54,21 @@ Catalog (`src/main/tools/catalog/`)
 - [ ] AC-18 `listPackStatus` answers `tools:list`: packs sorted by id, tools by name, per-tool availability and `deprecated`; a pack is `ready` only when all its tools are.
 
 Discovery pack `tools` (`src/main/tools/discovery/`)
+
 - [ ] AC-19 `tools_find`, `tools_load`, `tools_run` are core tools of pack `tools`; `tools_find` returns cards as JSON (`loaded` from the session), honours `pack`/`limit`, and on no hit says to try other words.
-- [ ] AC-20 `tools_load` appends new names to `session.state.loadedTools` in one `updateState` (order kept, no duplicates); core and already-loaded names are no-ops.
+- [ ] AC-20 `tools_load` appends new names to `session.state.loadedTools` in one function-form `updateState(state => …)` computed from the fresh state (order kept, no duplicates); two parallel loads in one turn keep both packs' tools; core and already-loaded names are no-ops.
 - [ ] AC-21 `tools_load` puts in `detail` (≤ `DETAIL_MAX`) the skill of every pack named in the call — also when already loaded (recovery after compaction) — and each accepted tool's input JSON Schema; `summary` says tools are listed from the next turn and to use `tools_run` now.
 - [ ] AC-22 `tools_load` refuses unknown (fix: `tools_find`), tombstoned (replacement) and unavailable (fix) names while loading the rest; `error` only when nothing loaded.
 - [ ] AC-23 `tools_load` refuses past `MAX_LOADED_TOOLS` (25).
 - [ ] AC-24 `tools_run` runs a core or loaded tool through `dispatch`, unchanged outcome; refuses unloaded tools (fix: `tools_load`), discovery tools, tombstones (replacement); invalid input lists the fields.
 
 Dispatch (`src/main/tools/mcp/dispatch.ts`, shared by MCP and `tools_run`)
+
 - [ ] AC-25 Tombstoned, unknown and unavailable tools and invalid input are refused with a `fix`; the tool never runs.
 - [ ] AC-26 Never throws: a throw → `error` with message only; an abort → `error: "Cancelled."`; an invalid outcome → `error` "invalid result"; over-long `summary`/`error`/`fix` cut to the limit ending in `TRUNCATED_MARK`.
 
 MCP server (`src/main/tools/mcp/`, kernel `ToolServer`)
+
 - [ ] AC-27 `openTurn(sessionId, turnId, signal)` returns `serverName: motionwright`, a `127.0.0.1` URL per turn, a fresh 48-hex token, and `allowedTools` = core + discovery + live loaded tools, sorted (unknown/tombstoned loaded names dropped).
 - [ ] AC-28 Missing or wrong token → 401; unknown, closed or aborted turn → 404; other turns unaffected.
 - [ ] AC-29 `tools/list` returns exactly `allowedTools`, JSON Schema inputs, deprecated descriptions start "Deprecated, use X."; the listing is fixed for the turn.
@@ -73,6 +78,7 @@ MCP server (`src/main/tools/mcp/`, kernel `ToolServer`)
 - [ ] AC-33 Aborting the turn aborts in-flight calls' signals and drops the turn; `close()` resolves.
 
 Labels, composition, eval, IPC
+
 - [ ] AC-34 `toolLabel`/`toolDetail` (`src/shared/tools/labels.ts`): strip MCP prefix; pack labels, discovery labels, `tools_run` labelled as its inner tool, else plain words; detail = query / url / file count / loaded names, ≤ 160 chars, never content.
 - [ ] AC-35 `createToolPlatform` puts the discovery pack first, builds registry → catalog → server; a pack clashing with `tools` fails with `RegistryError`.
 - [ ] AC-36 Eval fixture: ≥ 100 unique creator requests covering video, thumbnails, posters, ads, logos, brand kits, voiceover, music, captions, research, presets, platform metadata; every expected non-core tool used; real packs ship them (and the expected core tools as core).
@@ -80,7 +86,7 @@ Labels, composition, eval, IPC
 - [ ] AC-38 IPC `tools:list` (`{}` → `PackStatus[]`, tools carry `label`), handler in `src/main/ipc/harness/handlers/tools.ts`.
 - [ ] AC-39 `createContextFactory` builds the kernel `ToolContext` per call: fresh session, `sessionDir`, `dataDir`, `turnId`, signal; `emit` → `ChatLog.add`, `patchBlock` → `ChatLog.patch`, `updateState` saves and refreshes `ctx.session`; `modulePath`, `elements`, `jobs`, `outputs` passed through.
 - [ ] AC-40 `ctx.enqueue` forces the session id, queues, then calls `trackJob`; `ctx.outputs` is `Omit<OutputStore, 'rollback'>`.
-- [ ] AC-41 `createJobTracker(...)` exports `trackJob(sessionId, job)`: posts a `job` chat block `{ jobId, lane, label }` and, when `job.waitedOn`, adds the id to `state.waitingOn` once. W3's `jobs:retry` handler gets it as an injected hook.
+- [ ] AC-41 `createJobTracker(...)` exports `trackJob(sessionId, job)`: posts a `job` chat block `{ jobId, lane, label }` and, when `job.waitedOn`, adds the id to `state.waitingOn` once, with the function form of `updateState` (parallel tracks keep both ids). W3's `jobs:retry` handler gets it as its `afterRetry` hook.
 
 ## Design
 
@@ -98,7 +104,7 @@ Labels, composition, eval, IPC
 
 ## Files
 
-New (stubs now): `src/main/tools/registry.ts`, `catalog/{index,requirements,pack-status,tombstones,fakes,catalog-fixture}.ts`, `discovery/{index,manifests,schemas,find,load,run,fixture}.ts`, `mcp/{dispatch,result,server,tool-context,track-job,platform,server-fixture}.ts`, `src/main/ipc/harness/handlers/tools.ts`, `eval/{cases,cases-video,cases-image,cases-brand,cases-audio,cases-support,expected-tools,run-eval}.ts`, `src/shared/tools/{platform,labels,pack-status}.ts`, `src/shared/ipc/harness/contract-tools.ts`. Tests: 20 `*.pending.test.ts` files (81 tests).
+New (stubs now): `src/main/tools/registry.ts`, `catalog/{index,requirements,pack-status,tombstones,fakes,catalog-fixture}.ts`, `discovery/{index,manifests,schemas,find,load,run,fixture}.ts`, `mcp/{dispatch,result,server,tool-context,track-job,platform,server-fixture}.ts`, `src/main/ipc/harness/handlers/tools.ts`, `eval/{cases,cases-video,cases-image,cases-brand,cases-audio,cases-support,expected-tools,run-eval}.ts`, `src/shared/tools/{platform,labels,pack-status}.ts`, `src/shared/ipc/harness/contract-tools.ts`. Tests: 20 `*.pending.test.ts` files (81 pending tests; the IPC contract test is now a regular test).
 
 Old code (`src/shared/agent-tools.ts`, `src/main/agent/mcp-server.ts`, `tool-descriptions.ts`, `src/main/chat/tool-labels.ts`) is deleted in Phase 0, not here; Phase 1 ports ideas from `git show main:<path>`.
 
@@ -131,7 +137,8 @@ All resolved in Kernel v2 (docs/BUILD-PLAN.md): `Catalog.find` `pack` filter; `T
 - **All pack owners (W3, W5, W6):** names `<first word of pack id>_<verb>`, exactly as in `eval/expected-tools.ts` (lead-fixed): video `video_write, video_render_draft, video_render_final, video_verify`; image-design `image_write, image_export, image_verify`; logo `logo_create, logo_refine, logo_export, logo_verify`; brand-kit `brand_create, brand_update, brand_get, brand_list, brand_apply`; audio `audio_voiceover, audio_use_recording, audio_music, audio_captions, audio_list_voices`; research `research_search_web, research_fetch_page`; studio `studio_check_platform_metadata, studio_destination_presets`; jobs `jobs_cancel`. Core set fixed at 9: `tools_find, tools_load, tools_run, jobs_status, studio_ask_questions, studio_show_plan, studio_update_brief, studio_note, studio_update_plan`. Keyword-first summaries, ≥ 2 real phrasings in `examples`, a plain `label`.
 - **W5:** "brand from website/logo" requests map to `brand_create`; if you add `brand_from_site`/`brand_from_logo`, tell W2 to retarget cases.
 - **W1:** use `createToolPlatform().server` as `ToolServer`; build `ToolCallBlock.label/detail` with `toolLabel`/`toolDetail`; system prompt pack list from `catalog.packLines()`.
-- **W4:** compose `toolsHandlers` in `register.ts`; provide `ChatLog`, session `updateState`/`loadSession` for `createContextFactory`; settings/modules probes for `createRequirementChecker`.
+- **W4:** compose `toolsHandlers` in `register.ts`; export `updateState(sessionId, StatePatch)` (runs under the session write lock; function patches see fresh state) and `loadSession(sessionId)`, plus `ChatLog`, for `createContextFactory` and `createJobTracker`; settings/modules probes for `createRequirementChecker`.
+- **Phase 2 wiring:** `trackJob = createJobTracker({ loadSession, updateState, chat })` (W4's functions); `contextFor = createContextFactory({ …, trackJob deps })`; W3's `jobs:retry` hook `afterRetry: (j) => trackJob(j.sessionId, j)` (a throwing hook is logged, the retry still returns).
 - **W3:** `JobQueue.enqueue` rejects with a plain message past the per-session pending cap; the tool context posts the `job` block and `waitingOn`, packs must not.
 
 ## Open questions
