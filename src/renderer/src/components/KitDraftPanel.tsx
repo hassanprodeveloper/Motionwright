@@ -10,6 +10,8 @@ import { colorFields } from '../lib/brand-view'
 import { BrandPreview } from './BrandPreview'
 import { CandidateGrid } from './CandidateGrid'
 import { DraftColorField, DraftTextField } from './DraftFields'
+import { KitFontFields } from './KitFontFields'
+import type { FontPanel } from './KitFontFields'
 import { SwatchRow } from './SwatchRow'
 
 type Props = {
@@ -18,10 +20,11 @@ type Props = {
   onEdit: (patch: SessionEdit) => void
   onPick: (candidateId: string | null) => void
   onUpload: () => void
+  fonts: FontPanel
 }
 
 /** The draft kit next to the chat: every value with where it came from, editable by hand, saved as you go. */
-export function KitDraftPanel({ view, error, onEdit, onPick, onUpload }: Props) {
+export function KitDraftPanel({ view, error, onEdit, onPick, onUpload, fonts }: Props) {
   const { draft } = view
   return (
     <Card>
@@ -48,16 +51,7 @@ export function KitDraftPanel({ view, error, onEdit, onPick, onUpload }: Props) 
           swatches={view.swatches}
           onAssign={(role, hex) => onEdit({ colors: { [role]: hex } })}
         />
-        {(['heading', 'body'] as const).map((role) => (
-          <DraftTextField
-            key={role}
-            label={role === 'heading' ? 'Heading font' : 'Body font'}
-            field={`fonts.${role}`}
-            value={draft.fonts[role] ?? ''}
-            source={draft.sources[`fonts.${role}`]}
-            onCommit={(family) => onEdit({ fonts: { [role]: family } })}
-          />
-        ))}
+        <KitFontFields view={view} fonts={fonts} />
         <DraftTextField
           label="Tone"
           field="tone"

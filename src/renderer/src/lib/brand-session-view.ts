@@ -32,11 +32,8 @@ const TEXT_LABELS: Partial<Record<DraftSource, string>> = {
 export function sourceLabel(field: string, source: DraftSource | undefined): string {
   if (!source) return ''
   if (field.startsWith('colors.')) return COLOUR_LABELS[source] ?? ''
-  if (field.startsWith('fonts.')) {
-    if (source === 'site') return 'Found on site'
-    if (source === 'user') return 'Typed by you'
-    return 'Suggested: it must be installed on your computer, or upload the font file'
-  }
+  // Fonts show what they will be in the video instead (installed, included with the kit, your file).
+  if (field.startsWith('fonts.')) return ''
   return TEXT_LABELS[source] ?? ''
 }
 

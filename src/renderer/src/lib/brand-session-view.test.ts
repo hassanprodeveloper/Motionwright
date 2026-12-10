@@ -40,10 +40,10 @@ describe('sourceLabel', () => {
     expect(sourceLabel('colors.primary', 'site')).toBe('From the site')
     expect(sourceLabel('colors.text', 'neutral')).toBe('White, black or grey')
   })
-  it('marks a font found on the site, and any other as suggested with what the user must do', () => {
-    expect(sourceLabel('fonts.heading', 'site')).toBe('Found on site')
-    expect(sourceLabel('fonts.body', 'model')).toMatch(/Suggested.*installed.*upload/i)
-    expect(sourceLabel('fonts.body', 'user')).toBe('Typed by you')
+  it('has no source text for fonts: the font badge says what they will be in the video', () => {
+    expect(sourceLabel('fonts.heading', 'site')).toBe('')
+    expect(sourceLabel('fonts.body', 'model')).toBe('')
+    expect(sourceLabel('fonts.body', 'user')).toBe('')
   })
   it('labels text fields and a missing source', () => {
     expect(sourceLabel('tone', 'description')).toBe('From your description')

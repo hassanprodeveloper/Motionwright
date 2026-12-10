@@ -6,6 +6,7 @@ import { Stack, StackItem } from '@astryxdesign/core/Stack'
 import { useAttachments } from '../lib/use-attachments'
 import { useBrandSession } from '../lib/use-brand-session'
 import { useChat } from '../lib/use-chat'
+import { useFontChoices } from '../lib/use-font-choices'
 import { useSettings } from '../lib/use-research'
 import { BrandDraftColumn, BrandDraftDrawer } from './BrandDraftColumn'
 import { ChatBody } from './ChatBody'
@@ -32,6 +33,7 @@ export function BrandSessionPage({ id, onClose }: Props) {
   const attach = useAttachments(id)
   const session = useBrandSession(id, onClose)
   const research = useSettings()
+  const fontChoices = useFontChoices(id, session.view?.candidates)
   const [draft, setDraft] = useState('')
   const [isDrawerOpen, setDrawerOpen] = useState(false)
   const isWide = useMediaQuery(WIDE)
@@ -42,6 +44,14 @@ export function BrandSessionPage({ id, onClose }: Props) {
       onEdit={(patch) => void session.edit(patch)}
       onPick={(cid) => void session.pick(cid)}
       onUpload={() => void session.uploadLogo()}
+      fonts={{
+        choices: fontChoices.choices,
+        isRefreshing: fontChoices.isRefreshing,
+        issues: session.fontIssues,
+        onPick: (role, family) => void session.useFont(role, family),
+        onAddFile: (role) => void session.addFontFile(role),
+        onRefresh: () => void fontChoices.refresh(),
+      }}
     />
   )
   const enabled = research.settings?.research.enabled ?? true
@@ -61,7 +71,11 @@ export function BrandSessionPage({ id, onClose }: Props) {
                     onChange={research.setResearch}
                   />
                   {!isWide && <Button label="Draft kit" onClick={() => setDrawerOpen(true)} />}
-                  <Button label="Back to brand kits" variant="ghost" onClick={() => void session.leave()} />
+                  <Button
+                    label="Back to brand kits"
+                    variant="ghost"
+                    onClick={() => void session.leave()}
+                  />
                 </>
               }
             />
