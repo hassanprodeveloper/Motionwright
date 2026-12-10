@@ -57,6 +57,9 @@ Claude can also **design the logo** with the brand kit, using the open-source lo
 - As a user, I can add my own exported font files (ttf, otf, woff2) in the brand chat from an "Add font" control next to the attach button, by drop or by paste. The font shows in the draft panel and in the kit preview.
 - As a user, when I add a font Claude asks me whether it is for the **heading**, the **body** or **both** (one pick-style question, recommended first), then uses it in the draft kit.
 
+- As a user, the Heading and Body font fields in the draft panel are **dropdowns**, not text boxes. The list shows the fonts installed on my computer, then fonts I can add from the catalogue, and at the end "Add another font…".
+- As a user, I always know whether a chosen font will work in my videos: "Installed", "Included with the kit" or "Not installed yet: install it, then refresh".
+
 ## Acceptance criteria
 
 - [x] `BrandSessionPage` renders `ChatLayout` with `ChatBody` and the draft panel beside it (`KitDraftPanel` in a resizable column; a slide-over on a narrow window). No Brief form and no separate Message box.
@@ -80,6 +83,10 @@ Claude can also **design the logo** with the brand kit, using the open-source lo
 - [ ] On Save the font files are copied into the kit through the spec 010 asset import (`heading-font` and `body-font` roles), so videos use them the same way as fonts uploaded in the kit editor. "Both" stores the one file for both roles.
 - [ ] A font the user does not have the right to use is the user's responsibility: the control shows the spec 010 line "Use fonts you have the right to use. Files stay on this computer."; files never leave the computer and are not sent to the model (only the family name and category are).
 - [ ] Verified in the running app with a real Claude turn (needs a signed-in Claude; not done in this non-interactive session).
+- [ ] **Font picker (task 7).** In `KitDraftPanel` the heading and body fields are dropdowns (Astryx select with search). Groups: "Installed on this computer" (system font families read in the main process, Prior art: `font-list`, MIT, to confirm), "Your fonts" (font candidates of the session), "Catalogue" (Fontsource, OFL and compatible licences only), and last "Add another font…" (opens the file picker; ttf, otf, woff2). Typing is a search filter only; free text is not accepted.
+- [ ] **Usable check on accept.** A font is accepted into the draft only in one of three states: (a) installed on this computer (family found in the system list), (b) **embedded**: a file is stored with the kit (own file, or a catalogue font downloaded as woff2, size-capped, licence allowlisted, parsed by fontkit and a glyph check for the letters of the brand name), or (c) refused with the message "<Family> is not installed on this computer. Install it, then press Refresh, or add the font file." The same check runs when the agent proposes a font (`propose_kit`, `use_font`), so Claude cannot put an unusable family in the draft; the tool result tells it which state the font is in.
+- [ ] **Install.** Catalogue fonts are "installed" into the kit (state b), not into the operating system: no admin rights, nothing outside the app folder. If a catalogue font cannot be downloaded (offline), the field shows the install message and a Retry button. A font the user wants system-wide is the user's step: the message says how (open the file, press Install in Font Book on macOS; right-click, Install on Windows).
+- [ ] Each field shows a badge: "Installed", "Included with the kit" or "Your file". "Suggested: it must be installed on your computer, or upload the font file" is removed. The kit preview and a test render use the same font the badge promises (a render check in tests that the family resolves).
 
 ## Design
 
@@ -103,7 +110,8 @@ Claude can also **design the logo** with the brand kit, using the open-source lo
 - [x] 4. Logo design: `propose_logo`, `audit_logo`, logo guidance in the prompt, checkpoint, SVG sanitiser, panel slot (tests first)
 - [x] 5. Research switch and header; narrow-window drawer for the draft
 - [ ] 6. Own fonts in the brand chat: "Add font" control and drop or paste, font candidates with family read by fontkit, heading/body/both question, `use_font`, panel chip and preview, save through the spec 010 import (tests first)
-- [ ] 7. Verify in the app, docs, mark done, log to Traject
+- [ ] 7. Font picker and usable-font check: system font list, catalogue (Fontsource) download into the kit, dropdowns with badges, refusal message, same check in `propose_kit` and `use_font` (tests first)
+- [ ] 8. Verify in the app, docs, mark done, log to Traject
 
 ## Open questions
 
@@ -113,3 +121,5 @@ Claude can also **design the logo** with the brand kit, using the open-source lo
 - Fonts: one file per role (as spec 010), or several weights per family (regular and bold)? (Proposed: one file per role now; a family with several weights is a later spec, since the kit schema holds one asset per role.)
 - Fonts: accept `woff` and `ttc` too? (Proposed: no, same list as spec 010.)
 - Should "Improve with AI" on an existing kit start with a first message already sent ("Improve this kit"), or the empty state? (Proposed: empty state with the kit summary shown in the draft panel.)
+- Fonts: system font list library: `font-list` (MIT, small, main process) or Chromium `queryLocalFonts()` (no dependency, needs a permission prompt in Electron). (Proposed: `font-list`, after a check of its licence and macOS/Windows/Linux support.)
+- Fonts: catalogue size. All of Fontsource (about 1,500 families, downloaded on demand) or a curated list of about 100 popular families first? (Proposed: curated 100 first, same download path, more later.)
