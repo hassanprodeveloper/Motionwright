@@ -1,3 +1,4 @@
+import type { AttachmentRef } from '@shared/attachments'
 import type { AppSettings } from '@shared/ipc/harness/contract-app'
 import type { Job } from '@shared/jobs'
 import type { Session } from '@shared/sessions'
@@ -29,6 +30,8 @@ export type TurnDeps = {
     sessionId: string,
     prompt: TurnPrompt,
   ) => Promise<{ text: string; images: ModelImage[] }>
+  /** W7 `attachments.resolve`: staged image ids to refs, so the user text block shows its images. Optional; a failure records the block without images (`resolveInput` then reports it). */
+  attachmentRefs?: (sessionId: string, ids: readonly string[]) => Promise<AttachmentRef[]>
   /** W5 `resetVerifyBudgets(sessionDir)` (`verify/budget.ts`); called before each turn that delivers a user message. */
   resetVerifyBudgets: (sessionDir: string) => Promise<void>
   /** W4 `AppSettingsService` (sync `current()` snapshot); `maxConcurrentTurns` is read at every slot request. */

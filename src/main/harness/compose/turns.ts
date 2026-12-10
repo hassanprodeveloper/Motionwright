@@ -17,7 +17,7 @@ type Tools = Awaited<ReturnType<typeof composeTools>>
 export function composeTurns(
   deps: HarnessDeps,
   core: Core,
-  assets: Pick<Assets, 'resolveInput'>,
+  assets: Pick<Assets, 'resolveInput' | 'attachments'>,
   queue: JobQueue,
   tools: Tools,
 ) {
@@ -34,6 +34,7 @@ export function composeTurns(
     engineFor: createEngineRegistry(deps.engines),
     brandSummary: brandSummary(deps.dataDir),
     resolveInput: assets.resolveInput,
+    attachmentRefs: assets.attachments.resolve,
     resetVerifyBudgets,
     settings: deps.settings,
     now,
