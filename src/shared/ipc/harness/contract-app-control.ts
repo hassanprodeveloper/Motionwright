@@ -43,3 +43,8 @@ export type ConfirmResult = z.infer<typeof ConfirmResult>
 
 /** Push events of the app-control domain (main to renderer). */
 export const appControlEvents = { 'ui:navigate': UiNavigate } as const
+
+/** The card click is the only way a `confirm` app action runs (spec 056 AC-3). */
+export const appControlContract = {
+  'app:confirm': { input: ConfirmInput, output: ConfirmResult },
+} as const

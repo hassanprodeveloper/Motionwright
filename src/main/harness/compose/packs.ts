@@ -33,7 +33,7 @@ const openCardOf =
  * packs are wired for real, and so are W6's audio engines (Kokoro, Whisper, synth music from the installed
  * modules) and the research searcher (the user's `claude`) and page reader (guarded Node http).
  */
-export function composePacks(deps: HarnessDeps, core: Core): PackDefinition[] {
+export function composePacks(deps: HarnessDeps, core: Core, app: PackDefinition): PackDefinition[] {
   const { host } = deps
   const studio = createStudioPack({
     openCard: openCardOf(core.chat),
@@ -74,5 +74,6 @@ export function composePacks(deps: HarnessDeps, core: Core): PackDefinition[] {
     brandKit,
     audio,
     research,
+    app,
   ]
 }

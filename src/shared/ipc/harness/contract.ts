@@ -1,4 +1,5 @@
 import { appContract } from './contract-app'
+import { appControlContract } from './contract-app-control'
 import { brandContract } from './contract-brand'
 import { chatContract } from './contract-chat'
 import { elementsContract } from './contract-elements'
@@ -24,6 +25,7 @@ export const harnessContract = {
   ...elementsContract,
   ...brandContract,
   ...appContract,
+  ...appControlContract,
 } as const
 
 export { harnessEvents }

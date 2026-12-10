@@ -1,6 +1,7 @@
 import { bootHarness } from '../../boot'
 import { wipeLegacyData } from '../../boot/legacy-wipe'
 import type { AutoResume } from '../turn/auto-resume'
+import { composeAppControl } from './app-control'
 import { composeAssets } from './assets'
 import { createBusy } from './busy'
 import { composeCore } from './core'
@@ -25,7 +26,8 @@ export { createClaudeEngine } from './engine'
 export async function createHarness(deps: HarnessDeps) {
   const core = composeCore(deps)
   const busy = createBusy()
-  const packs = composePacks(deps, core)
+  const appControl = composeAppControl(deps, core)
+  const packs = composePacks(deps, core, appControl.pack)
   // The queue needs the outputs built in assets; assets read the queue only when called.
   const queueRef: { current?: ReturnType<typeof composeJobs> } = {}
   const lateQueue = () => {
@@ -37,7 +39,8 @@ export async function createHarness(deps: HarnessDeps) {
   queueRef.current = queue
   const tools = await composeTools(deps, core, assets, queue, packs)
   const { runner, startResume } = composeTurns(deps, core, assets, queue, tools)
-  const set = composeHandlerSet(deps, core, assets, queue, runner, tools)
+  const set = composeHandlerSet(deps, core, assets, queue, runner, tools, [appControl.handlers])
+  appControl.bind(set.handlers)
 
   let autoResume: AutoResume | undefined
   let stopBusy: (() => void) | undefined
