@@ -34,13 +34,13 @@ A builder edits only files it owns. Shared touch points go through the kernel po
 
 | WS | Spec | Owns (new) | Replaces / deletes (old) |
 |---|---|---|---|
-| W1 Engine & turns | 047 | `src/main/engine/**` (except port.ts), `src/main/harness/turn/**`, `src/main/harness/prompt/**`, `src/shared/ipc/harness/contract-engine.ts` | `src/main/agent/**`, `src/main/chat/**` (turn, send, service, prompt, stream-blocks), `src/main/claude/**` kept and moved under engine/claude-cli as needed |
-| W2 Tool platform | 048 | `src/main/tools/catalog/**`, `src/main/tools/mcp/**`, `src/main/tools/discovery/**`, `src/main/tools/registry.ts`, `src/main/tools/eval/**`, `src/shared/tools/**` (except manifest.ts), `contract-tools.ts` | `src/shared/agent-tools.ts`, `src/main/agent/mcp-server.ts`, `tool-descriptions.ts`, `chat/tool-labels.ts` |
-| W3 Jobs | 049 | `src/main/jobs/**`, `contract-jobs.ts`, `src/main/tools/packs/jobs/**`, renderer `components/jobs/**`, `lib/jobs/**` | `src/main/render/queue.ts`, `src/main/still/queue.ts` (process code reused by runners) |
-| W4 Sessions & shell | 050 | `src/main/sessions/**`, `src/main/harness/events.ts`, `src/main/boot/**`, `contract-sessions.ts`, `contract-chat.ts`, `contract-app.ts`, renderer `App.tsx`, `components/shell/**`, `components/chat/**`, `lib/sessions/**`, `lib/chat/**`, `lib/nav-view.ts`, preload, `src/main/ipc/**` | `src/main/generations/**`, `src/main/brand-session/**`, `src/shared/generation.ts`, `brand-session.ts`, `blocks.ts`, `chat.ts`, Home/ChatPage/BrandSessionPage components |
-| W5 Creative packs | 051 | `src/main/tools/packs/{video,image-design,logo,brand-kit}/**`, `src/main/verify/**`, `contract-brand.ts`, renderer `components/brand/**` | `src/main/build/**`, `still`, `render`, `guard`, `brand`, `knowledge` refactored into packs; `src/shared/brand.ts` rewritten |
+| W1 Engine & turns | 047 | `src/main/engine/**` (except port.ts), `src/main/harness/turn/**`, `src/main/harness/prompt/**`, `src/shared/ipc/harness/contract-engine.ts`, `handlers/engine.ts` | `src/main/agent/**`, `src/main/chat/**` (turn, send, service, prompt, stream-blocks), `src/main/claude/**` kept and moved under engine/claude-cli as needed |
+| W2 Tool platform | 048 | `src/main/tools/catalog/**`, `src/main/tools/mcp/**`, `src/main/tools/discovery/**`, `src/main/tools/registry.ts`, `src/main/tools/eval/**`, `src/shared/tools/**` (except manifest.ts), `contract-tools.ts`, `handlers/tools.ts` | `src/shared/agent-tools.ts`, `src/main/agent/mcp-server.ts`, `tool-descriptions.ts`, `chat/tool-labels.ts` |
+| W3 Jobs | 049 | `src/main/jobs/**`, `contract-jobs.ts`, `handlers/jobs.ts`, `src/main/tools/packs/jobs/**`, renderer `components/jobs/**`, `lib/jobs/**` | `src/main/render/queue.ts`, `src/main/still/queue.ts` (process code reused by runners) |
+| W4 Sessions & shell | 050 | `src/main/sessions/**`, `src/main/harness/events.ts`, `src/main/boot/**`, `src/shared/settings.ts` (AppSettings), `contract-sessions.ts`, `contract-chat.ts`, `contract-app.ts`, `handlers/{sessions,chat,app}.ts`, Setup/Settings pages (`EngineSetupCard`, `GeneralSettings`), renderer `App.tsx`, `components/shell/**`, `components/chat/**`, `lib/sessions/**`, `lib/chat/**`, `lib/nav-view.ts`, preload, `src/main/ipc/**` | `src/main/generations/**`, `src/main/brand-session/**`, `src/shared/generation.ts`, `brand-session.ts`, `blocks.ts`, `chat.ts`, Home/ChatPage/BrandSessionPage components |
+| W5 Creative packs | 051 | `src/main/tools/packs/{video,image-design,logo,brand-kit}/**`, `src/main/verify/**`, `src/shared/{brand-kit,brand-voice,design-targets,design-targets-still,design-targets-video,verify}.ts`, `contract-brand.ts`, `handlers/brand.ts`, renderer `components/brand/**` | `src/main/build/**`, `still`, `render`, `guard`, `brand`, `knowledge` refactored into packs; `src/shared/brand.ts` rewritten |
 | W6 Support packs | 052 | `src/main/tools/packs/{audio,research,studio}/**` | `src/main/voiceover`, `audio`, `research`, `platform`, `presets`, `brief` refactored into packs; `src/shared/design-brief.ts` removed |
-| W7 Assets & outputs | 053 | `src/main/outputs/**`, `src/main/elements/**`, `contract-outputs.ts`, `contract-elements.ts`, renderer `components/{gallery,collections,library,storage,activity,mentions}/**` | `src/main/versions`, `gallery`, `collections`, `library`, `storage`, `activity`, `attachments` rewritten on outputs/elements |
+| W7 Assets & outputs | 053 | `src/main/outputs/**`, `src/main/elements/**`, `src/main/assets/**`, `src/main/media/**` (harness hosts), `src/shared/assets/**`, `contract-outputs.ts`, `contract-elements.ts`, `handlers/{outputs,elements}.ts`, renderer `components/{gallery,collections,library,storage,activity,mentions}/**`, `lib/{gallery,library,mentions,storage}/**` | `src/main/versions`, `gallery`, `collections`, `library`, `storage`, `activity`, `attachments` rewritten on outputs/elements |
 
 Untouched unless a spec says so: `src/main/modules/**`, `src/main/media/**`, `src/main/voices/**`, `src/main/settings/**`, `src/main/window.ts`, themes.
 
@@ -107,7 +107,7 @@ The agent keeps the whole chat context of a session. Owner: W1 (spec 047).
 
 - The engine holds the context: every turn of a session (send, inbox message, retry, answers, plan decision, auto-resume) continues the saved `engineSessionId` (`--resume`).
 - The harness picks the id of a new engine session and saves it before the first turn runs (`EngineTurnInput.newEngineSessionId`, `--session-id`), so a cancelled or failed first turn still leaves a session to continue.
-- When the engine cannot continue (session lost, or an engine without resume), the turn gets the chat transcript instead: newest turns whole, up to `TRANSCRIPT_MAX` = 24000 chars, thinking excluded. A future engine switch uses the same path.
+- When the engine cannot continue (session lost, or an engine without resume), the turn gets the chat transcript instead: newest turns whole, up to `TRANSCRIPT_MAX` = 64000 chars, thinking excluded. A future engine switch uses the same path.
 - One running turn per session, so two tabs never fork the engine session. Bearings (brief, plan, notes, brand kit) are re-sent every turn on top.
 
 ## Review round 2: lead decisions (2026-12-11)
@@ -135,7 +135,8 @@ The Phase 0 builder may edit kernel files and any old file.
 3. **Contract:** `src/shared/ipc/contract.ts` = `harnessContract` + kept domains (modules, voices, diagnostics, core/app info only if not duplicated); runtime check in a test that no channel name appears twice. `harnessEvents` + kept events. Delete `contract-{storage,activity,media,attachments,collections,brief,brandsession,voiceover}.ts`.
 4. **Main:** `src/main/index.ts` boots kept services and registers every harness channel through W4's `registerHarnessIpc` plus a "not built yet" filler for every channel without a handler (typed error). `composeHandlers` itself is W4 P1-13. Legacy wipe (`wipeLegacyData`) runs at boot. Kept `use-voice-pack.ts` moves to `settings:get`/`settings:update` with `AppSettings.voicePackSkipped`; `use-research.ts` and `use-platform.ts` are deleted (their channels are gone).
 5. **Preload/renderer:** preload exposes the new contract; `App.tsx` renders static placeholders where W4's shell view-models are still stubs (stubs throw while rendering); Setup still works.
-6. One commit per step above (5 commits), `pnpm check` green after each.
+6. **Docs:** update `CLAUDE.md` "Folder map" and "IPC convention" to the harness layout: channels in `src/shared/ipc/harness/contract-<domain>.ts`, handlers in `src/main/ipc/harness/handlers/<domain>.ts`, composed by `composeHandlers`.
+7. One commit per step above (6 commits), `pnpm check` green after each.
 
 ## Phase 1 and Phase 2 task lists
 

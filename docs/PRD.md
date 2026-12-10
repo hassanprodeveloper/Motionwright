@@ -15,7 +15,7 @@ A desktop agentic harness for content creators, like Claude Code or Orca but for
 ## Requirements (v1 of the harness)
 
 ### R1 Sessions, sidebar, tabs
-- Every chat is a **session**. The sidebar lists all sessions newest first, with status, rename, delete and "New chat".
+- Every chat is a **session**. The sidebar lists all sessions by last activity (most recent first), with status, rename, delete and "New chat".
 - Open sessions appear as **tabs** above the chat (max 8); tabs reorder, close and survive restart.
 - Status per session: working · needs you · done · failed · idle; stale "working" resets to idle on boot.
 - Home is the "new chat" landing (prompt box + recent sessions).

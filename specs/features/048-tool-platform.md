@@ -81,12 +81,12 @@ Labels, composition, eval, IPC
 
 - [ ] AC-34 `toolLabel`/`toolDetail` (`src/shared/tools/labels.ts`): strip MCP prefix; pack labels, discovery labels, `tools_run` labelled as its inner tool, else plain words; detail = query / url / file count / loaded names, ≤ 160 chars, never content.
 - [ ] AC-35 `createToolPlatform` puts the discovery pack first, builds registry → catalog → server; a pack clashing with `tools` fails with `RegistryError`.
-- [ ] AC-36 Eval fixture: ≥ 100 unique creator requests covering video, thumbnails, posters, ads, logos, brand kits, voiceover, music, captions, research, presets, platform metadata; every expected non-core tool used; real packs ship them (and the expected core tools as core).
+- [ ] AC-36 Eval fixture: ≥ 100 unique creator requests covering video, thumbnails, posters, ads, logos, brand kits, voiceover, music, captions, research, presets, platform metadata; every expected non-core tool used; real packs ship them (and the expected core tools as core). The core set of the real packs is exactly the 3 discovery tools + `EXPECTED_CORE_TOOLS` (9). Data-only checks live in `eval/cases.test.ts` (green now); checks against the real packs stay pending.
 - [ ] AC-37 `runSearchEval` reports total/hits/recall/misses; on the real packs top-5 recall ≥ 0.9 (runs in `pnpm check` once renamed).
 - [ ] AC-38 IPC `tools:list` (`{}` → `PackStatus[]`, tools carry `label`), handler in `src/main/ipc/harness/handlers/tools.ts`.
-- [ ] AC-39 `createContextFactory` builds the kernel `ToolContext` per call: fresh session, `sessionDir`, `dataDir`, `turnId`, signal; `emit` → `ChatLog.add`, `patchBlock` → `ChatLog.patch`, `updateState` saves and refreshes `ctx.session`; `modulePath`, `elements`, `jobs`, `outputs` passed through.
+- [ ] AC-39 `createContextFactory` builds the kernel `ToolContext` per call: fresh session, `sessionDir`, `dataDir`, `turnId`, signal; `emit` → `ChatLog.add`, `patchBlock` → `ChatLog.patch`, `updateState` saves and refreshes `ctx.session`; `modulePath`, `elements`, `jobs`, `outputs` passed through. `loadSession` is W4's `SessionAccess.loadSession` (`Session | undefined`); an unknown (deleted) session rejects with `SessionGoneError`, and the server answers that call (or `openTurn`) with `error: "This session no longer exists."`.
 - [ ] AC-40 `ctx.enqueue` forces the session id, queues, then calls `trackJob`; `ctx.outputs` is `Omit<OutputStore, 'rollback'>`.
-- [ ] AC-41 `createJobTracker(...)` exports `trackJob(sessionId, job)`: posts a `job` chat block `{ jobId, lane, label }` and, when `job.waitedOn`, adds the id to `state.waitingOn` once, with the function form of `updateState` (parallel tracks keep both ids). W3's `jobs:retry` handler gets it as its `afterRetry` hook.
+- [ ] AC-41 `createJobTracker(...)` exports `trackJob(sessionId, job)`: posts a `job` chat block `{ jobId, lane, label }` and, when `job.waitedOn`, adds the id to `state.waitingOn` once, with the function form of `updateState` (parallel tracks keep both ids). W3's `jobs:retry` handler gets it as its `afterRetry` hook. A deleted session makes it a no-op (no block, no state write, no throw).
 
 ## Design
 

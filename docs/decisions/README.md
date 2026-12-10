@@ -17,8 +17,8 @@ Format: Context, Decision, Consequences, with a status line.
 | 0009 | [User owns and manages their data](0009-user-owns-and-manages-data.md)                                          | Accepted                               |
 | 0010 | [One generation, one output, many versions](0010-one-generation-one-output-many-versions.md)                    | Superseded by 0023                     |
 | 0011 | [Agent harness: scope, context, app tools](0011-agent-harness.md)                                               | Accepted                               |
-| 0012 | [Web research on by default](0012-web-research-on-by-default.md)                                                | Accepted, amends 0002                  |
-| 0013 | [Voice and music libraries](0013-voice-and-music-libraries.md)                                                  | Accepted, amends 0007                  |
+| 0012 | [Web research on by default](0012-web-research-on-by-default.md)                                                | Accepted, amends 0002; amended by 0023 |
+| 0013 | [Voice and music libraries](0013-voice-and-music-libraries.md)                                                  | Accepted, amends 0007; amended by 0024 |
 | 0014 | [Design brief](0014-design-brief.md)                                                                            | Superseded by 0023                     |
 | 0015 | [ffmpeg runs as a separate, downloaded program](0015-ffmpeg-as-a-separate-downloaded-program.md)                | Accepted, amends 0005                  |
 | 0016 | [A read-only `app-media://` protocol plays videos](0016-app-media-protocol-for-playback.md)                     | Accepted, amended by 0024              |

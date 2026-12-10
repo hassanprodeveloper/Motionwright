@@ -45,7 +45,7 @@ The cross-cutting schemas and ports are listed in `docs/BUILD-PLAN.md` (Kernel).
 | Raw-API engines (DeepSeek) | `pi-agent-core`/`pi-ai` (MIT) or Vercel `ai` (Apache-2.0) behind the same port, later |
 | Tool serving | Existing in-process HTTP MCP server (opencode does the same) |
 | Catalog search | MiniSearch (MIT) |
-| Queue | Extend `src/main/render/queue.ts` into lanes; p-queue (MIT) optional |
+| Queue | New lane queue in `src/main/jobs/` (W3), porting process code from the old `render/queue.ts` via `git show main:`; p-queue (MIT) optional |
 | Storage | JSONL + JSON files (ADR 0002); no native SQLite |
 | Compaction | Engine's own; our state lives in `session.json` |
 | Not allowed | `@anthropic-ai/claude-agent-sdk` (proprietary, needs ADR 0005 approval); Mastra/LangGraph in main; AGPL apps (ideas only) |

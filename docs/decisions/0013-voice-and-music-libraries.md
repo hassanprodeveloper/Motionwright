@@ -1,6 +1,6 @@
 # 0013. Voice and music libraries
 
-Status: Accepted · Date: 2026-12-08 · Amends 0007
+Status: Accepted · Date: 2026-12-08 · Amends 0007 · Amended by 0024 (one element library holds voices, music, images and logos; voice-pack samples appear as `pack-<id>` elements)
 
 ## Context
 

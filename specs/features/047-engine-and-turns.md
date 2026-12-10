@@ -51,7 +51,7 @@ Turn lifecycle (`src/main/harness/turn/runner.ts`)
 - [ ] AC-19 `done` saves the engine session id, adds a `turn` block `done`, ends `done` + unread (no waited job pending), and pushes `sessionsChanged`.
 - [ ] AC-20 An engine error adds an `error` block (canRetry), a `turn` block `failed`, and ends `failed` + unread.
 - [ ] AC-21 A turn that leaves an unanswered questions card or an undecided plan ends `needs-you` + unread.
-- [ ] AC-22 `session-lost` clears the engine session id, saves a new one and reruns once with it as `newEngineSessionId` plus the transcript; the user message is recorded once; lost again → `failed`. The transcript (`TRANSCRIPT_MAX` 24 000 chars) is built from the chat log: user and agent texts, one-line tool calls with results, questions with answers, plan decisions, notes, jobs, outputs, errors; no thinking or streaming state; newest turns kept whole, oldest dropped first behind `…(earlier turns omitted)`. The same path serves an engine without resume (AC-40) and a future engine switch (not built now).
+- [ ] AC-22 `session-lost` clears the engine session id, saves a new one and reruns once with it as `newEngineSessionId` plus the transcript; the user message is recorded once; lost again → `failed`. The transcript (`TRANSCRIPT_MAX` 64 000 chars; excludes this turn's own prompt, which goes in `prompt`) is built from the chat log: user and agent texts, one-line tool calls with results, questions with answers, plan decisions, notes, jobs, outputs, errors; no thinking or streaming state; newest turns kept whole, oldest dropped first behind `…(earlier turns omitted)`. The same path serves an engine without resume (AC-40) and a future engine switch (not built now).
 - [ ] AC-23 `cancel` aborts the running turn (turn block `stopped`), drops waiting messages (`cancelled` queue events), ends `idle`, not unread; on an idle session it does nothing.
 - [ ] AC-34 Image ids and @-mentions go through `resolveInput` (W7 `elements/turn-input.ts`) (images + reference text to the engine); a resolve error shows a plain error block, runs no engine turn and ends `failed`.
 
@@ -74,7 +74,7 @@ Auto-resume (`src/main/harness/turn/auto-resume.ts`, `background-result.ts`)
 Status ownership: W1 is the only writer of session `status`/`unread` (W4 keeps only `markRead` and the boot reset). Main always sets unread when a session reaches done, failed or needs-you (AC-19..AC-21, AC-31, AC-37).
 
 Retry, waiting and verify budget
-- [ ] AC-35 `retry` after a failed turn (same engine session, AC-39) re-runs the last delivered user prompt without a new user block; it rejects when nothing failed or a turn runs.
+- [ ] AC-35 `retry` after a failed turn (same engine session, AC-39) re-runs the last delivered user prompt prefixed with the line "(Retrying the last message after an error.)", without a new user block; it rejects with a plain "Nothing to retry" error when the last turn did not fail and "A turn is already running" while one runs.
 - [ ] AC-36 A finished turn leaves the session `working` (not unread) while a waited-on job is pending (an open card still gives `needs-you`); every turn that delivers a user message first resets the verify budget (W5 `resetVerifyBudgets(sessionDir)`), a harness resume does not.
 
 Chat context and safety

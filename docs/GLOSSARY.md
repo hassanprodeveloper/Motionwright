@@ -11,7 +11,7 @@ Domain language for the harness. Use these words in code, UI copy, docs and prom
 | **Turn** | One run of the engine for one user message or one background result. | request |
 | **Bearings** | The block the harness injects every turn from `session.json`: brief, brand kit, plan, notes, loaded tools. | memory, context file |
 | **Block** | One typed element of the chat (text, thinking, tool call, questions, plan, job, output, research, note, error). | message (for non-text) |
-| **Tool** | One action the agent can call, named `<pack>_<verb>`, with a manifest. | function, command |
+| **Tool** | One action the agent can call, named `<prefix>_<verb>` where the prefix is the pack id up to its first hyphen (`image-design` → `image_`, `brand-kit` → `brand_`), with a manifest. | function, command |
 | **Pack** | A folder of related tools plus one internal skill, with a tier (`free`, `paid`, `automation`). | plugin, module (module means a downloaded program) |
 | **Skill** | A pack's internal specialised guidance, given to the agent when it first loads the pack. | prompt file |
 | **Core tool** | A tool always listed to the agent (≤ 10). | default tool |
