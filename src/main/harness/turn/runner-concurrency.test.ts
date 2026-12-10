@@ -51,4 +51,31 @@ describe('turn concurrency', () => {
     expect(gated.turns).toHaveLength(1)
     expect(await rig.sessions.get(b.id)).toMatchObject({ status: 'idle' })
   })
+
+  it('AC-24 keeps send order for slots even when an earlier session is slower before it waits', async () => {
+    const gated = createGatedEngine()
+    const slow = new Set<string>()
+    const rig = await createRunnerRig(() => gated.engine, {
+      settings: { current: () => ({ maxConcurrentTurns: 1 }) },
+      // b's steps before the slot (verify reset, user block) take far longer than c's.
+      resetVerifyBudgets: async (dir) => {
+        if (slow.has(dir)) await tick(80)
+      },
+    })
+    const [a, b, c] = [await rig.newSession(), await rig.newSession(), await rig.newSession()]
+    slow.add(rig.deps.sessionDir(b.id))
+    await rig.runner.send(a.id, { text: 'a' }, 'queue')
+    await until(() => rig.runner.isRunning(a.id))
+    await rig.runner.send(b.id, { text: 'b' }, 'queue')
+    await rig.runner.send(c.id, { text: 'c' }, 'queue')
+    await tick(20)
+    gated.finish()
+    await until(() => gated.turns.length === 2)
+    expect(gated.turns[1]?.workingDir).toBe(rig.deps.sessionDir(b.id))
+    gated.finish()
+    await until(() => gated.turns.length === 3)
+    expect(gated.turns[2]?.workingDir).toBe(rig.deps.sessionDir(c.id))
+    gated.finish()
+    await rig.runner.idle(c.id)
+  })
 })
