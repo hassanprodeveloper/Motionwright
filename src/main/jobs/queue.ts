@@ -1,40 +1,18 @@
-import { randomUUID } from 'node:crypto'
-import type { LaneLimits } from '@shared/jobs'
-import type { ElementResolver, JobQueue, OutputStore } from '../harness/ports'
-import { notImplemented } from '../harness/not-implemented'
-import type { Clock } from './clock'
-import type { DeviceInfo } from './lanes'
-import type { RunnerRegistry } from './registry'
-import type { JobStore } from './store'
+import type { Job } from '@shared/jobs'
+import type { JobQueue } from '../harness/ports'
+import { lanesOf } from './core'
+import type { JobQueueDeps, QueueCore } from './core'
+import { cancelLocked } from './cancel'
+import { enqueueLocked } from './enqueue'
+import { recover } from './recover'
+import { retryLocked } from './retry'
+import { createSerial } from './serial'
+import { shutdown } from './shutdown'
 
-/** A runner that ignores abort loses its lane slot after this (lead decision, spec 049). */
-export const CANCEL_GRACE_MS = 10_000
-/** Finished job files older than this are deleted by `recover()` at boot. */
-export const PRUNE_AFTER_MS = 30 * 24 * 60 * 60 * 1000
-
-export type JobQueueDeps = {
-  store: JobStore
-  runners: RunnerRegistry
-  clock: Clock
-  /** Read before each start; lane sizes follow `laneLimits(device())` unless `limits` is given. */
-  device: () => DeviceInfo
-  /** Fixed lane sizes (tests, settings override). */
-  limits?: LaneLimits
-  /** `<data>`; passed to runners as `dataDir`. */
-  dataDir: string
-  /** `<data>/sessions/<id>` for a session; passed to runners. */
-  sessionDir: (sessionId: string) => string
-  outputs: OutputStore
-  elements: ElementResolver
-  modulePath: (moduleId: string) => Promise<string | undefined>
-  /** False once the session was deleted; `retry` refuses then (`session-deleted`). */
-  sessionExists: (sessionId: string) => Promise<boolean>
-  newId?: () => string
-  /** Progress throttle window; defaults to PROGRESS_THROTTLE_MS. */
-  throttleMs?: number
-  /** Defaults to CANCEL_GRACE_MS; timed with `clock.setTimer` (tests advance a fake clock). */
-  cancelGraceMs?: number
-}
+export { CANCEL_GRACE_MS } from './core'
+export type { JobQueueDeps } from './core'
+export { defaultNewId } from './enqueue'
+export { PRUNE_AFTER_MS } from './recover'
 
 /**
  * The kernel `JobQueue` (spec 049, ADR 0022):
@@ -64,8 +42,36 @@ export type JobQueueService = JobQueue & {
   idle: () => Promise<void>
 }
 
-export const defaultNewId = (): string => randomUUID()
+const byCreated = (a: Job, b: Job): number => a.createdAt.localeCompare(b.createdAt)
 
 export function createJobQueue(deps: JobQueueDeps): JobQueueService {
-  return notImplemented(`createJobQueue(${Object.keys(deps).join(',')})`)
+  const core: QueueCore = {
+    deps,
+    serial: createSerial(),
+    listeners: [],
+    waiting: lanesOf<string[]>(() => []),
+    busy: lanesOf(() => 0),
+    running: new Map(),
+    closed: false,
+    recovered: false,
+  }
+  const { store } = deps
+  return {
+    enqueue: (spec) => core.serial.run(() => enqueueLocked(core, spec)),
+    cancel: (jobId) => core.serial.run(() => cancelLocked(core, jobId)),
+    retry: (jobId) => core.serial.run(() => retryLocked(core, jobId)),
+    get: (jobId) => store.get(jobId),
+    list: async (filter) => {
+      const all = (await store.list()).sort(byCreated)
+      return filter?.sessionId ? all.filter((j) => j.sessionId === filter.sessionId) : all
+    },
+    recover: () => recover(core),
+    shutdown: () => shutdown(core),
+    onChange: (fn) => {
+      const entry = { fn }
+      core.listeners.push(entry)
+      return () => void (core.listeners = core.listeners.filter((l) => l !== entry))
+    },
+    idle: () => core.serial.idle(),
+  }
 }

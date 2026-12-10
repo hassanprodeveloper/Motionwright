@@ -1,5 +1,5 @@
 import type { JobSummary } from '@shared/jobs'
-import { notImplemented } from './stub'
+import { percent, statusTone, statusWord } from './words'
 import type { JobTone } from './words'
 
 /** What a `job` chat block shows inline. */
@@ -17,5 +17,14 @@ export type ChipView = {
 
 /** Pure: builds the chip from the live job (or the block label alone while loading). */
 export function chipView(label: string, job: JobSummary | undefined): ChipView {
-  return notImplemented(`chipView(${label}, ${job?.id ?? '-'})`)
+  if (!job) return { label, statusWord: 'Loading', tone: 'neutral', detail: '', percent: undefined }
+  const running = job.status === 'running'
+  const failed = job.status === 'failed' || job.status === 'interrupted'
+  return {
+    label: job.label,
+    statusWord: statusWord(job.status),
+    tone: statusTone(job.status),
+    detail: running ? (job.step ?? 'Starting') : failed ? (job.error ?? '') : '',
+    percent: running ? percent(job.progress) : undefined,
+  }
 }

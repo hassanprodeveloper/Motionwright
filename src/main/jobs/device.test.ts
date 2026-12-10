@@ -3,12 +3,12 @@ import { describe, expect, it, vi } from 'vitest'
 import { readDeviceInfo } from './lanes'
 
 const GB = 1024 ** 3
-const fake = {
+const fake = vi.hoisted(() => ({
   availableParallelism: vi.fn(() => 6),
   cpus: vi.fn(() => Array.from({ length: 99 }, () => ({}))),
-  totalmem: vi.fn(() => 16 * GB),
-  freemem: vi.fn(() => 5 * GB),
-}
+  totalmem: vi.fn(() => 16 * 1024 ** 3),
+  freemem: vi.fn(() => 5 * 1024 ** 3),
+}))
 
 vi.mock('node:os', async () => {
   const actual = await vi.importActual<typeof Os>('node:os')

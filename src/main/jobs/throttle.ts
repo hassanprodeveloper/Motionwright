@@ -1,10 +1,10 @@
 import type { Clock } from './clock'
-import { notImplemented } from '../harness/not-implemented'
 
 export type JobReport = { step?: string; progress?: number }
 
 /** Progress-only reports reach the queue sheet at most this often per job. */
 export const PROGRESS_THROTTLE_MS = 250
+const STEP_MAX = 120
 
 export type ReportThrottle = {
   /** What a runner calls (`JobRunContext.report`). */
@@ -25,5 +25,34 @@ export function createReportThrottle(
   emit: (update: JobReport) => void,
   intervalMs: number = PROGRESS_THROTTLE_MS,
 ): ReportThrottle {
-  return notImplemented(`createReportThrottle(${intervalMs}, ${typeof clock}, ${typeof emit})`)
+  let stopped = false
+  let step: string | undefined
+  let progress: number | undefined
+  let lastPassAt: number | undefined
+
+  const pass = (update: JobReport): void => {
+    lastPassAt = clock.now()
+    emit(update)
+  }
+
+  return {
+    report: (update) => {
+      if (stopped) return
+      const p = update.progress
+      const hasProgress = typeof p === 'number' && !Number.isNaN(p)
+      if (hasProgress) progress = Math.min(1, Math.max(0, p))
+      const nextStep = update.step?.slice(0, STEP_MAX)
+      if (nextStep !== undefined && nextStep !== step) {
+        step = nextStep
+        pass(progress === undefined ? { step } : { step, progress })
+        return
+      }
+      if (!hasProgress) return
+      if (lastPassAt !== undefined && clock.now() - lastPassAt < intervalMs) return
+      pass({ progress })
+    },
+    stop: () => {
+      stopped = true
+    },
+  }
 }

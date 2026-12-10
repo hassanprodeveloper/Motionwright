@@ -1,5 +1,5 @@
+import { availableParallelism, freemem, totalmem } from 'node:os'
 import type { LaneLimits } from '@shared/jobs'
-import { notImplemented } from '../harness/not-implemented'
 
 /** What lane sizing looks at (ADR 0022). Read again before each job starts, since free memory moves. */
 export type DeviceInfo = {
@@ -29,10 +29,13 @@ export const MODEL_LANE_LIMIT = 2
  * High-end (16 cpus, 64 GB, 24 GB free) → render 1, still 3, audio 2, model 2.
  */
 export function laneLimits(device: DeviceInfo): LaneLimits {
-  return notImplemented(`laneLimits(${device.cpus})`)
+  const low = device.freeMemBytes < LOW_FREE_MEM_BYTES || device.totalMemBytes < LOW_TOTAL_MEM_BYTES
+  const quarter = Math.floor(device.cpus / 4)
+  const clamp = (n: number, max: number): number => (low ? 1 : Math.min(Math.max(n, 1), max))
+  return { render: 1, still: clamp(quarter, 3), audio: clamp(quarter, 2), model: MODEL_LANE_LIMIT }
 }
 
 /** Reads the machine via `node:os`. */
 export function readDeviceInfo(): DeviceInfo {
-  return notImplemented('readDeviceInfo')
+  return { cpus: availableParallelism(), totalMemBytes: totalmem(), freeMemBytes: freemem() }
 }
