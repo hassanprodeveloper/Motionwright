@@ -1,6 +1,7 @@
 import { z } from 'zod'
 import { ToolManifest } from '@shared/tools/manifest'
-import { notImplemented } from '../../../harness/not-implemented'
+import { RESULT_SUMMARY_MAX } from '@shared/tools/manifest'
+import { describeJob, queuedAhead, statusSummary } from './format'
 import { defineTool } from '../../types'
 
 export const JobsStatusInput = z.object({
@@ -44,5 +45,28 @@ export const jobsStatusManifest = ToolManifest.parse({
 export const jobsStatus = defineTool({
   manifest: jobsStatusManifest,
   input: JobsStatusInput,
-  run: async (input) => notImplemented(`jobs_status(${input.jobId ?? 'all'})`),
+  run: async (input, ctx) => {
+    const all = await ctx.jobs.list()
+    if (!input.jobId) {
+      const mine = all.filter((j) => j.sessionId === ctx.session.id)
+      return {
+        status: 'ok',
+        summary: statusSummary(mine, all).slice(0, RESULT_SUMMARY_MAX),
+        handles: [],
+      }
+    }
+    const job = await ctx.jobs.get(input.jobId)
+    if (!job || job.sessionId !== ctx.session.id)
+      return {
+        status: 'error',
+        error: 'No job with this id in this chat.',
+        fix: 'Call jobs_status without jobId to see the ids of this chat’s jobs.',
+      }
+    const ahead = job.status === 'queued' ? queuedAhead(job, all) : undefined
+    return {
+      status: 'ok',
+      summary: describeJob(job, ahead).slice(0, RESULT_SUMMARY_MAX),
+      handles: job.result?.handles ?? [],
+    }
+  },
 })

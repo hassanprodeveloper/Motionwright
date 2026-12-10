@@ -1,6 +1,5 @@
 import { z } from 'zod'
 import { ToolManifest } from '@shared/tools/manifest'
-import { notImplemented } from '../../../harness/not-implemented'
 import { defineTool } from '../../types'
 
 export const JobsCancelInput = z.object({ jobId: z.uuid() })
@@ -25,5 +24,21 @@ export const jobsCancelManifest = ToolManifest.parse({
 export const jobsCancel = defineTool({
   manifest: jobsCancelManifest,
   input: JobsCancelInput,
-  run: async (input) => notImplemented(`jobs_cancel(${input.jobId})`),
+  run: async (input, ctx) => {
+    const job = await ctx.jobs.get(input.jobId)
+    if (!job || job.sessionId !== ctx.session.id)
+      return {
+        status: 'error',
+        error: 'No job with this id in this chat.',
+        fix: 'Call jobs_status to see the ids of this chat’s jobs.',
+      }
+    if (job.status !== 'queued' && job.status !== 'running')
+      return {
+        status: 'ok',
+        summary: `${job.label} already ended (${job.status}); nothing to cancel.`,
+        handles: [],
+      }
+    const after = await ctx.jobs.cancel(job.id)
+    return { status: 'ok', summary: `Cancelled ${after.label}.`, handles: [] }
+  },
 })
