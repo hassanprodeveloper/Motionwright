@@ -9,18 +9,18 @@ Desktop app: Electron + React 19 + TypeScript (electron-vite), UI via Astryx des
 
 ## Folder map
 
-- `src/main/` Electron main process (Node). `ipc/register.ts` wires contract → handlers; `ipc/handlers/<domain>.ts` one file per domain.
-- `src/preload/` contextBridge only (`window.api.invoke`). Keep tiny.
+- `src/main/` Electron main process (Node). `ipc/harness/register.ts` registers harness channels (Zod-checked; unhandled ones reject "Not built yet"); `ipc/harness/handlers/<domain>.ts` one file per domain, composed by `composeHandlers` in `ipc/harness/handlers/index.ts`. Kept domains (claude, app data, modules, voices, diagnostics): `ipc/register.ts` + `ipc/handlers/<domain>.ts`.
+- `src/preload/` contextBridge only (`window.api.invoke`, `window.api.on`). Keep tiny.
 - `src/renderer/src/` React UI. `lib/ipc.ts` typed invoke. `components/` small UI pieces.
 - `src/themes/` Astryx themes (brand theme `motionwright`); `src/astryx-themes.ts` is generated.
-- `src/shared/` code shared by main+renderer. `ipc/contract.ts` = **source of truth** for all IPC.
+- `src/shared/` code shared by main+renderer. `ipc/contract.ts` = **source of truth** for all IPC: the harness contract (`ipc/harness/contract.ts`, composed from `ipc/harness/contract-<domain>.ts`) plus the kept domains (`ipc/contract-<domain>.ts`).
 - `specs/` SDD specs (`features/NNN-*.md`, templates in `_templates/`). `docs/` PRD, harness architecture, build plan, glossary, decisions, research.
 - Harness rewrite in progress (spec 046): read `docs/BUILD-PLAN.md` first. Kernel schemas in `src/shared/{sessions,engine,jobs,outputs,elements,chat-blocks,session-events}.ts`, `src/shared/tools/manifest.ts`; ports in `src/main/{engine/port,tools/types,harness/ports}.ts`. `*.pending.test.ts` = contract tests not built yet (`pnpm test:pending`).
 
 ## IPC convention
 
-1. Add channel `<domain>:<action>` + Zod `input`/`output` in `src/shared/ipc/contract.ts`.
-2. Implement in `src/main/ipc/handlers/<domain>.ts`, compose in `handlers/index.ts` (TS fails if missing).
+1. Add channel `<domain>:<action>` + Zod `input`/`output` in `src/shared/ipc/harness/contract-<domain>.ts` (spread into `harness/contract.ts`). A test fails if a channel name appears twice in `ipc/contract.ts`.
+2. Implement in `src/main/ipc/harness/handlers/<domain>.ts`; `composeHandlers` merges the groups and checks every channel is handled exactly once; `registerHarnessIpc` registers them.
 3. Renderer calls `invoke('<channel>', input)` from `lib/ipc.ts`. Never use `electron`/Node APIs in renderer (lint-enforced).
 
 ## Workflow (SDD)
