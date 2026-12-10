@@ -1,7 +1,9 @@
-import type { Element, Mention } from '@shared/elements'
+import type { Element, ElementRef, Mention } from '@shared/elements'
 import type { NameLookup } from '@shared/assets/library'
+import { ELEMENT_KIND_LABEL } from '@shared/assets/library'
+import { searchElements } from '@shared/assets/element-search'
 import type { ElementResolver } from '../harness/ports'
-import { todo } from '../assets/pending'
+import { PACK_ID_PREFIX } from './pack-voices'
 import type { PackVoices } from './pack-voices'
 import type { ElementStore } from './store'
 
@@ -36,12 +38,62 @@ export type ResolverDeps = {
   packs: Pick<PackVoices, 'list' | 'path'>
 }
 
+const strip = <E extends Element>(e: E): Element => {
+  const { id, kind, name, file, source, seconds, tags, createdAt } = e
+  return { id, kind, name, file, source, ...(seconds ? { seconds } : {}), tags, createdAt }
+}
+
 export function createElementResolver(deps: ResolverDeps): ElementLibrary {
+  const find = async (id: string): Promise<Element | undefined> => {
+    if (!id.startsWith(PACK_ID_PREFIX)) return deps.store.get(id)
+    const pack = (await deps.packs.list()).find((e) => e.id === id)
+    return pack ? strip(pack) : undefined
+  }
+  const get = async (ref: ElementRef): Promise<Element | undefined> => {
+    const e = await find(ref.id)
+    return e?.kind === ref.kind ? e : undefined
+  }
+  const pathOf = async (e: Element, label: string): Promise<string> => {
+    const path = e.source === 'pack' ? await deps.packs.path(e.id) : deps.store.absolutePath(e)
+    if (!path) throw new ElementNotFound(`The element ${label} is no longer in the library.`)
+    return path
+  }
+  const resolveOne = async (ref: ElementRef, label: string): Promise<ResolvedElement> => {
+    const e = await find(ref.id)
+    if (!e) throw new ElementNotFound(`The element ${label} is no longer in the library.`)
+    if (e.kind !== ref.kind) {
+      const kind = ELEMENT_KIND_LABEL[ref.kind].toLowerCase()
+      throw new ElementNotFound(`The element @${e.name} is not in the library as a ${kind}.`)
+    }
+    return { element: e, path: await pathOf(e, `@${e.name}`) }
+  }
+  const all = async (): Promise<Element[]> => [
+    ...(await deps.store.list()),
+    ...(await deps.packs.list()).map(strip),
+  ]
+
   return {
-    get: (ref) => todo('ElementLibrary.get', deps, ref),
-    resolve: (ref) => todo('ElementLibrary.resolve', ref),
-    search: (query, kinds) => todo('ElementLibrary.search', query, kinds),
-    resolveMentions: (mentions) => todo('ElementLibrary.resolveMentions', mentions),
-    findByName: (name, kinds) => todo('ElementLibrary.findByName', name, kinds),
+    get,
+    resolve: async (ref) => (await resolveOne(ref, 'you asked for')).path,
+    search: async (query, kinds) => searchElements(await all(), query, kinds ? { kinds } : {}),
+    resolveMentions: async (mentions) => {
+      const seen = new Set<string>()
+      const out: ResolvedElement[] = []
+      for (const m of mentions) {
+        if (seen.has(m.id)) continue
+        seen.add(m.id)
+        out.push(await resolveOne(m, `@${m.name}`))
+      }
+      return out
+    },
+    findByName: async (name, kinds) => {
+      const wanted = name.replace(/^@/, '').trim().toLowerCase()
+      const pool = (await all()).filter((e) => !kinds?.length || kinds.includes(e.kind))
+      const exact = pool.filter((e) => e.name.toLowerCase() === wanted)
+      const [only] = exact
+      if (only && exact.length === 1) return { status: 'found', element: only }
+      if (exact.length > 1) return { status: 'ambiguous', candidates: exact }
+      return { status: 'missing', suggestions: searchElements(pool, wanted, { limit: 3 }) }
+    },
   }
 }
