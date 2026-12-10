@@ -16,6 +16,15 @@ export type IpcMainLike = {
   handle: (channel: string, listener: (event: unknown, raw: unknown) => Promise<unknown>) => void
 }
 
+/** Decides from the calling frame's URL whether a call may run (security review L5). */
+export type SenderCheck = (frameUrl: string) => boolean
+
+/** `event.senderFrame.url` of an Electron invoke event; empty when missing, so it is never trusted. */
+export const senderUrl = (event: unknown): string => {
+  const frame = (event as { senderFrame?: { url?: unknown } } | null)?.senderFrame
+  return typeof frame?.url === 'string' ? frame.url : ''
+}
+
 export type ContractEntry = { input: z.ZodType; output: z.ZodType }
 
 /** Any handler map keyed by channel; the contract's schemas guard both ends. */
@@ -43,10 +52,12 @@ export function registerChannels(
   ipc: IpcMainLike,
   contract: Record<string, ContractEntry>,
   handlers: LooseHandlers,
+  trusted?: SenderCheck,
 ): void {
   for (const [channel, { input, output }] of Object.entries(contract)) {
     const handler = handlers[channel] as ((arg: unknown) => unknown) | undefined
-    ipc.handle(channel, async (_event, raw) => {
+    ipc.handle(channel, async (event, raw) => {
+      if (trusted && !trusted(senderUrl(event))) throw new Error('Untrusted sender.')
       if (!handler) throw new NotBuiltYetError(channel)
       const parsed = parse(input, raw, `Invalid input for ${channel}`)
       return parse(output, await handler(parsed), `Invalid output from ${channel}`)
@@ -62,6 +73,7 @@ export function registerHarnessIpc(
   ipc: IpcMainLike,
   contract: Record<string, ContractEntry>,
   handlers: Partial<HarnessHandlers>,
+  trusted?: SenderCheck,
 ): void {
-  registerChannels(ipc, contract, handlers)
+  registerChannels(ipc, contract, handlers, trusted)
 }

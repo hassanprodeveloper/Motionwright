@@ -1,5 +1,6 @@
 import { relative } from 'node:path'
 import { z } from 'zod'
+import { pickEnv } from '../../security/env-allowlist'
 import type { VerifyFinding } from '@shared/verify'
 
 const Report = z.object({
@@ -61,7 +62,7 @@ export function parseLintOutput(stdout: string, compositionDir: string): VerifyF
 export const hyperframesEnv = (
   extra: Record<string, string | undefined> = {},
 ): Record<string, string | undefined> => ({
-  ...process.env,
+  ...pickEnv(),
   ELECTRON_RUN_AS_NODE: '1',
   HYPERFRAMES_NO_TELEMETRY: '1',
   HF_CLI_TELEMETRY_DISABLED: '1',

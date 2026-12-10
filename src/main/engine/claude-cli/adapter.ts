@@ -85,7 +85,8 @@ export const createClaudeCliEngine = (deps: ClaudeCliDeps): Engine => {
       }
       const { result, stderr, code } = await child.finished()
       if (turn.signal.aborted) return yield cancelled
-      if (result?.isError) return yield classifyFailure(result.message)
+      if (result?.isError)
+        return yield classifyFailure(redact(result.message, deps.home ?? homedir()))
       if (result)
         return yield {
           type: 'done',

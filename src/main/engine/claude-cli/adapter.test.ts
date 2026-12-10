@@ -96,6 +96,18 @@ posix('Claude CLI engine with a fake claude', () => {
     expect(JSON.stringify(last)).toContain('boom in ~/x')
   })
 
+  it('redacts the message of an error result too (security review L2)', async () => {
+    const result =
+      '{"type":"result","subtype":"error","is_error":true,"result":"failed for me@x.io","session_id":"s"}'
+    const bin = await fakeClaude(
+      'errres',
+      `cat >/dev/null
+echo '${result}'`,
+    )
+    const last = (await collectEvents(engineFor(bin), engineTurn())).at(-1)
+    expect(JSON.stringify(last)).toContain('<email>')
+  })
+
   it('AC-9 is not-ready when there is no claude', async () => {
     expect((await collectEvents(engineFor(undefined), engineTurn())).at(-1)).toMatchObject({
       type: 'error',

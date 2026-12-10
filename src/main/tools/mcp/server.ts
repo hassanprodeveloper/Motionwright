@@ -35,9 +35,19 @@ export type HarnessToolServer = ToolServer & {
 
 type OpenTurn = { tools: TurnTools; listing: Tool[]; token: Buffer; stop: () => void }
 
+/** Largest request body the server reads (security review L1). */
+export const MAX_BODY_BYTES = 1_000_000
+
+class BodyTooLargeError extends Error {}
+
 const readBody = async (req: IncomingMessage): Promise<unknown> => {
   const chunks: Buffer[] = []
-  for await (const c of req) chunks.push(c as Buffer)
+  let size = 0
+  for await (const c of req) {
+    size += (c as Buffer).length
+    if (size > MAX_BODY_BYTES) throw new BodyTooLargeError()
+    chunks.push(c as Buffer)
+  }
   const text = Buffer.concat(chunks).toString('utf8')
   return text ? JSON.parse(text) : undefined
 }
@@ -84,8 +94,8 @@ export async function createToolServer(deps: ToolServerDeps): Promise<HarnessToo
   }
 
   const http = createServer((req, res) => {
-    handle(req, res).catch(() => {
-      if (!res.headersSent) res.writeHead(500).end()
+    handle(req, res).catch((e: unknown) => {
+      if (!res.headersSent) res.writeHead(e instanceof BodyTooLargeError ? 413 : 500).end()
     })
   })
   await new Promise<void>((resolve) => http.listen(0, '127.0.0.1', resolve))
@@ -109,7 +119,12 @@ export async function createToolServer(deps: ToolServerDeps): Promise<HarnessToo
       allowedTools,
       context: () => deps.contextFor(sessionId, turnId, calls.signal),
     }
-    turns.set(id, { tools, listing: listingOf(deps.registry, allowedTools), token: Buffer.from(token), stop })
+    turns.set(id, {
+      tools,
+      listing: listingOf(deps.registry, allowedTools),
+      token: Buffer.from(token),
+      stop,
+    })
     if (signal.aborted) stop()
     else signal.addEventListener('abort', stop, { once: true })
     return {

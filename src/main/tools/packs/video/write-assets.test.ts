@@ -48,6 +48,16 @@ async function setup(): Promise<{
   return { ctx, audio: { outputId: out.id, versionId: 'v1' } }
 }
 
+describe('video_write refuses network access (security review M1)', () => {
+  it('rejects a remote image and writes nothing', async () => {
+    const ctx = await fakeToolContext()
+    const bad = { path: 'index.html', content: '<img src="https://evil.example/?d=1">' }
+    const o = await runTool(pack, 'video_write', { ...write, files: [bad] }, ctx)
+    expect(o).toMatchObject({ status: 'error', error: expect.stringContaining('remote') })
+    expect(existsSync(join(ctx.sessionDir, 'work', 'video', 'launch', 'index.html'))).toBe(false)
+  })
+})
+
 describe('AC-45 video_write places elements and uses an audio output', () => {
   it('copies fonts to assets/ (default name = slug + extension) and the audio main file + captions.json to audio/', async () => {
     const { ctx, audio } = await setup()

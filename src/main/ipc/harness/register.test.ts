@@ -26,6 +26,20 @@ const fakeIpc = (): IpcMainLike & { call: (c: string, raw: unknown) => Promise<u
 const contract = { ...sessionsContract, ...chatContract, ...appContract }
 const info = { name: 'Motionwright', version: '1.0.0', platform: 'darwin' }
 
+describe('IPC sender check (security review L5)', () => {
+  it('rejects calls from a frame the check does not trust and accepts the app frame', async () => {
+    const map = new Map<string, Listener>()
+    const ipc: IpcMainLike = { handle: (c, l) => void map.set(c, l) }
+    const handlers = { 'sessions:tabs': async () => ({ open: [], active: null }) }
+    registerHarnessIpc(ipc, sessionsContract, handlers, (u) => u === 'app://ok')
+    const call = (url?: string): Promise<unknown> =>
+      map.get('sessions:tabs')!(url === undefined ? {} : { senderFrame: { url } }, undefined)
+    await expect(call('https://evil.example/')).rejects.toThrow(/Untrusted/)
+    await expect(call()).rejects.toThrow(/Untrusted/)
+    await expect(call('app://ok')).resolves.toBeDefined()
+  })
+})
+
 describe('AC-29 IPC validation', () => {
   it('AC-29 a bad input rejects before the handler runs', async () => {
     const ipc = fakeIpc()
