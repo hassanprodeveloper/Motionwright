@@ -74,8 +74,8 @@ const title = z.string().trim().min(1).max(80)
 export const VoiceoverPayload = z.object({
   sessionId: z.uuid(),
   title,
-  lines: z.array(ScriptLine).max(120).optional(),
-  script: z.string().trim().min(1).max(6000).optional(),
+  lines: z.array(ScriptLine).max(600).optional(),
+  script: z.string().trim().min(1).max(30000).optional(),
   voice: PresetVoiceId,
   speed: z.number().min(0.5).max(2),
 })
