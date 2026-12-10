@@ -1,6 +1,7 @@
-# Motionwright harness architecture (draft, spec 046)
+# Motionwright harness architecture
 
-Status: draft for review. Sources: `docs/research/harness-*.md`, `tool-context-management.md`.
+Status: Accepted 2026-12-11 · PRD: `docs/PRD.md` · ADRs 0020–0023 · Build: `docs/BUILD-PLAN.md`
+Sources: `docs/research/harness-*.md`, `tool-context-management.md`.
 
 ## Principle
 
@@ -15,17 +16,22 @@ Main:
   SessionService   session.json (state) + chat.ndjson (append-only audit log)
   TurnRunner       builds "bearings" (brand kit, brief, plan, loaded packs) → Engine.runTurn → items
   Engine port      runTurn / resume / cancel / capabilities; adapters: claude-cli (now), acp (later)
-  ToolHost (MCP)   core tools + find_tools/load_tools/run_tool + session-loaded tools
+  ToolHost (MCP)   core tools + tools_find/tools_load/tools_run + session-loaded tools (list rebuilt per turn)
   Catalog          manifests (name, version, hash, summary, keywords, risk, requires), search, tombstones
-  Packs            video · poster/thumbnail · logo · brand-kit · audio · research (free tier first)
+  Packs            video · image-design · logo · brand-kit · audio · research · studio (core) · jobs (free tier first)
+  OutputStore      outputs + versions per session; gallery/collections read across sessions
   JobQueue         lanes per kind (render, still, voice, later model-api), persisted, sized to device
   Library          element library, @-mention resolution
 ```
 
+## Kernel contracts
+
+The cross-cutting schemas and ports are listed in `docs/BUILD-PLAN.md` (Kernel). Code paths: `src/shared/{sessions,engine,jobs,outputs,elements,chat-blocks,session-events}.ts`, `src/shared/tools/manifest.ts`, `src/main/engine/port.ts`, `src/main/tools/types.ts`, `src/main/harness/ports.ts`.
+
 ## Key flows
 
 - **Turn:** user msg → TurnRunner injects bearings from `session.json` (not chat history, survives compaction) → engine streams → normalised items (thread → turn → item: start/delta/complete) → UI.
-- **Tool loading:** session starts with 5–10 core tools + starting pack. Agent calls `find_tools(query)` → short cards → `load_tools(ids)`; loaded tools appear next turn. Core tools and system prompt fixed per session (cache-safe).
+- **Tool loading:** a session starts with core tools (≤ 10) + discovery tools. Agent calls `tools_find(query)` → short cards → `tools_load(names)` (returns the pack skill on first load); loaded tools are listed from the next turn, `tools_run` covers the current turn. Core tools and system prompt fixed per session (cache-safe).
 - **Long jobs:** a tool enqueues and returns `{jobId, position}` immediately; the agent ends its turn. On completion the harness sends a `<background-result>` message that resumes the session (`--resume`). Jobs persist; those running at a crash become `interrupted`. Per-session pending cap.
 - **Verify loop:** creative tools return handles + small previews. `verify_*` tools run code checks (overflow, safe area, contrast, timing, brand palette) then return a contact sheet. Capped at 3 passes.
 - **Queue UX:** bottom-bar button → sheet listing every job: session, step, status. Sessions show one status set: working · needs you · done · failed · idle (Orca model). Stale "working" resets on boot.

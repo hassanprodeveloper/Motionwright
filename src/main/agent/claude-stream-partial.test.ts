@@ -8,7 +8,7 @@ const se = (event: unknown, extra: Record<string, unknown> = {}): string =>
 
 describe('createPartialParser on a real CLI sample', () => {
   const lines = readFileSync(
-    new URL('../../../specs/features/024-samples/partial-text.ndjson', import.meta.url),
+    new URL('../../renderer/src/lib/fixtures/chat-samples/partial-text.ndjson', import.meta.url),
     'utf8',
   )
     .trim()

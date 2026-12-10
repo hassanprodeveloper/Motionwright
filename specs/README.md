@@ -19,50 +19,18 @@ Specs are the source of truth. Code follows the spec, never the reverse.
 
 ## Index
 
-| ID  | Feature                          | Status      |
-| --- | -------------------------------- | ----------- |
-| 001 | Claude readiness                 | done        |
-| 002 | Tool setup                       | done        |
-| 003 | Start and chat                   | done        |
-| 004 | Build and watch                  | done        |
-| 005 | Edits and versions               | done        |
-| 006 | Gallery                          | done        |
-| 007 | Quality guardrails and styles    | done        |
-| 008 | Voice, captions and music        | done        |
-| 009 | Images, sliders and PDF posts    | done        |
-| 010 | Brand kits                       | done        |
-| 011 | Web research                     | done        |
-| 012 | AI-assisted brand kit            | done        |
-| 013 | Destination presets              | done        |
-| 014 | Design brief                     | done        |
-| 015 | Collections                      | done        |
-| 016 | Storage and data control         | done        |
-| 017 | Platform assistants              | done        |
-| 018 | Release preparation              | done        |
-| 019 | App shell polish                 | done        |
-| 020 | Home dashboard                   | done        |
-| 021 | Natural voiceover                | done        |
-| 022 | Modal layout                     | done        |
-| 023 | Chat experience                  | done        |
-| 024 | Harness behaviour                | done        |
-| 025 | Chat live activity and queue     | done        |
-| 026 | Attachments and Reference media  | done        |
-| 027 | Agent questions card             | done        |
-| 030 | Shell rail and footer            | done        |
-| 031 | Home landing                     | done        |
-| 032 | Setup polish                     | done        |
-| 033 | Gallery detail two-column layout | done        |
-| 034 | Storage tree table               | done        |
-| 035 | Gallery search and sort          | done        |
-| 043 | Chat message polish              | done        |
-| 044 | Chat layout cleanup              | done        |
-| 045 | Chat cards and artifact panel    | done        |
-| 046 | Single agentic harness           | approved    |
-| 036 | Settings dialog                 | done        |
-| 037 | Activity console                | done        |
-| 038 | Voice samples and cloning       | draft       |
-| 041 | Library on the library template, Reference media grid | done |
-| 042 | Voices and Music list views and slide-over picker | done |
+Earlier specs (001–045) described the generation-based app and were removed on 2026-12-11 (git history keeps them). The harness rewrite starts at 046.
+
+| ID  | Feature | Status |
+| --- | ------- | ------ |
+| 046 | Creator harness (umbrella) | approved |
+| 047 | Engine and turn runner | draft |
+| 048 | Tool platform | draft |
+| 049 | Job queue and queue sheet | draft |
+| 050 | Sessions, tabs, shell and chat UI | draft |
+| 051 | Creative packs | draft |
+| 052 | Support packs | draft |
+| 053 | Outputs, elements and asset pages | draft |
 
 ## Skills mapped to the workflow (Matt Pocock, in `.claude/skills/`)
 

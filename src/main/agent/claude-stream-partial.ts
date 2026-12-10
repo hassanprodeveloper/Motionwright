@@ -2,7 +2,7 @@ import { z } from 'zod'
 import { parseStreamLine } from './claude-stream'
 import type { StreamEvent } from './claude-stream'
 
-/** What `--include-partial-messages` adds (shapes checked on CLI 2.1.339, samples in specs/features/024-samples). */
+/** What `--include-partial-messages` adds (shapes checked on CLI 2.1.339, samples in src/renderer/src/lib/fixtures/chat-samples). */
 export type PartialEvent =
   | { kind: 'delta'; channel: 'text' | 'thinking'; key: string; text: string }
   | { kind: 'block-end'; key: string }

@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import type { MessageBlock } from '@shared/blocks'
 import type { ChatEvent } from '@shared/chat'
-import textSample from '../../../../specs/features/024-samples/chat-events-text.json'
-import toolsSample from '../../../../specs/features/024-samples/chat-events-tools.json'
+import textSample from './fixtures/chat-samples/chat-events-text.json'
+import toolsSample from './fixtures/chat-samples/chat-events-tools.json'
 import { applyChatEvent, emptyChat } from './chat-state'
 import type { ChatState } from './chat-state'
 
@@ -10,7 +10,7 @@ const gid = '3f2b8c1e-5d6a-4b7c-9e8f-0a1b2c3d4e5f'
 const text = (id: string): MessageBlock => ({ type: 'text', id, role: 'agent', text: id })
 const state = (blocks: MessageBlock[] = []): ChatState => ({ ...emptyChat, blocks })
 
-/** Events the main process really emits for the CLI sample in specs/features/024-samples (spec 024). */
+/** Events the main process really emits for the CLI sample in src/renderer/src/lib/fixtures/chat-samples (spec 024). */
 const sample = (name: 'text' | 'tools'): ChatEvent[] =>
   (name === 'text' ? textSample : toolsSample) as ChatEvent[]
 const fold = (events: ChatEvent[], from = emptyChat): ChatState =>

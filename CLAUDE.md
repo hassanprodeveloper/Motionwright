@@ -14,7 +14,8 @@ Desktop app: Electron + React 19 + TypeScript (electron-vite), UI via Astryx des
 - `src/renderer/src/` React UI. `lib/ipc.ts` typed invoke. `components/` small UI pieces.
 - `src/themes/` Astryx themes (brand theme `motionwright`); `src/astryx-themes.ts` is generated.
 - `src/shared/` code shared by main+renderer. `ipc/contract.ts` = **source of truth** for all IPC.
-- `specs/` SDD specs (`features/NNN-*.md`, templates in `_templates/`). `docs/` glossary, decisions, context rules.
+- `specs/` SDD specs (`features/NNN-*.md`, templates in `_templates/`). `docs/` PRD, harness architecture, build plan, glossary, decisions, research.
+- Harness rewrite in progress (spec 046): read `docs/BUILD-PLAN.md` first. Kernel schemas in `src/shared/{sessions,engine,jobs,outputs,elements,chat-blocks,session-events}.ts`, `src/shared/tools/manifest.ts`; ports in `src/main/{engine/port,tools/types,harness/ports}.ts`. `*.pending.test.ts` = contract tests not built yet (`pnpm test:pending`).
 
 ## IPC convention
 
