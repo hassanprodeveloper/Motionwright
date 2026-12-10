@@ -1,3 +1,5 @@
+import type { McpEndpoint } from '../engine/port'
+import type { Mention } from '@shared/elements'
 import type { Output, OutputKind, OutputVersion, VersionId } from '@shared/outputs'
 import type { Job } from '@shared/jobs'
 import type { SessionEvent, SessionEventInput } from '@shared/session-events'
@@ -51,13 +53,13 @@ export type EventBus = {
  * The listing is core + discovery + `session.state.loadedTools`, fixed for the turn.
  */
 export type ToolServer = {
-  openTurn: (sessionId: string, signal: AbortSignal) => Promise<import('../engine/port').McpEndpoint & { close: () => Promise<void> }>
+  openTurn: (sessionId: string, signal: AbortSignal) => Promise<McpEndpoint & { close: () => Promise<void> }>
 }
 
 /** Starts turns for sessions; used by chat IPC (W4) and auto-resume (W1). Owned by W1. */
 export type TurnRunner = {
   /** Runs now, or waits in the FIFO when `maxConcurrentTurns` are running. */
-  send: (sessionId: string, prompt: { text: string; imageIds?: string[]; mentions?: import('@shared/elements').Mention[] }, mode: 'queue' | 'interrupt') => Promise<void>
+  send: (sessionId: string, prompt: { text: string; imageIds?: string[]; mentions?: Mention[] }, mode: 'queue' | 'interrupt') => Promise<void>
   cancel: (sessionId: string) => Promise<void>
   isRunning: (sessionId: string) => boolean
 }
