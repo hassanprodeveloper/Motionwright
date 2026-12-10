@@ -11,7 +11,16 @@ export const MAX_ABOUT = 600
 export const MAX_RASTER_BYTES = 512 * 1024
 export const MIN_CONTRAST = 4.5
 
-export const DraftSource = z.enum(['logo', 'site', 'user', 'neutral', 'description', 'model'])
+export const DraftSource = z.enum([
+  'logo',
+  'site',
+  'user',
+  'neutral',
+  'description',
+  'model',
+  /** A colour made by code in suggest_palette (spec 049). */
+  'generated',
+])
 export type DraftSource = z.infer<typeof DraftSource>
 
 export const BrandSession = z.object({
@@ -129,6 +138,35 @@ export const LogoConceptInput = z.object({
 })
 export type LogoConceptInput = z.infer<typeof LogoConceptInput>
 
+/** One checked palette (spec 049): five roles, every colour made or kept by code, with its contrast results. */
+export const PaletteOption = z.object({
+  id: z.string().min(1),
+  name: z.string().min(1).max(40),
+  reason: z.string().min(1).max(200),
+  swatches: z.array(z.object({ role: ColorRole, hex: HexColor })).length(5),
+  badges: z.array(z.object({ label: z.string(), ratio: z.number(), pass: z.boolean() })),
+  recommended: z.boolean().optional(),
+})
+export type PaletteOption = z.infer<typeof PaletteOption>
+
+export const PALETTE_MODES = ['industry', 'harmony', 'seed', 'mood', 'keep'] as const
+export const HARMONIES = ['analogous', 'complementary', 'triadic', 'split-complementary'] as const
+const Words = z.string().trim().min(1).max(60)
+/** What the agent may choose; colours are made in code (ADR 0001). A seed must be a colour the user or a read gave. */
+export const SuggestPaletteInput = z.object({
+  mode: z.enum(PALETTE_MODES),
+  seed: z.array(HexColor).max(3).optional(),
+  harmony: z.enum(HARMONIES).optional(),
+  appearance: z.enum(['light', 'dark']).optional(),
+  industry: Words.optional(),
+  attributes: z.array(Words).max(6).optional(),
+  audience: Words.optional(),
+  usage: Words.optional(),
+  avoid: z.array(HexColor).max(4).optional(),
+  count: z.number().int().min(1).max(3).default(3),
+})
+export type SuggestPaletteInput = z.infer<typeof SuggestPaletteInput>
+
 export const brandSessionTools = {
   analyze_logo: z.object({}),
   read_site_brand: z.object({ url: z.string().trim().min(1) }),
@@ -140,6 +178,8 @@ export const brandSessionTools = {
     concepts: z.array(LogoConceptInput).min(1).max(3),
     recommended: z.string().trim().min(1).max(40).optional(),
   }),
+  /** Makes 1 to 3 checked palettes and shows them as a card; the user picks (spec 049). */
+  suggest_palette: SuggestPaletteInput,
 } as const
 
 export const SessionRef = z.object({ id: z.uuid() })

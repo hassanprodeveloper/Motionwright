@@ -10,6 +10,8 @@ export type ProposeContext = {
   /** Text the user wrote in this session's chat. */
   userTexts: readonly string[]
   knownStyles: readonly string[]
+  /** Colours of the palettes suggest_palette made in this session (code-made, spec 049). */
+  generated?: readonly string[]
 }
 
 export type ProposeResult =
@@ -20,7 +22,7 @@ const mentions = (texts: readonly string[], value: string): boolean =>
   texts.some((t) => lower(t).includes(lower(value)))
 
 /** Where a colour came from, or undefined when it is not allowed (ADR 0001: colours come from code or the user). */
-function colourSource(hex: string, c: ProposeContext): DraftSource | undefined {
+export function colourSource(hex: string, c: ProposeContext): DraftSource | undefined {
   const h = lower(hex)
   // A colour already in the draft (for example the kit being improved) stays allowed with its source.
   const kept = Object.entries(c.draft.colors).find(([, v]) => lower(v ?? '') === h)
@@ -30,6 +32,7 @@ function colourSource(hex: string, c: ProposeContext): DraftSource | undefined {
   if (c.swatches.some((s) => lower(s.hex) === h)) return 'logo'
   if (lower(c.site?.themeColor ?? '') === h || c.site?.colours.some((x) => lower(x.hex) === h))
     return 'site'
+  if (c.generated?.some((g) => lower(g) === h)) return 'generated'
   return isNeutral(h) ? 'neutral' : undefined
 }
 

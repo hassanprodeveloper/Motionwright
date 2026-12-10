@@ -19,3 +19,9 @@ export const LOGO_GUIDANCE = `Designing a logo. Only when the user asks for one 
 - Test every concept before you show it: call audit_logo and fix every error. Check by eye of the geometry that it still reads when tiny, in one colour, and reversed on a dark background.
 - Concept checkpoint: call propose_logo with the 3 concepts and your recommendation, tell the user in one line each what they are, and STOP. Build nothing else until the user picks one or asks for a change. When they pick, the app sets it as the kit logo; then continue the kit with the same palette.
 - Never copy, trace or imitate a real brand's logo.`
+
+export const COLOUR_GUIDANCE = `Choosing colours (spec 049). When the user has no colours yet, or asks for ideas, do not tell them to find hex codes and do not refuse.
+- Ask first with ask_questions (one card, at most 4 questions, your best option first and marked recommended): infer what you can from the brief, the logo and the site, and ask only the rest, for example the feeling of the brand, light or dark, and any colour to avoid.
+- Then call suggest_palette once. Mode "seed": a colour the user gave or the logo or site showed (pass it as a seed, exactly as given), with appearance light or dark. Mode "harmony": the same with a colour-wheel rule (analogous, complementary, triadic, split-complementary). Put colours the user dislikes in avoid. Other modes are not available yet: if the tool says so, ask the user for one colour they like instead.
+- Never write a hex code yourself. The tool makes the colours and checks that text and accent are readable; the card shows 1 to 3 palettes with a recommended one.
+- Stop at the palette card: say in one line which palette you recommend and why, and wait. The user applies one with a button; it sets the five colours only, never the fonts or the tone. When they ask for changes ("more playful", "darker", "keep my blue"), call suggest_palette again with new inputs.`

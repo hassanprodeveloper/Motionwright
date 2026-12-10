@@ -5,10 +5,12 @@ import type { MessageBlock } from '@shared/blocks'
 import type { ToolHost, ToolResult } from '../agent/port'
 import { askQuestions } from '../agent/tools-questions'
 import { auditLogo, proposeLogo } from './tools-logo'
+import { suggestPalette } from './tools-palette'
 import { createSiteTool } from './tools-site'
 import type { SiteReader } from './tools-site'
 import { paletteOf } from './palette'
 import { proposeKit } from './propose'
+import type { ProposeContext } from './propose'
 import type { BrandSessionStore } from './store'
 
 type Deps = {
@@ -83,6 +85,8 @@ export function createBrandTools(d: Deps): Pick<ToolHost, 'call'> {
           return auditLogo(d, agentTools.audit_logo.parse(raw).svg)
         case 'propose_logo':
           return proposeLogo(d, agentTools.propose_logo.parse(raw))
+        case 'suggest_palette':
+          return suggestPalette(d, agentTools.suggest_palette.parse(raw), await proposeContext(d))
         case 'record_decision':
           await d.store.appendDecision(d.id, agentTools.record_decision.parse(raw).text)
           return ok('Decision recorded.')
@@ -91,13 +95,7 @@ export function createBrandTools(d: Deps): Pick<ToolHost, 'call'> {
         case 'read_site_brand':
           return siteTool(agentTools.read_site_brand.parse(raw).url)
         case 'propose_kit': {
-          const out = proposeKit(agentTools.propose_kit.parse(raw).patch, {
-            draft: await d.store.readDraft(d.id),
-            swatches: await d.store.readSwatches(d.id),
-            site: await d.store.readSite(d.id),
-            userTexts: await d.userTexts(),
-            knownStyles: d.knownStyles,
-          })
+          const out = proposeKit(agentTools.propose_kit.parse(raw).patch, await proposeContext(d))
           if (!out.ok) return fail(out.error)
           await d.store.writeDraft(d.id, out.draft)
           return ok(out.message)
@@ -106,6 +104,18 @@ export function createBrandTools(d: Deps): Pick<ToolHost, 'call'> {
           return fail(`Unknown tool: ${name}`)
       }
     },
+  }
+}
+
+/** What counts as a given colour right now: the draft, the logo, the site, the user's words and generated palettes. */
+async function proposeContext(d: Deps): Promise<ProposeContext> {
+  return {
+    draft: await d.store.readDraft(d.id),
+    swatches: await d.store.readSwatches(d.id),
+    site: await d.store.readSite(d.id),
+    userTexts: await d.userTexts(),
+    knownStyles: d.knownStyles,
+    generated: (await d.store.readPalettes(d.id)).flatMap((p) => p.swatches.map((s) => s.hex)),
   }
 }
 

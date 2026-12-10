@@ -10,7 +10,7 @@ import type { BrandSessionStore } from './store'
  * questions card (validated like a generation's, spec 027). False when the message was refused.
  */
 export function createBrandApply(
-  store: Pick<BrandSessionStore, 'readChat'>,
+  store: Pick<BrandSessionStore, 'readChat' | 'readDraft' | 'writeDraft' | 'readPalettes'>,
   add: ChatLog['add'],
   patch: ChatLog['patch'],
 ) {
@@ -50,6 +50,26 @@ export function createBrandApply(
         return false
       }
       await patch(id, card.id, { answers: msg.answers, error: '' })
+      return true
+    }
+    if (msg.kind === 'palette') {
+      const card = (await store.readChat(id)).find(
+        (b) => b.type === 'palette-options' && b.id === msg.optionsId,
+      )
+      const shown =
+        card?.type === 'palette-options' && card.palettes.some((p) => p.id === msg.paletteId)
+      // The colours come from the stored palette, never from the message (ADR 0001).
+      const palette = shown
+        ? (await store.readPalettes(id)).find((p) => p.id === msg.paletteId)
+        : undefined
+      if (!palette) return false
+      const draft = await store.readDraft(id)
+      for (const s of palette.swatches) {
+        draft.colors[s.role] = s.hex
+        draft.sources[`colors.${s.role}`] = 'generated'
+      }
+      await store.writeDraft(id, draft)
+      await patch(id, msg.optionsId, { chosen: msg.paletteId })
       return true
     }
     return false

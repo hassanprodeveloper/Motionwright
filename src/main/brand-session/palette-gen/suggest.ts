@@ -1,0 +1,67 @@
+import type { SuggestPaletteInput } from '@shared/brand-session'
+import { fitPalette } from './contrast-fit'
+import { chromaOf, harmonySource, hueDistance } from './harmony'
+import { schemeSource } from './scheme'
+import type { GeneratedPalette, PaletteSource, Proposal } from './types'
+
+export type SuggestResult =
+  { ok: true; palettes: GeneratedPalette[] } | { ok: false; error: string }
+
+/** The sources that exist today. The industry table and the mood mode add theirs here. */
+export const DEFAULT_SOURCES: readonly PaletteSource[] = [schemeSource, harmonySource]
+
+/** Colours closer in hue than this (degrees, OKLCH) count as the colour to avoid. */
+const AVOID_HUE = 25
+/** A grey has no hue; below this chroma a colour is never "close" to another. */
+const MIN_CHROMA = 0.04
+
+const nearAvoided = (p: Proposal, avoid: readonly string[]): boolean =>
+  (['secondary', 'accent'] as const).some(
+    (r) =>
+      !p.keep.includes(r) &&
+      chromaOf(p[r]) > MIN_CHROMA &&
+      avoid.some((a) => chromaOf(a) > MIN_CHROMA && hueDistance(p[r], a) < AVOID_HUE),
+  )
+
+/**
+ * suggest_palette (spec 049): proposals from the source of the mode, then the avoid filter and the contrast fit.
+ * Every palette returned passes text and accent contrast; the first one is recommended.
+ */
+export function suggestPalettes(
+  req: SuggestPaletteInput,
+  sources: readonly PaletteSource[] = DEFAULT_SOURCES,
+): SuggestResult {
+  const source = sources.find((s) => s.modes.includes(req.mode))
+  if (!source)
+    return {
+      ok: false,
+      error: `The mode "${req.mode}" is not available yet. Use "seed" (a colour the user gave or the logo showed) or "harmony".`,
+    }
+  const made = source.propose(req)
+  if (!made.ok) return made
+  const avoid = req.avoid?.map((a) => a.toLowerCase()) ?? []
+  const palettes: GeneratedPalette[] = []
+  for (const proposal of made.proposals) {
+    if (palettes.length >= req.count) break
+    if (nearAvoided(proposal, avoid)) continue
+    const fit = fitPalette(proposal)
+    if (!fit) continue
+    palettes.push({
+      name: proposal.name,
+      reason: proposal.reason,
+      swatches: (['primary', 'secondary', 'accent', 'background', 'text'] as const).map((role) => ({
+        role,
+        hex: fit.colors[role],
+      })),
+      badges: fit.badges,
+      ...(palettes.length === 0 ? { recommended: true } : {}),
+    })
+  }
+  if (palettes.length === 0)
+    return {
+      ok: false,
+      error:
+        'No palette could be made that is readable and avoids those colours. Try another colour, the other appearance (light or dark), or fewer colours to avoid.',
+    }
+  return { ok: true, palettes }
+}
