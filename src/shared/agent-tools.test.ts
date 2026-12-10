@@ -27,6 +27,7 @@ describe('agentTools', () => {
         'propose_logo',
         'use_font',
         'suggest_palette',
+        'tint_scale',
         'note_design',
         'list_attachments',
         'use_attachment',

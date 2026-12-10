@@ -182,6 +182,13 @@ export const SuggestPaletteInput = z.object({
 })
 export type SuggestPaletteInput = z.infer<typeof SuggestPaletteInput>
 
+/** tint_scale (spec 049): one colour already in the draft or given by the user; the scale is built in code. */
+export const TintScaleInput = z.object({
+  color: HexColor,
+  appearance: z.enum(['light', 'dark']).optional(),
+})
+export type TintScaleInput = z.infer<typeof TintScaleInput>
+
 export const brandSessionTools = {
   analyze_logo: z.object({}),
   read_site_brand: z.object({ url: z.string().trim().min(1) }),
@@ -197,6 +204,8 @@ export const brandSessionTools = {
   }),
   /** Makes 1 to 3 checked palettes and shows them as a card; the user picks (spec 049). */
   suggest_palette: SuggestPaletteInput,
+  /** A 50 to 950 shade scale of one colour as a palette option; saves nothing (spec 049). */
+  tint_scale: TintScaleInput,
 } as const
 
 export const SessionRef = z.object({ id: z.uuid() })

@@ -10,6 +10,7 @@ import { checkFonts, ownFonts } from './tools-fonts'
 import { auditLogo, proposeLogo } from './tools-logo'
 import { suggestPalette } from './tools-palette'
 import { createSiteTool } from './tools-site'
+import { tintScaleTool } from './tools-tint'
 import type { SiteReader } from './tools-site'
 import { paletteOf } from './palette'
 import { proposeKit } from './propose'
@@ -94,6 +95,8 @@ export function createBrandTools(d: Deps): Pick<ToolHost, 'call'> {
           return useFont(d, agentTools.use_font.parse(raw))
         case 'suggest_palette':
           return suggestPalette(d, agentTools.suggest_palette.parse(raw), await proposeContext(d))
+        case 'tint_scale':
+          return tintScaleTool(d, agentTools.tint_scale.parse(raw), await proposeContext(d))
         case 'record_decision':
           await d.store.appendDecision(d.id, agentTools.record_decision.parse(raw).text)
           return ok('Decision recorded.')
