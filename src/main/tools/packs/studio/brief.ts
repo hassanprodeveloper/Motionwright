@@ -1,6 +1,5 @@
 import { z } from 'zod'
 import { ToolManifest } from '@shared/tools/manifest'
-import { notImplemented } from '../../../harness/not-implemented'
 import { defineTool } from '../../types'
 import { TargetId } from './targets'
 
@@ -15,6 +14,19 @@ export const BRIEF_SLOTS = [
   ['avoid', 'Avoid'],
   ['other', 'Other'],
 ] as const
+
+const BRIEF_MAX = 4000
+type SlotKey = (typeof BRIEF_SLOTS)[number][0]
+
+/** Reads `Label: value` lines back into slots; unknown lines are dropped. */
+function parseBrief(text: string): Partial<Record<SlotKey, string>> {
+  const out: Partial<Record<SlotKey, string>> = {}
+  for (const line of text.split('\n')) {
+    const def = BRIEF_SLOTS.find(([, label]) => line.startsWith(`${label}: `))
+    if (def) out[def[0]] = line.slice(def[1].length + 2)
+  }
+  return out
+}
 
 const slot = z.string().trim().max(400)
 
@@ -69,5 +81,32 @@ export const updateBriefManifest = ToolManifest.parse({
 export const updateBrief = defineTool({
   manifest: updateBriefManifest,
   input: UpdateBriefInput,
-  run: async () => notImplemented('studio_update_brief'),
+  run: async (input, ctx) => {
+    let tooLong = false
+    const session = await ctx.updateState((state) => {
+      tooLong = false
+      const merged = input.replace ? {} : parseBrief(state.brief)
+      for (const [key] of BRIEF_SLOTS) {
+        const value = input[key]
+        if (value === undefined) continue
+        if (value === '') delete merged[key]
+        else merged[key] = value
+      }
+      const text = BRIEF_SLOTS.flatMap(([key, label]) =>
+        merged[key] ? [`${label}: ${merged[key]}`] : [],
+      ).join('\n')
+      if (text.length > BRIEF_MAX) {
+        tooLong = true
+        return {}
+      }
+      return { brief: text }
+    })
+    if (tooLong)
+      return {
+        status: 'error',
+        error: `The brief would be longer than ${BRIEF_MAX} characters, so it was not changed.`,
+        fix: 'Shorten the slots, or clear one with an empty string.',
+      }
+    return { status: 'ok', summary: `Brief updated:\n${session.state.brief}`, handles: [] }
+  },
 })

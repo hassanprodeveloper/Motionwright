@@ -1,6 +1,5 @@
 import { z } from 'zod'
 import { ToolManifest } from '@shared/tools/manifest'
-import { notImplemented } from '../../../harness/not-implemented'
 import { defineTool } from '../../types'
 
 /** Matches `SessionState.notes` (kernel): at most 50 lines of at most 300 characters, newest last. */
@@ -33,5 +32,10 @@ export const noteManifest = ToolManifest.parse({
 export const note = defineTool({
   manifest: noteManifest,
   input: NoteInput,
-  run: async () => notImplemented('studio_note'),
+  run: async ({ text }, ctx) => {
+    await ctx.updateState((state) =>
+      state.notes.includes(text) ? {} : { notes: [...state.notes, text].slice(-NOTES_MAX) },
+    )
+    return { status: 'ok', summary: `Noted: ${text}`, handles: [] }
+  },
 })
