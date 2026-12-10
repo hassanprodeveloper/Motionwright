@@ -56,11 +56,17 @@ export function AppSideNav({ page, modules, onGo, onNew }: Props): ReactNode {
         onCollapseChange: setCollapsed,
       }}
       header={
-        <SideNavHeading
-          heading="Motionwright"
-          icon={<NavIcon icon={<LogoSymbol size={20} />} />}
-          headerEndContent={toggle}
-        />
+        isCollapsed ? (
+          <div style={{ display: 'flex', justifyContent: 'center', width: '100%' }}>
+            <NavIcon icon={<LogoSymbol size={20} />} />
+          </div>
+        ) : (
+          <SideNavHeading
+            heading="Motionwright"
+            icon={<NavIcon icon={<LogoSymbol size={20} />} />}
+            headerEndContent={toggle}
+          />
+        )
       }
       topContent={isCollapsed ? toggle : undefined}
       footer={
