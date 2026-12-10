@@ -1,0 +1,49 @@
+import { describe, expect, it } from 'vitest'
+import { BrandKit } from '@shared/brand-kit'
+import { kit } from './fixtures'
+import { editInChatPrompt, kitCardView, kitDetailView } from './brand-kit-view'
+
+const summary = {
+  id: kit.id,
+  name: 'Acme',
+  version: 3,
+  updatedAt: kit.updatedAt,
+  swatch: ['#c2410c', '#0b0b0f', '#fafafa'],
+}
+
+describe('AC-40 brand kit view models', () => {
+  it('card: name, version and update date, swatch labelled by hex', () => {
+    expect(kitCardView(summary, 'en-GB')).toEqual({
+      id: kit.id,
+      name: 'Acme',
+      meta: 'Version 3 · updated 11 Dec 2026',
+      swatch: [
+        { hex: '#c2410c', label: '#c2410c' },
+        { hex: '#0b0b0f', label: '#0b0b0f' },
+        { hex: '#fafafa', label: '#fafafa' },
+      ],
+    })
+  })
+  it('detail: palette with role and brand names, fonts line, tone, voice, rules', () => {
+    const v = kitDetailView(kit, 'en-GB')
+    expect(v.palette[0]).toEqual({ role: 'primary', hex: '#c2410c', label: 'Primary · Ember' })
+    expect(v.palette[1]!.label).toBe('Background')
+    expect(v.fonts).toBe('Heading: Poppins 700 · Body: Inter 400, 700')
+    expect(v).toMatchObject({
+      tone: 'warm, direct',
+      voice: 'kokoro:af_heart',
+      hasLogo: false,
+      dos: ['Sentence case headlines'],
+      donts: ['No emoji icons'],
+    })
+    expect(
+      kitDetailView(BrandKit.parse({ ...kit, tone: '', voiceId: undefined }), 'en-GB'),
+    ).toMatchObject({ tone: null, voice: null })
+  })
+  it('edit in chat asks the agent to update this kit by id', () => {
+    const p = editInChatPrompt(kit)
+    expect(p).toContain('Acme')
+    expect(p).toContain(kit.id)
+    expect(p).toMatch(/brand_update/)
+  })
+})

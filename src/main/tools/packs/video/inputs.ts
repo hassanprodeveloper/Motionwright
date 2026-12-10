@@ -1,0 +1,46 @@
+import { z } from 'zod'
+import { VideoTargetId } from '@shared/design-targets'
+import { VersionId } from '@shared/outputs'
+import { FileWrite, WorkName } from '../../../verify/workspace'
+import { DEFAULT_VIDEO_FRAMES } from '../../../verify/contact-sheet'
+
+export const VideoWriteInput = z.strictObject({
+  name: WorkName.describe('Work folder of the composition, e.g. launch-video. Reuse it to edit.'),
+  target: VideoTargetId,
+  files: z.array(FileWrite).min(1).max(30),
+})
+export type VideoWriteInput = z.infer<typeof VideoWriteInput>
+
+export const VideoRenderInput = z.strictObject({
+  name: WorkName,
+  title: z.string().trim().min(1).max(80),
+  outputId: z
+    .uuid()
+    .optional()
+    .describe('Add a version to this output instead of making a new one.'),
+})
+export type VideoRenderInput = z.infer<typeof VideoRenderInput>
+
+export const VideoFinalInput = VideoRenderInput.extend({ outputId: z.uuid() })
+export type VideoFinalInput = z.infer<typeof VideoFinalInput>
+
+export const VideoVerifyInput = z.strictObject({
+  outputId: z.uuid(),
+  versionId: VersionId.optional().describe('Defaults to the current version.'),
+  frames: z.number().int().min(4).max(12).default(DEFAULT_VIDEO_FRAMES),
+})
+export type VideoVerifyInput = z.infer<typeof VideoVerifyInput>
+
+/** Job payload of `video.render` (persisted; re-validated after a restart). */
+export const VideoRenderPayload = z.strictObject({
+  sessionId: z.uuid(),
+  name: WorkName,
+  title: z.string().trim().min(1).max(80),
+  stage: z.enum(['draft', 'final']),
+  target: VideoTargetId,
+  outputId: z.uuid().optional(),
+})
+export type VideoRenderPayload = z.infer<typeof VideoRenderPayload>
+
+/** `<work>/composition.json`, written by video_write: the target the composition is built for. */
+export const CompositionMeta = z.object({ target: VideoTargetId })

@@ -1,0 +1,41 @@
+import { renderToStaticMarkup } from 'react-dom/server'
+import { describe, expect, it } from 'vitest'
+import { BrandKitCard } from './BrandKitCard'
+import { BrandKitDetail } from './BrandKitDetail'
+import { kit } from './fixtures'
+
+const noop = () => undefined
+const summary = {
+  id: kit.id,
+  name: 'Acme',
+  version: 3,
+  updatedAt: kit.updatedAt,
+  swatch: ['#c2410c', '#0b0b0f'],
+}
+
+describe('AC-41 brand kit viewer components', () => {
+  it('card shows the name, the colour chips and the actions', () => {
+    const html = renderToStaticMarkup(
+      <BrandKitCard kit={summary} onOpen={noop} onEditInChat={noop} />,
+    )
+    expect(html).toContain('Acme')
+    expect(html).toContain('#c2410c')
+    expect(html).toContain('Edit in chat')
+    expect(html).toContain('Open')
+  })
+  it('detail is read-only: palette, fonts, rules, Edit in chat and Delete, no inputs', () => {
+    const html = renderToStaticMarkup(
+      <BrandKitDetail kit={kit} logoUrl={null} onEditInChat={noop} onDelete={noop} />,
+    )
+    for (const text of [
+      'Primary · Ember',
+      'Heading: Poppins 700',
+      'Sentence case headlines',
+      'No emoji icons',
+      'Edit in chat',
+      'Delete',
+    ])
+      expect(html).toContain(text)
+    expect(html).not.toMatch(/<input|<textarea|<select/)
+  })
+})
