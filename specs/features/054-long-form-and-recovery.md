@@ -24,10 +24,11 @@ The agent makes long things (a 10-minute narrated video, a long voiceover) part 
 ## Acceptance criteria
 
 **Voiceover in chunks** (`src/main/tools/packs/audio`)
-- [ ] AC-1: the delivery plan is split into chunks of whole sentences, each at most ~40 s of speech (chars-per-second estimate at the chosen speed); a single sentence longer than a chunk is split at a comma or word boundary; no chunk is empty.
+- [ ] AC-1: the delivery plan is split into chunks of whole sentences, each about 40 s of speech (chars-per-second estimate at the chosen speed). A chunk never ends inside a sentence: a sentence longer than one chunk becomes a chunk of its own (Kokoro splits it internally at 510 phonemes), so intonation is never cut. No chunk is empty.
 - [ ] AC-2: each chunk is one sidecar call with its own timeout (scaled to its length, min 60 s, max 300 s); the job reports `Part n of N` with progress n/N.
 - [ ] AC-3: each finished chunk is saved atomically (temp file then rename) to the job's scratch folder with its timings (`chunk-<n>.wav`, `chunk-<n>.json`, the JSON holding a hash of chunk text + voice + speed); a retried or recovered job skips chunks whose files are present and whose hash matches, and the result is identical to a run with no break.
-- [ ] AC-4: chunks are joined into one `voiceover.wav` with the pause between them kept; sentence and word times are offset by the chunk start, so `timings.json` matches the joined file (within 20 ms per sentence).
+- [ ] AC-4: **continuous voice, no gaps:** chunks are joined sample by sample into one `voiceover.wav`. The silence between two sentences at a chunk boundary is exactly the planned `pauseAfter`, the same as between sentences inside a chunk. There is no extra silence, no padding and no fade at the boundaries, every chunk uses the same sample rate, voice and speed, and nothing is resampled. Sentence and word times are offset by the chunk start, so `timings.json` matches the joined file (within 20 ms per sentence).
+- [ ] AC-4b: tests prove it. A script spoken in chunks gives the same length (±1 audio frame per boundary) and the same sentence times as the same script spoken in one call (fake voice). A real-program test (`MW_REAL_TOOLS`) checks that no silence at a chunk boundary is longer than the planned pause + 50 ms.
 - [ ] AC-5: Whisper runs per chunk (same timeout rule) and words are offset the same way; precision stays `word` when the transcriber is installed.
 - [ ] AC-6: cancelling the job kills the running sidecar process within 2 s; a timeout fails only that chunk and the job error names the part ("Part 4 of 9 took too long").
 - [ ] AC-7: the script limit rises from 6000 to 30000 characters (~30 min of speech); `lines` from 120 to 600.
