@@ -32,7 +32,10 @@ export const ActivityRun = z.object({
   id: z.string(),
   sessionId: z.uuid(),
   sessionTitle: z.string(),
-  kind: z.enum(['turn', 'job']),
+  /** `action`: an app action the agent or the user did (spec 056 AC-14). */
+  kind: z.enum(['turn', 'job', 'action']),
+  /** Actions only: who did it. */
+  actor: z.enum(['agent', 'user']).optional(),
   /** Jobs only. */
   lane: JobLane.optional(),
   status: RunStatus,
