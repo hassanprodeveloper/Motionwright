@@ -17,6 +17,7 @@ import { createRealModules } from './modules/wire'
 import { createSettingsStore } from './settings/store'
 import { processHost } from './verify/process'
 import { createMainWindow } from './window'
+import { isAppUrl } from './window-guards'
 
 const errorLog = installErrorLog() // recent main-process errors for "Copy diagnostics"
 app.setName('Motionwright')
@@ -40,6 +41,13 @@ void app.whenReady().then(async () => {
   const { modules, machine, voices } = createRealModules()
   const appSettings = createAppSettings(settingsBackend(store))
   await appSettings.load()
+  // Only the app's own page may call IPC (security review L5).
+  const trusted = (url: string): boolean =>
+    isAppUrl(
+      url,
+      process.env['ELECTRON_RENDERER_URL'],
+      join(import.meta.dirname, '../renderer/index.html'),
+    )
   const harness = await createHarness({
     dataDir,
     root,
@@ -60,7 +68,7 @@ void app.whenReady().then(async () => {
   })
   // Boot order: wipeLegacyData → queue.recover → bootHarness → startAutoResume.
   await harness.start().catch((e: unknown) => errorLog.add(`harness start failed: ${e}`))
-  registerChannels(ipcMain, harnessContract, harness.handlers)
+  registerChannels(ipcMain, harnessContract, harness.handlers, trusted)
   registerKeptIpc(
     createKeptHandlers({
       modules,
@@ -78,6 +86,7 @@ void app.whenReady().then(async () => {
         }),
       }),
     }),
+    trusted,
   )
   createMainWindow()
   void modules.recheckAll()

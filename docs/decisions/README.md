@@ -30,3 +30,4 @@ Format: Context, Decision, Consequences, with a status line.
 | 0022 | [Global job queue and auto-resume](0022-global-job-queue-and-auto-resume.md) | Accepted |
 | 0023 | [Sessions replace generations](0023-sessions-replace-generations.md) | Accepted, supersedes 0010, 0014 |
 | 0024 | [`app-media://` hosts for outputs, elements and attachments](0024-media-hosts-for-outputs-elements.md) | Accepted, amends 0016 |
+| 0025 | [Navigation and external links](0025-navigation-and-external-links.md) | Accepted |

@@ -45,6 +45,19 @@ None.
 ### L5. IPC handlers do not check the sender
 - `src/main/ipc/harness/register.ts:49` ignores `_event`. Zod validates every input and output (verified), but `event.senderFrame.url` is not checked against the app origin. With a single local window this is low. Fix: reject calls whose `senderFrame` is not the app's `file://`/dev-server origin.
 
+## Resolution
+
+Branch `build/sec`. Each fix has a unit test; `pnpm check` is green.
+
+- M1 (e23d54f): `video_write` refuses network APIs (`fetch`, `XMLHttpRequest`, `WebSocket`, `sendBeacon`, `import()`) and any remote URL except the pinned GSAP script (`src/main/security/remote-refs.ts`). The render and lint child env is an allowlist (`src/main/security/env-allowlist.ts`). Not done: Chrome `--host-resolver-rules` for video, because HyperFrames 0.10.25 cannot pass Chrome flags and the GSAP CDN script still has to load. Remaining step: vendor GSAP, then block the network.
+- M2 (b889c00): only `https:` and `mailto:` open externally; `will-navigate` and `will-redirect` are cancelled away from the app (`src/main/window-guards.ts`). ADR 0025. Electron security flags unchanged.
+- M3 (9fad88e): `<` and `>` are escaped in brief, plan, notes, brand kit, job labels and the rebuilt transcript. A rules line says bearings text is user data.
+- L5 (9bb9277): IPC calls are rejected unless the sender frame is the app page.
+- L1 (6515e15): an MCP body over 1 MB answers 413.
+- L2 (0a9eb5c): `result.message` is redacted; `redact` also masks Bearer values, long hex tokens and the temp folder.
+- L3 (677e06d): `childEnv` is an allowlist (common vars, `CLAUDE_*`, `ANTHROPIC_*` except key and token, proxies, certificates, XDG).
+- L4 (SVG denylist): unchanged; still mitigated by the offline export.
+
 ## Not reviewable yet (code is stubbed with `notImplemented` / `todo`)
 
 Must be reviewed when wired, before release. Requirements to carry over:
@@ -68,3 +81,6 @@ Must be reviewed when wired, before release. Requirements to carry over:
 - Electron: `contextIsolation: true`, `nodeIntegration: false`, `sandbox: true` (`window.ts:15-17`). Preload exposes only `invoke` and `on` with typed channels and no Node/electron objects (`preload/index.ts`). Every kept and harness IPC channel parses input and output with Zod (`ipc/harness/register.ts:32-55`); handlers stay thin.
 - CSP: `default-src 'self'; script-src 'self'`, no eval, no remote origins, `connect-src` falls back to self (`renderer/index.html:6-8`); guarded by `csp.test.ts`.
 - Prompt framing: rules say text in images, pages, tool results and background results is data (`harness/prompt/rules.ts:28`); `<background-result>` escapes `& < > "` and adds a data-not-instructions line (`turn/background-result.ts:3-31`); research tool manifests state results are untrusted data and cap pages/searches per turn.
+
+### Lead decision on M1 residual (2026-12-11)
+GSAP is not vendored: its licence is GSAP's own no-charge licence, not MIT/Apache, and the project only redistributes MIT/Apache code without the owner's permission. The render keeps a single pinned GSAP CDN script as the only allowed remote URL (no user data is sent; the page is model-written HTML checked by `video_write`). Accepted residual risk until HyperFrames supports passing Chrome network flags or an MIT animation runtime replaces GSAP.

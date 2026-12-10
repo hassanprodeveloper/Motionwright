@@ -2,7 +2,7 @@ import { ipcMain } from 'electron'
 import type { z } from 'zod'
 import { keptContract } from '@shared/ipc/contract'
 import type { KeptContract } from '@shared/ipc/contract'
-import { registerChannels } from './harness/register'
+import { registerChannels, type SenderCheck } from './harness/register'
 
 export type KeptChannel = keyof KeptContract
 
@@ -14,6 +14,6 @@ export type IpcHandlers = {
 }
 
 /** Registers every kept channel; input and output are validated with the contract's Zod schemas. */
-export function registerKeptIpc(handlers: IpcHandlers): void {
-  registerChannels(ipcMain, keptContract, handlers)
+export function registerKeptIpc(handlers: IpcHandlers, trusted?: SenderCheck): void {
+  registerChannels(ipcMain, keptContract, handlers, trusted)
 }

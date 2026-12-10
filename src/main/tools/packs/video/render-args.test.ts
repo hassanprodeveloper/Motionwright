@@ -24,6 +24,11 @@ describe('AC-16 HyperFrames arguments and output parsing (ported from src/main/r
       DO_NOT_TRACK: '1',
     })
   })
+  it('does not pass secrets or unrelated variables to the renderer', () => {
+    const env = renderEnv(tools, { PATH: '/bin', GITHUB_TOKEN: 't', ANTHROPIC_API_KEY: 'k' })
+    expect(env['GITHUB_TOKEN']).toBeUndefined()
+    expect(env['ANTHROPIC_API_KEY']).toBeUndefined()
+  })
   it('parses progress lines into a fraction and a plain step', () => {
     expect(
       parseProgressLine('@hf-progress {"code":"capture","pct":50,"done":3,"total":90}'),

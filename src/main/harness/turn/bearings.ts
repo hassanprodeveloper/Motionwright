@@ -1,5 +1,6 @@
 import type { Job } from '@shared/jobs'
 import type { SessionState } from '@shared/sessions'
+import { escapeTags } from '../../security/escape-tags'
 
 /** Largest bearings text in characters (about 1.5k tokens). */
 export const BEARINGS_MAX = 6000
@@ -16,18 +17,29 @@ const SHORTENED = '…(shortened)'
 
 type Parts = { brief: string; notes: readonly string[] }
 
+/** Brief, brand kit, plan and notes can hold text copied from the web: no tag may survive (security M3). */
 const render = ({ state, brandKit, waitingJobs = [] }: BearingsInput, p: Parts): string => {
-  const out = [`Brief: ${p.brief || '(none)'}`, `Brand kit: ${brandKit ?? 'none'}`]
+  const out = [
+    `Brief: ${escapeTags(p.brief) || '(none)'}`,
+    `Brand kit: ${brandKit === undefined ? 'none' : escapeTags(brandKit)}`,
+  ]
   if (state.plan.length > 0)
-    out.push(['Plan:', ...state.plan.map((s) => `- [${s.done ? 'x' : ' '}] ${s.title}`)].join('\n'))
-  if (p.notes.length > 0) out.push(['Notes:', ...p.notes.map((n) => `- ${n}`)].join('\n'))
+    out.push(
+      [
+        'Plan:',
+        ...state.plan.map((s) => `- [${s.done ? 'x' : ' '}] ${escapeTags(s.title)}`),
+      ].join('\n'),
+    )
+  if (p.notes.length > 0)
+    out.push(['Notes:', ...p.notes.map((n) => `- ${escapeTags(n)}`)].join('\n'))
   const tools = state.loadedTools.length > 0 ? state.loadedTools.join(', ') : 'core only'
   out.push(`Loaded tools: ${tools}`)
   if (waitingJobs.length > 0)
     out.push(
-      ['Waiting on jobs:', ...waitingJobs.map((j) => `- ${j.label} (${j.status}, ${j.id})`)].join(
-        '\n',
-      ),
+      [
+        'Waiting on jobs:',
+        ...waitingJobs.map((j) => `- ${escapeTags(j.label)} (${j.status}, ${j.id})`),
+      ].join('\n'),
     )
   return out.join('\n\n')
 }

@@ -28,6 +28,27 @@ describe('spec 048 MCP server: turns and auth', () => {
     ])
   })
 
+  it('answers 413 to a request body over 1 MB (security review L1)', async () => {
+    const { server, addSession } = await serverFixture()
+    open = server
+    const turn = await server.openTurn(addSession().id, 'turn-1', new AbortController().signal)
+    const res = await fetch(turn.url, {
+      method: 'POST',
+      headers: {
+        'content-type': 'application/json',
+        accept: 'application/json, text/event-stream',
+        authorization: `Bearer ${turn.token}`,
+      },
+      body: JSON.stringify({
+        jsonrpc: '2.0',
+        id: 1,
+        method: 'x',
+        params: { pad: 'a'.repeat(1_100_000) },
+      }),
+    })
+    expect(res.status).toBe(413)
+  })
+
   it('AC-28 a wrong or missing token is 401; an unknown turn is 404', async () => {
     const { server, addSession } = await serverFixture()
     open = server
