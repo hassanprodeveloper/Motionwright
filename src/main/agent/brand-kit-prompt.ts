@@ -4,6 +4,7 @@ import {
   LOGO_GUIDANCE,
   STRATEGY_GUIDANCE,
 } from '../brand-session/guidance'
+import { DISCOVERY_GUIDANCE } from '../brand-session/guidance-colour'
 
 /**
  * Session prompt for a brand kit session (spec 012). Soft layer of ADR 0011; the hard layer is the tool list
@@ -28,5 +29,6 @@ ${STRATEGY_GUIDANCE}
 
 ${FONT_GUIDANCE}
 ${COLOUR_GUIDANCE}
+${DISCOVERY_GUIDANCE}
 
 ${LOGO_GUIDANCE}`

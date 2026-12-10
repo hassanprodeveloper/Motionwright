@@ -30,6 +30,15 @@ describe('BRAND_KIT_PROMPT', () => {
     expect(BRAND_KIT_PROMPT).not.toMatch(/only use values the tools gave you/i)
     expect(TOOL_DESCRIPTIONS.suggest_palette).toMatch(/never write a hex code/i)
   })
+  it('has the discovery questions and the follow-ups of spec 049 task 4', () => {
+    expect(BRAND_KIT_PROMPT).toMatch(/ONE batched ask_questions card/)
+    expect(BRAND_KIT_PROMPT).toMatch(/At most 4 questions/)
+    for (const topic of [/Industry/, /Where the kit is used/, /Colours to avoid/, /read_site_brand/])
+      expect(BRAND_KIT_PROMPT).toMatch(topic)
+    expect(BRAND_KIT_PROMPT).toMatch(/Keep my blue/i)
+    expect(TOOL_DESCRIPTIONS.suggest_palette).toMatch(/`keep`/)
+    expect(TOOL_DESCRIPTIONS.suggest_palette).toMatch(/dropped, never shown/)
+  })
   it('says nothing about building videos', () => {
     expect(BRAND_KIT_PROMPT).not.toMatch(/write_files|render|show_plan/)
   })
