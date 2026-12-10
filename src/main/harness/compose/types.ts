@@ -1,0 +1,53 @@
+import type { ElementKind } from '@shared/elements'
+import type { AppInfo } from '@shared/ipc/harness/contract-app'
+import type { ImageTools } from '../../assets/attachments/store'
+import type { AppSettingsService } from '../../boot/app-settings'
+import type { Probe } from '../../elements/rules'
+import type { Engine } from '../../engine/port'
+import type { EngineSetup } from '../../engine/setup'
+import type { ModuleService } from '../../modules/types'
+import type { FolderDialog, SaveDialog } from '../../outputs/export'
+import type { CreativeHost } from '../../verify/host'
+import type { Push } from '../events'
+import type { Overrides } from './overrides'
+
+/** Native pieces main supplies (Electron dialogs, image codec); tests pass plain functions. */
+export type Native = {
+  imageTools: ImageTools
+  saveFile: SaveDialog
+  chooseFolder: FolderDialog
+  /** Save dialog for the storage export zip; undefined when cancelled. */
+  exportTarget: () => Promise<string | undefined>
+  /** Open dialog for elements of this kind (several files). */
+  pickElementFiles: (kind: ElementKind) => Promise<string[]>
+  pickImages: () => Promise<string[]>
+  /** Length and streams of a media file (ffprobe). */
+  probe: Probe
+}
+
+/** Everything `createHarness` needs from outside the harness. */
+export type HarnessDeps = {
+  /** `<userData>/data`. */
+  dataDir: string
+  /** `<userData>`: holds `data/`, `tools/`, `settings.json`. */
+  root: string
+  appVersion: string
+  push: Push
+  settings: AppSettingsService
+  modules: Pick<ModuleService, 'pathOf'>
+  /** Engine setup service (status, login, usage) behind the `engine:*` channels. */
+  engineSetup: EngineSetup
+  /** The available engines; a session uses the one whose `capabilities.id` equals `session.engine`. */
+  engines: readonly Engine[]
+  /** Process runner and clock of the creative packs (`processHost` in production). */
+  host: CreativeHost
+  native: Native
+  appInfo: () => AppInfo
+  log: (message: string, error?: unknown) => void
+  now?: () => number
+  newId?: () => string
+  /** Streaming patch throttle (0 in tests). */
+  throttleMs?: number
+  /** Test seams for pieces another workstream has not built yet (see `overrides.ts`). */
+  overrides?: Overrides
+}

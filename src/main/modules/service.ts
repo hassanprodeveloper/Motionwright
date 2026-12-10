@@ -129,5 +129,10 @@ export function createModuleService(deps: Deps): ModuleService {
       return refresh(m)
     },
     recheckAll: () => Promise.all(deps.manifests.map(refresh)),
+    pathOf: async (id) => {
+      const m = deps.manifests.find((x) => x.id === id)
+      const target = m ? await targetFor(m) : undefined
+      return target ? (target.args[0] ?? target.file) : undefined
+    },
   }
 }
