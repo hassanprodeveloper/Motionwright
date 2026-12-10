@@ -24,7 +24,8 @@ const newest = (a: Element, b: Element): number => b.createdAt.localeCompare(a.c
 /**
  * Ranks elements for the @-mention picker and `elements:search` (spec 053). Pure, so main and renderer
  * rank the same way. Case-insensitive; ranks: exact name, name prefix, word prefix inside the name,
- * substring, then a tag match. Ties: newest `createdAt` first. An empty query returns the newest.
+ * substring, then a tag match. Ties: the shorter (closer) name, then newest `createdAt` first. An empty
+ * query returns the newest.
  */
 export const searchElements = <E extends Element>(
   elements: readonly E[],
@@ -39,7 +40,7 @@ export const searchElements = <E extends Element>(
   return pool
     .map((e) => ({ e, rank: rankOf(e, q) }))
     .filter((r): r is { e: E; rank: number } => r.rank !== undefined)
-    .sort((a, b) => a.rank - b.rank || newest(a.e, b.e))
+    .sort((a, b) => a.rank - b.rank || a.e.name.length - b.e.name.length || newest(a.e, b.e))
     .slice(0, limit)
     .map((r) => r.e)
 }
