@@ -22,6 +22,8 @@ One row per open-source project Motionwright uses or adapts: name, URL, licence 
 
 - **Electron 45.6.1 (MIT).** `electron` is a dev dependency, but its runtime is what a packager would ship. The npm licence field says MIT (checked with `npm view`). The runtime folder also carries Chromium's third-party licence file; that folder is downloaded by Electron's install script and is not in this checkout, so what it contains is **unverified**. See `docs/RELEASE-CHECKLIST.md`.
 - **sharp and libvips (LGPL-3.0-or-later).** sharp 0.35.6 (Apache-2.0) comes in through Hyperframes, and its platform packages carry libvips. Verified by listing the npm tarball of `@img/sharp-win32-x64` 0.35.6: it contains `lib/libvips-42.dll`, `lib/libvips-cpp-8.18.8.dll` and `lib/sharp-win32-x64-0.35.6.node`, so libvips is a separate dynamic library on Windows. On macOS `@img/sharp-libvips-darwin-x64` holds `lib/libvips-cpp.8.18.8.dylib`. We modify none of it. The registry licence field of `@img/sharp-win32-x64` is "Apache-2.0 AND LGPL-3.0-or-later" and of `@img/sharp-wasm32` "Apache-2.0 AND LGPL-3.0-or-later AND MIT". The source offer and relinking rights are a legal-review item.
+- **Not used: @adobe/leonardo-contrast-colors (spec 049).** The package is Apache-2.0, but its dependency `apca-w3` 0.1.9 has the licence "Limited W3 License" and that package depends on `colorparsley` 0.1.8, which is AGPL-3.0 (read in the installed `package.json` and `LICENSE.md` on 2026-12-10). ADR 0005 and 0015 forbid linking GPL-family code, so the contrast fit is written with culori (OKLCH lightness search measured with `contrast.ts`) instead.
+- **@material/material-color-utilities** (Apache-2.0, LICENSE re-read) is bundled into the main process by `electron.vite.config.ts` because its published ESM uses extensionless imports that Node cannot load.
 - **Packages without a licence file.** Twelve installed packages publish no licence file (only a licence field in `package.json`). NOTICE says so for each of them instead of inventing text. No installed package ships its own `NOTICE` file (checked), so there is no upstream Apache NOTICE text to carry.
 - **Browser engine** is the Chrome for Testing headless shell, recorded in its manifest as BSD-3-Clause. A Chromium build bundles many other licences, so whether that one id is complete is **unverified**.
 - **Fonts and brand assets** in `docs/brand/` and the theme fonts: licences not checked here (owner item).
@@ -29,7 +31,7 @@ One row per open-source project Motionwright uses or adapts: name, URL, licence 
 
 <!-- generated:start (node scripts/notices.mjs) -->
 
-## Production dependency tree (286 packages)
+## Production dependency tree (288 packages)
 
 Generated from `pnpm licenses list --prod --json` (packages installed on the generating machine) plus npm registry data for the packages that only other supported machines install (`scripts/platform-licences.json`). The set is the lockfile closure filtered to darwin-arm64, darwin-x64 and win32-x64. Whether `pnpm licenses` itself honours another platform is not relied on.
 
@@ -62,6 +64,7 @@ Generated from `pnpm licenses list --prod --json` (packages installed on the gen
 | @jimp/tiff | 0.22.12 | MIT | bundled npm dependency (transitive) |
 | @jimp/types | 0.22.12 | MIT | bundled npm dependency (transitive) |
 | @jimp/utils | 0.22.12 | MIT | bundled npm dependency (transitive) |
+| @material/material-color-utilities | 0.4.0 | Apache-2.0 | bundled npm dependency (direct) |
 | @mixmark-io/domino | 2.3.0 | (BSD-2-Clause AND MIT) | bundled npm dependency (transitive) |
 | @modelcontextprotocol/sdk | 1.32.2 | MIT | bundled npm dependency (direct) |
 | @puppeteer/browsers | 3.3.0 | Apache-2.0 | bundled npm dependency (transitive) |
@@ -126,6 +129,7 @@ Generated from `pnpm licenses list --prod --json` (packages installed on the gen
 | css-what | 8.1.0 | BSD-2-Clause | bundled npm dependency (transitive) |
 | cssomnom | 0.1.12 | Apache-2.0 | bundled npm dependency (transitive) |
 | csstype | 3.2.4 | MIT | bundled npm dependency (transitive) |
+| culori | 4.0.2 | MIT | bundled npm dependency (direct) |
 | debug | 4.4.3 | MIT | bundled npm dependency (transitive) |
 | default-browser | 5.5.1 | MIT | bundled npm dependency (transitive) |
 | default-browser-id | 5.0.1 | MIT | bundled npm dependency (transitive) |

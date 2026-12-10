@@ -6,7 +6,8 @@ const shared = { '@shared': resolve('src/shared') }
 
 export default defineConfig({
   main: {
-    plugins: [externalizeDepsPlugin({ exclude: ['zod'] })],
+    // The Material package ships extensionless ESM imports that Node cannot load, so it is bundled.
+    plugins: [externalizeDepsPlugin({ exclude: ['zod', '@material/material-color-utilities'] })],
     resolve: { alias: shared },
   },
   preload: {
