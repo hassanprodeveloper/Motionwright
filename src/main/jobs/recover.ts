@@ -26,7 +26,8 @@ export async function recover(core: QueueCore): Promise<void> {
     const queued: Job[] = []
     for (const job of await store.list()) {
       if (known.has(job.id)) continue
-      if (job.status === 'running') await persist(core, ended(core, job, 'interrupted', INTERRUPTED))
+      if (job.status === 'running')
+        await persist(core, ended(core, job, 'interrupted', INTERRUPTED))
       else if (job.status === 'queued') {
         if (runners.get(job.kind)) queued.push(job)
         else await persist(core, ended(core, job, 'failed', NO_RUNNER))

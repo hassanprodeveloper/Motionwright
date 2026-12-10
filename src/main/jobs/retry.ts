@@ -12,7 +12,8 @@ export async function retryLocked(core: QueueCore, jobId: string): Promise<Job> 
   const { store, sessionExists } = core.deps
   const old = await store.get(jobId)
   if (!old) throw new JobQueueError('not-found')
-  if (old.status !== 'failed' && old.status !== 'interrupted') throw new JobQueueError('not-retryable')
+  if (old.status !== 'failed' && old.status !== 'interrupted')
+    throw new JobQueueError('not-retryable')
   if (!(await sessionExists(old.sessionId))) throw new JobQueueError('session-deleted')
   if ((await store.list()).some((j) => j.retryOf === old.id))
     throw new JobQueueError('already-retried')
