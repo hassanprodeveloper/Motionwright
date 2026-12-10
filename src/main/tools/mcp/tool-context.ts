@@ -1,0 +1,36 @@
+import type { Session } from '@shared/sessions'
+import { notImplemented } from '../../harness/not-implemented'
+import type { ChatLog, ElementResolver, JobQueue, OutputStore } from '../../harness/ports'
+import type { ToolContext } from '../types'
+
+/** Services the tool context is built from (W4 sessions and chat, W3 queue, W7 outputs/elements, modules). */
+export type ToolContextDeps = {
+  dataDir: string
+  sessionDir: (sessionId: string) => string
+  loadSession: (sessionId: string) => Promise<Session>
+  /** Saves a bearings patch to `session.json` and returns the new session (W4). */
+  updateState: (sessionId: string, patch: Partial<Session['state']>) => Promise<Session>
+  chat: ChatLog
+  outputs: OutputStore
+  elements: ElementResolver
+  jobs: Pick<JobQueue, 'enqueue' | 'get' | 'list' | 'cancel'>
+  modulePath: (moduleId: string) => Promise<string | undefined>
+  /** Injected for tests. */
+  now?: () => number
+  newId?: () => string
+}
+
+/**
+ * Builds the ToolContext for one call (spec 048). `session` is read fresh per call and refreshed after
+ * every `updateState`. `emit` → `chat.add` (returns the block id); `patchBlock` → `chat.patch`.
+ * `enqueue(spec)`: forces `spec.sessionId` to this session, calls `jobs.enqueue`, posts a `job` chat block
+ * `{ jobId, lane, label }`, and when `waitedOn` appends the job id to `state.waitingOn` (no duplicates);
+ * returns `{ jobId, position }`. A queue refusal (pending cap) propagates as a thrown error, which
+ * `dispatch` turns into an `error` outcome.
+ */
+export function createContextFactory(
+  deps: ToolContextDeps,
+): (sessionId: string, turnId: string, signal: AbortSignal) => Promise<ToolContext> {
+  void deps
+  return notImplemented('createContextFactory')
+}

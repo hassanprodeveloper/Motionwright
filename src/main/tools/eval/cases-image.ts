@@ -1,0 +1,33 @@
+import type { CaseRow } from './cases'
+
+/** Posters, thumbnails, ads, social posts, sliders and PDF posts (pack `image-design`). */
+export const IMAGE_CASES: readonly CaseRow[] = [
+  ['make me a youtube thumbnail for this video', 'image_write'],
+  ['design a thumbnail with my face and big bold text', 'image_write'],
+  ['clickable thumbnail for my cooking video', 'image_write'],
+  ['make a poster for our concert next friday', 'image_write'],
+  ['design an event poster in a4', 'image_write'],
+  ['create a minimalist movie poster', 'image_write'],
+  ['make a facebook ad image for my bakery', 'image_write'],
+  ['design a banner ad 1200x628', 'image_write'],
+  ['create a google display ad for our summer sale', 'image_write'],
+  ['make an instagram post announcing our new product', 'image_write'],
+  ['square social media post with a quote', 'image_write'],
+  ['make a linkedin carousel slider with 5 slides', 'image_write'],
+  ['design an instagram carousel about productivity tips', 'image_write'],
+  ['make a pdf post for linkedin', 'image_write', 'image_export'],
+  ['create a story image for instagram stories 1080x1920', 'image_write'],
+  ['design a flyer for my yoga class', 'image_write'],
+  ['make a twitter header banner', 'image_write'],
+  ['change the thumbnail title to be larger', 'image_write'],
+  ['move the text on the poster to the left and make it red', 'image_write'],
+  ['edit the ad layout so the button is bigger', 'image_write'],
+  ['use my photo as the background of the thumbnail', 'image_write'],
+  ['put the product image I attached on the poster', 'image_write'],
+  ['export the poster as png', 'image_export'],
+  ['download the carousel as a pdf', 'image_export'],
+  ['save the thumbnail as a jpg image file', 'image_export'],
+  ['check the thumbnail contrast and readability', 'image_verify'],
+  ['verify the poster text does not overflow', 'image_verify'],
+  ['is the ad within the safe area, check it', 'image_verify'],
+]

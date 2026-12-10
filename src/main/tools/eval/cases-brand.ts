@@ -1,0 +1,31 @@
+import type { CaseRow } from './cases'
+
+/** Logos (pack `logo`) and brand kits (pack `brand-kit`). */
+export const BRAND_CASES: readonly CaseRow[] = [
+  ['design a logo for my channel', 'logo_create'],
+  ['make me a few logo concepts for a coffee shop', 'logo_create'],
+  ['create a minimal wordmark logo', 'logo_create'],
+  ['I need an icon logo for my app', 'logo_create'],
+  ['make a monogram logo with my initials', 'logo_create'],
+  ['make the logo bolder and change the color to blue', 'logo_refine'],
+  ['tweak the second logo concept, simpler shapes', 'logo_refine'],
+  ['check the logo still reads at small sizes', 'logo_verify'],
+  ['verify the logo contrast on dark and light backgrounds', 'logo_verify'],
+  ['export the logo as svg', 'logo_export'],
+  ['give me the logo as a transparent png', 'logo_export'],
+  ['download my logo in different sizes', 'logo_export'],
+  ['build my brand kit', 'brand_create'],
+  ['create a brand kit with colors fonts and tone of voice', 'brand_create'],
+  ['set up brand guidelines for my business', 'brand_create'],
+  ['change the brand primary color to green', 'brand_update'],
+  ['update my brand fonts to inter and lora', 'brand_update'],
+  ['take the brand from my website example.com', 'brand_create'],
+  ['extract colors and fonts from this site', 'brand_create'],
+  ['get the brand colors from my logo', 'brand_create'],
+  ['build a palette from the logo I uploaded', 'brand_create'],
+  ['use my brand kit for this video', 'brand_apply'],
+  ['apply my brand to this poster', 'brand_apply'],
+  ['which brand kits do I have', 'brand_list'],
+  ['show me the colours and fonts in my brand kit', 'brand_get'],
+  ['what tone of voice is in my brand guidelines', 'brand_get'],
+]
