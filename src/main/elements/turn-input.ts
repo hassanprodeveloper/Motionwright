@@ -1,7 +1,7 @@
 import type { ModelImage } from '../engine/port'
 import type { TurnRunner } from '../harness/ports'
 import type { AttachmentService } from '../assets/attachments/service'
-import { todo } from '../assets/pending'
+import { ELEMENT_KIND_LABEL } from '@shared/assets/library'
 import type { ElementLibrary } from './resolve'
 
 export type TurnPromptInput = Parameters<TurnRunner['send']>[1]
@@ -28,5 +28,17 @@ export type TurnInputDeps = {
 export function createTurnInputResolver(
   deps: TurnInputDeps,
 ): (sessionId: string, prompt: TurnPromptInput) => Promise<{ text: string; images: ModelImage[] }> {
-  return (sessionId, prompt) => todo('resolveInput', deps, sessionId, prompt)
+  return async (sessionId, prompt) => {
+    const ids = prompt.imageIds ?? []
+    const refs = ids.length ? await deps.attachments.resolve(sessionId, ids) : []
+    const images = refs.length ? await deps.attachments.modelImages(sessionId, refs) : []
+    const mentions = prompt.mentions ?? []
+    if (!mentions.length) return { text: prompt.text, images }
+    const resolved = await deps.elements.resolveMentions(mentions)
+    const lines = resolved.map(
+      ({ element: e }) =>
+        `- @${e.name}: ${ELEMENT_KIND_LABEL[e.kind].toLowerCase()} element ${e.id}`,
+    )
+    return { text: `${prompt.text}\n\n<references>\n${lines.join('\n')}\n</references>`, images }
+  }
 }

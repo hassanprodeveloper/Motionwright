@@ -1,5 +1,8 @@
+import { open, stat } from 'node:fs/promises'
 import type { Element } from '@shared/elements'
-import { todo } from '../assets/pending'
+import { VOICE_SAMPLES, findVoiceSample } from '@shared/voice-samples'
+import { VOICE_PACK_ID, VOICE_PACK_VERSION, samplePath } from '../voices/pack'
+import { wavSeconds } from './wav'
 
 /** Prefix of pack element ids: `pack-<catalogue id>`, never a UUID, so they cannot clash with uploads. */
 export const PACK_ID_PREFIX = 'pack-'
@@ -33,10 +36,51 @@ export type PackVoicesDeps = {
   installed: () => Promise<boolean>
 }
 
+const HEAD_BYTES = 4096
+const catalogueId = (elementId: string): string => elementId.slice(PACK_ID_PREFIX.length)
+
+async function readHead(path: string): Promise<Buffer> {
+  const handle = await open(path, 'r')
+  try {
+    const buf = Buffer.alloc(HEAD_BYTES)
+    const { bytesRead } = await handle.read(buf, 0, HEAD_BYTES, 0)
+    return buf.subarray(0, bytesRead)
+  } finally {
+    await handle.close()
+  }
+}
+
 export function createPackVoices(deps: PackVoicesDeps): PackVoices {
+  const pathOf = async (elementId: string): Promise<string | undefined> => {
+    if (!elementId.startsWith(PACK_ID_PREFIX) || !(await deps.installed())) return undefined
+    const path = samplePath(deps.toolsDir, catalogueId(elementId))
+    return path && (await stat(path).catch(() => undefined))?.isFile() ? path : undefined
+  }
+  const elementOf = async (id: string): Promise<PackElement | undefined> => {
+    const sample = findVoiceSample(id)
+    const path = samplePath(deps.toolsDir, id)
+    const facts = path ? await stat(path).catch(() => undefined) : undefined
+    if (!sample || !path || !facts?.isFile()) return undefined
+    const seconds = wavSeconds(await readHead(path), facts.size)
+    return {
+      id: `${PACK_ID_PREFIX}${sample.id}`,
+      kind: 'voice',
+      name: sample.name,
+      file: `tools:${VOICE_PACK_ID}/${VOICE_PACK_VERSION}/${sample.file}`,
+      source: 'pack',
+      ...(seconds ? { seconds } : {}),
+      tags: [],
+      createdAt: facts.mtime.toISOString(),
+      bytes: facts.size,
+    }
+  }
   return {
-    list: () => todo('PackVoices.list', deps),
-    path: (id) => todo('PackVoices.path', id),
-    url: (id) => todo('PackVoices.url', id),
+    list: async () => {
+      if (!(await deps.installed())) return []
+      const all = await Promise.all(VOICE_SAMPLES.map((s) => elementOf(s.id)))
+      return all.filter((e): e is PackElement => e !== undefined)
+    },
+    path: pathOf,
+    url: (elementId) => `app-media://voice-sample/${encodeURIComponent(catalogueId(elementId))}`,
   }
 }

@@ -1,6 +1,7 @@
 import type { ExportProgress, StorageUsage, TrashItem } from '@shared/assets/storage'
 import type { TrashStore } from '../trash/store'
-import { todo } from '../pending'
+import { createExporter } from './export'
+import { computeUsage } from './usage'
 import type { UsageDeps } from './usage'
 
 export type StorageDeps = {
@@ -43,14 +44,55 @@ export type StorageService = {
   start: () => Promise<void>
 }
 
+const TTL_MS = 60_000
+
 export function createStorageService(deps: StorageDeps): StorageService {
+  let cached: { at: number; value: Promise<StorageUsage> } | undefined
+  const invalidate = (): void => {
+    cached = undefined
+  }
+  const measure = async (): Promise<StorageUsage> => {
+    const titles = await deps.titles()
+    const usage = await computeUsage({ root: deps.root, ...titles })
+    return { ...usage, freeBytes: await deps.freeBytes() }
+  }
+  const exporter = createExporter(deps)
+
   return {
-    usage: (fresh) => todo('StorageService.usage', deps, fresh),
-    trashList: () => todo('StorageService.trashList'),
-    trashRestore: (trashId) => todo('StorageService.trashRestore', trashId),
-    trashEmpty: (input) => todo('StorageService.trashEmpty', input),
-    export: () => todo('StorageService.export'),
-    exportCancel: () => todo('StorageService.exportCancel'),
-    start: () => todo('StorageService.start'),
+    usage: async (fresh = false) => {
+      const now = deps.now().getTime()
+      if (fresh || !cached || now - cached.at >= TTL_MS) {
+        const value = measure()
+        cached = { at: now, value }
+        value.catch(() => {
+          if (cached?.value === value) invalidate()
+        })
+      }
+      return cached.value
+    },
+    trashList: async () => {
+      const swept = await deps.trash.sweep()
+      if (swept.count) invalidate()
+      return deps.trash.list()
+    },
+    trashRestore: async (trashId) => {
+      const meta = await deps.trash.get(trashId)
+      const [area, sid] = meta?.origins[0]?.split(/[\\/]/) ?? []
+      if (meta?.kind === 'versions' && area === 'sessions' && sid && deps.isBusy(sid))
+        throw new Error('That chat is still working; restore these versions when it is done.')
+      await deps.trash.restore(trashId)
+      invalidate()
+    },
+    trashEmpty: async (input) => {
+      const result = await deps.trash.drop(input)
+      if (!input.dryRun) invalidate()
+      return result
+    },
+    export: () => exporter.run(),
+    exportCancel: () => exporter.cancel(),
+    start: async () => {
+      await deps.trash.sweep()
+      invalidate()
+    },
   }
 }

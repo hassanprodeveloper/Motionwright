@@ -11,14 +11,11 @@ export function registerMediaScheme(): void {
   ])
 }
 
-/** Serves rendered videos from `<userData>/data/generations` to the renderer's video player. */
+/** Serves outputs, elements, attachments (`<userData>/data`) and voice samples (`<userData>/tools`), ADR 0024. */
 export function registerMediaProtocol(): void {
-  const root = join(app.getPath('userData'), 'data', 'generations')
-  const library = join(app.getPath('userData'), 'data', 'libraries')
-  const brand = join(app.getPath('userData'), 'data', 'brand-kits')
-  const sessions = join(app.getPath('userData'), 'data', 'brand-sessions')
+  const data = join(app.getPath('userData'), 'data')
   const tools = join(app.getPath('userData'), 'tools')
   protocol.handle(MEDIA_SCHEME, (request) =>
-    serveMedia(root, request, library, brand, sessions, tools),
+    serveMedia(data, request, undefined, undefined, undefined, tools),
   )
 }

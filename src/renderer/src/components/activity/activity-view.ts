@@ -1,5 +1,4 @@
 import type { ActivityRun, RunStatus } from '@shared/assets/activity'
-import { pending } from '@shared/assets/pending'
 
 export const STATUS_LABEL: Record<RunStatus, string> = {
   running: 'Running',
@@ -11,11 +10,38 @@ export const STATUS_LABEL: Record<RunStatus, string> = {
   interrupted: 'Interrupted',
 }
 
+export type Tone = 'neutral' | 'progress' | 'success' | 'danger'
+
+const TONE: Record<RunStatus, Tone> = {
+  running: 'progress',
+  queued: 'progress',
+  done: 'success',
+  stopped: 'neutral',
+  failed: 'danger',
+  cancelled: 'neutral',
+  interrupted: 'danger',
+}
+
+const pad = (n: number): string => String(n).padStart(2, '0')
+
+/** "42s", "3m 05s", "1h 02m" from milliseconds. */
+export const msText = (ms: number): string => {
+  const s = Math.max(0, Math.round(ms / 1000))
+  if (s < 60) return `${String(s)}s`
+  const m = Math.floor(s / 60)
+  if (m < 60) return `${String(m)}m ${pad(s % 60)}s`
+  return `${String(Math.floor(m / 60))}h ${pad(m % 60)}m`
+}
+
 /** "42s", "3m 05s", "1h 02m"; undefined without both times (running uses `now`). */
 export const durationText = (
   run: Pick<ActivityRun, 'startedAt' | 'endedAt' | 'status'>,
   now: number,
-): string | undefined => pending('durationText', run, now)
+): string | undefined => {
+  if (run.startedAt === undefined) return undefined
+  const end = run.endedAt ?? (run.status === 'running' ? now : undefined)
+  return end === undefined ? undefined : msText(end - run.startedAt)
+}
 
 /** One list row: title (turn: "Agent turn", job: its label), session, status label, duration, tone. */
 export const activityRow = (
@@ -27,9 +53,26 @@ export const activityRow = (
   session: string
   status: string
   duration?: string
-  tone: 'neutral' | 'progress' | 'success' | 'danger'
-} => pending('activityRow', run, now)
+  tone: Tone
+} => ({
+  id: run.id,
+  title: run.kind === 'turn' ? 'Agent turn' : run.label,
+  session: run.sessionTitle,
+  status: STATUS_LABEL[run.status],
+  duration: durationText(run, now),
+  tone: TONE[run.status],
+})
 
 /** Session filter options: "All chats" plus each session that has runs, by title. */
-export const sessionOptions = (runs: readonly ActivityRun[]): { value: string; label: string }[] =>
-  pending('sessionOptions', runs)
+export const sessionOptions = (
+  runs: readonly ActivityRun[],
+): { value: string; label: string }[] => {
+  const seen = new Map<string, string>()
+  for (const r of runs) if (!seen.has(r.sessionId)) seen.set(r.sessionId, r.sessionTitle)
+  return [
+    { value: '', label: 'All chats' },
+    ...[...seen]
+      .map(([value, label]) => ({ value, label }))
+      .sort((a, b) => a.label.localeCompare(b.label)),
+  ]
+}
