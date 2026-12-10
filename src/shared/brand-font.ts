@@ -5,7 +5,14 @@ import { z } from 'zod'
 export const FontRole = z.enum(['heading', 'body', 'both'])
 export type FontRole = z.infer<typeof FontRole>
 
-export const FontCategory = z.enum(['sans-serif', 'serif', 'monospace', 'script', 'display', 'unknown'])
+export const FontCategory = z.enum([
+  'sans-serif',
+  'serif',
+  'monospace',
+  'script',
+  'display',
+  'unknown',
+])
 export type FontCategory = z.infer<typeof FontCategory>
 
 /** What code reads from the file (fontkit). Never typed by the model. */

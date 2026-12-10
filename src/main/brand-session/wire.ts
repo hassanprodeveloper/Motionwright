@@ -73,6 +73,9 @@ export function createRealBrandSession(d: Deps) {
       kit: session?.kitId ? ((await d.brand.get(session.kitId)) ?? null) : null,
       hasLogo: Boolean(draft.logo),
       concepts: (await store.candidates(id)).flatMap((c) => (c.label ? [c.label] : [])),
+      fonts: (await store.candidates(id)).flatMap((c) =>
+        c.font ? [{ id: c.id, family: c.font.family, category: c.font.category }] : [],
+      ),
       researchOn: await researchOn(),
       decisions: await store.readDecisions(id),
       knownStyles: styles,

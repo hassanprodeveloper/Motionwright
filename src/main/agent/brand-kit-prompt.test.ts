@@ -39,13 +39,14 @@ describe('tool list per scope', () => {
       ._registeredTools
     return Object.keys(tools).sort()
   }
-  it('hands a brand session only its nine tools', () => {
+  it('hands a brand session only its ten tools', () => {
     expect(names('brand-kit')).toEqual(
       [
         'analyze_logo',
         'propose_kit',
         'audit_logo',
         'propose_logo',
+        'use_font',
         'read_site_brand',
         'record_decision',
         'show_choices',

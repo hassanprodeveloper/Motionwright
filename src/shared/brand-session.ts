@@ -1,6 +1,6 @@
 import { z } from 'zod'
 import { BrandColors, BrandKit, BrandName, HexColor } from './brand'
-import { FontFiles, FontInfo } from './brand-font'
+import { FontFiles, FontInfo, UseFontInput } from './brand-font'
 
 /** AI-assisted brand kit (spec 012). A session is a chat scope with its own folder; it is never a generation. */
 
@@ -140,6 +140,8 @@ export const brandSessionTools = {
   propose_kit: z.object({ patch: ProposePatch }),
   /** Checks an SVG logo against the logo rules without saving it (spec 048). */
   audit_logo: z.object({ svg: LogoSvg }),
+  /** Uses a font file the user added (by candidate id) as the heading font, the body font or both. */
+  use_font: UseFontInput,
   /** Shows 1 to 3 checked logo concepts in the chat as the concept checkpoint; the user picks one. */
   propose_logo: z.object({
     concepts: z.array(LogoConceptInput).min(1).max(3),

@@ -37,6 +37,10 @@ export function applyEdit(d: BrandDraft, patch: SessionEdit): BrandDraft {
   for (const [k, v] of Object.entries(patch.fonts ?? {})) {
     if (!v) continue
     next.fonts[k as 'heading' | 'body'] = v
+    if (next.fontFiles?.[k as 'heading' | 'body']) {
+      next.fontFiles = { ...next.fontFiles }
+      delete next.fontFiles[k as 'heading' | 'body']
+    }
     sources[`fonts.${k}`] = 'user'
   }
   return next
