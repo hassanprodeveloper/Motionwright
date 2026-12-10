@@ -1,5 +1,4 @@
 import type { JobQueue } from '../harness/ports'
-import { notImplemented } from '../harness/not-implemented'
 import type { SessionStore } from '../sessions/store'
 
 /**
@@ -11,5 +10,13 @@ export async function resetStaleSessions(
   store: Pick<SessionStore, 'list' | 'update'>,
   jobs: Pick<JobQueue, 'get'>,
 ): Promise<string[]> {
-  return notImplemented(`resetStaleSessions(${typeof store}, ${typeof jobs})`)
+  const reset: string[] = []
+  for (const s of await store.list()) {
+    if (s.status !== 'working') continue
+    const waited = await Promise.all(s.state.waitingOn.map((id) => jobs.get(id)))
+    if (waited.some((j) => j?.status === 'queued')) continue
+    await store.update(s.id, { status: 'idle' }, { touch: false })
+    reset.push(s.id)
+  }
+  return reset
 }
