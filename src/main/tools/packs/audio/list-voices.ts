@@ -1,7 +1,7 @@
 import { z } from 'zod'
 import { ToolManifest } from '@shared/tools/manifest'
-import { notImplemented } from '../../../harness/not-implemented'
 import { defineTool } from '../../types'
+import { kitPresetId } from './kit-voice'
 import type { AudioToolDeps } from './ports'
 
 export const ListVoicesInput = z.object({
@@ -47,8 +47,36 @@ export const createListVoices = (deps: AudioToolDeps) =>
   defineTool({
     manifest: listVoicesManifest,
     input: ListVoicesInput,
-    run: async () => {
-      void deps
-      return notImplemented('audio_list_voices')
+    run: async ({ kind }, ctx) => {
+      const kitId = ctx.session.state.brandKitId
+      const kit = kitId ? await deps.brandVoice(kitId) : undefined
+      const kitPreset = kit ? kitPresetId(kit) : undefined
+      const voices = await ctx.elements.search('', ['voice'])
+      const samples = voices.filter((e) => e.source === 'pack')
+      const recordings = voices.filter((e) => e.source !== 'pack')
+      const out: string[] = []
+      if (kind !== 'recording') {
+        const presets = await deps.presetVoices()
+        if (!presets) out.push(NO_VOICE_MODULE)
+        else {
+          out.push('Preset voices (use the id with audio_voiceover):')
+          for (const v of presets)
+            out.push(
+              `- ${v.id}: ${v.name}, ${v.language}${v.id === kitPreset ? ' (brand kit voice, the default)' : ''}`,
+            )
+          for (const s of samples)
+            out.push(`- ${s.id}: ${s.name} (voice-pack sample, same as ${s.id.slice(5)})`)
+        }
+      }
+      if (kind !== 'preset') {
+        out.push(RECORDINGS_HEADING)
+        if (recordings.length === 0) out.push('- (none uploaded)')
+        for (const r of recordings)
+          out.push(`- ${r.id}: ${r.name}${r.seconds ? `, ${Math.round(r.seconds)} s` : ''}`)
+        if (kit?.kind === 'element' && kitPreset === undefined)
+          out.push(`The brand kit voice is the recording ${kit.ref.id}.`)
+      }
+      out.push('- No voiceover: skip narration and make the video silent or with music only.')
+      return { status: 'ok', summary: out.join('\n'), handles: [] }
     },
   })
