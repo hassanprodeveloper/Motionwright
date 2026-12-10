@@ -23,7 +23,8 @@ export const classify = (
   if (top === 'tools') return segments.length > 2 && area !== '_downloads' ? 'modules' : 'other'
   if (top !== 'data') return 'other'
   if (area === 'library') return 'library'
-  if (area === 'trash') return 'trash'
+  // Only what an item holds counts as trash (the size the Storage page frees); `trash.json` is other.
+  if (area === 'trash') return sub === 'content' ? 'trash' : 'other'
   if (area !== 'sessions' || !sid || segments.length < 4) return 'other'
   if (sub === 'attachments') return 'attachments'
   if (sub === 'outputs' && oid && isVersion(version) && segments.length > 6)
