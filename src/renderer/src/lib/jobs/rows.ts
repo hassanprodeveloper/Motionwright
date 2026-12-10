@@ -1,6 +1,6 @@
-import type { JobSummary } from '@shared/jobs'
-import type { JobStatus } from '@shared/jobs'
-import { notImplemented } from './stub'
+import type { JobStatus, JobSummary } from '@shared/jobs'
+import { jobsAhead, orderJobs } from './order'
+import { percent, statusTone, statusWord, waitingText } from './words'
 import type { JobTone } from './words'
 
 /** Shown when a job's session was deleted. */
@@ -32,5 +32,39 @@ export function jobRows(
   jobs: readonly JobSummary[],
   titles: Readonly<Record<string, string>>,
 ): JobRow[] {
-  return notImplemented(`jobRows(${jobs.length}, ${Object.keys(titles).length})`)
+  const retried = new Set(jobs.map((j) => j.retryOf).filter((id) => id !== undefined))
+  return orderJobs(jobs).map((job) => {
+    const title = titles[job.sessionId]
+    const failed = job.status === 'failed' || job.status === 'interrupted'
+    const running = job.status === 'running'
+    return {
+      id: job.id,
+      sessionId: job.sessionId,
+      sessionTitle: title ?? DELETED_SESSION_TITLE,
+      label: job.label,
+      status: job.status,
+      statusWord: statusWord(job.status),
+      tone: statusTone(job.status),
+      detail: detailOf(job, jobs),
+      percent: running ? percent(job.progress) : undefined,
+      canCancel: running || job.status === 'queued',
+      canRetry: failed && title !== undefined && !retried.has(job.id),
+    }
+  })
+}
+
+function detailOf(job: JobSummary, all: readonly JobSummary[]): string {
+  switch (job.status) {
+    case 'running':
+      return job.step ?? 'Starting'
+    case 'queued':
+      return waitingText(jobsAhead(job, all))
+    case 'failed':
+    case 'interrupted':
+      return job.error ?? ''
+    case 'done':
+      return job.result?.summary ?? ''
+    default:
+      return ''
+  }
 }
