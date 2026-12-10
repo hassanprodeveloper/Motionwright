@@ -45,3 +45,19 @@ export type EventBus = {
   jobChanged: (job: Job) => void
   sessionsChanged: () => void
 }
+
+/**
+ * Serves the harness tools to the engine over MCP for one turn (ADR 0021). Owned by W2, used by W1.
+ * The listing is core + discovery + `session.state.loadedTools`, fixed for the turn.
+ */
+export type ToolServer = {
+  openTurn: (sessionId: string, signal: AbortSignal) => Promise<import('../engine/port').McpEndpoint & { close: () => Promise<void> }>
+}
+
+/** Starts turns for sessions; used by chat IPC (W4) and auto-resume (W1). Owned by W1. */
+export type TurnRunner = {
+  /** Runs now, or waits in the FIFO when `maxConcurrentTurns` are running. */
+  send: (sessionId: string, prompt: { text: string; imageIds?: string[]; mentions?: import('@shared/elements').Mention[] }, mode: 'queue' | 'interrupt') => Promise<void>
+  cancel: (sessionId: string) => Promise<void>
+  isRunning: (sessionId: string) => boolean
+}
