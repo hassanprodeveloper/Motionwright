@@ -1,9 +1,10 @@
 import type { z } from 'zod'
 import type { QueuedMessage } from '@shared/blocks-stream'
+import { JobSummary } from '@shared/jobs'
+import type { SessionEvent } from '@shared/session-events'
 import type { SessionSummary } from '@shared/sessions'
 import type { harnessEvents } from '@shared/ipc/harness/events'
 import type { EventBus } from './ports'
-import { notImplemented } from './not-implemented'
 
 export type HarnessEventName = keyof typeof harnessEvents
 /** Sends one push event to every window (webContents.send in production). */
@@ -40,13 +41,44 @@ export type HarnessEventBus = EventBus & {
  * `jobChanged(job)` pushes `jobs:changed` with the job's `JobSummary` (payload dropped).
  */
 export function createEventBus(deps: EventBusDeps): HarnessEventBus {
-  const todo = (what: string) => (): never => notImplemented(`bus.${what}`)
-  void deps
+  const seqs = new Map<string, number>()
+  const queues = new Map<string, QueuedMessage[]>()
+  const schedule = deps.schedule ?? queueMicrotask
+  let pending = false
+
+  const currentSeq = (sessionId: string): number => {
+    let seq = seqs.get(sessionId)
+    if (seq === undefined) {
+      seq = deps.savedSeq(sessionId)
+      seqs.set(sessionId, seq)
+    }
+    return seq
+  }
+
   return {
-    session: todo('session'),
-    jobChanged: todo('jobChanged'),
-    sessionsChanged: todo('sessionsChanged'),
-    lastQueue: todo('lastQueue'),
-    currentSeq: todo('currentSeq'),
+    currentSeq,
+    session: (input) => {
+      const seq = currentSeq(input.sessionId) + 1
+      seqs.set(input.sessionId, seq)
+      const event = { ...input, seq } as SessionEvent
+      if (event.type === 'queue') queues.set(event.sessionId, [...event.change.queue])
+      deps.push('session:event', event)
+      return event
+    },
+    jobChanged: (job) => {
+      deps.push('jobs:changed', { job: JobSummary.parse(job) })
+    },
+    sessionsChanged: () => {
+      if (pending) return
+      pending = true
+      schedule(() => {
+        pending = false
+        void deps
+          .summaries()
+          .then((sessions) => deps.push('sessions:changed', { sessions }))
+          .catch((err: unknown) => console.error('sessions:changed failed', err))
+      })
+    },
+    lastQueue: (sessionId) => queues.get(sessionId) ?? [],
   }
 }
