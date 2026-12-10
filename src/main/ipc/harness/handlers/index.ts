@@ -3,7 +3,6 @@ import type { AppSettingsService } from '../../../boot/app-settings'
 import type { ChatService } from '../../../sessions/chat/service'
 import type { SessionService } from '../../../sessions/service'
 import type { TabsService } from '../../../sessions/tabs-service'
-import { notImplemented } from '../../../harness/not-implemented'
 import type { HarnessHandlers } from '../register'
 import { appHandlers } from './app'
 import { chatHandlers } from './chat'
@@ -40,5 +39,24 @@ export function composeHandlers(
   contract: Record<string, unknown>,
   groups: HandlerGroup[],
 ): HarnessHandlers {
-  return notImplemented(`composeHandlers(${Object.keys(contract).length}, ${groups.length})`)
+  const merged: Record<string, unknown> = {}
+  const twice = new Set<string>()
+  const unknown = new Set<string>()
+  for (const group of groups) {
+    for (const [channel, handler] of Object.entries(group)) {
+      if (handler === undefined) continue
+      if (!(channel in contract)) unknown.add(channel)
+      if (channel in merged) twice.add(channel)
+      merged[channel] = handler
+    }
+  }
+  const missing = Object.keys(contract).filter((c) => !(c in merged))
+  const problems = [
+    missing.length ? `missing: ${missing.join(', ')}` : '',
+    twice.size ? `handled twice: ${[...twice].join(', ')}` : '',
+    unknown.size ? `not in the contract: ${[...unknown].join(', ')}` : '',
+  ].filter(Boolean)
+  if (problems.length)
+    throw new Error(`IPC handlers do not match the contract (${problems.join('; ')})`)
+  return merged as HarnessHandlers
 }
