@@ -1,10 +1,10 @@
 # Build plan: the creator harness (spec 046)
 
-Status: contract phase · PRD: `docs/PRD.md` · Architecture: `docs/HARNESS-ARCHITECTURE.md` · ADRs 0020–0023
+Status: complete (2026-12-11). All phases are done and merged; the harness is wired in `src/main/harness/compose/`. · PRD: `docs/PRD.md` · Architecture: `docs/HARNESS-ARCHITECTURE.md` · ADRs 0020–0023
 
 ## Method: contract first, then parallel build
 
-1. **Contract phase (now).** Kernel schemas and ports are written (below). Each workstream then writes its spec, its domain schemas and IPC contract, **stub modules** (real signatures, bodies call `notImplemented()`), and **red tests** named `*.pending.test.ts(x)`. `pnpm check` stays green (pending tests are skipped); `pnpm test:pending` runs only them and they fail with `NotImplementedError`.
+1. **Contract phase (done).** Kernel schemas and ports are written (below). Each workstream then writes its spec, its domain schemas and IPC contract, **stub modules** (real signatures, bodies call `notImplemented()`), and **red tests** named `*.pending.test.ts(x)`. `pnpm check` stays green (pending tests are skipped); `pnpm test:pending` runs only them and they fail with `NotImplementedError`.
 2. **Review.** An independent reviewer checks the contracts and tests against the PRD and ADRs. Fix until approved.
 3. **Phase 0, cutover (one builder, serial).** Wire the harness contract in place of the old one, delete old modules, stub every handler, wipe legacy data at boot. App compiles and starts (most features stubbed).
 4. **Phase 1, parallel build (one builder per workstream).** Each builder makes its pending tests pass, renames them to `*.test.ts(x)`, deletes the old code listed for it, keeps `pnpm check` green, commits per task.
@@ -123,7 +123,7 @@ The agent keeps the whole chat context of a session. Owner: W1 (spec 047).
 - **Mention counts:** W4 provides `mentionCounts(): Promise<Map<elementId, number>>` (one count per sent message that mentions it), replacing `mentionedIds`; W7 usage reads it.
 - **Kept Voice components** stay where Phase 0 keeps them; W7 imports them; only new wrappers go in `components/library/voices/`.
 - **Sub-agent hooks (future feature, no behaviour now):** kernel `Session.profile` (default `main`) and optional `Session.parentSessionId`. W1's `buildSystemPrompt(packLines, profile = 'main')` takes the profile; only `main` exists now. W4 lists only sessions without a parent in the sidebar. A later spec adds an `agents` pack (spawn/status/send/stop as jobs, results via `<background-result>`), profiles, depth limits and nested UI.
-- **Duplicate channels:** Phase 0 drops `settings:get` and `app:getInfo` from the old `contract-core.ts`; the harness `contract-app.ts` owns them.
+- **Duplicate channels:** Phase 0 dropped `settings:get` and `app:getInfo` from the old core contract (since removed); the harness `contract-app.ts` owns them.
 
 ## Phase 0: cutover (one builder, serial, before Phase 1)
 
@@ -148,7 +148,7 @@ The task lists live in each spec ("Tasks" section): one task = one Conventional 
 |---|---|---|---|
 | W1 | 047 | 13 | Task with tool labels goes after W2 builds `src/shared/tools/labels.ts`; until then its 2 adapter tests stay red (allowed). |
 | W2 | 048 | 13 | Build `labels.ts` early (W1 waits on it). Search eval gate is switched on in Phase 2. |
-| W3 | 049 | 15 (+2 Phase 2) | Done, merged. Tasks 16–17 are Phase 2 wiring. |
+| W3 | 049 | 15 (+2 Phase 2) | Done, merged. Tasks 16–17 (Phase 2 wiring) are done in compose. |
 | W4 | 050 | P1-1..P1-20 | P1-13 `composeHandlers` replaces Phase 0's filler. |
 | W5 | 051 | 16 | |
 | W6 | 052 | 18 | |
