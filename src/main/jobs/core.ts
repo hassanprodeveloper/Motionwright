@@ -76,7 +76,13 @@ export const lanesOf = <T>(make: () => T): Record<JobLane, T> => ({
 export async function persist(core: QueueCore, job: Job): Promise<Job> {
   const valid = Job.parse(job)
   await core.deps.store.save(valid)
-  for (const l of [...core.listeners]) l.fn(valid)
+  for (const l of [...core.listeners]) {
+    try {
+      l.fn(valid)
+    } catch (e) {
+      console.error('[jobs] onChange listener failed', e)
+    }
+  }
   return valid
 }
 
