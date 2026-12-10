@@ -1,5 +1,6 @@
 import { z } from 'zod'
 import { BrandColors, BrandKit, BrandName, HexColor } from './brand'
+import { FontFiles, FontInfo } from './brand-font'
 
 /** AI-assisted brand kit (spec 012). A session is a chat scope with its own folder; it is never a generation. */
 
@@ -56,6 +57,8 @@ export const BrandDraft = z.object({
   style: z.string().nullable().optional(),
   /** Candidate id of the chosen logo. */
   logo: z.string().optional(),
+  /** Candidate ids of uploaded font files, per role (spec 048). */
+  fontFiles: FontFiles.optional(),
   /** Keys: name, tone, style, colors.<role>, fonts.<role>. */
   sources: z.record(z.string(), DraftSource),
 })
@@ -84,7 +87,9 @@ export type SiteCues = z.infer<typeof SiteCues>
 
 export const Candidate = z.object({
   id: z.string(),
-  kind: z.enum(['upload', 'icon', 'apple-touch-icon', 'og-image', 'designed']),
+  kind: z.enum(['upload', 'icon', 'apple-touch-icon', 'og-image', 'designed', 'font']),
+  /** An uploaded font: family and category read from the file (spec 048). */
+  font: FontInfo.optional(),
   /** A logo Claude designed: its short name and the idea behind it (spec 048). */
   label: z.string().max(40).optional(),
   idea: z.string().max(200).optional(),
