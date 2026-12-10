@@ -15,7 +15,7 @@ export default defineConfig({
   },
   test: {
     include: onlyPending ? [`src/${PENDING}`] : ['src/**/*.test.{ts,tsx}', 'scripts/**/*.test.mjs'],
-    exclude: onlyPending ? ['**/node_modules/**'] : ['**/node_modules/**', PENDING],
+    exclude: onlyPending ? ['**/node_modules/**', '.claude/**'] : ['**/node_modules/**', '.claude/**', PENDING],
     environment: 'node',
     // Many suites spawn processes (fake CLIs, git); the default 5 s is too tight when all run in parallel.
     testTimeout: 60_000,
