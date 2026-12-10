@@ -96,7 +96,12 @@ export const createFetchPage = (deps: ResearchDeps) =>
       if ('cached' in gate) {
         const { title, markdown } = gate.cached
         await ctx.emit({ ...shown, state: 'done', title, fromCache: true })
-        return { status: 'ok', summary: wrapPage(url, markdown), handles: [] }
+        return {
+          status: 'ok',
+          summary: `Read ${url} (${markdown.length} characters); the page text is in detail.`,
+          detail: wrapPage(url, markdown),
+          handles: [],
+        }
       }
       await ctx.emit(shown)
       const page = await deps.fetcher.fetch(url, ctx.signal)
@@ -115,6 +120,11 @@ export const createFetchPage = (deps: ResearchDeps) =>
         await writePages(ctx.sessionDir, all)
       })
       await ctx.patchBlock(shown.id, { state: 'done', title: page.title })
-      return { status: 'ok', summary: wrapPage(url, markdown), handles: [] }
+      return {
+        status: 'ok',
+        summary: `Read ${url} (${markdown.length} characters); the page text is in detail.`,
+        detail: wrapPage(url, markdown),
+        handles: [],
+      }
     },
   })

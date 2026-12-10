@@ -49,10 +49,11 @@ describe('research_fetch_page (spec 052)', () => {
       url: 'https://example.com/big',
     })
     if (out.status !== 'ok') return expect.fail(out.status)
-    expect(out.summary).toContain('<page_content untrusted="true"')
-    expect(out.summary.match(/<\/page_content>/g)).toHaveLength(1)
-    expect(out.summary).not.toContain('<script>')
-    expect(out.summary.length).toBeLessThanOrEqual(PAGE_MAX + 300)
+    expect(out.detail).toContain('<page_content untrusted="true"')
+    expect(out.detail?.match(/<\/page_content>/g)).toHaveLength(1)
+    expect(out.detail).not.toContain('<script>')
+    expect(out.detail?.length).toBeLessThanOrEqual(PAGE_MAX + 300)
+    expect(out.summary.length).toBeLessThanOrEqual(2000)
   })
 
   it('AC-30: a page read before comes from the saved copy; the 4th page in a turn is refused', async () => {
