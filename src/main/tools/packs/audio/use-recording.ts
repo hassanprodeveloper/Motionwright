@@ -1,8 +1,8 @@
 import { z } from 'zod'
 import { ToolManifest } from '@shared/tools/manifest'
-import { notImplemented } from '../../../harness/not-implemented'
 import { defineTool } from '../../types'
 import { elementOf } from './schemas'
+import type { RecordingPayload } from './schemas'
 
 export const UseRecordingInput = z.object({
   title: z.string().trim().min(1).max(80).default('Narration'),
@@ -47,5 +47,33 @@ export const useRecordingManifest = ToolManifest.parse({
 export const useRecording = defineTool({
   manifest: useRecordingManifest,
   input: UseRecordingInput,
-  run: async () => notImplemented('audio_use_recording'),
+  run: async ({ title, recording, script }, ctx) => {
+    if (!(await ctx.elements.get(recording)))
+      return {
+        status: 'error',
+        error: 'That recording is not in the library.',
+        fix: 'Call audio_list_voices to see the recordings the user has.',
+      }
+    const payload: RecordingPayload = {
+      sessionId: ctx.session.id,
+      title,
+      recording,
+      ...(script ? { script } : {}),
+    }
+    const { jobId, position } = await ctx.enqueue({
+      sessionId: ctx.session.id,
+      lane: 'audio',
+      kind: 'audio.recording',
+      payload,
+      label: `Recording: ${title}`,
+      waitedOn: true,
+    })
+    return {
+      status: 'queued',
+      summary:
+        'Recording queued. End your turn now; you are resumed with the audio output and its times when it is ready.',
+      jobId,
+      position,
+    }
+  },
 })
