@@ -54,6 +54,14 @@ The agent makes long things (a 10-minute narrated video, a long voiceover) part 
 - [ ] AC-18: automatic recovery never loops: a session gets at most one recovery turn per boot and at most 3 back-off retries per original turn (offline and usage-limit waits are not counted, but each one retries only once per reconnect or reset); every automatic turn is labelled in the chat ("Carrying on after the app closed").
 - [ ] AC-19: the harness rules tell the agent to keep the plan checklist current for any work longer than one job (one step per part), so recovery knows where it is.
 
+**Pause and continue (user in control)**
+- [ ] AC-21: a session can be **paused**. Its queued jobs are held (they keep their place, new status `paused`). A running resumable job stops at its next part boundary and keeps its checkpoints, while a running job that can't resume finishes its current job. Pending waits and automatic retries stop, and no automatic turn starts. The session status shows `paused`.
+- [ ] AC-22: **continue** releases held jobs in their original order and starts one turn with a `<resumed>` message (plan checklist and what was held), and the agent carries on from the first unchecked step.
+- [ ] AC-23: the user can pause or continue in three ways: a Pause/Continue button in the chat header and the queue sheet, by saying it in the chat ("pause", "stop for now", "continue", "carry on"), or with the agent's tools `jobs_pause_session` / `jobs_continue_session`. Saying "pause" while a turn runs ends that turn cleanly after the current tool call, then pauses.
+- [ ] AC-24: **stop** (different from pause) cancels the session's queued and running jobs and any waits; the checkpoints are kept, so a later "continue" can still reuse finished parts.
+- [ ] AC-25: pause state survives a restart; a paused session gets no recovery turn at boot (AC-15) until the user continues.
+- [ ] AC-26: the queue can also be paused as a whole ("Pause all"), which holds every queued job app-wide; running jobs finish their current part.
+
 **Housekeeping**
 - [ ] AC-20: stray `specs/features/*.md-E` backup files are removed.
 
@@ -96,6 +104,9 @@ Searched 2026-12-11 (official READMEs/docs only).
 - [ ] T12c feat(main): network-back and wake-from-sleep triggers; saved waits picked up at boot (AC-16b)
 - [ ] T13 feat(settings): `continueAfterBreak` toggle (AC-17)
 - [ ] T14 feat(harness): plan-checklist rule for multi-part work (AC-19)
+- [ ] T14b feat(jobs): `paused` status, hold and release per session and for the whole queue, part-boundary stop (AC-21, 26)
+- [ ] T14c feat(harness): session pause, continue and stop, with a `<resumed>` turn; pause survives restart (AC-22, 24, 25)
+- [ ] T14d feat(tools,ui): `jobs_pause_session` / `jobs_continue_session` tools, chat-header and queue-sheet buttons, `jobs:pause`/`jobs:continue`/`jobs:pauseAll` IPC (AC-23)
 - [ ] T15 test(e2e): 10-minute script voiceover with a forced crash mid-way finishes identically; 3-segment video joins (fakes), real-program test behind `MW_REAL_TOOLS`
 
 ## Open questions
