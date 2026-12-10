@@ -1,5 +1,4 @@
 import type { McpEndpoint } from '../port'
-import { notImplemented } from '../../harness/not-implemented'
 
 /** The JSON written to `--mcp-config`: one HTTP server with a bearer token valid for this turn. */
 export type McpConfigFile = {
@@ -7,5 +6,12 @@ export type McpConfigFile = {
 }
 
 /** Builds the `--mcp-config` file content from the turn's endpoint (spec 047 AC-4). */
-export const buildMcpConfig: (endpoint: McpEndpoint) => McpConfigFile = () =>
-  notImplemented('claude-cli buildMcpConfig')
+export const buildMcpConfig = (endpoint: McpEndpoint): McpConfigFile => ({
+  mcpServers: {
+    [endpoint.serverName]: {
+      type: 'http',
+      url: endpoint.url,
+      headers: { Authorization: `Bearer ${endpoint.token}` },
+    },
+  },
+})
