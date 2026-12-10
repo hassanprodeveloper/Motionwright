@@ -5,6 +5,12 @@ import { notImplemented } from '../not-implemented'
 export const STEER_NOTE =
   '[The user sent this message while you were working. It replaces your current step; keep what you already did and follow the message.]'
 
+/** First line of a retried turn's prompt, so a duplicate delivery reads sensibly (spec 047 AC-35). */
+export const RETRY_NOTE = '(Retrying the last message after an error.)'
+/** `retry` rejects with these plain messages (AC-35). */
+export const NOTHING_TO_RETRY = 'Nothing to retry: the last turn did not fail.'
+export const TURN_RUNNING = 'A turn is already running in this chat.'
+
 /**
  * The turn runner (ADR 0020, 0022, 0023; spec 047 AC-16..AC-28, AC-34..AC-36). Per session at most one turn
  * runs; across sessions at most `settings.current().maxConcurrentTurns` (FIFO via `createTurnLimiter`).
@@ -35,8 +41,9 @@ export const STEER_NOTE =
  * `queue` while running: waits in the inbox (queue events). `interrupt` while running: aborts the running turn
  * and the next turn starts at once with `STEER_NOTE` + the message. `cancel`: aborts the running turn or leaves
  * the FIFO, clears the inbox, status idle. `cancelQueued`: takes back a waiting message (no-op once
- * delivered). `retry`: after a failed turn, runs the last delivered user prompt again without a new user
- * block; rejects when a turn runs or nothing failed.
+ * delivered). `retry`: after a failed turn, runs the last delivered user prompt again, prefixed with
+ * `RETRY_NOTE` and a newline, without a new user block; rejects with `TURN_RUNNING` while a turn runs and
+ * with `NOTHING_TO_RETRY` when the last turn did not fail.
  */
 export const createTurnRunner: (deps: TurnDeps) => TurnRunnerService = () =>
   notImplemented('createTurnRunner')

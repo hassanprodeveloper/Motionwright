@@ -4,7 +4,7 @@ import type { ChatBlock } from '@shared/chat-blocks'
 import type { Job } from '@shared/jobs'
 import type { SessionEvent } from '@shared/session-events'
 import { fakeElements, fakeOutputs, fakeSessionStore } from '../catalog/fakes'
-import { createContextFactory } from './tool-context'
+import { SESSION_GONE, SessionGoneError, createContextFactory } from './tool-context'
 
 function setup() {
   const store = fakeSessionStore()
@@ -12,6 +12,7 @@ function setup() {
   const patches: { id: string; patch: Record<string, unknown> }[] = []
   const jobId = randomUUID()
   const event = {} as SessionEvent
+  const specs: { sessionId: string }[] = []
   const factory = createContextFactory({
     dataDir: '/data',
     sessionDir: (id) => `/data/sessions/${id}`,
@@ -25,10 +26,13 @@ function setup() {
     outputs: fakeOutputs(),
     elements: fakeElements(),
     jobs: {
-      enqueue: async (spec) => ({
-        job: { id: jobId, sessionId: spec.sessionId } as Job,
-        position: 2,
-      }),
+      enqueue: async (spec) => (
+        specs.push(spec),
+        {
+          job: { id: jobId, sessionId: spec.sessionId } as Job,
+          position: 2,
+        }
+      ),
       get: async () => undefined,
       list: async () => [],
       cancel: async () => ({}) as Job,
@@ -36,7 +40,7 @@ function setup() {
     modulePath: async (id) => (id === 'ffmpeg' ? '/bin/ffmpeg' : undefined),
     now: () => 7,
   })
-  return { factory, blocks, patches, jobId, session: store.current }
+  return { factory, blocks, patches, specs, jobId, session: store.current }
 }
 
 const spec = (waitedOn: boolean) =>
@@ -82,11 +86,19 @@ describe('spec 048 tool context', () => {
   })
 
   it('AC-40 a job not waited on is posted but not added to waitingOn; sessionId is forced', async () => {
-    const { factory, blocks, session } = setup()
+    const { factory, blocks, specs, session } = setup()
     const s = session()
     const ctx = await factory(s.id, 't', new AbortController().signal)
     await ctx.enqueue(spec(false))
+    expect(specs.map((x) => x.sessionId)).toEqual([s.id])
     expect(blocks).toHaveLength(1)
     expect(session().state.waitingOn).toEqual([])
+  })
+
+  it('AC-39 a deleted session rejects with SessionGoneError ("This session no longer exists.")', async () => {
+    const { factory } = setup()
+    const made = factory(randomUUID(), 't', new AbortController().signal)
+    await expect(made).rejects.toBeInstanceOf(SessionGoneError)
+    await expect(made).rejects.toThrow(SESSION_GONE)
   })
 })

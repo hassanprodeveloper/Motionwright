@@ -55,14 +55,14 @@ describe('session store', () => {
     await expect(store.writeTabs({ open: many, active: null })).rejects.toThrow()
   })
 
-  it('sorts by last activity: an update moves a session to the top', async () => {
+  it('AC-9 sorts by last activity: an update moves a session to the top', async () => {
     const a = await store.create('A')
     const b = await store.create('B')
     await store.update(a.id, { status: 'done' })
     expect((await store.list()).map((s) => s.id)).toEqual([a.id, b.id])
   })
 
-  it('touch: false keeps updatedAt, so the order does not change', async () => {
+  it('AC-9 touch: false keeps updatedAt, so the order does not change', async () => {
     const a = await store.create('A')
     const b = await store.create('B')
     const r = await store.update(a.id, { unread: false }, { touch: false })
@@ -70,7 +70,7 @@ describe('session store', () => {
     expect((await store.list()).map((s) => s.id)).toEqual([b.id, a.id])
   })
 
-  it('serialises concurrent updates of one session so no field is lost', async () => {
+  it('AC-8 serialises concurrent updates of one session so no field is lost', async () => {
     const a = await store.create('A')
     await Promise.all([
       store.update(a.id, { status: 'working' }),
@@ -86,13 +86,13 @@ describe('session store', () => {
     })
   })
 
-  it('a failed update does not block the next one', async () => {
+  it('AC-8 a failed update does not block the next one', async () => {
     const a = await store.create('A')
     await expect(store.update(a.id, { title: '  ' })).rejects.toThrow()
     expect((await store.update(a.id, { title: 'Ok' })).title).toBe('Ok')
   })
 
-  it('the function form runs on the fresh session: a parallel add and remove on waitingOn both survive', async () => {
+  it('AC-8 the function form runs on the fresh session: a parallel add and remove on waitingOn both survive', async () => {
     const a = await store.create('A')
     const [j1, j2, j3] = [crypto.randomUUID(), crypto.randomUUID(), crypto.randomUUID()]
     const withState = (waitingOn: string[]) => ({ state: { ...a.state, waitingOn } })

@@ -3,6 +3,7 @@ import type { ChatBlock } from '@shared/chat-blocks'
 import { createFakeEngine } from '../../engine/fake'
 import { statuses, until } from './test-fakes'
 import { createGatedEngine } from './test-engines'
+import { NOTHING_TO_RETRY, RETRY_NOTE, TURN_RUNNING } from './runner'
 import { createRunnerRig } from './test-setup'
 
 const userTexts = (blocks: ChatBlock[]): string[] =>
@@ -44,7 +45,7 @@ describe('turn runner status, retry and verify budget', () => {
     await rig.runner.idle(s.id)
     expect(engine.turns).toHaveLength(2)
     expect(engine.turns[1]?.engineSessionId).toBe(engine.turns[0]?.newEngineSessionId)
-    expect(engine.turns[1]?.prompt).toContain('make a poster')
+    expect(engine.turns[1]?.prompt).toBe(`${RETRY_NOTE}\nmake a poster`)
     expect(userTexts(rig.chat.blocks(s.id))).toEqual(['make a poster'])
     expect(await rig.sessions.get(s.id)).toMatchObject({ status: 'done' })
   })
@@ -52,7 +53,21 @@ describe('turn runner status, retry and verify budget', () => {
   it('AC-35 retry rejects when nothing failed', async () => {
     const rig = await createRunnerRig(() => createFakeEngine([{ stream: 'ok' }]))
     const s = await rig.newSession()
-    await expect(rig.runner.retry(s.id)).rejects.toThrow()
+    await expect(rig.runner.retry(s.id)).rejects.toThrow(NOTHING_TO_RETRY)
+    await rig.runner.send(s.id, { text: 'hi' }, 'queue')
+    await rig.runner.idle(s.id)
+    await expect(rig.runner.retry(s.id)).rejects.toThrow(NOTHING_TO_RETRY)
+  })
+
+  it('AC-35 retry rejects while a turn runs', async () => {
+    const gated = createGatedEngine()
+    const rig = await createRunnerRig(() => gated.engine)
+    const s = await rig.newSession()
+    await rig.runner.send(s.id, { text: 'go' }, 'queue')
+    await until(() => rig.runner.isRunning(s.id))
+    await expect(rig.runner.retry(s.id)).rejects.toThrow(TURN_RUNNING)
+    gated.finish()
+    await rig.runner.idle(s.id)
   })
 
   it('AC-42 a session deleted during its turn ends quietly: no throw, no status event', async () => {

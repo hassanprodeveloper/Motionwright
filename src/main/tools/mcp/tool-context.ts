@@ -7,8 +7,8 @@ import type { StatePatch, ToolContext } from '../types'
 export type ToolContextDeps = {
   dataDir: string
   sessionDir: (sessionId: string) => string
-  /** W4's `loadSession`. */
-  loadSession: (sessionId: string) => Promise<Session>
+  /** W4's `SessionAccess.loadSession`; undefined when the session was deleted. */
+  loadSession: (sessionId: string) => Promise<Session | undefined>
   /** W4's `updateState(sessionId, StatePatch)`: saves under the session write lock, returns the new session. */
   updateState: (sessionId: string, patch: StatePatch) => Promise<Session>
   chat: ChatLog
@@ -26,9 +26,20 @@ export type ToolContextDeps = {
  * Builds the ToolContext for one call (spec 048). `session` is read fresh per call and refreshed after
  * every `updateState`. `emit` → `chat.add` (returns the block id); `patchBlock` → `chat.patch`.
  * `enqueue(spec)`: forces `spec.sessionId` to this session, calls `jobs.enqueue`, then `trackJob` (job
- * block + `waitingOn`, see track-job.ts), then refreshes `ctx.session`; returns `{ jobId, position }`. A queue refusal (pending cap) propagates as a thrown error, which
- * `dispatch` turns into an `error` outcome.
+ * block + `waitingOn`, see track-job.ts), then refreshes `ctx.session`; returns `{ jobId, position }`.
+ * A queue refusal (pending cap) propagates as a thrown error, which `dispatch` turns into an `error`.
+ * An unknown (deleted) session rejects with SessionGoneError; the server answers that call with
+ * `{ status: 'error', error: SESSION_GONE }`.
  */
+export const SESSION_GONE = 'This session no longer exists.'
+
+export class SessionGoneError extends Error {
+  constructor(readonly sessionId: string) {
+    super(SESSION_GONE)
+    this.name = 'SessionGoneError'
+  }
+}
+
 export function createContextFactory(
   deps: ToolContextDeps,
 ): (sessionId: string, turnId: string, signal: AbortSignal) => Promise<ToolContext> {

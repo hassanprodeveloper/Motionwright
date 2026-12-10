@@ -52,6 +52,8 @@ describe('chat context across turns', () => {
     expect(rebuilt?.newEngineSessionId).toEqual(expect.any(String))
     expect(rebuilt?.newEngineSessionId).not.toBe('old')
     expect(rebuilt?.transcript).toContain('User: earlier idea')
+    expect(rebuilt?.transcript).not.toContain('continue')
+    expect(rebuilt?.prompt).toContain('continue')
     expect(rebuilt?.systemPrompt).toBe(engine.turns[0]?.systemPrompt)
     const users = rig.chat.blocks(s.id).filter((b) => b.type === 'text' && b.role === 'user')
     expect(users).toHaveLength(2)

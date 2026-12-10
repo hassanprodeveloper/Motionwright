@@ -108,7 +108,13 @@ export function fakeSessionStore(initial: Session = fakeSession()) {
     lock = run.catch(() => undefined)
     return run
   }
-  return { updateState, loadSession: async () => session, current: () => session, patches, kinds }
+  return {
+    updateState,
+    loadSession: async (id: string) => (id === session.id ? session : undefined),
+    current: () => session,
+    patches,
+    kinds,
+  }
 }
 export type FakeSessionStore = ReturnType<typeof fakeSessionStore>
 

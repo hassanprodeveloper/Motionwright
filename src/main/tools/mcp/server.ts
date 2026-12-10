@@ -7,15 +7,15 @@ import type { ToolContext } from '../types'
 
 /**
  * In-process HTTP MCP server for the harness tools (spec 048, ADR 0011/0021). One server, one URL per
- * turn (`/mcp/<turnId>`), listening on 127.0.0.1 only, stateless JSON responses (as the old
+ * turn (`/mcp/<random id>`, never the turnId), listening on 127.0.0.1 only, stateless JSON responses (as the old
  * `agent/mcp-server.ts`), built on the low-level `Server` of @modelcontextprotocol/sdk so the harness
  * controls schemas (`z.toJSONSchema`) and errors.
  */
 export type ToolServerDeps = {
   registry: Registry
   catalog: ToolCatalog
-  /** Reads `session.json` (W4). Called once at `openTurn` to fix the listing. */
-  loadSession: (sessionId: string) => Promise<Session>
+  /** W4's `SessionAccess.loadSession`; called once at `openTurn` to fix the listing. Undefined → deleted. */
+  loadSession: (sessionId: string) => Promise<Session | undefined>
   /** A fresh ToolContext per call, with the latest session; production uses `createContextFactory`. */
   contextFor: (sessionId: string, turnId: string, signal: AbortSignal) => Promise<ToolContext>
 }
@@ -32,7 +32,8 @@ export type HarnessToolServer = ToolServer & {
  * turn (404). `tools/list` answers exactly `allowedTools` with description (deprecated ones start with
  * "Deprecated, use X.") and JSON Schema input. `tools/call` of a listed name → `dispatch` → `toMcpResult`;
  * a name not listed this turn → error result (tombstone/unknown text from dispatch, otherwise fix "call it
- * with tools_run"). When the turn's signal aborts or `close()` runs, the turn is dropped and in-flight
+ * with tools_run"). `openTurn` on a deleted session rejects with SessionGoneError; a call whose
+ * `contextFor` rejects with it answers `error: SESSION_GONE`. When the turn's signal aborts or `close()` runs, the turn is dropped and in-flight
  * calls see an aborted signal.
  */
 export async function createToolServer(deps: ToolServerDeps): Promise<HarnessToolServer> {

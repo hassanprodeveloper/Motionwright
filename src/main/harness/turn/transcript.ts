@@ -1,8 +1,8 @@
 import type { ChatBlock } from '@shared/chat-blocks'
 import { notImplemented } from '../not-implemented'
 
-/** Largest transcript in characters (about 6k tokens). */
-export const TRANSCRIPT_MAX = 24_000
+/** Largest transcript in characters (about 16k tokens). */
+export const TRANSCRIPT_MAX = 64_000
 /** First line of a transcript whose oldest turns were dropped. */
 export const TRANSCRIPT_OMITTED = '…(earlier turns omitted)'
 

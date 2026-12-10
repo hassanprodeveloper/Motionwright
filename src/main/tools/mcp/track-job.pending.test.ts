@@ -55,4 +55,12 @@ describe('spec 048 trackJob', () => {
     expect([...session().state.waitingOn].sort()).toEqual([a.id, b.id].sort())
     expect(kinds.every((k) => k === 'function')).toBe(true)
   })
+
+  it('AC-41 a deleted session is a no-op: no block, no state write, no throw', async () => {
+    const { trackJob, blocks, kinds } = setup()
+    const job = { id: randomUUID(), lane: 'render', label: 'Gone', waitedOn: true } as const
+    await expect(trackJob(randomUUID(), job)).resolves.toBeUndefined()
+    expect(blocks).toEqual([])
+    expect(kinds).toEqual([])
+  })
 })

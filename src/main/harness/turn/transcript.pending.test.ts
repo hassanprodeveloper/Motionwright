@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { ChatBlock } from '@shared/chat-blocks'
-import { TRANSCRIPT_MAX, TRANSCRIPT_OMITTED, transcriptOf } from './transcript'
+import { TRANSCRIPT_OMITTED, transcriptOf } from './transcript'
 
 const text = (role: 'user' | 'agent', t: string): ChatBlock => ({
   type: 'text',
@@ -11,10 +11,6 @@ const text = (role: 'user' | 'agent', t: string): ChatBlock => ({
 const block = (b: Record<string, unknown>): ChatBlock => b as ChatBlock
 
 describe('transcript', () => {
-  it('AC-22 keeps a generous budget', () => {
-    expect(TRANSCRIPT_MAX).toBe(24_000)
-  })
-
   it('AC-22 writes user and agent text, tool calls, questions, plans and notes, one line each', () => {
     const out = transcriptOf([
       text('user', 'make a poster'),
