@@ -3,16 +3,32 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Motionwright</title>
-<meta name="description" content="Free, open-source motion graphics for creators. Describe what you want in a chat and get videos, images, logos, voiceovers and brand kits, rendered on your computer.">
+<title>Motionwright: free, open-source motion graphics app for creators</title>
+<meta name="description" content="Make videos, Reels, thumbnails, logos and voiceovers by chatting. A free, open-source desktop app for macOS and Windows that renders on your computer.">
+<link rel="canonical" href="https://hassanprodeveloper.github.io/Motionwright/">
+<meta name="robots" content="index, follow, max-image-preview:large">
 <meta name="theme-color" content="#14110F">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon.ico" sizes="48x48">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="site.webmanifest">
+<link rel="sitemap" type="application/xml" href="sitemap.xml">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Motionwright">
-<meta property="og:description" content="Free, open-source motion graphics for creators, rendered on your computer.">
+<meta property="og:site_name" content="Motionwright">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="Motionwright: free, open-source motion graphics app for creators">
+<meta property="og:description" content="Make videos, Reels, thumbnails, logos and voiceovers by chatting. A free, open-source desktop app for macOS and Windows that renders on your computer.">
 <meta property="og:url" content="https://hassanprodeveloper.github.io/Motionwright/">
 <meta property="og:image" content="https://hassanprodeveloper.github.io/Motionwright/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="The Motionwright logo: a lowercase m drawn as one path ending in an ember ball">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Motionwright: free, open-source motion graphics app for creators">
+<meta name="twitter:description" content="Make videos, Reels, thumbnails, logos and voiceovers by chatting. A free, open-source desktop app for macOS and Windows that renders on your computer.">
+<meta name="twitter:image" content="https://hassanprodeveloper.github.io/Motionwright/og-image.png">
+<meta name="twitter:image:alt" content="The Motionwright logo: a lowercase m drawn as one path ending in an ember ball">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Motionwright","url":"https://hassanprodeveloper.github.io/Motionwright/","description":"Make videos, Reels, thumbnails, logos and voiceovers by chatting. A free, open-source desktop app for macOS and Windows that renders on your computer.","applicationCategory":"MultimediaApplication","operatingSystem":"macOS, Windows","softwareVersion":"0.1.0","downloadUrl":"https://github.com/hassanprodeveloper/Motionwright/releases/latest","softwareRequirements":"Claude Code subscription with the Claude Code program installed","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"isAccessibleForFree":true,"license":"https://www.apache.org/licenses/LICENSE-2.0","image":"https://hassanprodeveloper.github.io/Motionwright/og-image.png","sameAs":["https://github.com/hassanprodeveloper/Motionwright"]}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;700;800&display=swap" rel="stylesheet">
@@ -162,6 +178,14 @@ nav ul a:hover{color:var(--fg)}
 @media(max-width:820px){.need-grid{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:520px){.bar{grid-template-columns:minmax(0,1fr) minmax(0,1fr);row-gap:4px}.bar .t{grid-column:1/-1;grid-row:2}}
 
+/* faq */
+.faq{border-top:1px solid var(--line)}
+.qa{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 clamp(32px,5vw,72px);margin:40px 0 0}
+.qa div{padding:22px 0;border-top:1px solid var(--line)}
+.qa dt{font-size:20px;font-weight:800;letter-spacing:-.01em;line-height:1.25}
+.qa dd{margin:8px 0 0;color:var(--soft);font-size:16px}
+@media(max-width:820px){.qa{grid-template-columns:minmax(0,1fr)}}
+
 /* run */
 .run{border-top:1px solid var(--line)}
 .run .wrap{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:clamp(32px,6vw,96px);align-items:center}
@@ -198,6 +222,7 @@ footer a{color:var(--paper);text-decoration-color:var(--ember);text-underline-of
       <li><a href="#make">What it makes</a></li>
       <li><a href="#private">Privacy</a></li>
       <li><a href="#needs">What you need</a></li>
+      <li><a href="#faq">FAQ</a></li>
     </ul>
     <a class="btn primary small" href="https://github.com/hassanprodeveloper/Motionwright/releases/latest">Download</a>
   </div>
@@ -208,7 +233,7 @@ footer a{color:var(--paper);text-decoration-color:var(--ember);text-underline-of
   <div class="wrap">
     <div>
       <h1 id="h1">Describe it. Watch it move.</h1>
-      <p class="lede">Free, open-source motion graphics, made by chatting and rendered on your machine.</p>
+      <p class="lede">Motionwright is a free, open-source motion graphics app. Make it by chatting, and render it on your own computer.</p>
       <div class="actions">
         <a class="btn primary" href="https://github.com/hassanprodeveloper/Motionwright/releases/latest">Download v0.1.0</a>
         <a class="btn ghost" href="https://github.com/hassanprodeveloper/Motionwright">View on GitHub</a>
@@ -318,7 +343,7 @@ footer a{color:var(--paper);text-decoration-color:var(--ember);text-underline-of
 
 <section class="needs band" id="needs" aria-labelledby="needs-h">
   <div class="wrap">
-    <h2 id="needs-h">What you need.</h2>
+    <h2 id="needs-h">What you need to run it.</h2>
     <p>No API key. Motionwright runs on the Claude Code subscription you already have.</p>
     <div class="need-grid">
       <ul class="reqs">
@@ -333,6 +358,19 @@ footer a{color:var(--paper);text-decoration-color:var(--ember);text-underline-of
         <div class="key"><span class="req">Required</span><span>Optional</span></div>
       </div>
     </div>
+  </div>
+</section>
+
+<section class="faq band" id="faq" aria-labelledby="faq-h">
+  <div class="wrap">
+    <h2 id="faq-h">Questions, answered.</h2>
+    <dl class="qa">
+      <div><dt>Is Motionwright free?</dt><dd>Yes. The app is free and open source under the Apache License 2.0. It works through your own Claude Code subscription and needs no API key.</dd></div>
+      <div><dt>What can I make with it?</dt><dd>Videos for YouTube, Shorts, Instagram Reels and stories, TikTok and ads; thumbnails, posts, carousels and PDF documents; SVG logos; and voiceovers with captions and music.</dd></div>
+      <div><dt>Which computers does it run on?</dt><dd>macOS on Apple Silicon or Intel, and Windows x64. Linux is not supported.</dd></div>
+      <div><dt>Do my files leave my computer?</dt><dd>Your projects and renders stay on your machine. Your messages and the content needed to build go to Claude through your own Claude Code.</dd></div>
+      <div><dt>Can I use my own brand and voice?</dt><dd>Yes. Build a brand kit with your colours, fonts, logo and tone, and voice your videos with one of 70 sample voices or your own.</dd></div>
+    </dl>
   </div>
 </section>
 
