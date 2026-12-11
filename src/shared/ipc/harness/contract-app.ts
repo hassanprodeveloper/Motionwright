@@ -1,5 +1,9 @@
 import { z } from 'zod'
-import { DictationSettings, defaultDictationSettings } from '../../dictation/settings'
+import {
+  DictationSettings,
+  DictationSettingsPatch,
+  defaultDictationSettings,
+} from '../../dictation/settings'
 import { DEFAULT_MAX_CONCURRENT_TURNS } from '../../sessions'
 import { MAX_CONCURRENT_TURNS_LIMIT } from '../../settings'
 
@@ -36,7 +40,7 @@ export const AppSettingsPatch = z
       .max(MAX_CONCURRENT_TURNS_LIMIT, TURNS_RANGE_MESSAGE),
     voicePackSkipped: z.boolean(),
     /** Merged into the saved dictation settings field by field. */
-    dictation: DictationSettings.partial(),
+    dictation: DictationSettingsPatch,
   })
   .partial()
   .refine((p) => Object.keys(p).length > 0, { message: 'Change at least one setting.' })

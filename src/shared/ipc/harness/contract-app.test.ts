@@ -19,4 +19,10 @@ describe('spec 050 AC-30 app settings schema', () => {
     const out = AppSettingsPatch.safeParse({ maxConcurrentTurns: 9 })
     expect(out.error?.issues[0]?.message).toBe(TURNS_RANGE_MESSAGE)
   })
+  it('a dictation patch carries only the fields it names, so it never resets the others (spec 057)', () => {
+    expect(AppSettingsPatch.parse({ dictation: { sttModel: 'whisper-tiny' } })).toEqual({
+      dictation: { sttModel: 'whisper-tiny' },
+    })
+    expect(AppSettingsPatch.safeParse({ dictation: { enabled: 'yes' } }).success).toBe(false)
+  })
 })

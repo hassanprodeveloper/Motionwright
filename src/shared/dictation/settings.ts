@@ -50,3 +50,16 @@ export const DictationSettings = z.object({
 })
 export type DictationSettings = z.infer<typeof DictationSettings>
 export const defaultDictationSettings: DictationSettings = DictationSettings.parse({})
+
+/**
+ * A partial update: the same fields with their defaults stripped. Zod 4 still fills defaults inside
+ * `.partial()`, which would reset every field the patch leaves out.
+ */
+export const DictationSettingsPatch = z.object(
+  Object.fromEntries(
+    Object.entries(DictationSettings.shape).map(([key, field]) => [
+      key,
+      (field instanceof z.ZodDefault ? field.unwrap() : field).optional(),
+    ]),
+  ),
+) as unknown as z.ZodType<Partial<DictationSettings>>
