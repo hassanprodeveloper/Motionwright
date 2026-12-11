@@ -13,7 +13,7 @@ export type BrandKitDetailProps = {
   logoUrl: string | null
   onEditInChat: (id: string) => void
   onDelete: (id: string) => void
-  /** Font fields (`KitFontFields`) for a kit still being made; absent on the read-only page. */
+  /** Font fields (`KitFontFields`) of a saved kit (`brand:setKitFont`); absent when the detail is read-only. */
   fontFields?: ReactElement
 }
 

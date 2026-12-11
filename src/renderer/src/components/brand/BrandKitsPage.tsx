@@ -11,6 +11,7 @@ import { PageHeader } from '../PageHeader'
 import { DataState } from '../states/DataState'
 import { BrandKitDetail } from './BrandKitDetail'
 import { BrandKitGrid } from './BrandKitGrid'
+import { KitFontFields } from './KitFontFields'
 import { editInChatPrompt } from './brand-kit-view'
 
 type Props = {
@@ -43,6 +44,13 @@ export function BrandKitsPage({ onOpenChat, onStartChat }: Props): ReactElement 
           logoUrl={logoUrl}
           onEditInChat={() => editInChat(kit.id, kit.name)}
           onDelete={setConfirmId}
+          fontFields={
+            <KitFontFields
+              kitId={kit.id}
+              fonts={{ heading: kit.fonts.heading.family, body: kit.fonts.body.family }}
+              onChanged={() => void b.show(kit.id)}
+            />
+          }
         />
         <AppModal
           isOpen={confirmId !== null}
