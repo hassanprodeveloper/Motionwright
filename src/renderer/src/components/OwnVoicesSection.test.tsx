@@ -10,7 +10,7 @@ const api = (uploads: OwnVoicesApi['uploads']): OwnVoicesApi => ({
   addRecording: async () => Promise.reject(new Error('unused')),
   rename: async () => undefined,
   remove: async () => undefined,
-  usage: async () => 0,
+  usage: async () => [],
   previewUrl: async () => null,
 })
 

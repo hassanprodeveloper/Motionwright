@@ -1,115 +1,85 @@
-import { randomUUID } from 'node:crypto'
+import type { Job } from '@shared/jobs'
+import type { JobHold, JobQueue } from '../harness/ports'
+import { lanesOf } from './core'
+import type { JobQueueDeps, QueueCore } from './core'
+import { cancelLocked } from './cancel'
+import { enqueueLocked } from './enqueue'
+import { pauseAllLocked, pauseSessionLocked, releaseSessionLocked, resumeAllLocked } from './hold'
+import { recover } from './recover'
+import { retryLocked } from './retry'
+import { createSerial } from './serial'
+import { shutdown } from './shutdown'
 
-export type JobState = 'queued' | 'running' | 'done' | 'failed' | 'cancelled'
-export type JobView = {
-  id: string
-  kind: string
-  /** What the job belongs to (a generation id). */
-  key: string
-  state: JobState
-  done: number
-  total: number
-  queuedAt: number
-  startedAt?: number
-  endedAt?: number
-  error?: string
-}
-export type JobContext = {
-  signal: AbortSignal
-  report: (p: { done: number; total: number }) => void
-}
-export type JobHandle = { id: string; done: Promise<void> }
-
-type Entry = {
-  view: JobView
-  run: (ctx: JobContext) => Promise<unknown>
-  ctrl: AbortController
-  finish: () => void
-}
+export { CANCEL_GRACE_MS } from './core'
+export type { JobQueueDeps } from './core'
+export { defaultNewId } from './enqueue'
+export { PRUNE_AFTER_MS } from './recover'
 
 /**
- * In-process job queue with a concurrency limit per kind (spec 047). Jobs of one kind run in order; a kind that
- * is not listed is unlimited. `done` never rejects: the outcome is in the job's state. `onChange` sees every change.
+ * The kernel `JobQueue` (spec 049, ADR 0022):
+ * - `enqueue` validates kind, lane and payload, cuts `label` to 120 chars, enforces
+ *   MAX_PENDING_JOBS_PER_SESSION, saves (status `running` is saved before the runner is called), then
+ *   starts the job if its lane has a free worker. `position` is 0 when it started at once, else
+ *   1 + the queued jobs ahead of it in the same lane. The `job` chat block is posted by
+ *   `ctx.enqueue` (W2), not here.
+ * - `cancel` is idempotent; a running job gets its signal aborted and is marked `cancelled` at once;
+ *   its slot is freed when the runner settles or after `cancelGraceMs`, whichever is first.
+ * - `retry` re-queues a failed or interrupted job as a NEW job with `retryOf`; `waitedOn` is copied.
+ *   Refused when the session was deleted (`session-deleted`) or a job with `retryOf` = this id
+ *   exists (`already-retried`). Posting the chat block / `waitingOn` is the IPC handler's hook.
+ * - `recover` (boot): running → interrupted, prune finished files older than PRUNE_AFTER_MS, start
+ *   queued jobs. `shutdown` (quit): abort running → interrupted (saved at once), keep queued, start
+ *   nothing; resolves when every aborted runner settled, or after `cancelGraceMs` at the latest.
+ * - A slot freed by the grace timer is not freed again when the late runner finally settles.
+ * - Every saved change is pushed to `onChange` listeners after it is written.
  */
-export function createJobQueue(
-  limits: Record<string, number>,
-  onChange: (job: JobView) => void = () => undefined,
-) {
-  const entries: Entry[] = []
-  const change = (e: Entry, p: Partial<JobView>): void => {
-    Object.assign(e.view, p)
-    onChange({ ...e.view })
-  }
-  const running = (kind: string): number =>
-    entries.filter((e) => e.view.kind === kind && e.view.state === 'running').length
-
-  async function execute(e: Entry): Promise<void> {
-    change(e, { state: 'running', startedAt: Date.now() })
-    try {
-      await e.run({
-        signal: e.ctrl.signal,
-        report: (p) => {
-          if (e.view.state === 'running') change(e, p)
-        },
-      })
-      change(e, { state: e.ctrl.signal.aborted ? 'cancelled' : 'done', endedAt: Date.now() })
-    } catch (error) {
-      if (e.ctrl.signal.aborted) change(e, { state: 'cancelled', endedAt: Date.now() })
-      else
-        change(e, {
-          state: 'failed',
-          endedAt: Date.now(),
-          error: error instanceof Error ? error.message : String(error),
-        })
-    }
-    e.finish()
-    pump()
+export type JobQueueService = JobQueue &
+  JobHold & {
+    /**
+     * Resolves once the queue has no internal work in flight: every save, slot start and listener call
+     * already triggered has run, including the handling of runners that already settled. Runner
+     * promises that have not settled do not count. Lets tests assert
+     * "nothing else started" without sleeping; the app does not need it.
+     */
+    idle: () => Promise<void>
   }
 
-  function pump(): void {
-    for (const e of entries)
-      if (e.view.state === 'queued' && running(e.view.kind) < (limits[e.view.kind] ?? Infinity))
-        void execute(e)
-  }
+const byCreated = (a: Job, b: Job): number => a.createdAt.localeCompare(b.createdAt)
 
+export function createJobQueue(deps: JobQueueDeps): JobQueueService {
+  const core: QueueCore = {
+    deps,
+    serial: createSerial(),
+    listeners: [],
+    waiting: lanesOf<string[]>(() => []),
+    busy: lanesOf(() => 0),
+    running: new Map(),
+    closed: false,
+    recovered: false,
+    pausedAll: false,
+  }
+  const { store } = deps
   return {
-    enqueue: (kind: string, key: string, run: Entry['run']): JobHandle => {
-      let finish: () => void = () => undefined
-      const done = new Promise<void>((resolve) => (finish = resolve))
-      const view: JobView = {
-        id: randomUUID(),
-        kind,
-        key,
-        state: 'queued',
-        done: 0,
-        total: 0,
-        queuedAt: Date.now(),
-      }
-      const e: Entry = { view, run, ctrl: new AbortController(), finish }
-      entries.push(e)
-      onChange({ ...view })
-      pump()
-      return { id: view.id, done }
+    enqueue: (spec) => core.serial.run(() => enqueueLocked(core, spec)),
+    cancel: (jobId) => core.serial.run(() => cancelLocked(core, jobId)),
+    retry: (jobId) => core.serial.run(() => retryLocked(core, jobId)),
+    get: (jobId) => store.get(jobId),
+    list: async (filter) => {
+      const all = (await store.list()).sort(byCreated)
+      return filter?.sessionId ? all.filter((j) => j.sessionId === filter.sessionId) : all
     },
-    cancel: (id: string): void => {
-      const e = entries.find((x) => x.view.id === id)
-      if (!e) return
-      e.ctrl.abort()
-      if (e.view.state === 'queued') {
-        change(e, { state: 'cancelled', endedAt: Date.now() })
-        e.finish()
-      }
+    pauseSession: (id) => core.serial.run(() => pauseSessionLocked(core, id)),
+    resumeSession: (id) => core.serial.run(() => releaseSessionLocked(core, id)),
+    pauseAll: () => core.serial.run(() => pauseAllLocked(core)),
+    resumeAll: () => core.serial.run(() => resumeAllLocked(core)),
+    pausedAll: () => core.pausedAll,
+    recover: () => recover(core),
+    shutdown: () => shutdown(core),
+    onChange: (fn) => {
+      const entry = { fn }
+      core.listeners.push(entry)
+      return () => void (core.listeners = core.listeners.filter((l) => l !== entry))
     },
-    get: (id: string): JobView | undefined => entries.find((e) => e.view.id === id)?.view,
-    list: (): JobView[] => entries.map((e) => ({ ...e.view })),
-    /** The queued or running job of a kind for one key. */
-    active: (kind: string, key: string): JobView | undefined =>
-      entries.find(
-        (e) =>
-          e.view.kind === kind &&
-          e.view.key === key &&
-          (e.view.state === 'queued' || e.view.state === 'running'),
-      )?.view,
+    idle: () => core.serial.idle(),
   }
 }
-export type JobQueue = ReturnType<typeof createJobQueue>

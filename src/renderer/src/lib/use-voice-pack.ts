@@ -11,7 +11,11 @@ export function useVoicePack(run: { install: () => void; cancel: () => void }) {
 
   useEffect(() => {
     let isCurrent = true
-    void invoke('settings:get').then((s) => isCurrent && setSkipped(s.voicePack.skipped))
+    // Until W4 builds settings (spec 050) the channel rejects "Not built yet"; the card shows unskipped.
+    void invoke('settings:get').then(
+      (s) => isCurrent && setSkipped(s.voicePackSkipped),
+      () => undefined,
+    )
     return () => {
       isCurrent = false
     }
@@ -30,7 +34,12 @@ export function useVoicePack(run: { install: () => void; cancel: () => void }) {
   }, [])
 
   const setSkip = useCallback(async (value: boolean) => {
-    setSkipped((await invoke('settings:setVoicePackSkipped', { skipped: value })).voicePack.skipped)
+    setSkipped(value) // shown at once; saved through settings:update when W4 builds it
+    try {
+      setSkipped((await invoke('settings:update', { voicePackSkipped: value })).voicePackSkipped)
+    } catch {
+      // not saved yet: the choice holds for this run only
+    }
   }, [])
 
   const act = (id: VoicePackActionId) => {

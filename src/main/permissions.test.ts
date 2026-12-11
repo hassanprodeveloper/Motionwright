@@ -78,6 +78,8 @@ describe('installPermissions', () => {
     expect(h.check(null, 'media', 'http://localhost:5173', { mediaType: 'audio' })).toBe(true)
     expect(h.check(null, 'media', 'https://example.com', { mediaType: 'audio' })).toBe(false)
     expect(h.check(null, 'media', 'http://localhost:5173', { mediaType: 'video' })).toBe(false)
+    expect(h.check(null, 'media', 'http://localhost:5173', {})).toBe(false)
+    expect(h.check(null, 'media', 'http://localhost:5173', { mediaType: 'unknown' })).toBe(false)
     expect(h.check(null, 'clipboard-read', 'http://localhost:5173', {})).toBe(false)
   })
 })

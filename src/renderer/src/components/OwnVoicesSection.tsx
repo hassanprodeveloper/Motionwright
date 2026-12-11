@@ -6,19 +6,19 @@ import { List, ListItem } from '@astryxdesign/core/List'
 import { MoreMenu } from '@astryxdesign/core/MoreMenu'
 import { Stack } from '@astryxdesign/core/Stack'
 import { Text } from '@astryxdesign/core/Text'
-import type { VoiceUpload } from '@shared/ipc/contract-voices'
-import { durationLabel } from '../lib/library-view'
+import type { VoiceUpload } from '@shared/voices'
+import { durationLabel } from '../lib/own-voice-view'
 import { MY_VOICES_EMPTY } from '../lib/own-voice-form'
 import type { OwnVoicesApi } from '../lib/use-own-voices'
 import { AddVoiceDrawer } from './AddVoiceDrawer'
 import { AudioPreview } from './AudioPreview'
-import { DeleteEntryDialog, RenameEntryDialog } from './LibraryDialogs'
+import { DeleteVoiceDialog, RenameVoiceDialog } from './OwnVoiceDialogs'
 
 /** "My voices" on the Library's Voices tab: add, play, rename and delete the user's own voices. */
 export function OwnVoicesSection({ voices }: { voices: OwnVoicesApi }) {
   const [adding, setAdding] = useState(false)
   const [renaming, setRenaming] = useState<VoiceUpload | undefined>()
-  const [deleting, setDeleting] = useState<{ voice: VoiceUpload; count: number } | undefined>()
+  const [deleting, setDeleting] = useState<(VoiceUpload & { usedBy: string[] }) | undefined>()
   return (
     <Stack gap={3}>
       <Stack direction="horizontal" gap={2} vAlign="center" hAlign="between">
@@ -46,7 +46,7 @@ export function OwnVoicesSection({ voices }: { voices: OwnVoicesApi }) {
                       {
                         label: 'Delete',
                         onClick: () =>
-                          void voices.usage(v.id).then((count) => setDeleting({ voice: v, count })),
+                          void voices.usage(v.id).then((usedBy) => setDeleting({ ...v, usedBy })),
                       },
                     ]}
                   />
@@ -58,22 +58,22 @@ export function OwnVoicesSection({ voices }: { voices: OwnVoicesApi }) {
       )}
       <AddVoiceDrawer isOpen={adding} onClose={() => setAdding(false)} voices={voices} />
       {renaming && (
-        <RenameEntryDialog
+        <RenameVoiceDialog
           initialName={renaming.name}
           onCancel={() => setRenaming(undefined)}
-          onSave={async (name) => {
+          onSave={async (name: string) => {
             await voices.rename(renaming.id, name)
             setRenaming(undefined)
           }}
         />
       )}
       {deleting && (
-        <DeleteEntryDialog
-          name={deleting.voice.name}
-          count={deleting.count}
+        <DeleteVoiceDialog
+          name={deleting.name}
+          usedBy={deleting.usedBy}
           onCancel={() => setDeleting(undefined)}
           onConfirm={async () => {
-            await voices.remove(deleting.voice.id)
+            await voices.remove(deleting.id)
             setDeleting(undefined)
           }}
         />

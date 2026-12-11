@@ -7,6 +7,7 @@ export type Page =
   | 'collections'
   | 'library'
   | 'brand'
+  | 'memory'
   | 'storage'
   | 'activity'
   | 'settings'
@@ -30,13 +31,11 @@ export const NAV_GROUPS: NavGroup[] = [
     items: [
       { id: 'library', label: 'Library' },
       { id: 'brand', label: 'Brand kits' },
+      { id: 'memory', label: 'Memory' },
       { id: 'storage', label: 'Storage' },
     ],
   },
 ]
-
-/** The rail's first row: opens the New with Agent dialog instead of a page. */
-export const NEW_LABEL = 'New with Agent'
 
 /** Pinned to the bottom of the rail, above the module-health note. */
 export const NAV_FOOTER: NavItem[] = [

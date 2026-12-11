@@ -1,6 +1,6 @@
 """Motionwright speech sidecar (ADR 0017). Runs as its own process; the app only talks JSON over stdin/stdout.
 
-Commands:
+Commands (voices are spoken by chatterbox.py, spec 058; this script only finds word times):
   transcribe  {"modelDir", "audio"}                         -> {"words": [{"text","start","end"}]}
 """
 import json
@@ -26,8 +26,7 @@ COMMANDS = {"transcribe": transcribe}
 if __name__ == "__main__":
     try:
         result = COMMANDS[sys.argv[1]](json.loads(sys.stdin.read()))
-        if result is not None:
-            sys.stdout.write(json.dumps(result))
+        sys.stdout.write(json.dumps(result))
     except Exception as error:  # reported as one line, never a traceback dump
         sys.stderr.write(f"{type(error).__name__}: {error}")
         sys.exit(1)

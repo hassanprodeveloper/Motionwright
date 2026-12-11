@@ -19,8 +19,8 @@ const base = (over: Partial<DiagnosticsContext> = {}): DiagnosticsContext => ({
     { id: 'browser', version: '158.0.8127.107', state: 'broken', error: `failed in ${HOME}/tools` },
   ],
   claudeState: 'ready',
-  generationCount: 3,
-  versionCount: 7,
+  sessionCount: 3,
+  outputCount: 7,
   errorLines: [],
   home: HOME,
   privateStrings: [TITLE],
@@ -35,7 +35,7 @@ describe('collectDiagnostics', () => {
     expect(text).toContain('System: darwin arm64')
     expect(text).toContain('Memory: 16.0 GB, free disk: 100.0 GB')
     expect(text).toContain('Claude: ready')
-    expect(text).toContain('Generations: 3, versions: 7')
+    expect(text).toContain('Sessions: 3, outputs: 7')
     expect(text).toContain('- ffmpeg 6.1.1: ready')
     expect(text).toContain('- browser 158.0.8127.107: broken (failed in ~/tools)')
     expect(text).toContain('- none')

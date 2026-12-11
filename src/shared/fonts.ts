@@ -1,6 +1,6 @@
 import { z } from 'zod'
 
-/** Fonts a brand kit can use (spec 048, task 7). A family is usable when installed, embedded in the kit, or it is refused. */
+/** Fonts a brand kit can use (spec 057). A family is usable when installed, embedded in the kit (a font element), or it is refused. */
 
 export const FONT_LICENCES = ['OFL-1.1', 'Apache-2.0', 'UFL-1.0'] as const
 export const FontLicence = z.enum(FONT_LICENCES)
@@ -25,21 +25,31 @@ export type FontState = z.infer<typeof FontState>
 export const FontOrigin = z.enum(['upload', 'catalogue'])
 export type FontOrigin = z.infer<typeof FontOrigin>
 
-/** A font file kept with a brand session (and copied into the kit when the draft is saved). */
+/** A font file kept in the element library (kind `font`); `id` is the element id. */
 export const FontCandidate = z.object({
   id: z.string(),
   family: z.string().min(1).max(60),
-  ext: z.enum(['ttf', 'otf', 'woff2']),
   origin: FontOrigin,
-  file: z.string(),
 })
 export type FontCandidate = z.infer<typeof FontCandidate>
+
+/** One font the agent offers in the chat; the Use button sends only `id`. */
+export const FontOption = z.object({
+  id: z.string().min(1),
+  family: z.string().min(1).max(60),
+  source: z.enum(['catalogue', 'installed', 'mine']),
+  category: FontCategory.optional(),
+  licence: FontLicence.optional(),
+})
+export type FontOption = z.infer<typeof FontOption>
 
 /** The answer to "can this family be used?". `retry` is true when a new try could succeed (offline). */
 export const FontCheck = z.object({
   family: z.string(),
   state: FontState,
   origin: FontOrigin.optional(),
+  /** The element id of the stored file, when `state` is `embedded`. */
+  elementId: z.string().optional(),
   message: z.string().optional(),
   retry: z.boolean().optional(),
 })

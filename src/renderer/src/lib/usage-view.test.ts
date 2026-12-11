@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { ClaudeStatus, ClaudeUsage } from '@shared/claude'
-import { formatReset, formatResetShort, statusBarView } from './usage-view'
+import { formatReset, statusBarView } from './usage-view'
 
 const NOW = 1_800_000_000_000
 const sec = (offsetSeconds: number): number => NOW / 1000 + offsetSeconds
@@ -21,15 +21,6 @@ describe('formatReset', () => {
   })
   it('says now when the time has passed', () => {
     expect(formatReset(sec(-5), NOW)).toBe('now')
-  })
-})
-
-describe('formatResetShort', () => {
-  it('writes hours and minutes the way the bar shows them', () => {
-    expect(formatResetShort(sec(45 * 60), NOW)).toBe('45m')
-    expect(formatResetShort(sec(2 * 3600 + 52 * 60), NOW)).toBe('2h 52m')
-    expect(formatResetShort(sec(4 * 86400 + 4 * 3600), NOW)).toBe('4d 4h')
-    expect(formatResetShort(sec(-5), NOW)).toBe('now')
   })
 })
 
@@ -57,8 +48,8 @@ describe('statusBarView', () => {
     const v = statusBarView(ready, usage, NOW)
     expect(v.limitsNote).toBeNull()
     expect(v.limits).toEqual([
-      { label: '5-hour', percent: 1, resets: '1 h 0 min', short: '1h 0m', level: 'ok' },
-      { label: '7-day', percent: 19, resets: '2 d 0 h', short: '2d 0h', level: 'ok' },
+      { label: '5-hour', percent: 1, resets: '1 h 0 min', level: 'ok' },
+      { label: '7-day', percent: 19, resets: '2 d 0 h', level: 'ok' },
     ])
   })
   it('warns when a window is nearly used', () => {

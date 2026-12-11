@@ -1,4 +1,5 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { announcePlaying, stopWhenOthersPlay } from './audio-bus'
 import { invoke } from './ipc'
 import { createVoicePlayer, type VoicePlayerState } from './voice-player'
 
@@ -16,11 +17,22 @@ export function useVoicePlayback() {
       }),
     [],
   )
-  useEffect(() => player.connect(), [player])
+  const self = useRef(Symbol('voice-sample-playback'))
+  useEffect(() => {
+    const off = stopWhenOthersPlay(self.current, player.stop)
+    const disconnect = player.connect()
+    return () => {
+      off()
+      disconnect()
+    }
+  }, [player])
   return {
     playingId: state.playingId,
     problem: state.problem,
-    play: player.play,
+    play: (id: string) => {
+      announcePlaying(self.current)
+      return player.play(id)
+    },
     stop: player.stop,
   }
 }

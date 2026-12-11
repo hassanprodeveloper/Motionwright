@@ -35,8 +35,9 @@ export async function installModule(input: Input): Promise<string> {
     url: artifact.url,
     dest: archivePath,
     sha256: artifact.sha256,
+    expectedSize: artifact.sizeBytes,
     signal,
-    onProgress: (done) => input.onProgress(done, total),
+    onProgress: (done) => input.onProgress(Math.min(done, total), total),
   })
   const fetched = await fetchExtras({
     extras: artifact.extras ?? [],

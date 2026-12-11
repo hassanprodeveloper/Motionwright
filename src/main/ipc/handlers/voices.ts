@@ -1,24 +1,23 @@
-import type { SettingsStore } from '../../settings/store'
 import type { OwnVoices } from '../../voices/own'
 import type { VoicesService } from '../../voices/service'
 import type { IpcHandlers } from '../register'
 
 export const voicesHandlers = (
   voices: VoicesService,
-  settings: SettingsStore,
   own: OwnVoices,
+  usage: (id: string) => Promise<string[]>,
 ): Pick<
   IpcHandlers,
   | 'voices:importPack'
   | 'voices:pickPack'
   | 'voices:list'
   | 'voices:sampleUrl'
-  | 'settings:setVoicePackSkipped'
   | 'voices:pickOwn'
   | 'voices:addOwn'
   | 'voices:addOwnFromRecording'
   | 'voices:renameOwn'
   | 'voices:deleteOwn'
+  | 'voices:usage'
 > => ({
   'voices:importPack': ({ path }) => voices.importPack(path),
   'voices:pickPack': () => voices.pickAndImportPack(),
@@ -28,7 +27,6 @@ export const voicesHandlers = (
   'voices:addOwn': (input) => own.add(input),
   'voices:addOwnFromRecording': (input) => own.addRecording(input),
   'voices:renameOwn': ({ id, name }) => own.rename(id, name),
+  'voices:usage': ({ id }) => usage(id),
   'voices:deleteOwn': ({ id }) => own.remove(id),
-  'settings:setVoicePackSkipped': ({ skipped }) =>
-    settings.update((s) => ({ ...s, voicePack: { skipped } })),
 })

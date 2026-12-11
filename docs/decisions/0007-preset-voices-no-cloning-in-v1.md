@@ -1,6 +1,6 @@
 # 0007. Preset voices only; voice cloning deferred
 
-Status: Accepted, partly superseded · Date: 2026-12-08 · Amended by 0013 (voice and music libraries) and by 0021 (voice samples and cloned voiceover: preset voices removed, own voices and cloning allowed with a rights confirmation, in-app-only recording rule dropped)
+Status: Accepted, partly superseded · Date: 2026-12-08 · Amended by 0013 (voice and music libraries) and by 0027 (voice samples and cloned voiceover: preset voices removed, own voices and cloning allowed with a rights confirmation, in-app-only recording rule dropped)
 
 ## Context
 

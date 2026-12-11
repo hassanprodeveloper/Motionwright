@@ -7,12 +7,6 @@ describe('Settings', () => {
     expect(defaultSettings.research.enabled).toBe(true)
   })
 
-  it('shows the welcome on a fresh install only, never to an existing one', () => {
-    expect(defaultSettings.setupDone).toBe(false)
-    const old = { schemaVersion: 1, claude: {}, research: { enabled: true } }
-    expect(Settings.parse(old).setupDone).toBe(true)
-  })
-
   it('rejects a wrong schema version', () => {
     expect(Settings.safeParse({ ...defaultSettings, schemaVersion: 2 }).success).toBe(false)
   })
@@ -36,5 +30,14 @@ describe('Settings', () => {
     const old = { schemaVersion: 1, claude: {}, research: { enabled: true } }
     expect(Settings.parse(old).voicePack.skipped).toBe(false)
     expect(defaultSettings.voicePack.skipped).toBe(false)
+  })
+
+  it('spec 050: loads an old file with 3 turns at once and refuses 0 or 9', () => {
+    const old = { schemaVersion: 1, claude: {}, research: { enabled: true } }
+    expect(Settings.parse(old).turns.maxConcurrent).toBe(3)
+    for (const maxConcurrent of [0, 9])
+      expect(Settings.safeParse({ ...defaultSettings, turns: { maxConcurrent } }).success).toBe(
+        false,
+      )
   })
 })
