@@ -4,7 +4,7 @@
 
 Free, open-source motion graphics for creators. You chat with one agent, Claude running through your own Claude Code, and it makes videos, images, logos, voiceovers and brand kits, rendered on your computer. Your files and renders stay on your machine.
 
-**Status: pre-release.** There is no installer and no download yet. Today you can run it from source (below). Nothing here promises a release date.
+**Status: early release.** Version 0.1.0 is out for macOS and Windows as unsigned installers ([Download](#download) below). You can also run it from source. Nothing here promises dates for later releases.
 
 ## What it does
 
@@ -20,6 +20,23 @@ Free, open-source motion graphics for creators. You chat with one agent, Claude 
 - [User guide](docs/USER-GUIDE.md): how to use the app, step by step.
 - [Guide for LLMs](docs/LLM-GUIDE.md) and [`llms.txt`](llms.txt): the same facts for an AI assistant helping you.
 - For contributors: [`CONTRIBUTING.md`](CONTRIBUTING.md), [`AGENTS.md`](AGENTS.md) and [`CLAUDE.md`](CLAUDE.md).
+
+## Download
+
+Get version 0.1.0 from the [website](https://hassanprodeveloper.github.io/Motionwright/), whose download button picks the right file for your computer, or from the [releases page](https://github.com/hassanprodeveloper/Motionwright/releases/latest).
+
+| Computer             | Installer                                                                                                                                                         |
+| -------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| macOS, Apple Silicon | [Motionwright-0.1.0-mac-arm64.dmg](https://github.com/hassanprodeveloper/Motionwright/releases/download/v0.1.0/Motionwright-0.1.0-mac-arm64.dmg) (187 MB)         |
+| macOS, Intel         | [Motionwright-0.1.0-mac-x64.dmg](https://github.com/hassanprodeveloper/Motionwright/releases/download/v0.1.0/Motionwright-0.1.0-mac-x64.dmg) (196 MB)             |
+| Windows x64          | [Motionwright-0.1.0-win-x64-setup.exe](https://github.com/hassanprodeveloper/Motionwright/releases/download/v0.1.0/Motionwright-0.1.0-win-x64-setup.exe) (181 MB) |
+
+The release also has a `.zip` of each macOS app. The builds are not signed yet:
+
+- **macOS:** right-click the app and choose **Open** the first time.
+- **Windows:** if SmartScreen warns you, choose **More info**, then **Run anyway**.
+
+You still need everything under [What you need](#what-you-need).
 
 ## What you need
 
@@ -56,7 +73,7 @@ Everything is on your computer, in the app's per-user data folder (Electron's `u
 - Windows and Apple Silicon have not been tested on real machines by the maintainers. Linux is not supported.
 - Gallery, Collections, Storage and Activity pages are not built yet; the Library shows voices only.
 - Several platform limits (for example title lengths, Reel and Ad durations) are marked unverified in the app and the specs.
-- Nothing has been packaged, signed or notarised yet; see `docs/RELEASE-CHECKLIST.md`.
+- Builds are not code-signed or notarised yet (macOS builds are ad-hoc signed); see `docs/RELEASE-CHECKLIST.md`.
 
 ## Contributing
 
