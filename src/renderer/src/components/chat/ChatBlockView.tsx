@@ -39,6 +39,8 @@ export type BlockViewProps = BlockRenderers & {
   userStatus?: MessageStatus
   /** Opens the preview panel on this output version (AC-3). */
   onOpenOutput?: (block: Of<'output'>) => void
+  /** Set while the questions sheet is closed: reopens it from the open questions line. */
+  onOpenQuestions?: () => void
 } & Pick<ChatActions, 'onSend' | 'onRetry' | 'onCancelWait'>
 
 function Body(props: BlockViewProps): ReactNode {
@@ -60,7 +62,7 @@ function Body(props: BlockViewProps): ReactNode {
     case 'research':
       return <ResearchLine block={block} />
     case 'questions':
-      return <QuestionsCard block={block} onSend={onSend} />
+      return <QuestionsCard block={block} onOpenSheet={props.onOpenQuestions} />
     case 'confirm':
       return <ConfirmCard block={block} />
     case 'palette-options':
@@ -136,8 +138,8 @@ function Body(props: BlockViewProps): ReactNode {
 /**
  * AC-40: renders each block type with `data-block="<type>"`: text (user/agent, mention chips "@name"),
  * thinking, tool-call (label + state), job (`renderJob`), output (artifact card that opens the preview panel,
- * Approve / Request changes until decided, "Removed" when rolled back), questions (answerable until
- * answered/superseded; answers sent as a `questions` UserMessage), plan (Approve / Request changes),
+ * Approve / Request changes until decided, "Removed" when rolled back), questions (an "Awaiting user input"
+ * line while open, answered in the questions sheet; then a summary), plan (Approve / Request changes),
  * research, note (muted line), error (message + Retry when `canRetry` and last).
  */
 export function ChatBlockView(props: BlockViewProps): ReactNode {
