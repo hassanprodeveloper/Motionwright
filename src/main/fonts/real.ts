@@ -15,10 +15,28 @@ export function inspectFont(bytes: Buffer): FontInfo {
 
 const CDN = 'https://cdn.jsdelivr.net/fontsource/fonts/'
 
-/** Downloads a catalogue font file. Only the Fontsource address on the CDN is allowed; rejects when offline. */
+const MAX_FONT_BYTES = 5 * 1024 * 1024
+
+/** Downloads a catalogue font file. Only the Fontsource address on the CDN is allowed, no redirects, at most 5 MB. */
 export async function fetchFontBytes(url: string): Promise<Buffer> {
   if (!url.startsWith(CDN)) throw new Error('Not a catalogue address')
-  const res = await fetch(url, { signal: AbortSignal.timeout(20_000) })
+  const res = await fetch(url, { signal: AbortSignal.timeout(20_000), redirect: 'error' })
   if (!res.ok) throw new Error(`Download failed: ${String(res.status)}`)
-  return Buffer.from(await res.arrayBuffer())
+  const tooBig = new Error('That font file is too big')
+  if (Number(res.headers.get('content-length')) > MAX_FONT_BYTES) throw tooBig
+  if (!res.body) throw new Error('Download failed: empty')
+  const chunks: Uint8Array[] = []
+  let total = 0
+  const reader = res.body.getReader()
+  for (;;) {
+    const { done, value } = await reader.read()
+    if (done) break
+    total += value.byteLength
+    if (total > MAX_FONT_BYTES) {
+      await reader.cancel()
+      throw tooBig
+    }
+    chunks.push(value)
+  }
+  return Buffer.concat(chunks)
 }

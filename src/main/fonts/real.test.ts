@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { installCatalogueFont } from './install'
 import { fetchFontBytes, inspectFont, readSystemFonts } from './real'
 import { createSystemFonts } from './system-fonts'
@@ -42,6 +42,41 @@ describe('fontkit and the real download path', () => {
 
   it('only downloads from the Fontsource address', async () => {
     await expect(fetchFontBytes('https://example.com/a.woff2')).rejects.toThrow()
+  })
+
+  describe('download limits', () => {
+    const url = 'https://cdn.jsdelivr.net/fontsource/fonts/a.woff2'
+    afterEach(() => vi.unstubAllGlobals())
+
+    it('refuses redirects and reads at most 5 MB', async () => {
+      const fetchMock = vi.fn(async () => new Response(new Uint8Array(10)))
+      vi.stubGlobal('fetch', fetchMock)
+      await fetchFontBytes(url)
+      expect(fetchMock).toHaveBeenCalledWith(url, expect.objectContaining({ redirect: 'error' }))
+    })
+
+    it('stops a body bigger than the cap while streaming', async () => {
+      const chunk = new Uint8Array(1024 * 1024)
+      let sent = 0
+      const body = new ReadableStream<Uint8Array>({
+        pull(c) {
+          sent += 1
+          c.enqueue(chunk)
+          if (sent > 50) c.close()
+        },
+      })
+      vi.stubGlobal('fetch', async () => new Response(body))
+      await expect(fetchFontBytes(url)).rejects.toThrow(/too big/i)
+      expect(sent).toBeLessThan(10)
+    })
+
+    it('rejects when Content-Length already says too big', async () => {
+      vi.stubGlobal(
+        'fetch',
+        async () => new Response('x', { headers: { 'content-length': String(6 * 1024 * 1024) } }),
+      )
+      await expect(fetchFontBytes(url)).rejects.toThrow(/too big/i)
+    })
   })
 
   it('lists the families installed on this computer without failing', async () => {

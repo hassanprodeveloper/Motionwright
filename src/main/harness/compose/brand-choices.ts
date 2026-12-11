@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto'
-import { readFile } from 'node:fs/promises'
 import { basename, join } from 'node:path'
+import { MAX_FONT_BYTES } from '@shared/fonts'
 import type { BrandKit } from '@shared/brand-kit'
 import type { ChatBlock } from '@shared/chat-blocks'
 import type { FontUsed } from '@shared/ipc/harness/contract-fonts'
@@ -15,6 +15,7 @@ import { snapshotKit } from '../../tools/packs/brand-kit/snapshot'
 import type { Assets } from './assets'
 import type { Core } from './core'
 import type { Fonts } from './fonts'
+import { readCapped, sessionExists } from './brand-guards'
 import type { HarnessDeps } from './types'
 
 type Used = { ok: boolean; message: string; saved: boolean }
@@ -65,7 +66,9 @@ export function composeBrandChoices(deps: HarnessDeps, core: Core, assets: Asset
       if (patch) return void (await core.chat.patch(sessionId, b.id, patch))
     }
   }
+  const noChat = { ok: false, saved: false, message: 'That chat is not here.' }
   const usePalette = async (sessionId: string, paletteId: string): Promise<Used> => {
+    if (!(await sessionExists(core.store, sessionId))) return noChat
     const done = await choosePalette(depsFor(sessionId), sessionId, paletteId)
     if (done.ok)
       await mark(sessionId, (b) =>
@@ -81,6 +84,7 @@ export function composeBrandChoices(deps: HarnessDeps, core: Core, assets: Asset
     role: Role,
     pick: { candidateId?: string | undefined; family?: string | undefined },
   ): Promise<FontUsed> => {
+    if (!(await sessionExists(core.store, sessionId))) return noChat
     const done = await chooseFont(depsFor(sessionId), sessionId, role, pick)
     const id = pick.candidateId
     if (done.ok && id)
@@ -101,7 +105,11 @@ export function composeBrandChoices(deps: HarnessDeps, core: Core, assets: Asset
     const [path] = await deps.native.pickElementFiles('font')
     if (!path) return null
     try {
-      const added = await addFontFile(fonts.library, basename(path), await readFile(path))
+      const added = await addFontFile(
+        fonts.library,
+        basename(path),
+        await readCapped(path, MAX_FONT_BYTES),
+      )
       return await useFont(sessionId, role, { family: added.family })
     } catch (e) {
       return { ok: false, saved: false, message: e instanceof Error ? e.message : String(e) }
