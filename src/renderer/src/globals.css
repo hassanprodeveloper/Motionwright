@@ -64,3 +64,8 @@ body,
 .mw-activity-group {
   background-color: var(--color-background-muted);
 }
+
+/* Chat composer: the input starts three lines tall so there is room to write a longer prompt. */
+.mw-composer [contenteditable] {
+  min-height: 4.5rem;
+}

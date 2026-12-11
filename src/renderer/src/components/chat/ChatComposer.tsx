@@ -81,59 +81,61 @@ export function ChatComposer(props: Props): ReactNode {
     }
   }
   return (
-    <AstryxComposer
-      value={draft.text}
-      onChange={(text) => onDraftChange({ ...draft, text })}
-      onSubmit={() => send(view.enterMode)}
-      placeholder={view.placeholder}
-      input={<ChatComposerInput triggers={triggers} label="Message" />}
-      status={problem ? { type: 'warning', message: problem } : undefined}
-      statusPosition="top"
-      drawer={
-        attached.length > 0 ? (
-          <ChatComposerDrawer>
-            <Stack direction="horizontal" gap={1}>
-              {attached.map((a) => (
-                <Button
-                  key={a.id}
-                  label={`${a.name} (remove)`}
-                  variant="ghost"
-                  size="sm"
-                  onClick={() => detach(a.id)}
-                />
-              ))}
-            </Stack>
-          </ChatComposerDrawer>
-        ) : undefined
-      }
-      footerActions={
-        <Stack direction="horizontal" gap={1} vAlign="center">
-          <ComposerTopActions
-            canAttach={sessionId !== undefined}
-            onAttach={attach}
-            elements={elements}
-            onMention={(e) => onDraftChange(withMention(draft, e))}
-          />
-          {draft.mentions.map((m) => (
-            <Badge key={m.id} label={`@${m.name}`} variant="blue" />
-          ))}
-        </Stack>
-      }
-      sendActions={
-        view.showStop ? (
-          <Stack direction="horizontal" gap={1}>
-            <Button label="Stop" size="sm" icon={<Icon icon="stop" />} onClick={onStop} />
-            {view.showSendNow && (
-              <Button
-                label="Send now"
-                size="sm"
-                isDisabled={!view.canSend}
-                onClick={() => send('interrupt')}
-              />
-            )}
+    <div className="mw-composer">
+      <AstryxComposer
+        value={draft.text}
+        onChange={(text) => onDraftChange({ ...draft, text })}
+        onSubmit={() => send(view.enterMode)}
+        placeholder={view.placeholder}
+        input={<ChatComposerInput triggers={triggers} label="Message" />}
+        status={problem ? { type: 'warning', message: problem } : undefined}
+        statusPosition="top"
+        drawer={
+          attached.length > 0 ? (
+            <ChatComposerDrawer>
+              <Stack direction="horizontal" gap={1}>
+                {attached.map((a) => (
+                  <Button
+                    key={a.id}
+                    label={`${a.name} (remove)`}
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => detach(a.id)}
+                  />
+                ))}
+              </Stack>
+            </ChatComposerDrawer>
+          ) : undefined
+        }
+        footerActions={
+          <Stack direction="horizontal" gap={1} vAlign="center">
+            <ComposerTopActions
+              canAttach={sessionId !== undefined}
+              onAttach={attach}
+              elements={elements}
+              onMention={(e) => onDraftChange(withMention(draft, e))}
+            />
+            {draft.mentions.map((m) => (
+              <Badge key={m.id} label={`@${m.name}`} variant="blue" />
+            ))}
           </Stack>
-        ) : undefined
-      }
-    />
+        }
+        sendActions={
+          view.showStop ? (
+            <Stack direction="horizontal" gap={1}>
+              <Button label="Stop" size="sm" icon={<Icon icon="stop" />} onClick={onStop} />
+              {view.showSendNow && (
+                <Button
+                  label="Send now"
+                  size="sm"
+                  isDisabled={!view.canSend}
+                  onClick={() => send('interrupt')}
+                />
+              )}
+            </Stack>
+          ) : undefined
+        }
+      />
+    </div>
   )
 }
