@@ -14,10 +14,7 @@ type Rig = Awaited<ReturnType<typeof setup>>
 const MIN = 60_000
 
 /** A runner on a scripted engine with auto-retry on a fake clock and a fake network. */
-async function setup(
-  script: (index: number, now: () => number) => FakeStep[],
-  enabled = true,
-) {
+async function setup(script: (index: number, now: () => number) => FakeStep[], enabled = true) {
   const clock = fakeClock()
   const net = { online: true, wake: [] as (() => void)[] }
   const system: SystemPort = {
@@ -48,7 +45,9 @@ async function setup(
 }
 
 const notices = (rig: Rig, id: string) =>
-  rig.chat.blocks(id).filter((b): b is Extract<ChatBlock, { type: 'notice' }> => b.type === 'notice')
+  rig.chat
+    .blocks(id)
+    .filter((b): b is Extract<ChatBlock, { type: 'notice' }> => b.type === 'notice')
 const errors = (rig: Rig, id: string) => rig.chat.blocks(id).filter((b) => b.type === 'error')
 const fail = (failure: EngineFailure): FakeStep => ({ fail: 'boom', failure })
 const ok: FakeStep = { stream: 'done' }
@@ -65,7 +64,10 @@ describe('AC-16 offline', () => {
     const rig = await setup((i) => (i === 0 ? [fail({ kind: 'offline' })] : [ok]))
     rig.net.online = false
     const id = await send(rig)
-    expect(notices(rig, id)[0]).toMatchObject({ topic: 'wait', text: expect.stringMatching(/internet/) })
+    expect(notices(rig, id)[0]).toMatchObject({
+      topic: 'wait',
+      text: expect.stringMatching(/internet/),
+    })
     expect(errors(rig, id)).toHaveLength(0)
     expect(await rig.sessions.get(id)).toMatchObject({
       status: 'working',
