@@ -28,9 +28,6 @@ Our own code on `origin/main` (spec 046 there), built from the Astryx `ai-chat` 
 
 ## Out of scope
 
-Research switch in the composer: the harness has no research toggle channel yet, so only attach and the element menu sit on top (AC-5).
-
-
 Share action, Ask/Edit mode menu (as on main).
 
 ## Tasks

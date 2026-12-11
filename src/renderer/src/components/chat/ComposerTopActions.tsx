@@ -4,6 +4,7 @@ import { Icon } from '@astryxdesign/core/Icon'
 import { IconButton } from '@astryxdesign/core/IconButton'
 import { Stack } from '@astryxdesign/core/Stack'
 import type { Element } from '@shared/elements'
+import { ResearchSwitch } from './ResearchSwitch'
 
 type Props = {
   /** Undefined while no session is open: attach is off. */
@@ -19,7 +20,7 @@ const PlusIcon = (props: SVGProps<SVGSVGElement>): ReactNode => (
   </svg>
 )
 
-/** AC-5: the composer's actions on top, as in the template: a plus button to attach, and an element mention menu. */
+/** AC-5: the composer's actions on top, as in the template: plus to attach, element mentions, research switch. */
 export function ComposerTopActions({ canAttach, onAttach, elements, onMention }: Props): ReactNode {
   return (
     <Stack direction="horizontal" gap={1} vAlign="center">
@@ -44,6 +45,7 @@ export function ComposerTopActions({ canAttach, onAttach, elements, onMention }:
         menuMaxHeight={320}
         items={elements.map((e) => ({ id: e.id, label: e.name, onClick: () => onMention(e) }))}
       />
+      <ResearchSwitch />
     </Stack>
   )
 }
