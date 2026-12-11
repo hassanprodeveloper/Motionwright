@@ -39,7 +39,7 @@ export async function createHarness(deps: HarnessDeps) {
   queueRef.current = queue
   const tools = await composeTools(deps, core, assets, queue, packs, memory)
   const { runner, startResume } = composeTurns(deps, core, assets, queue, tools, memory)
-  const set = composeHandlerSet(deps, core, assets, queue, runner, tools)
+  const set = composeHandlerSet(deps, core, assets, queue, runner, tools, memory)
 
   let autoResume: AutoResume | undefined
   let stopBusy: (() => void) | undefined
