@@ -72,11 +72,12 @@ export async function createHarness(deps: HarnessDeps) {
     pauser,
     /** Boot order from the review: wipe, recover jobs, reset stale sessions, then start auto-resume. */
     start: async (): Promise<void> => {
+      const bootedAt = Date.now()
       await wipeLegacyData(deps.dataDir)
       await queue.recover()
       const { resetIds } = await bootHarness(core.store, queue)
       stopBusy = busy.start(queue, runner)
-      autoResume = await startResume()
+      autoResume = await startResume(bootedAt)
       await autoRetry.rearm()
       await startRecoveryTurns(
         { sessions: core.store, jobs: queue, chat: core.chat, runner, settings: deps.settings },

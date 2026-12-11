@@ -1,10 +1,12 @@
-import { TERMINAL_JOB_STATUSES } from '@shared/jobs'
 import type { Job } from '@shared/jobs'
 import type { SessionStore } from '../../sessions/store'
 import type { TurnRunnerService } from './types'
 import type { EventBus, JobQueue } from '../ports'
 import { backgroundResultPrompt, resumeNote } from './background-result'
+import { isTerminal, recoverAtBoot, without } from './auto-resume-recover'
 import { createSessionWriter } from './session-writer'
+
+export { isTerminal }
 
 export type AutoResumeDeps = {
   jobs: Pick<JobQueue, 'onChange' | 'list'>
@@ -13,6 +15,8 @@ export type AutoResumeDeps = {
   bus: Pick<EventBus, 'session' | 'sessionsChanged'>
   now: () => number
   newId: () => string
+  /** When this app run started (ms). A waited job that ended after it ended in this run, not while closed. */
+  bootedAt?: number
 }
 
 export type AutoResume = {
@@ -21,13 +25,6 @@ export type AutoResume = {
   /** Resolves once every job change and turn end seen so far is fully handled (writes, events, resumes). */
   settled: () => Promise<void>
 }
-
-/** True for `done`, `failed`, `cancelled`, `interrupted`. */
-export const isTerminal = (job: Pick<Job, 'status'>): boolean =>
-  TERMINAL_JOB_STATUSES.includes(job.status)
-
-const without = (ids: readonly string[], drop: (id: string) => boolean): string[] =>
-  ids.filter((id) => !drop(id))
 
 /**
  * Wakes sessions when jobs end (ADR 0022, spec 047 AC-29..AC-32, AC-37). Boot order: `wipeLegacyData()` →
@@ -101,7 +98,9 @@ export async function startAutoResume(deps: AutoResumeDeps): Promise<AutoResume>
     else if (marked) track(mark(sessionId))
   })
 
-  await recoverAtBoot(deps, writer, seen)
+  // A job re-queued by recovery can end during boot, before the subscription below: handle it as a normal end.
+  const fresh = await recoverAtBoot(deps, writer, seen)
+  for (const job of fresh) track(onEnded(job))
 
   const offChange = deps.jobs.onChange((job) => {
     if (stopped || !isTerminal(job) || seen.has(job.id)) return
@@ -117,27 +116,5 @@ export async function startAutoResume(deps: AutoResumeDeps): Promise<AutoResume>
       offChange()
       offTurnEnd()
     },
-  }
-}
-
-/** AC-37: waited jobs that ended while the app was closed (interrupted, or gone) set needs-you, no resume. */
-async function recoverAtBoot(
-  deps: AutoResumeDeps,
-  writer: ReturnType<typeof createSessionWriter>,
-  seen: Set<string>,
-): Promise<void> {
-  const jobs = new Map((await deps.jobs.list()).map((j) => [j.id, j]))
-  const ended = (id: string): boolean => {
-    const job = jobs.get(id)
-    return !job || isTerminal(job)
-  }
-  for (const job of jobs.values()) if (isTerminal(job)) seen.add(job.id)
-  for (const session of await deps.sessions.list()) {
-    if (!session.state.waitingOn.some(ended)) continue
-    const updated = await writer.update(session.id, (s) => ({
-      state: { ...s.state, waitingOn: without(s.state.waitingOn, ended) },
-    }))
-    if (updated && !session.state.paused)
-      await writer.status(session.id, { status: 'needs-you', unread: true })
   }
 }
