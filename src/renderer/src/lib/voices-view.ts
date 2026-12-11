@@ -1,5 +1,6 @@
-import type { VoiceUpload } from '@shared/ipc/contract-voices'
 import type { IpcOutput } from '@shared/ipc/contract'
+import { isRemovedPresetVoice, VOICE_NO_LONGER_AVAILABLE } from '@shared/removed-voice'
+import { ownVoiceId } from '@shared/voices'
 import {
   filterVoiceSamples,
   findVoiceSample,
@@ -25,52 +26,33 @@ export function buildVoicesView(list: VoicesList, filter: VoicesFilter): VoicesV
   return { cards, packMissing: !list.packInstalled, empty: cards.length === 0 }
 }
 
-/** The catalogue id inside a `sample:<id>` voice setting, or undefined for any other value. */
+/** The catalogue id inside a `pack-<id>` voice (or the older `sample:<id>`), or undefined for any other value. */
 export const sampleIdOf = (setting: string): string | undefined =>
-  setting.startsWith('sample:') ? setting.slice(7) : undefined
+  setting.startsWith('pack-')
+    ? setting.slice(5)
+    : setting.startsWith('sample:')
+      ? setting.slice(7)
+      : undefined
 
-/** The id inside an `own:<id>` voice setting, or undefined for any other value. */
-export const ownIdOf = (setting: string): string | undefined =>
-  setting.startsWith('own:') ? setting.slice(4) : undefined
-
-export const ownVoiceLabel = (upload: Pick<VoiceUpload, 'name'>): string =>
-  `My voice: ${upload.name}`
-
-const findOwn = (uploads: readonly VoiceUpload[], setting: string): VoiceUpload | undefined =>
-  uploads.find((u) => u.id === ownIdOf(setting))
-
-/** A voice setting as words: the sample's or the user's voice label, or the raw value when it is not known. */
+/** A voice setting as words: the sample label, the own voice's name, "no longer available" for a removed preset. */
 export function describeVoiceSetting(
   setting: string,
-  uploads: readonly VoiceUpload[] = [],
+  uploads: readonly { id: string; name: string }[] = [],
 ): string {
-  if (!setting) return 'No voice'
-  const own = findOwn(uploads, setting)
-  if (own) return ownVoiceLabel(own)
+  if (!setting) return 'No voiceover'
+  if (isRemovedPresetVoice(setting)) return VOICE_NO_LONGER_AVAILABLE
+  const mine = ownVoiceId(setting)
+  if (mine !== undefined)
+    return uploads.find((u) => u.id === mine)?.name ?? VOICE_NO_LONGER_AVAILABLE
   const sample = findVoiceSample(sampleIdOf(setting) ?? '')
-  if (sample) return voiceSampleLabel(sample)
-  return setting
+  return sample ? voiceSampleLabel(sample) : setting
 }
 
-/** The picker is usable once the pack is installed or the user has a voice of their own; otherwise it says what to do. */
+/** The sample picker is usable once the pack is installed; otherwise it says what to do. */
 export function pickerAvailability(
   list: VoicesList,
 ): { canChoose: true } | { canChoose: false; reason: string } {
   return list.packInstalled || list.uploads.length > 0
     ? { canChoose: true }
     : { canChoose: false, reason: 'Install the voice pack in Setup to choose a sample voice.' }
-}
-
-/** Selector options next to the sample picker: No voice, and the chosen sample if there is one. */
-export function voiceChoiceOptions(
-  current: string,
-  uploads: readonly VoiceUpload[] = [],
-): { value: string; label: string }[] {
-  const sample = sampleIdOf(current) ? findVoiceSample(sampleIdOf(current) ?? '') : undefined
-  const own = findOwn(uploads, current)
-  return [
-    { value: '', label: 'No voice' },
-    ...(sample ? [{ value: current, label: voiceSampleLabel(sample) }] : []),
-    ...(own ? [{ value: current, label: ownVoiceLabel(own) }] : []),
-  ]
 }

@@ -1,21 +1,9 @@
 import { createReadStream } from 'node:fs'
-import { realpath, stat } from 'node:fs/promises'
-import { extname, join, relative, sep } from 'node:path'
+import { stat } from 'node:fs/promises'
 import { Readable } from 'node:stream'
-import { brandTypeOf, resolveBrandFile } from './serve-brand'
-import { resolveSessionFile, sessionTypeOf } from './serve-brand-session'
-import { resolveVoiceSampleFile } from './serve-voice'
-import { audioTypeOf, imageTypeOf, resolveLibraryFile } from './serve-library'
+import { resolveW7File, w7TypeOf } from './serve-harness'
+import { resolveOwnVoiceFile, resolveVoiceSampleFile } from './serve-voice'
 
-const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
-/** The only types served, by extension. A new file type is one line here plus a test (ADR 0016). */
-const TYPES: Record<string, string> = {
-  '.mp4': 'video/mp4',
-  '.jpg': 'image/jpeg',
-  '.png': 'image/png',
-}
-const typeOf = (file: string): string | undefined =>
-  TYPES[extname(file).toLowerCase()] ?? audioTypeOf(file)
 const notFound = (): Response => new Response(null, { status: 404 })
 
 /** `bytes=a-b`, `bytes=a-` or `bytes=-n` against a file of `size` bytes. Undefined when invalid. */
@@ -30,74 +18,52 @@ export function parseRange(
   return start <= end ? { start, end } : undefined
 }
 
-/**
- * Maps `app-media://<generationId>/versions/...` (.mp4, .jpg or .png) to a real file inside that generation's
- * versions folder, or `.../attachments/<file>` (png, jpg, webp, gif; one level) to its attachments folder (spec 026).
- */
-async function resolveFile(root: string, url: URL): Promise<string | undefined> {
-  if (!UUID.test(url.hostname)) return undefined
-  const segments = url.pathname.split('/').slice(1).map(decodeURIComponent)
-  const area = segments[0]
-  if ((area !== 'versions' && area !== 'attachments') || segments.length < 2) return undefined
-  if (segments.some((s) => s === '' || s === '.' || s === '..' || /[\\/\0]/.test(s)))
-    return undefined
-  const last = segments.at(-1) ?? ''
-  if (area === 'attachments' ? segments.length !== 2 || !imageTypeOf(last) : !typeOf(last))
-    return undefined
-  try {
-    const base = await realpath(join(root, url.hostname.toLowerCase(), area))
-    const file = await realpath(join(base, ...segments.slice(1)))
-    const inside = relative(base, file)
-    return inside && !inside.startsWith('..') && !inside.startsWith(sep) ? file : undefined
-  } catch {
-    return undefined
-  }
+/** The file a URL names, or undefined: W7 hosts (ADR 0024) and voice samples (spec 038). */
+async function resolveFile(
+  dataDir: string,
+  url: URL,
+  toolsDir: string | undefined,
+): Promise<string | undefined> {
+  if (url.hostname === 'own-voice') return resolveOwnVoiceFile(dataDir, url)
+  if (url.hostname === 'voice-sample')
+    return toolsDir ? resolveVoiceSampleFile(toolsDir, url) : undefined
+  return resolveW7File(dataDir, url)
 }
 
 /**
- * Read-only answer for the `app-media` protocol (ADR 0016): videos under a generation's versions folder,
- * GET and HEAD only, with range support. Anything else is a bare 404 that says nothing about why.
+ * Read-only answer for the `app-media` protocol (ADR 0016 as amended by ADR 0024): `output`, `element`,
+ * `attachment` and `voice-sample` hosts, GET and HEAD only, with range support. Anything else is a bare 404
+ * that says nothing about why. `dataDir` is `<userData>/data`; `toolsDir` is `<userData>/tools`. The three
+ * slots before `toolsDir` held the removed library, brand and brand-session roots; they are ignored and stay
+ * only so existing callers keep their argument positions.
  */
 export async function serveMedia(
-  root: string,
+  dataDir: string,
   request: Request,
-  libraryRoot?: string,
-  brandRoot?: string,
-  sessionRoot?: string,
+  _removedLibrary?: string,
+  _removedBrand?: string,
+  _removedBrandSession?: string,
   toolsDir?: string,
 ): Promise<Response> {
   if (request.method !== 'GET' && request.method !== 'HEAD')
     return new Response(null, { status: 405 })
   let file: string | undefined
-  let isBrand: boolean
+  let isElement: boolean
   try {
     const url = new URL(request.url)
-    isBrand = url.hostname === 'brand'
-    file =
-      url.hostname === 'voice-sample'
-        ? toolsDir && (await resolveVoiceSampleFile(toolsDir, url))
-        : url.hostname === 'brand-session'
-          ? sessionRoot && (await resolveSessionFile(sessionRoot, url))
-          : url.hostname === 'library'
-            ? libraryRoot && (await resolveLibraryFile(libraryRoot, url))
-            : isBrand
-              ? brandRoot && (await resolveBrandFile(brandRoot, url))
-              : ((await resolveFile(root, url)) ??
-                // Images sent in a brand kit chat live in that session's folder (spec 048).
-                (sessionRoot && (await resolveFile(sessionRoot, url))))
+    isElement = url.hostname === 'element'
+    file = await resolveFile(dataDir, url, toolsDir)
   } catch {
     return notFound()
   }
-  if (!file) return notFound()
+  const type = file ? w7TypeOf(file) : undefined
+  if (!file || !type) return notFound()
   const { size } = await stat(file)
   const headers = {
-    'content-type':
-      typeOf(file) ?? imageTypeOf(file) ?? brandTypeOf(file) ?? sessionTypeOf(file) ?? 'video/mp4',
+    'content-type': type,
     'accept-ranges': 'bytes',
-    // Fonts are fetched cross-origin from the app window; only brand files are open this way.
-    ...(isBrand || sessionTypeOf(file)?.startsWith('font/')
-      ? { 'access-control-allow-origin': '*' }
-      : {}),
+    // Element fonts are fetched cross-origin from the app window (as brand files were).
+    ...(isElement ? { 'access-control-allow-origin': '*' } : {}),
   }
   const wanted = request.headers.get('range')
   const range = wanted ? parseRange(wanted, size) : { start: 0, end: size - 1 }

@@ -1,0 +1,79 @@
+// Adapted from Orca src/renderer/src/components/dictation/speech-model-update-check.ts (MIT, © 2026 Lovecast Inc.).
+import type { DictationSettings } from '@shared/dictation/settings'
+import type { SpeechModelManifest } from '@shared/dictation/types'
+import { invoke } from '../ipc'
+import { setModelStates } from './store'
+import {
+  findSpeechModelUpdateTarget,
+  isSpeechModelReady,
+  type SpeechModelUpdateTarget,
+} from './speech-model-update-target'
+
+// The catalog never changes while the app runs.
+let catalogRequest: Promise<SpeechModelManifest[]> | null = null
+
+export function loadSpeechCatalog(): Promise<SpeechModelManifest[]> {
+  catalogRequest ??= invoke('dictation:catalog').catch(() => {
+    // Not cached, so the next press asks again.
+    catalogRequest = null
+    return []
+  })
+  return catalogRequest
+}
+
+// Only a model seen ready stays so, so later presses skip the check.
+const readyModelIds = new Set<string>()
+// What the pill offered stays offered until the model is ready, so a cancelled or failed download can resume.
+const offeredTargets = new Map<string, SpeechModelUpdateTarget>()
+// A press during a prefetch joins it instead of asking main again.
+const inFlightChecks = new Map<string, Promise<SpeechModelUpdateTarget | null>>()
+
+type CheckedVoice = Pick<DictationSettings, 'enabled' | 'sttModel'>
+
+/** True when no check is needed before recording with this model. */
+export function isSpeechModelKnownReady(voice: CheckedVoice): boolean {
+  return !voice.enabled || readyModelIds.has(voice.sttModel)
+}
+
+/** The download the selected model needs before it can dictate, checked before any mic capture. */
+export function checkSpeechModelUpdate(
+  voice: CheckedVoice,
+): Promise<SpeechModelUpdateTarget | null> {
+  if (isSpeechModelKnownReady(voice)) return Promise.resolve(null)
+  const modelId = voice.sttModel
+  let check = inFlightChecks.get(modelId)
+  if (!check) {
+    check = runCheck(voice).finally(() => inFlightChecks.delete(modelId))
+    inFlightChecks.set(modelId, check)
+  }
+  return check
+}
+
+async function runCheck(voice: CheckedVoice): Promise<SpeechModelUpdateTarget | null> {
+  try {
+    const [catalog, states] = await Promise.all([
+      loadSpeechCatalog(),
+      invoke('dictation:modelStates'),
+    ])
+    setModelStates(states)
+    if (isSpeechModelReady(states.find((state) => state.id === voice.sttModel))) {
+      readyModelIds.add(voice.sttModel)
+      offeredTargets.delete(voice.sttModel)
+      return null
+    }
+    const target =
+      findSpeechModelUpdateTarget(voice, catalog, states) ??
+      offeredTargets.get(voice.sttModel) ??
+      null
+    if (target) offeredTargets.set(voice.sttModel, target)
+    return target
+  } catch {
+    // A failed check never blocks dictation; the start path reports a model that can't load.
+    return null
+  }
+}
+
+/** A deleted model is no longer known ready (the Voice panel calls this). */
+export function forgetReadySpeechModel(modelId: string): void {
+  readyModelIds.delete(modelId)
+}

@@ -5,7 +5,7 @@ import type { FontChoices } from './font-picker'
 const choices: FontChoices = {
   installed: ['Arial', 'Menlo'],
   catalogue: [{ id: 'lora', family: 'Lora', category: 'serif', licence: 'OFL-1.1' }],
-  mine: [{ id: 'f1', family: 'Brand Sans', ext: 'otf', origin: 'upload', file: 'f1.otf' }],
+  mine: [{ id: 'f1', family: 'Brand Sans', origin: 'upload' }],
 }
 
 describe('font picker options', () => {

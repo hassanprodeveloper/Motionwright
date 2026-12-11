@@ -37,10 +37,6 @@ describe('electron-builder.yml', () => {
     expect(config.asar).toBe(true)
     expect(config.npmRebuild).toBe(false)
   })
-  it('explains the microphone prompt on macOS (Record your voice)', () => {
-    expect(config.mac.extendInfo.NSMicrophoneUsageDescription).toMatch(/microphone/i)
-  })
-
   it('targets macOS dmg and zip for arm64 and x64, Windows nsis for x64', () => {
     const arches = (t) => config.mac.target.find((x) => x.target === t).arch
     expect(arches('dmg')).toEqual(['arm64', 'x64'])

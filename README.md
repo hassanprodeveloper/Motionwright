@@ -17,7 +17,7 @@ Free, open-source motion graphics for creators. You describe a video, a slide se
 
 - A **Claude Code subscription** and the Claude Code program installed and signed in. Motionwright drives your own Claude Code; it never asks for, stores or sees your credentials and needs no API key.
 - **macOS** (Apple Silicon or Intel) or **Windows** (x64). Other systems are not supported.
-- Disk space for downloaded tools. Download sizes from the app's own module list: ffmpeg and ffprobe about 25 MB each and the headless browser about 105 MB (required, about 155 MB together), then optional the voice pack (70 sample voices, about 18 MB), the voice engine that speaks in them (about 3.5 GB) and the captions model about 486 MB plus its runtime. See [docs/VOICES.md](docs/VOICES.md). Renders and your projects need more on top.
+- Disk space for downloaded tools. Download sizes from the app's own module list: ffmpeg and ffprobe about 25 MB each and the headless browser about 105 MB (required, about 155 MB together), then optional narration runtime about 108 MB, narration voices about 121 MB and the captions model about 486 MB (about 0.87 GB with everything). Renders and your projects need more on top.
 - Internet for first-time downloads, Claude, web research and, for now, the animation library that compositions load from a CDN.
 
 ## Run it from source

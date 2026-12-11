@@ -6,7 +6,7 @@ import { SegmentedControl, SegmentedControlItem } from '@astryxdesign/core/Segme
 import { Stack } from '@astryxdesign/core/Stack'
 import { Text } from '@astryxdesign/core/Text'
 import { TextInput } from '@astryxdesign/core/TextInput'
-import { plainReason } from '../lib/library-view'
+import { plainReason } from '../lib/own-voice-view'
 import { addProblem, defaultNameOf, RIGHTS_LABEL, WATERMARK_NOTE } from '../lib/own-voice-form'
 import { RECORD_RIGHTS_LABEL, readyProblem } from '../lib/recording-view'
 import type { OwnVoicesApi } from '../lib/use-own-voices'

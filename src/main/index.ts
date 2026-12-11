@@ -1,42 +1,52 @@
 import { existsSync } from 'node:fs'
 import { join } from 'node:path'
-import { app, BrowserWindow, session, shell, systemPreferences } from 'electron'
-import { createRealAttachments } from './attachments/wire'
-import { createRealMedia, createRealMediaStore } from './library/media-wire'
-import { createBrandWiring } from './brand/attach'
-import { createRealBrief } from './brief/wire'
-import { createRealBrand, createRealBrandStore } from './brand/wire'
-import { createRealBrandSession } from './brand-session/wire'
-import { createRealChat } from './chat/wire'
-import { createRealCollections, createRealCollectionStore } from './collections/wire'
-import { createRealGallery } from './gallery/wire'
-import { createRealClaudeService, openTerminal } from './claude/wire'
+import {
+  app,
+  BrowserWindow,
+  ipcMain,
+  safeStorage,
+  session,
+  shell,
+  systemPreferences,
+} from 'electron'
+import { createAppSettings, settingsBackend } from './boot/app-settings'
+import { cipherFromSafeStorage } from './dictation/cloud/secret-file'
+import { createRealEngineSetup } from './engine/claude-cli/wire'
 import { installErrorLog } from './diagnostics/error-log'
 import { createRealDiagnostics } from './diagnostics/wire'
-import { createHandlers } from './ipc/handlers'
-import { registerIpc } from './ipc/register'
+import { createAudioPorts } from './dictation/audio-port'
+import { mayUseMicrophone } from './dictation/media-permission'
+import { createMicAccess } from './dictation/mic-permission'
+import { createModuleChanges } from './dictation/module-changes'
+import { discardWhenRendererGone } from './dictation/renderer-lifetime'
+import { createClaudeEngine, createHarness } from './harness/compose'
+import type { Push } from './harness/events'
+import { createNative } from './harness/compose/native'
+import { createKeptHandlers } from './ipc/handlers'
+import { createBrandKitStore } from './tools/packs/brand-kit/store'
+import { createVoiceUsage } from './voices/usage'
+import { registerChannels } from './ipc/harness/register'
+import { registerKeptIpc } from './ipc/register'
+import { harnessContract } from '@shared/ipc/harness/contract'
 import { registerMediaProtocol, registerMediaScheme } from './media/protocol'
-import { createRealSpeech } from './audio/speech-wire'
-import { createRealSample } from './audio/sample-wire'
-import { createRealAudio } from './audio/wire'
-import { createRealLibrary, createRealLibraryStore, createRealOwnVoices } from './library/wire'
 import { createRealModules } from './modules/wire'
-import { createRealRenderer } from './render/wire'
 import { builtIndexUrl, installPermissions } from './permissions'
-import { bundledBrain } from './platform'
-import { createPlatformWiring } from './platform/wiring'
-import { createRealResearch } from './research/wire'
-import { createActivityService } from './activity/service'
 import { createSettingsStore } from './settings/store'
-import { createRealStillExporter } from './still/wire'
-import { createRealStorage } from './storage/wire'
+import { electronSystem } from './system/electron-system'
+import { processHost } from './verify/process'
 import { createMainWindow } from './window'
-import { createVoiceoverService } from './voiceover/service'
+import { isAppUrl } from './window-guards'
 
 const errorLog = installErrorLog() // recent main-process errors for "Copy diagnostics"
 app.setName('Motionwright')
 registerMediaScheme() // must run before the app is ready (ADR 0016)
 
+/** Sends one harness push event to every window. */
+const push: Push = (event, payload) => {
+  for (const win of BrowserWindow.getAllWindows()) win.webContents.send(event, payload)
+}
+
+/** Boot (BUILD-PLAN phase 2): kept services, then `createHarness` with the real W1 to W7 services. */
 void app.whenReady().then(async () => {
   const dockIcon = join(import.meta.dirname, '../../resources/icon.png')
   if (process.platform === 'darwin' && existsSync(dockIcon)) app.dock?.setIcon(dockIcon)
@@ -46,128 +56,114 @@ void app.whenReady().then(async () => {
     indexUrl: builtIndexUrl(import.meta.dirname),
     platform: process.platform,
     askMac: () => systemPreferences.askForMediaAccess('microphone'),
-  }) // microphone for our own page only, nothing else (ADR 0020)
-  const store = createSettingsStore(app.getPath('userData'))
+  }) // microphone for our own page only, nothing else (ADR 0026)
+  const root = app.getPath('userData')
+  const store = createSettingsStore(root)
   await store.load()
-  const claude = createRealClaudeService(store)
-  // Removing a tool waits while any generation is busy; set once the chat exists.
-  let anyBusy: () => Promise<boolean> = async () => false
-  const { modules, machine, voices } = createRealModules(() => anyBusy())
-  const libraryStore = createRealLibraryStore()
-  const mediaStore = createRealMediaStore()
-  const brandStore = createRealBrandStore()
-  const collectionStore = createRealCollectionStore()
-  const speech = createRealSpeech()
-  const sample = createRealSample()
-  const {
-    generations,
-    chat: generationChat,
-    versions,
-    research,
-    agent,
-    attachments,
-  } = await createRealChat(
-    claude,
-    createRealRenderer(),
-    ({ generations, versions }) =>
-      createRealAudio({ library: libraryStore, generations, versions, speech, sample }),
-    createRealStillExporter(),
-    (generations) => createBrandWiring({ store: brandStore, generations }),
-    (generations) => createRealResearch({ generations, settings: store, claude }),
-    createPlatformWiring({ settings: store, brain: bundledBrain() }),
-    async (id) => (await collectionStore.get(id))?.name,
-    (generations) =>
-      createRealAttachments({
-        generations,
-        media: { read: (id) => mediaStore.read(id) },
-      }),
+  const dataDir = join(root, 'data')
+  const { setup, service: claude } = createRealEngineSetup(store)
+  const moduleChanges = createModuleChanges()
+  const { modules, machine, voices, ownVoices, toolsDir } = createRealModules(
+    undefined,
+    moduleChanges.emit,
   )
-  const gallery = createRealGallery({
-    generations,
-    versions,
-    chat: generationChat,
-    collectionNameOf: async (id) => (await collectionStore.get(id))?.name,
+  const appSettings = createAppSettings(settingsBackend(store))
+  await appSettings.load()
+  // Only the app's own page may call IPC (security review L5).
+  const trusted = (url: string): boolean =>
+    isAppUrl(
+      url,
+      process.env['ELECTRON_RENDERER_URL'],
+      join(import.meta.dirname, '../renderer/index.html'),
+    )
+  const audioPorts = createAudioPorts()
+  const harness = await createHarness({
+    speech: {
+      modules,
+      toolsDir,
+      moduleChanges: moduleChanges.subscribe,
+      mic: createMicAccess(systemPreferences, (url) => shell.openExternal(url)),
+      ports: audioPorts,
+    },
+    dataDir,
+    root,
+    appVersion: app.getVersion(),
+    push,
+    settings: appSettings,
+    modules,
+    moduleControl: { modules, machine },
+    engineSetup: setup,
+    dictationCipher: cipherFromSafeStorage(safeStorage),
+    engines: [createClaudeEngine(claude, setup)],
+    host: processHost,
+    native: createNative(processHost, (id) => modules.pathOf(id)),
+    system: electronSystem,
+    appInfo: () => ({
+      name: app.getName(),
+      version: app.getVersion(),
+      platform: process.platform,
+    }),
+    log: (message, error) => errorLog.add(`${message}${error ? `: ${error}` : ''}`),
   })
-  const library = createRealLibrary({
-    store: libraryStore,
-    generations,
+  // Boot order: wipeLegacyData → queue.recover → bootHarness → startAutoResume.
+  await harness.start().catch((e: unknown) => errorLog.add(`harness start failed: ${e}`))
+  registerChannels(ipcMain, harnessContract, harness.handlers, trusted)
+  // The preload posts a dictation's audio port just before its `dictation:start`, on the same ordered pipe.
+  ipcMain.on('dictation:audioPort', (event, sessionId: unknown) => {
+    const port = event.ports[0]
+    if (!port) return
+    if (typeof sessionId !== 'string' || !trusted(event.senderFrame?.url ?? '')) port.close()
+    else audioPorts.hold(sessionId, port)
   })
-  const brand = createRealBrand({ store: brandStore, generations, collections: collectionStore })
-  const { service: brandSession, chat, fonts } = createRealBrandSession({
-    agent,
-    claude,
-    settings: store,
-    brand,
-    brandStore,
-    generationChat,
-    attachments,
-  })
-  anyBusy = async () => (await generations.list()).some((g) => chat.isBusy(g.id))
-  const storage = createRealStorage({
-    generations,
-    versions,
-    chat,
-    library: libraryStore,
-    media: mediaStore,
-  })
-  void storage.start()
-  const briefs = createRealBrief({ generations, library: libraryStore, chat })
-  const collections = createRealCollections({
-    store: collectionStore,
-    generations,
-    brandStore,
-    briefs,
-    chat,
-    gallery,
-  })
-  registerIpc(
-    createHandlers({
-      claude,
-      store,
+  // The microphone is for the app's own page alone, and never the camera (spec 060).
+  const allowMic = (permission: string, url: string, mediaTypes?: readonly string[]): boolean =>
+    mayUseMicrophone({ permission, requestingUrl: url, mediaTypes }, (u) =>
+      isAppUrl(
+        u,
+        process.env['ELECTRON_RENDERER_URL'],
+        join(import.meta.dirname, '../renderer/index.html'),
+      ),
+    )
+  session.defaultSession.setPermissionRequestHandler((_wc, permission, callback, details) =>
+    callback(
+      allowMic(
+        permission,
+        details.requestingUrl,
+        'mediaTypes' in details ? details.mediaTypes : undefined,
+      ),
+    ),
+  )
+  session.defaultSession.setPermissionCheckHandler((_wc, permission, origin, details) =>
+    allowMic(
+      permission,
+      origin,
+      'mediaType' in details && details.mediaType ? [details.mediaType] : undefined,
+    ),
+  )
+  app.on('browser-window-created', (_event, win) =>
+    discardWhenRendererGone(win, () => void harness.discardDictations()),
+  )
+  app.on('browser-window-focus', () => harness.warmUpDictation())
+  registerKeptIpc(
+    createKeptHandlers({
       modules,
       machine,
-      openTerminal,
-      generations,
-      chat,
-      attachments,
-      media: createRealMedia({ store: mediaStore, generations }),
-      versions,
-      gallery,
-      library,
-      brand,
-      brandSession,
-      fonts,
-      briefs,
-      openSource: async (id, url) => {
-        if (!research) throw new Error('Research is not available.')
-        await research.openSource(id, url)
-      },
-      activity: createActivityService(generations),
-      dataFolder: {
-        path: join(app.getPath('userData'), 'data'),
-        reveal: (path) => shell.showItemInFolder(path),
-      },
-      storage,
-      collections: collections.service,
-      collectionStart: collections.start,
       voices,
-      ownVoices: createRealOwnVoices(libraryStore),
-      voiceover: createVoiceoverService({
-        generations,
-        versions,
-        refresh: (id) => chat.refreshVoiceover(id),
-        sample,
-        cancel: (id) => chat.cancelVoiceover(id),
-      }),
+      ownVoices,
+      voiceUsage: createVoiceUsage(createBrandKitStore(dataDir)),
+      dataFolder: { path: dataDir, reveal: (path) => shell.showItemInFolder(path) },
       diagnostics: createRealDiagnostics({
         claude,
         modules,
         machine,
-        generations,
-        versions,
         errors: errorLog,
+        counts: async () => ({
+          sessions: (await harness.store.list()).length,
+          outputs: (await harness.outputs.list()).length,
+        }),
       }),
     }),
+    trusted,
   )
   createMainWindow()
   void modules.recheckAll()
@@ -175,6 +171,14 @@ void app.whenReady().then(async () => {
 
   app.on('activate', () => {
     if (BrowserWindow.getAllWindows().length === 0) createMainWindow()
+  })
+  // Quit order: auto-resume stops, then the queue shuts down (running jobs become interrupted).
+  let quitting = false
+  app.on('before-quit', (event) => {
+    if (quitting) return
+    event.preventDefault()
+    quitting = true
+    void harness.stop().finally(() => app.quit())
   })
 })
 
