@@ -20,6 +20,17 @@ def write_wav(path, samples, rate):
         w.writeframes(pcm.tobytes())
 
 
+def trim_edges(audio, rate, threshold=0.01, keep=0.015):
+    """Cuts the model's own silence before and after speech (keeps 15 ms), so pauses are exactly as planned."""
+    import numpy as np
+
+    loud = np.flatnonzero(np.abs(audio) >= threshold)
+    if loud.size == 0:
+        return audio
+    margin = int(rate * keep)
+    return audio[max(0, loud[0] - margin) : min(len(audio), loud[-1] + 1 + margin)]
+
+
 def speak(req):
     """Speaks the planned units (delivery.ts decides text, speed and pause); returns when each one is spoken."""
     import numpy as np
@@ -31,6 +42,7 @@ def speak(req):
         audio, rate = kokoro.create(
             unit["text"], voice=req["voice"], speed=float(unit["speed"]), lang="en-us", sentence_pause=0.0, clause_pause=0.0
         )
+        audio = trim_edges(np.asarray(audio, dtype="float32"), rate)
         seconds = len(audio) / rate
         spans.append({"start": round(clock, 3), "end": round(clock + seconds, 3)})
         gap = np.zeros(int(rate * float(unit["pauseAfter"])), dtype="float32")
