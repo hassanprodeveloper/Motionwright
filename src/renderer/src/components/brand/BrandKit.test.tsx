@@ -2,6 +2,7 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 import { BrandKitCard } from './BrandKitCard'
 import { BrandKitDetail } from './BrandKitDetail'
+import { KitFontFields } from './KitFontFields'
 import { kit } from './fixtures'
 
 const noop = () => undefined
@@ -50,5 +51,26 @@ describe('AC-41 brand kit viewer components', () => {
     expect(html).toMatch(/>Edit in chat</)
     expect(html).toMatch(/>Delete</)
     expect(html).not.toMatch(/<input|<textarea|<select/)
+  })
+})
+
+describe('spec 057 AC-8 saved kit font fields', () => {
+  it('the detail shows heading and body font fields for a saved kit', () => {
+    const html = renderToStaticMarkup(
+      <BrandKitDetail
+        kit={kit}
+        logoUrl={null}
+        onEditInChat={noop}
+        onDelete={noop}
+        fontFields={
+          <KitFontFields
+            kitId={kit.id}
+            fonts={{ heading: kit.fonts.heading.family, body: kit.fonts.body.family }}
+          />
+        }
+      />,
+    )
+    expect(html).toContain('Heading font')
+    expect(html).toContain('Body font')
   })
 })

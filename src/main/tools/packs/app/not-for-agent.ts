@@ -51,6 +51,8 @@ export const NOT_FOR_AGENT: Readonly<Record<string, string>> = {
   'brand:get': OWN_PACK,
   'brand:delete': OWN_PACK,
   'brand:usePalette': 'A button on the palette card: the agent never applies a palette itself (spec 057).',
+  'brand:setKitFont': 'The agent changes a saved kit with brand_update and brand_use_font (spec 057).',
+  'brand:addKitFontFile': BYTES,
   'fonts:list': OWN_PACK,
   'fonts:use': 'A button on the font card: the agent uses brand_use_font (spec 057).',
   'fonts:addFile': BYTES,

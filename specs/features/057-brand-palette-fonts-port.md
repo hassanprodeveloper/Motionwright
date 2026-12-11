@@ -52,7 +52,7 @@ Our own code on `origin/main` (MIT repo), already vetted there: culori MIT, mate
 - Palette code is at `src/main/brand/palette/**` (shared types in `src/shared/brand-palette.ts`); options per chat are kept by id in `<session>/brand-options.json` (`src/main/brand/options.ts`).
 - Extra tools beyond the spec: `brand_suggest_fonts` (shows the `font-options` card) and `brand_draft` (names the kit so the draft exists). A seed is not checked against earlier chat text (the harness has no draft provenance); hex validity is checked by Zod.
 - Fonts: the library is the `font` elements; a downloaded catalogue font becomes an element and the kit font keeps its element ref. `fonts:*` and `brand:usePalette` are in `contract-fonts.ts` / `contract-brand.ts`.
-- Drafts are `BrandKitInProgress` files in the kits folder; `brand:list` returns them with `status: draft` and the chat id. The kit font fields (`KitFontFields`) and the draft card button exist as components; the Brand kits page does not mount them yet (no page exists in the app).
+- Drafts are `BrandKitInProgress` files in the kits folder; `brand:list` returns them with `status: draft` and the chat id. `KitFontFields` is mounted in `BrandKitDetail` on the Brand kits page for saved kits (AC-8): `brand:setKitFont` and `brand:addKitFontFile` run the same usable gate as `fonts:use` (`tools/packs/brand-kit/kit-font.ts`) and save through the kit store; errors show inline. Both channels are `NOT_FOR_AGENT` (the agent uses `brand_update` / `brand_use_font`). Drafts still use `fonts:use` through their chat.
 - `mode: "mood"` and `keep` follow archive 049; `variant: both` is supported.
 
 ## Out of scope

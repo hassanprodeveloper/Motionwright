@@ -55,7 +55,7 @@ export async function choosePalette(
 }
 
 /** The kit font for a family: the library file when there is one, else the installed family. */
-const fontOf = (check: FontCheck): BrandFont => ({
+export const fontOf = (check: FontCheck): BrandFont => ({
   family: check.family,
   weights: check.state === 'embedded' && check.origin === 'catalogue' ? [400] : [400, 700],
   ...(check.state === 'embedded' && check.elementId

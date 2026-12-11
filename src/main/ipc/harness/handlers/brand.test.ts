@@ -26,6 +26,7 @@ async function fakeTrash() {
 }
 
 const fakeUse = async () => ({ ok: true, message: 'ok', saved: false })
+const fakeKitFont = { setKitFont: async () => ({ ok: true, message: 'ok' }), addKitFontFile: async () => null }
 
 describe('AC-27 brand viewer IPC handlers', () => {
   it('list, get and delete go through the store and match the contract', async () => {
@@ -39,6 +40,7 @@ describe('AC-27 brand viewer IPC handlers', () => {
       trash,
       drafts: createDraftStore(dataDir),
       usePalette: fakeUse,
+      ...fakeKitFont,
     })
     const list = brandContract['brand:list'].output.parse(await h['brand:list']())
     expect(list).toEqual([expect.objectContaining({ id: kit.id, name: 'Acme' })])
@@ -57,6 +59,7 @@ describe('AC-27 brand viewer IPC handlers', () => {
       trash,
       drafts: createDraftStore(dataDir),
       usePalette: fakeUse,
+      ...fakeKitFont,
     })
     expect(await h['brand:delete']({ id: kit.id })).toEqual({ deleted: true })
     const file = join(kitsDir(dataDir), `${kit.id}.json`)
@@ -89,6 +92,7 @@ describe('AC-27 brand viewer IPC handlers', () => {
       trash: await fakeTrash(),
       drafts,
       usePalette: fakeUse,
+      ...fakeKitFont,
     })
     const list = brandContract['brand:list'].output.parse(await h['brand:list']())
     expect(list.map((r) => [r.name, r.status])).toEqual([
@@ -96,5 +100,34 @@ describe('AC-27 brand viewer IPC handlers', () => {
       ['Acme', 'saved'],
     ])
     expect(list[0]?.sessionId).toBe(sessionId)
+  })
+})
+
+describe('spec 057 AC-8 saved kit font IPC', () => {
+  it('brand:setKitFont and brand:addKitFontFile pass their input to the choices and match the contract', async () => {
+    const dataDir = await mkdtemp(join(tmpdir(), 'mw-data-'))
+    const calls: unknown[] = []
+    const h = brandHandlers({
+      store: createBrandKitStore(dataDir),
+      dataDir,
+      trash: await fakeTrash(),
+      drafts: createDraftStore(dataDir),
+      usePalette: fakeUse,
+      setKitFont: async (...args) => {
+        calls.push(args)
+        return { ok: false, message: 'nope' }
+      },
+      addKitFontFile: async () => null,
+    })
+    const kitId = randomUUID()
+    const input = brandContract['brand:setKitFont'].input.parse({
+      kitId,
+      role: 'body',
+      family: 'Lora',
+    })
+    const out = await h['brand:setKitFont'](input)
+    expect(brandContract['brand:setKitFont'].output.parse(out).ok).toBe(false)
+    expect(calls).toEqual([[kitId, 'body', 'Lora']])
+    expect(await h['brand:addKitFontFile']({ kitId, role: 'heading' })).toBeNull()
   })
 })

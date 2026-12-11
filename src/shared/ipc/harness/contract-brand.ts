@@ -1,5 +1,17 @@
 import { z } from 'zod'
 import { BrandKit, BrandKitSummary } from '../../brand-kit'
+import { FontCheck } from '../../fonts'
+
+const KitFontRole = z.enum(['heading', 'body'])
+
+/** What a saved kit's font change did: the usable check, one line for the user, and the updated kit when it changed. */
+export const KitFontSet = z.object({
+  ok: z.boolean(),
+  message: z.string(),
+  check: FontCheck.optional(),
+  kit: BrandKit.optional(),
+})
+export type KitFontSet = z.infer<typeof KitFontSet>
 
 const KitRef = z.object({ id: z.uuid() })
 
@@ -24,5 +36,18 @@ export const brandContract = {
   'brand:usePalette': {
     input: z.object({ sessionId: z.uuid(), paletteId: z.string().min(1) }),
     output: z.object({ ok: z.boolean(), message: z.string(), saved: z.boolean() }),
+  },
+  /**
+   * Sets the heading or body font of a saved kit (spec 057 AC-8). Main runs the same usable gate as `fonts:use`
+   * (a catalogue font is downloaded first; a refusal changes nothing) and saves the kit through the store.
+   */
+  'brand:setKitFont': {
+    input: z.object({ kitId: z.uuid(), role: KitFontRole, family: z.string().trim().min(1).max(60) }),
+    output: KitFontSet,
+  },
+  /** Opens the file dialog, stores the file as a font element and sets its family on the saved kit; null when cancelled. */
+  'brand:addKitFontFile': {
+    input: z.object({ kitId: z.uuid(), role: KitFontRole }),
+    output: KitFontSet.nullable(),
   },
 } as const

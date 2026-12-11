@@ -3,10 +3,12 @@ import { basename, join } from 'node:path'
 import { MAX_FONT_BYTES } from '@shared/fonts'
 import type { BrandKit } from '@shared/brand-kit'
 import type { ChatBlock } from '@shared/chat-blocks'
+import type { KitFontSet } from '@shared/ipc/harness/contract-brand'
 import type { FontUsed } from '@shared/ipc/harness/contract-fonts'
 import { createOptionRegistry } from '../../brand/options'
 import { addFontFile } from '../../fonts/file-add'
 import { chooseFont, choosePalette } from '../../tools/packs/brand-kit/choices'
+import { setKitFont } from '../../tools/packs/brand-kit/kit-font'
 import type { ChoiceDeps, Role } from '../../tools/packs/brand-kit/choices'
 import { createDraftStore } from '../../tools/packs/brand-kit/drafts'
 import { createBrandKitStore } from '../../tools/packs/brand-kit/store'
@@ -115,7 +117,23 @@ export function composeBrandChoices(deps: HarnessDeps, core: Core, assets: Asset
       return { ok: false, saved: false, message: e instanceof Error ? e.message : String(e) }
     }
   }
-  return { usePalette, useFont, addFile, drafts, kits }
+  const kitFont = (kitId: string, role: 'heading' | 'body', family: string): Promise<KitFontSet> =>
+    setKitFont({ kits, gate: fonts.gate }, kitId, role, family)
+  const addKitFile = async (
+    kitId: string,
+    role: 'heading' | 'body',
+  ): Promise<KitFontSet | null> => {
+    const [path] = await deps.native.pickElementFiles('font')
+    if (!path) return null
+    try {
+      const bytes = await readCapped(path, MAX_FONT_BYTES)
+      const added = await addFontFile(fonts.library, basename(path), bytes)
+      return await kitFont(kitId, role, added.family)
+    } catch (e) {
+      return { ok: false, message: e instanceof Error ? e.message : String(e) }
+    }
+  }
+  return { usePalette, useFont, addFile, kitFont, addKitFile, drafts, kits }
 }
 
 export type BrandChoices = ReturnType<typeof composeBrandChoices>
