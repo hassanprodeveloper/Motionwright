@@ -1,0 +1,26 @@
+# Motionwright
+
+> Free, open-source desktop app (macOS, Windows) where you chat with one agent, Claude running through your own Claude Code, that makes videos, images, logos, voiceovers and brand kits and renders them on your computer. Pre-release: run from source, no installer yet. Licence Apache-2.0.
+
+Key facts: requires a signed-in Claude Code CLI (2.1.339+), no API key or account for the main agent; no telemetry; work stays in the app's local data folder. Voice dictation runs on-device by default (⌘E / Ctrl+E). Gallery, Collections, Storage and Activity pages are not built yet.
+
+## Using the app
+
+- [LLM guide](docs/LLM-GUIDE.md): exact UI labels, screens, what the agent can make, settings, data and troubleshooting, written for language models helping a user
+- [User guide](docs/USER-GUIDE.md): the same for people, step by step
+- [README](README.md): overview, requirements, privacy, running from source
+
+## Working on the code
+
+- [AGENTS.md](AGENTS.md): entry point for coding agents
+- [CLAUDE.md](CLAUDE.md): commands, folder map, IPC convention, rules
+- [Harness architecture](docs/HARNESS-ARCHITECTURE.md): how the agent, tools, jobs and sessions fit together
+- [Glossary](docs/GLOSSARY.md): domain words
+- [Contributing](CONTRIBUTING.md): set-up, spec-first workflow, code and licence rules
+
+## Optional
+
+- [Decisions](docs/decisions/README.md): architecture decision records
+- [Specs](specs/README.md): feature specs and their status
+- [Third-party notices](docs/THIRD-PARTY.md): licences of everything used or downloaded
+- [Security policy](SECURITY.md): private vulnerability reporting
