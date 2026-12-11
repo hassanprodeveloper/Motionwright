@@ -1,6 +1,6 @@
 # 0013. Voice and music libraries
 
-Status: Accepted · Date: 2026-12-08 · Amends 0007 · Amended by 0024 (one element library holds voices, music, images and logos; voice-pack samples appear as `pack-<id>` elements)
+Status: Accepted · Date: 2026-12-08 · Amends 0007 · Voice library parts amended by 0027 (sample voices and own voices replace preset voices; "a recording does not speak new text" no longer holds for own voices). The music library is unchanged. · Also amended by 0024 (one element library holds voices, music, images and logos; voice-pack samples appear as `pack-<id>` elements).
 
 ## Context
 
