@@ -1,20 +1,20 @@
 # Release checklist (owner)
 
-Status: **nothing here has been run.** Spec 018 prepared a release and created no installer, bundle, archive, signature, notarisation, tag, GitHub release or publication. The repository is private and unconfigured. Every step below is for the owner, later, and is marked "owner, not done" unless it says it was checked.
+Status: **partly done.** Version 0.1.0 was packaged by `package.yml` on GitHub's runners and published as a GitHub release: unsigned (macOS builds are ad-hoc signed, not notarised). Code signing, notarisation and the legal review below are still open. The repository is public. Every step below is for the owner and is marked "owner, not done" unless it says it was done or checked.
 
 ## 1. What is ready in the repository
 
-| Item                        | Where                                                            | State                                                                                                                          |
-| --------------------------- | ---------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
-| App licence Apache-2.0      | `LICENSE`, `package.json`, ADR 0019                              | Written by delegated decision. **Owner to confirm** (MIT is the accepted alternative).                                         |
-| Notices                     | `NOTICE`, `docs/THIRD-PARTY.md`, `scripts/notices.mjs`           | Generated from the lockfile for darwin-arm64, darwin-x64, win32-x64 (286 production packages). A test keeps them in step.      |
-| Packaging config            | `electron-builder.yml`                                           | Checked against electron-builder 26.18.0's `scheme.json` with ajv. **Never run through electron-builder.**                     |
-| asar plan                   | `asarUnpack` in the config, `scripts/asar-unpack.test.mjs`       | Checked against the installed darwin-x64 tree and the Hyperframes dependency closure. Real packaging behaviour **unverified**. |
-| Bundled-path helper         | `src/main/modules/bundled-path.ts`                               | Points child processes at `app.asar.unpacked` when packaged. Unit-tested; not run in a package.                                |
-| Manual CI                   | `.github/workflows/check.yml`, `package.yml`                     | Manual dispatch only, read-only token, no secrets, pinned action versions (tags exist), packaging job `if: false`. Never run.  |
-| Guard test                  | `scripts/no-artifacts.test.mjs`                                  | Fails if scripts or CI run packaging, signing or publishing commands.                                                          |
-| Copy diagnostics            | Settings, `diagnostics:copy`                                     | Redaction unit-tested. **Not driven in the running app** (only `pnpm build` was run).                                          |
-| README, CONTRIBUTING, issue | `README.md`, `CONTRIBUTING.md`, `.github/ISSUE_TEMPLATE/bug.yml` | Written without installer or download claims.                                                                                  |
+| Item                        | Where                                                            | State                                                                                                                                |
+| --------------------------- | ---------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| App licence Apache-2.0      | `LICENSE`, `package.json`, ADR 0019                              | Written by delegated decision. **Owner to confirm** (MIT is the accepted alternative).                                               |
+| Notices                     | `NOTICE`, `docs/THIRD-PARTY.md`, `scripts/notices.mjs`           | Generated from the lockfile for darwin-arm64, darwin-x64, win32-x64 (286 production packages). A test keeps them in step.            |
+| Packaging config            | `electron-builder.yml`                                           | Checked against electron-builder 26.18.0's `scheme.json` with ajv. Used by `package.yml` to build v0.1.0.                            |
+| asar plan                   | `asarUnpack` in the config, `scripts/asar-unpack.test.mjs`       | In the v0.1.0 mac-x64 build, Hyperframes, sharp and libvips sit outside asar and the app launches. arm64 and Windows **unverified**. |
+| Bundled-path helper         | `src/main/modules/bundled-path.ts`                               | Points child processes at `app.asar.unpacked` when packaged. Unit-tested; not run in a package.                                      |
+| Manual CI                   | `.github/workflows/check.yml`, `package.yml`                     | Manual dispatch only, read-only default token, no secrets, pinned actions. `package.yml` built and released v0.1.0.                  |
+| Guard test                  | `scripts/no-artifacts.test.mjs`                                  | Fails if scripts or `check.yml` run packaging, signing or publishing; only `package.yml` may package and release.                    |
+| Copy diagnostics            | Settings, `diagnostics:copy`                                     | Redaction unit-tested. **Not driven in the running app** (only `pnpm build` was run).                                                |
+| README, CONTRIBUTING, issue | `README.md`, `CONTRIBUTING.md`, `.github/ISSUE_TEMPLATE/bug.yml` | Describe the v0.1.0 download and the first-run steps for unsigned builds.                                                            |
 
 ## 2. Legal review (a lawyer or the owner decides; this is a list, not advice)
 
@@ -54,25 +54,25 @@ Ready in the repository (checked 2026-12-11):
 
 Owner, not done:
 
-- Decide when to make the repository public; it is private now. Note that commit author names and emails in the history become public with it.
+- The repository is public. Commit author names and emails in the history are public with it.
 - Default branch protection on `main`: require a pull request and the `check` workflow, no force pushes.
-- Actions: keep the default workflow token read-only, keep `package.yml` disabled until section 5.
+- Actions: keep the default workflow token read-only, keep `package.yml` manual-only.
 - Turn on secret scanning, push protection, Dependabot alerts and private vulnerability reporting (the `SECURITY.md` link needs the last one).
 - Add repository description, topics and the licence (GitHub detects `LICENSE`); decide on Discussions.
 - Confirm the `repository` and `homepage` fields in `package.json` (they point at `hassanprodeveloper/Motionwright`). Keep `"private": true` so `npm publish` cannot succeed.
 - Decide the licence of `docs/brand/` and its fonts (README says it is still open), and the voice pack's sample provenance (manifest says "Unconfirmed: sample provenance pending owner").
 
-## 5. Packaging, signing and publishing (owner, not done, nothing run)
+## 5. Packaging, signing and publishing (owner, partly done)
 
 1. Confirm the reverse-DNS `appId` in `electron-builder.yml` (currently `com.motionwright.app`, a placeholder) and the copyright line.
 2. Settle section 2 items that block shipping: 1, 2, 3, 4, 8.
 3. Create an Apple Developer ID certificate and a Windows code-signing certificate; store them as repository secrets; switch `mac.identity` and `hardenedRuntime` on and write entitlements; add notarisation. Everything signing-related is unwritten on purpose.
-4. Run a package on a Mac and on a Windows x64 machine yourself, with publishing off, and inspect the result: unpacked Hyperframes and libvips, `LICENSE` and `NOTICE` present, Chromium licence file present, icons and installer images.
+4. Partly done: the v0.1.0 mac-x64 build was downloaded and launched. Still run the arm64 and Windows builds on real machines and inspect the result: unpacked Hyperframes and libvips, `LICENSE` and `NOTICE` present, Chromium licence file present, icons and installer images.
 5. Test on a clean machine for each platform: first launch, Claude detection, tool downloads, a build and a render.
-6. Remove `if: false` from the packaging job only when you want CI to package, keeping `--publish never`.
-7. Publish, tag and write release notes. No changelog automation exists.
+6. Done: CI packages through `package.yml` (manual dispatch), electron-builder keeps `--publish never`, and only the opt-in release job publishes.
+7. Done for v0.1.0 (tag, GitHub release, generated notes). No changelog automation exists.
 8. Auto-update (an update feed and `electron-updater`) is deliberately not set up.
-9. Bump the version (`0.1.0` today).
+9. Bump the version before the next release (`0.1.0` is released).
 
 ## 6. Dependency notices when anything changes
 

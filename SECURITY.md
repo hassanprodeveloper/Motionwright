@@ -18,7 +18,7 @@ Out of scope: vulnerabilities in third-party programs that the app downloads or 
 
 ## Supported versions
 
-The project is pre-release and has no installer yet. Only the latest commit on `main` is supported.
+The latest release (v0.1.0, unsigned) and the latest commit on `main` are supported. Download installers only from this repository's [releases page](https://github.com/hassanprodeveloper/Motionwright/releases).
 
 ## How the app limits risk
 

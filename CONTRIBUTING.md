@@ -16,7 +16,7 @@ pnpm build     # compile check
 Notes from experience:
 
 - `pnpm check` runs about 1,500 tests; a few that start processes can time out when the machine is busy. Re-run them alone before assuming a real failure.
-- Packaging is not part of the workflow. No script here builds an installer, signs or publishes, and a test forbids adding one (`scripts/no-artifacts.test.mjs`). Release work is the owner's, see `docs/RELEASE-CHECKLIST.md`.
+- Packaging is not part of the contributor workflow. Installers are built and released only by the manually dispatched `package.yml` workflow; no script builds an installer, signs or publishes, and a test enforces this (`scripts/no-artifacts.test.mjs`). Release work is the owner's, see `docs/RELEASE-CHECKLIST.md`.
 
 ## How work is planned: specs first
 
