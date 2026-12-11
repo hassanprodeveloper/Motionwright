@@ -1,3 +1,4 @@
+import { defaultDictationSettings } from '@shared/dictation/settings'
 import { describe, expect, it } from 'vitest'
 import { AppSettings, AppSettingsPatch, TURNS_RANGE_MESSAGE, appContract } from './contract-app'
 
@@ -7,6 +8,7 @@ describe('spec 050 AC-30 app settings schema', () => {
       researchEnabled: true,
       maxConcurrentTurns: 3,
       voicePackSkipped: false,
+      dictation: defaultDictationSettings,
     })
   })
   it('settings:update takes any one key, including voicePackSkipped, and refuses an empty patch', () => {

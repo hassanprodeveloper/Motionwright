@@ -1,5 +1,6 @@
 import { JobEvent } from '../../jobs'
 import { SessionEvent, SessionsChanged } from '../../session-events'
+import { dictationEvents } from './contract-dictation'
 import { elementsEvents } from './contract-elements'
 import { engineEvents } from './contract-engine'
 import { outputsEvents } from './contract-outputs'
@@ -12,4 +13,5 @@ export const harnessEvents = {
   ...engineEvents,
   ...outputsEvents,
   ...elementsEvents,
+  ...dictationEvents,
 } as const

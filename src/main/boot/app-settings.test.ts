@@ -1,3 +1,4 @@
+import { defaultDictationSettings } from '@shared/dictation/settings'
 import { describe, expect, it } from 'vitest'
 import { AppSettings, TURNS_RANGE_MESSAGE } from '@shared/ipc/harness/contract-app'
 import { createAppSettings, settingsBackend, type SettingsBackend } from './app-settings'
@@ -18,6 +19,7 @@ describe('AC-30 settings', () => {
       researchEnabled: true,
       maxConcurrentTurns: 3,
       voicePackSkipped: false,
+      dictation: defaultDictationSettings,
     })
   })
   it('AC-30 update saves and tells listeners', async () => {
@@ -29,6 +31,7 @@ describe('AC-30 settings', () => {
       researchEnabled: true,
       maxConcurrentTurns: 5,
       voicePackSkipped: false,
+      dictation: defaultDictationSettings,
     })
     expect(b.saved).toHaveLength(1)
     expect(seen).toEqual([5])
@@ -45,7 +48,12 @@ describe('AC-30 settings', () => {
 describe('AC-30 sync snapshot', () => {
   it('AC-30 current() is the defaults before load, the saved value after, and follows update', async () => {
     const b = backend()
-    await b.write({ researchEnabled: false, maxConcurrentTurns: 2, voicePackSkipped: true })
+    await b.write({
+      researchEnabled: false,
+      maxConcurrentTurns: 2,
+      voicePackSkipped: true,
+      dictation: defaultDictationSettings,
+    })
     const s = createAppSettings(b)
     expect(s.current()).toEqual(AppSettings.parse({}))
     await s.load()
@@ -53,6 +61,7 @@ describe('AC-30 sync snapshot', () => {
       researchEnabled: false,
       maxConcurrentTurns: 2,
       voicePackSkipped: true,
+      dictation: defaultDictationSettings,
     })
     await s.update({ maxConcurrentTurns: 7 })
     expect(s.current().maxConcurrentTurns).toBe(7)
@@ -69,8 +78,14 @@ describe('AC-30 settings.json backend', () => {
       researchEnabled: true,
       maxConcurrentTurns: 3,
       voicePackSkipped: false,
+      dictation: defaultDictationSettings,
     })
-    await b.write({ researchEnabled: false, maxConcurrentTurns: 6, voicePackSkipped: true })
+    await b.write({
+      researchEnabled: false,
+      maxConcurrentTurns: 6,
+      voicePackSkipped: true,
+      dictation: defaultDictationSettings,
+    })
     expect(await store.load()).toMatchObject({
       research: { enabled: false },
       voicePack: { skipped: true },

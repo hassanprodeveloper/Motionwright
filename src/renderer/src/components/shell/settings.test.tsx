@@ -1,3 +1,4 @@
+import { defaultDictationSettings } from '@shared/dictation/settings'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 import { engineView, turnOptions } from '../../lib/sessions/settings-view'
@@ -16,7 +17,12 @@ describe('AC-48 general settings', () => {
   it('AC-48 shows the research switch and the current turn limit', () => {
     const html = renderToStaticMarkup(
       <GeneralSettings
-        settings={{ researchEnabled: true, maxConcurrentTurns: 5, voicePackSkipped: false }}
+        settings={{
+          researchEnabled: true,
+          maxConcurrentTurns: 5,
+          voicePackSkipped: false,
+          dictation: defaultDictationSettings,
+        }}
         onChange={noop}
       />,
     )

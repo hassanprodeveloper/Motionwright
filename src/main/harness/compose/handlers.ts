@@ -1,6 +1,8 @@
 import { harnessContract } from '@shared/ipc/harness/contract'
 import { engineHandlers } from '../../ipc/harness/handlers/engine'
 import { brandHandlers } from '../../ipc/harness/handlers/brand'
+import { dictationHandlers } from '../../ipc/harness/handlers/dictation'
+import { dictationExtrasHandlers } from '../../ipc/harness/handlers/dictation-extras'
 import { elementsHandlers } from '../../ipc/harness/handlers/elements'
 import { composeHandlers, createW4Handlers } from '../../ipc/harness/handlers'
 import { jobsHandlers } from '../../ipc/harness/handlers/jobs'
@@ -67,6 +69,8 @@ export function composeHandlerSet(
       dataDir: deps.dataDir,
       trash: assets.trash,
     }),
+    dictationHandlers(),
+    dictationExtrasHandlers(),
   ])
   return { handlers, sessions, tabs, chat }
 }
