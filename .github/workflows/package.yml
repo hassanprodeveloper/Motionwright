@@ -1,21 +1,37 @@
-# Packaging, DISABLED on purpose (spec 018, owner directive): the job below has `if: false`.
-# The owner enables it later, after the steps in docs/RELEASE-CHECKLIST.md (certificates, secrets,
-# repository settings). It never publishes: electron-builder 26 can publish implicitly in CI, so
-# `--publish never` is explicit, and the token has read-only contents access.
+# Builds installers on one native runner per platform and architecture (native dependencies such as
+# sharp, esbuild and transcribe-cpp install for the runner's own arch), then optionally publishes
+# them as one GitHub release. Manual dispatch only. electron-builder never publishes itself
+# (`--publish never`); only the `release` job has write access, and only when `release` is ticked.
+# Builds are unsigned: macOS is ad-hoc signed (identity "-") so Apple Silicon will launch it after
+# the Gatekeeper prompt; Windows shows SmartScreen. Real signing: docs/RELEASE-CHECKLIST.md section 5.
 name: package
 
 on:
   workflow_dispatch:
+    inputs:
+      release:
+        description: Publish a GitHub release v<package.json version> with the installers
+        type: boolean
+        default: false
 
 permissions:
   contents: read
 
 jobs:
   package:
-    if: false # OWNER: remove this line to enable. Not run, not verified.
     strategy:
+      fail-fast: false
       matrix:
-        os: [macos-latest, windows-latest]
+        include:
+          - name: mac-arm64
+            os: macos-latest
+            args: --mac dmg zip --arm64 -c.mac.identity=-
+          - name: mac-x64
+            os: macos-15-intel
+            args: --mac dmg zip --x64 -c.mac.identity=-
+          - name: win-x64
+            os: windows-latest
+            args: --win nsis --x64
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v7.0.1
@@ -28,9 +44,33 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm build
-      - run: pnpm exec electron-builder --publish never
+      - run: pnpm exec electron-builder ${{ matrix.args }} --publish never
       - uses: actions/upload-artifact@v7.0.2
         with:
-          name: motionwright-${{ matrix.os }}
-          path: release/
+          name: motionwright-${{ matrix.name }}
+          path: |
+            release/*.dmg
+            release/*.zip
+            release/*.exe
+          if-no-files-found: error
           retention-days: 7
+
+  release:
+    needs: package
+    if: ${{ inputs.release }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/download-artifact@v7.0.0
+        with:
+          path: dist
+          merge-multiple: true
+      - name: Create release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version=$(node -p "require('./package.json').version")
+          ls -la dist
+          gh release create "v$version" dist/* --target "$GITHUB_SHA" --title "Motionwright $version" --generate-notes --notes "Unsigned build. macOS: right-click the app and choose Open the first time. Windows: SmartScreen > More info > Run anyway."
