@@ -9,7 +9,16 @@ const BYTES = 'Takes file bytes or a native picker for the user; the agent has n
  * Harness channels the agent never reaches through an app tool, each with the reason (spec 056 AC-16).
  * A new channel must be mapped to an `app_*` action or listed here, or the coverage test fails.
  */
+const MEMORY = 'The agent uses memory_save, memory_forget and memory_read; the Memory page is the user\'s own control (spec 055).'
+
 export const NOT_FOR_AGENT: Readonly<Record<string, string>> = {
+  'memory:list': MEMORY,
+  'memory:get': MEMORY,
+  'memory:update': MEMORY,
+  'memory:delete': MEMORY,
+  'memory:clear': MEMORY,
+  'memory:undo': MEMORY,
+  'memory:setChatOff': MEMORY,
   'chat:open': COMPOSER,
   'chat:send': COMPOSER,
   'chat:cancelQueued': COMPOSER,

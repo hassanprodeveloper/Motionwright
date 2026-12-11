@@ -25,6 +25,8 @@ export type TurnDeps = {
   engineFor: (session: Session) => Engine
   /** Applied brand kit text for the bearings; wired to W5's `brandSummary(dataDir)` adapter; undefined when gone. */
   brandSummary: (brandKitId: string) => Promise<string | undefined>
+  /** The `<memory>` bearings text for this session (spec 055), or undefined when memory is off or empty. */
+  memoryIndex?: (session: Session) => Promise<string | undefined>
   /** W7 `createTurnInputResolver` (`elements/turn-input.ts`): images + `<references>` text. Throws a plain reason. */
   resolveInput: (
     sessionId: string,

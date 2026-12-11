@@ -13,7 +13,7 @@ describe('spec 048 search eval fixture against the real packs', () => {
     for (const n of EXPECTED_CORE_TOOLS) expect(byName.get(n)?.core).toBe(true)
   })
 
-  it('AC-36 the core set is exactly discovery + EXPECTED_CORE_TOOLS (9)', () => {
+  it('AC-36 the core set is exactly discovery + EXPECTED_CORE_TOOLS (12)', () => {
     const discovery = createDiscoveryPack(() => {
       throw new Error('not run')
     })
@@ -22,7 +22,7 @@ describe('spec 048 search eval fixture against the real packs', () => {
     const core = new Set(catalog.core().map((m) => m.name))
     const expected = new Set(['tools_find', 'tools_load', 'tools_run', ...EXPECTED_CORE_TOOLS])
     expect(core).toEqual(expected)
-    expect(core.size).toBe(9)
+    expect(core.size).toBe(12)
   })
 
   it('AC-36 the real packs ship no non-core tools beyond EXPECTED_TOOLS (review m6)', () => {

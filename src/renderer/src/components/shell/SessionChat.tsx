@@ -8,6 +8,7 @@ import type { ComposerDraft } from '../../lib/chat/composer'
 import { useSessionChat } from '../../lib/chat/use-session-chat'
 import { ChatSessionContext } from '../../lib/chat/session-context'
 import { ChatView, EMPTY_DRAFT } from '../chat/ChatView'
+import { ChatMemoryToggle } from '../memory/ChatMemoryToggle'
 
 type Props = { sessionId: string; status: SessionStatus; elements: readonly Element[] }
 
@@ -18,6 +19,7 @@ export function SessionChat({ sessionId, status, elements }: Props): ReactNode {
   return (
     <ChatSessionContext value={sessionId}>
       <Stack gap={3} height="100%">
+        <ChatMemoryToggle sessionId={sessionId} />
         {chat.error && (
           <Banner status="error" title={chat.error} onDismiss={chat.clearError} isDismissable />
         )}

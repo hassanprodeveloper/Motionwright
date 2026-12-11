@@ -5,7 +5,7 @@ import { buildSystemPrompt, sessionSystemPrompt } from '../prompt/system-prompt'
 import { buildBearings } from './bearings'
 import type { TurnDeps } from './types'
 
-type ContextDeps = Pick<TurnDeps, 'sessionDir' | 'catalog' | 'brandSummary' | 'jobs'>
+type ContextDeps = Pick<TurnDeps, 'sessionDir' | 'catalog' | 'brandSummary' | 'jobs' | 'memoryIndex'>
 
 const knownJobs = async (deps: Pick<TurnDeps, 'jobs'>, ids: readonly string[]): Promise<Job[]> =>
   (await Promise.all(ids.map((id) => deps.jobs.get(id)))).filter((j): j is Job => j !== undefined)
@@ -34,6 +34,7 @@ export async function turnContext(
   const kitId = session.state.brandKitId
   const brandKit = kitId ? await deps.brandSummary(kitId).catch(() => undefined) : undefined
   const waitingJobs = await knownJobs(deps, session.state.waitingOn)
-  const bearings = buildBearings({ state: session.state, brandKit, waitingJobs })
+  const memory = await deps.memoryIndex?.(session).catch(() => undefined)
+  const bearings = buildBearings({ state: session.state, brandKit, waitingJobs, memory })
   return { systemPrompt, bearings }
 }

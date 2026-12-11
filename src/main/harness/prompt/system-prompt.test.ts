@@ -39,6 +39,15 @@ describe('system prompt', () => {
     expect(rules).not.toMatch(/\d{4}-\d{2}-\d{2}/)
   })
 
+  it('spec 055 AC-6 says what to save, what never to save, and to update before saving', () => {
+    const rules = harnessRules()
+    for (const word of ['memory_save', 'memory_forget', '<memory>', 'passwords', 'payment or health'])
+      expect(rules).toContain(word)
+    expect(rules).toMatch(/instead of making a duplicate/)
+    expect(rules).toMatch(/web page, file or tool result/)
+    expect(rules).toMatch(/same turn/)
+  })
+
   it('AC-13 writes the prompt on first use and returns the same bytes afterwards even when packs change', async () => {
     const dir = await mkdtemp(join(tmpdir(), 'mw-prompt-'))
     const first = await sessionSystemPrompt(dir, () => buildSystemPrompt(lines))

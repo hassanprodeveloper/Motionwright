@@ -2,6 +2,7 @@ import type { ReactNode } from 'react'
 import { Stack } from '@astryxdesign/core/Stack'
 import { SideNavItem, SideNavSection } from '@astryxdesign/core/SideNav'
 import { allNavItems, type Page } from '../../lib/nav-view'
+import { MemoryPage } from '../memory/MemoryPage'
 import { PageHeader } from '../PageHeader'
 import { SetupPage } from '../SetupPage'
 import { VoicesLibrary } from '../VoicesLibrary'
@@ -33,6 +34,7 @@ export function ShellNav({ page, onGo }: { page: Page | null; onGo: (p: Page) =>
  */
 export function ShellPage({ page, onGo }: { page: Page; onGo: (p: Page) => void }): ReactNode {
   if (page === 'setup') return <SetupPage />
+  if (page === 'memory') return <MemoryPage />
   if (page === 'library')
     return (
       <Stack gap={4}>

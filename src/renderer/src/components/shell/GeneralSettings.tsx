@@ -1,7 +1,10 @@
 import type { ReactNode } from 'react'
+import { RadioList, RadioListItem } from '@astryxdesign/core/RadioList'
 import { Selector } from '@astryxdesign/core/Selector'
 import { Switch } from '@astryxdesign/core/Switch'
 import type { AppSettings, AppSettingsPatch } from '@shared/ipc/harness/contract-app'
+import { MemoryMode } from '@shared/memory'
+import { MEMORY_MODE_OPTIONS } from '../../lib/memory/memory-view'
 import { turnOptions } from '../../lib/sessions/settings-view'
 import { SettingsCard } from '../settings/SettingsCard'
 import { SettingsRow } from '../settings/SettingsRow'
@@ -45,6 +48,26 @@ export function GeneralSettings({ settings, onChange, isSaving = false }: Props)
             value={String(settings.maxConcurrentTurns)}
             onChange={(v) => v !== null && onChange({ maxConcurrentTurns: Number(v) })}
           />
+        }
+      />
+      <SettingsRow
+        title="Memory"
+        description="Lets the agent remember facts, preferences and corrections across chats. It stays on this computer. Changes apply from the next message."
+        detail={
+          <RadioList
+            label="Memory"
+            isLabelHidden
+            value={settings.memory}
+            isDisabled={isSaving}
+            onChange={(v) => {
+              const mode = MemoryMode.safeParse(v)
+              if (mode.success) onChange({ memory: mode.data })
+            }}
+          >
+            {MEMORY_MODE_OPTIONS.map((o) => (
+              <RadioListItem key={o.value} value={o.value} label={o.label} description={o.description} />
+            ))}
+          </RadioList>
         }
       />
     </SettingsCard>

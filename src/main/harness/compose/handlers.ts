@@ -5,6 +5,7 @@ import { elementsHandlers } from '../../ipc/harness/handlers/elements'
 import { composeHandlers, createW4Handlers } from '../../ipc/harness/handlers'
 import type { HandlerGroup } from '../../ipc/harness/handlers'
 import { jobsHandlers } from '../../ipc/harness/handlers/jobs'
+import { memoryHandlers } from '../../ipc/harness/handlers/memory'
 import { outputsHandlers } from '../../ipc/harness/handlers/outputs'
 import { toolsHandlers } from '../../ipc/harness/handlers/tools'
 import { createChatService } from '../../sessions/chat/service'
@@ -14,6 +15,7 @@ import { createBrandKitStore } from '../../tools/packs/brand-kit/store'
 import type { JobQueue, TurnRunner } from '../ports'
 import type { Assets } from './assets'
 import type { Core } from './core'
+import type { MemoryParts } from './memory'
 import type { composeTools } from './tools'
 import type { HarnessDeps } from './types'
 
@@ -27,6 +29,7 @@ export function composeHandlerSet(
   queue: JobQueue,
   turns: TurnRunner,
   tools: Tools,
+  memory: Pick<MemoryParts, 'store' | 'notices'>,
   extra: HandlerGroup[] = [],
 ) {
   const { store, bus } = core
@@ -64,6 +67,7 @@ export function composeHandlerSet(
     }),
     outputsHandlers(assets),
     elementsHandlers(assets.elementService, assets.attachments),
+    memoryHandlers(memory.store, memory.notices, core.access),
     brandHandlers({
       store: createBrandKitStore(deps.dataDir),
       dataDir: deps.dataDir,

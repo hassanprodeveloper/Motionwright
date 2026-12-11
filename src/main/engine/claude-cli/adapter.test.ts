@@ -75,6 +75,7 @@ posix('Claude CLI engine with a fake claude', () => {
     const env = await readFile(join(dir, 'env.txt'), 'utf8')
     expect(env).toContain('KEEP_ME=1')
     expect(env).toContain('CLAUDE_CODE_DISABLE_CLAUDE_MDS=1')
+    expect(env).toContain('CLAUDE_CODE_DISABLE_AUTO_MEMORY=1')
     expect(env).not.toContain('ANTHROPIC_API_KEY')
   })
 
