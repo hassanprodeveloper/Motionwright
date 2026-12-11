@@ -2,7 +2,7 @@
 
 Motionwright is a desktop app where you chat with an agent that makes videos, images, logos and brand kits for you. The agent is Claude, running through the Claude Code program you already have. Everything it makes is rendered and stored on your computer.
 
-This guide covers the app as it is in this repository today. Motionwright is **pre-release**: there is no installer yet, and some pages say "Not built yet." Those are listed in [What is not built yet](#what-is-not-built-yet).
+This guide covers the app as it is in this repository today. Motionwright is in **early release**: version 0.1.0 has unsigned installers for macOS and Windows, and some pages say "Not built yet." Those are listed in [What is not built yet](#what-is-not-built-yet).
 
 Contents: [Before you start](#before-you-start) · [First run](#first-run) · [Making something](#making-something) · [The composer](#the-composer) · [While the agent works](#while-the-agent-works) · [Chats and tabs](#chats-and-tabs) · [Voice dictation](#voice-dictation) · [Brand kits](#brand-kits) · [Voices](#voices) · [Memory](#memory) · [Settings](#settings) · [Your data and privacy](#your-data-and-privacy) · [Troubleshooting](#troubleshooting)
 
@@ -15,7 +15,12 @@ You need:
 - About **155 MB** of disk for the required tools, more for optional ones (see [First run](#first-run)), plus room for your renders.
 - An internet connection for the first downloads and for Claude.
 
-To run it from source you also need Node.js 22 or newer and pnpm:
+**Install** the app with the download button on the [website](https://hassanprodeveloper.github.io/Motionwright/), which picks the right file for your computer, or from the [releases page](https://github.com/hassanprodeveloper/Motionwright/releases/latest): a `.dmg` for Apple Silicon or Intel Macs, or `setup.exe` for Windows. The builds are not signed yet:
+
+- **macOS:** right-click the app and choose **Open** the first time.
+- **Windows:** if SmartScreen warns you, choose **More info**, then **Run anyway**.
+
+Or run it from source, which needs Node.js 22 or newer and pnpm:
 
 ```bash
 pnpm install
@@ -185,4 +190,3 @@ Open **Settings** at the bottom of the sidebar.
 
 - **Gallery**, **Collections**, **Storage** and **Activity** pages show "Not built yet."
 - **Library** shows voices only; images, logos, music and video in the library come later.
-- No installer: run from source.
