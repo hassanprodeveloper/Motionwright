@@ -8,7 +8,7 @@ Specs are the source of truth. Code follows the spec, never the reverse.
 2. **Review** – user approves → status `approved`. No code before this.
 3. **Plan** – list vertical-slice tasks in the spec's `Tasks` section (UI → logic → IPC → data).
 4. **Build** – tests first (`/tdd`), one atomic Conventional Commit per task. Run `pnpm check` before each commit.
-5. **Verify** – tick every acceptance criterion; status `done`. Log the slice to Traject.
+5. **Verify** – tick every acceptance criterion; status `done`.
 
 ## Rules
 

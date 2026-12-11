@@ -43,15 +43,24 @@ Status: **nothing here has been run.** Spec 018 prepared a release and created n
 - The Copy diagnostics card and the Settings page were not exercised in the running app in this slice.
 - `pnpm` 11.11.0 stalls silently when a freshly published transitive release (form-data 4.0.7, published inside the one-day `minimumReleaseAge`) enters the lockfile. The new lockfile entries were produced with pnpm 10 using `minimumReleaseAge=1440`, which picked form-data 4.0.6; installs with pnpm 11 then pass. Watch for this when updating dependencies.
 
-## 4. Repository settings to configure before going public (owner, not done)
+## 4. Going public
 
-- Decide when to make the repository public; it is private now.
+Ready in the repository (checked 2026-12-11):
+
+- `README.md`, `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, `SECURITY.md` (private reporting link), `.github/CODEOWNERS`, issue and PR templates, `dependabot.yml`.
+- Usage documentation: `docs/USER-GUIDE.md` for people, `docs/LLM-GUIDE.md` and `llms.txt` for AI assistants; `AGENTS.md` points coding agents at `CLAUDE.md`.
+- Credits and licence copies for every adapted project, including the agent skills in `.claude/skills/` (`NOTICE`, `docs/THIRD-PARTY.md`).
+- Secret scan of the whole git history: only made-up test values (`sk-ant-api03-ABCDEFGHIJ…`, `AKIAABCDEFGHIJKLMNOP`, a `BEGIN RSA PRIVATE KEY` header in a redaction test); no `.env` files.
+
+Owner, not done:
+
+- Decide when to make the repository public; it is private now. Note that commit author names and emails in the history become public with it.
 - Default branch protection on `main`: require a pull request and the `check` workflow, no force pushes.
 - Actions: keep the default workflow token read-only, keep `package.yml` disabled until section 5.
-- Turn on secret scanning, push protection, Dependabot alerts and private vulnerability reporting; add a `SECURITY.md` with a contact.
-- Add repository description, topics and the licence (GitHub detects `LICENSE`); enable the bug template and decide on Discussions.
+- Turn on secret scanning, push protection, Dependabot alerts and private vulnerability reporting (the `SECURITY.md` link needs the last one).
+- Add repository description, topics and the licence (GitHub detects `LICENSE`); decide on Discussions.
 - Confirm the `repository` and `homepage` fields in `package.json` (they point at `hassanprodeveloper/Motionwright`). Keep `"private": true` so `npm publish` cannot succeed.
-- Decide on a code of conduct and a `CODEOWNERS` file.
+- Decide the licence of `docs/brand/` and its fonts (README says it is still open), and the voice pack's sample provenance (manifest says "Unconfirmed: sample provenance pending owner").
 
 ## 5. Packaging, signing and publishing (owner, not done, nothing run)
 

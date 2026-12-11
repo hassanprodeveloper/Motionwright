@@ -8,7 +8,7 @@ Status: complete (2026-12-11). All phases are done and merged; the harness is wi
 2. **Review.** An independent reviewer checks the contracts and tests against the PRD and ADRs. Fix until approved.
 3. **Phase 0, cutover (one builder, serial).** Wire the harness contract in place of the old one, delete old modules, stub every handler, wipe legacy data at boot. App compiles and starts (most features stubbed).
 4. **Phase 1, parallel build (one builder per workstream).** Each builder makes its pending tests pass, renames them to `*.test.ts(x)`, deletes the old code listed for it, keeps `pnpm check` green, commits per task.
-5. **Phase 2, integration.** Wire real implementations in `src/main/index.ts`, run scenario evals, verifier pass, Traject log.
+5. **Phase 2, integration.** Wire real implementations in `src/main/index.ts`, run scenario evals, verifier pass.
 
 ## Kernel (owned by the lead; workstreams request changes, never edit)
 
@@ -168,7 +168,7 @@ The lead merges the seven branches one at a time (`pnpm check` after each).
 1. Wire real implementations in `src/main/index.ts` per each spec's "Cross-workstream wiring" / Phase 2 tasks: boot order `wipeLegacyData → queue.recover → bootHarness → startAutoResume`, quit `stop → queue.shutdown`; `queue.onChange → bus.jobChanged`; `afterRetry: (j) => trackJob(j.sessionId, j)`; `createSessionAccess(store)` into W2; W5 `restoreKit`/`brandSummary`/`brandVoice`/`resetVerifyBudgets`; W7 `createTurnInputResolver`, `mentionCounts`, `onRestore('session' | 'brand-kit')`.
 2. Turn on the remaining cross-workstream pending tests; switch on the search eval gate (≥ 90% top-5).
 3. Scenario evals with the fake engine (video, image, logo, brand kit, research, auto-resume, delete/restore, chat context after cancel and after lost session).
-4. `mw-verifier` over specs 046–053; fix, then mark specs done; log the slice to Traject.
+4. `mw-verifier` over specs 046–053; fix, then mark specs done.
 
 ## Follow-up slices (2026-12-11)
 
