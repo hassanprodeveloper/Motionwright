@@ -13,6 +13,8 @@ export type BrandKitDetailProps = {
   logoUrl: string | null
   onEditInChat: (id: string) => void
   onDelete: (id: string) => void
+  /** Font fields (`KitFontFields`) for a kit still being made; absent on the read-only page. */
+  fontFields?: ReactElement
 }
 
 function Section({ title, children }: { title: string; children: ReactElement | ReactElement[] }) {
@@ -41,6 +43,7 @@ export function BrandKitDetail({
   logoUrl,
   onEditInChat,
   onDelete,
+  fontFields,
 }: BrandKitDetailProps): ReactElement {
   const v = kitDetailView(kit)
   return (
@@ -69,6 +72,7 @@ export function BrandKitDetail({
       </Section>
       <Section title="Fonts">
         <Text as="p">{v.fonts}</Text>
+        {fontFields ?? <></>}
       </Section>
       {v.tone ? (
         <Section title="Tone">

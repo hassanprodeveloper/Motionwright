@@ -15,6 +15,7 @@ import type { ResearchDeps } from '../../tools/packs/research/ports'
 import type { Clock } from '../../jobs/clock'
 import type { Push } from '../events'
 import type { SystemPort } from '../system'
+import type { FontPorts } from './fonts'
 import type { Overrides } from './overrides'
 
 /** Native pieces main supplies (Electron dialogs, image codec); tests pass plain functions. */
@@ -65,6 +66,8 @@ export type HarnessDeps = {
     audio?: { tools: AudioToolDeps; runners: AudioRunnerDeps }
     research?: Pick<ResearchDeps, 'searcher' | 'fetcher'>
   }
+  /** Test seam: the network, system font list and font parser behind the font picker (spec 057). */
+  fontPorts?: FontPorts
   /** Test seam: more packs (for example a resumable test runner) added after the default ones. */
   extraPacks?: PackDefinition[]
   /** Test seams for pieces another workstream has not built yet (see `overrides.ts`). */

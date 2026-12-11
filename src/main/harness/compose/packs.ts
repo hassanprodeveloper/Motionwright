@@ -2,7 +2,8 @@ import { randomUUID } from 'node:crypto'
 import type { PackDefinition } from '../../tools/types'
 import { createAudioPack } from '../../tools/packs/audio'
 import { createLiveAudio } from '../../tools/packs/audio/live'
-import { pack as brandKit } from '../../tools/packs/brand-kit'
+import { createBrandPack } from '../../tools/packs/brand-kit'
+import type { BrandPorts } from '../../tools/packs/brand-kit'
 import { brandVoice } from '../../tools/packs/brand-kit/store'
 import { createImageDesignPack } from '../../tools/packs/image-design'
 import { pack as jobs } from '../../tools/packs/jobs'
@@ -40,6 +41,7 @@ export function composePacks(
   core: Core,
   memory: Pick<MemoryParts, 'store' | 'mode' | 'notices'>,
   app: PackDefinition,
+  brandPorts: BrandPorts,
 ): PackDefinition[] {
   const { host } = deps
   const studio = createStudioPack({
@@ -78,7 +80,7 @@ export function composePacks(
     createVideoPack(host),
     createImageDesignPack(host),
     createLogoPack(host),
-    brandKit,
+    createBrandPack(brandPorts),
     audio,
     research,
     createMemoryPack({

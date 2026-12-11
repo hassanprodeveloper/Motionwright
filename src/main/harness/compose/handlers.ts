@@ -1,6 +1,7 @@
 import { harnessContract } from '@shared/ipc/harness/contract'
 import { engineHandlers } from '../../ipc/harness/handlers/engine'
 import { brandHandlers } from '../../ipc/harness/handlers/brand'
+import { fontsHandlers } from '../../ipc/harness/handlers/fonts'
 import { elementsHandlers } from '../../ipc/harness/handlers/elements'
 import { composeHandlers, createW4Handlers } from '../../ipc/harness/handlers'
 import type { HandlerGroup } from '../../ipc/harness/handlers'
@@ -12,10 +13,11 @@ import { toolsHandlers } from '../../ipc/harness/handlers/tools'
 import { createChatService } from '../../sessions/chat/service'
 import { createSessionService } from '../../sessions/service'
 import { createTabsService } from '../../sessions/tabs-service'
-import { createBrandKitStore } from '../../tools/packs/brand-kit/store'
 import type { RecoveryHandlerDeps } from '../../ipc/harness/handlers/recovery'
 import type { JobHold, JobQueue, TurnRunner } from '../ports'
 import type { Assets } from './assets'
+import type { BrandChoices } from './brand-choices'
+import type { Fonts } from './fonts'
 import type { Core } from './core'
 import type { MemoryParts } from './memory'
 import type { composeTools } from './tools'
@@ -33,6 +35,7 @@ export function composeHandlerSet(
   tools: Tools,
   memory: Pick<MemoryParts, 'store' | 'notices'>,
   recovery: Pick<RecoveryHandlerDeps, 'autoRetry' | 'pauser'>,
+  brand: { brand: BrandChoices; fonts: Fonts },
   extra: HandlerGroup[] = [],
 ) {
   const { store, bus } = core
@@ -73,9 +76,16 @@ export function composeHandlerSet(
     elementsHandlers(assets.elementService, assets.attachments),
     memoryHandlers(memory.store, memory.notices, core.access),
     brandHandlers({
-      store: createBrandKitStore(deps.dataDir),
+      store: brand.brand.kits,
       dataDir: deps.dataDir,
       trash: assets.trash,
+      drafts: brand.brand.drafts,
+      usePalette: brand.brand.usePalette,
+    }),
+    fontsHandlers({
+      service: brand.fonts.service,
+      use: brand.brand.useFont,
+      addFile: brand.brand.addFile,
     }),
     ...extra,
   ])
