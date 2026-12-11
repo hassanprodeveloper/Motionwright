@@ -1,4 +1,5 @@
 import { join } from 'node:path'
+import type { KitFontSet } from '@shared/ipc/harness/contract-brand'
 import type { Trash } from '../../../harness/ports'
 import type { DraftStore } from '../../../tools/packs/brand-kit/drafts'
 import { kitsDir } from '../../../tools/packs/brand-kit/store'
@@ -7,7 +8,12 @@ import type { HarnessHandlers } from '../register'
 
 export type BrandHandlers = Pick<
   HarnessHandlers,
-  'brand:list' | 'brand:get' | 'brand:delete' | 'brand:usePalette'
+  | 'brand:list'
+  | 'brand:get'
+  | 'brand:delete'
+  | 'brand:usePalette'
+  | 'brand:setKitFont'
+  | 'brand:addKitFontFile'
 >
 
 export type BrandHandlerDeps = {
@@ -23,6 +29,10 @@ export type BrandHandlerDeps = {
     sessionId: string,
     paletteId: string,
   ) => Promise<{ ok: boolean; message: string; saved: boolean }>
+  /** Sets a saved kit's heading or body font after the usable gate (spec 057 AC-8). */
+  setKitFont: (kitId: string, role: 'heading' | 'body', family: string) => Promise<KitFontSet>
+  /** The same with a font file the user picks; null when the dialog is cancelled. */
+  addKitFontFile: (kitId: string, role: 'heading' | 'body') => Promise<KitFontSet | null>
 }
 
 /**
@@ -37,6 +47,8 @@ export function brandHandlers({
   trash,
   drafts,
   usePalette,
+  setKitFont,
+  addKitFontFile,
 }: BrandHandlerDeps): BrandHandlers {
   return {
     'brand:list': async () =>
@@ -54,5 +66,7 @@ export function brandHandlers({
       return { deleted: true }
     },
     'brand:usePalette': ({ sessionId, paletteId }) => usePalette(sessionId, paletteId),
+    'brand:setKitFont': ({ kitId, role, family }) => setKitFont(kitId, role, family),
+    'brand:addKitFontFile': ({ kitId, role }) => addKitFontFile(kitId, role),
   }
 }

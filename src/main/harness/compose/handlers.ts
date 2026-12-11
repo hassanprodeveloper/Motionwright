@@ -81,6 +81,8 @@ export function composeHandlerSet(
       trash: assets.trash,
       drafts: brand.brand.drafts,
       usePalette: brand.brand.usePalette,
+      setKitFont: brand.brand.kitFont,
+      addKitFontFile: brand.brand.addKitFile,
     }),
     fontsHandlers({
       service: brand.fonts.service,
