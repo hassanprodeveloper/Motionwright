@@ -82,6 +82,19 @@ describe('AC-16 offline', () => {
     expect(rig.engine.turns[1]?.engineSessionId).toBeDefined()
   })
 
+  it('retries once per reconnect even when a wake event and a poll both fire', async () => {
+    const rig = await setup((i) => (i === 0 ? [fail({ kind: 'offline' })] : [ok]))
+    rig.net.online = false
+    const id = await send(rig)
+    rig.net.online = true
+    for (const w of rig.net.wake) w()
+    for (const w of rig.net.wake) w()
+    rig.clock.advance(15_000)
+    await until(() => rig.engine.turns.length === 2)
+    await rig.runner.idle(id)
+    expect(rig.engine.turns).toHaveLength(2)
+  })
+
   it('the wake-from-sleep event re-checks waits at once', async () => {
     const rig = await setup((i) => (i === 0 ? [fail({ kind: 'offline' })] : [ok]))
     rig.net.online = false
@@ -114,6 +127,23 @@ describe('AC-16 usage limit', () => {
       await rig.runner.idle(id)
     }
     expect(errors(rig, id)).toHaveLength(0)
+  })
+
+  it('gives up with a plain error after 24 usage-limit waits for one turn', async () => {
+    const rig = await setup(() => [fail({ kind: 'usage-limit' })])
+    const id = await send(rig)
+    for (let n = 2; n <= 24; n++) {
+      rig.clock.advance(60 * MIN)
+      await until(() => rig.engine.turns.length === n)
+      await rig.runner.idle(id)
+    }
+    expect(errors(rig, id)).toHaveLength(0)
+    expect((await rig.sessions.get(id))?.state.resumeAt).toMatchObject({ limitWaits: 24 })
+    rig.clock.advance(60 * MIN)
+    await until(() => rig.engine.turns.length === 25)
+    await rig.runner.idle(id)
+    expect(errors(rig, id)).toHaveLength(1)
+    expect(await rig.sessions.get(id)).toMatchObject({ status: 'failed' })
   })
 
   it('waits an hour when no reset time is given', async () => {

@@ -1,71 +1,33 @@
 import type { EngineFailure } from '@shared/engine'
-import type { ResumeAt, SessionState } from '@shared/sessions'
-import type { Clock } from '../../jobs/clock'
-import type { SessionStore } from '../../sessions/store'
-import type { ChatLog } from '../ports'
-import type { SystemPort } from '../system'
+import type { ResumeAt } from '@shared/sessions'
 import { rearmWaits } from './auto-retry-rearm'
-import type { SessionWriter } from './session-writer'
+import { withResume } from './auto-retry-types'
+import { dueAt } from './due-at'
+import type { AutoRetry, AutoRetryDeps, Wait } from './auto-retry-types'
 import {
   BACKOFF_MS,
-  DEFAULT_LIMIT_WAIT_MS,
   kindFor,
   OFFLINE_POLL_MS,
   waitLabel,
   waitText,
 } from './wait-text'
 
-export type AutoRetryDeps = {
-  sessions: Pick<SessionStore, 'get' | 'list'>
-  writer: SessionWriter
-  chat: Pick<ChatLog, 'add' | 'patch' | 'read'>
-  settings: { current: () => { continueAfterBreak: boolean } }
-  clock: Clock
-  system: SystemPort
-  /** The manual retry (`TurnRunner.retry`): automatic and manual retry share one path. */
-  retry: (sessionId: string) => Promise<void>
-  newId: () => string
-}
+export type { AutoRetry, AutoRetryDeps } from './auto-retry-types'
 
-export type AutoRetry = {
-  /** A turn failed for a temporary reason: wait and carry on. False when the failure gets the normal error. */
-  handle: (sessionId: string, failure: EngineFailure, message: string) => Promise<boolean>
-  has: (sessionId: string) => boolean
-  /** Drops the wait without an error (a new message, pause, stop) and forgets the retry count. */
-  cancel: (sessionId: string) => Promise<void>
-  /** The user pressed Cancel on the notice: drop the wait and show the failure. */
-  cancelByToken: (sessionId: string, token: string) => Promise<void>
-  /** A turn ended well: the next failure starts a new count. */
-  succeeded: (sessionId: string) => void
-  /** Boot: waits saved as `state.resumeAt` are armed again (AC-16b). */
-  rearm: () => Promise<void>
-  stop: () => void
-}
-
-type Wait = {
-  kind: ResumeAt['kind']
-  at?: number
-  noticeId: string
-  token: string
-  message: string
-  stop?: () => void
-}
-
-const withResume = (state: SessionState, resumeAt: ResumeAt | undefined): SessionState => {
-  const { resumeAt: previous, ...rest } = state
-  void previous
-  return resumeAt ? { ...rest, resumeAt } : rest
-}
+/** Usage-limit waits allowed for one original turn before the error is shown. */
+export const MAX_LIMIT_WAITS = 24
 
 /**
  * Waits out a temporary failure and carries on (spec 054 AC-16 to AC-18). Offline: poll `isOnline` every
- * 15 s, no retry count. Usage limit: until the reported reset (else 1 h), no count. Other temporary
+ * 15 s, no retry count. Usage limit: until the reported reset (else 1 h), at most 24 waits per original turn, then the error. Other temporary
  * failures: back-off 30 s, 2 min, 10 min, at most 3 per original turn. Every wait is a chat notice with a
  * Cancel token and is saved as `state.resumeAt`; waking from sleep re-checks all waits.
  */
 export function createAutoRetry(deps: AutoRetryDeps): AutoRetry {
   const waits = new Map<string, Wait>()
   const counts = new Map<string, number>()
+  const limits = new Map<string, number>()
+  const forget = (id: string): void => void (counts.delete(id), limits.delete(id))
   const { clock } = deps
 
   const save = (id: string, resumeAt: ResumeAt | undefined) =>
@@ -112,7 +74,8 @@ export function createAutoRetry(deps: AutoRetryDeps): AutoRetry {
     drop(id)
     waits.set(id, wait)
     const at = wait.at === undefined ? {} : { at: new Date(wait.at).toISOString() }
-    await save(id, { kind: wait.kind, attempt, ...at })
+    const limitWaits = wait.limitWaits === undefined ? {} : { limitWaits: wait.limitWaits }
+    await save(id, { kind: wait.kind, attempt, ...at, ...limitWaits })
     const activity = { kind: 'idle', queued: 0, label: waitLabel(wait.kind) } as const
     await deps.writer.status(id, { status: 'working', unread: false, activity })
     arm(id, wait)
@@ -122,15 +85,6 @@ export function createAutoRetry(deps: AutoRetryDeps): AutoRetry {
     for (const [id, wait] of waits) arm(id, wait)
   })
 
-  const dueAt = (failure: EngineFailure, kind: Wait['kind'], attempt: number): number | undefined =>
-    kind === 'offline'
-      ? undefined
-      : kind === 'usage-limit'
-        ? failure.resetAt
-          ? Date.parse(failure.resetAt)
-          : clock.now() + DEFAULT_LIMIT_WAIT_MS
-        : clock.now() + (BACKOFF_MS[attempt - 1] ?? 0)
-
   return {
     handle: async (id, failure, message) => {
       if (!deps.settings.current().continueAfterBreak) return false
@@ -139,9 +93,15 @@ export function createAutoRetry(deps: AutoRetryDeps): AutoRetry {
       const kind = kindFor(failure, deps.system.isOnline())
       const used = counts.get(id) ?? 0
       if (kind === 'backoff' && used >= BACKOFF_MS.length) return false
+      const limitWaits = (limits.get(id) ?? 0) + 1
+      if (kind === 'usage-limit' && limitWaits > MAX_LIMIT_WAITS) {
+        forget(id)
+        return false
+      }
+      if (kind === 'usage-limit') limits.set(id, limitWaits)
       const attempt = kind === 'backoff' ? used + 1 : used
       if (kind === 'backoff') counts.set(id, attempt)
-      const at = dueAt(failure, kind, attempt)
+      const at = dueAt(failure, kind, attempt, clock.now())
       const noticeId = deps.newId()
       const token = deps.newId()
       await deps.chat.add(id, {
@@ -152,13 +112,20 @@ export function createAutoRetry(deps: AutoRetryDeps): AutoRetry {
         text: waitText(kind, at, attempt),
         action: { label: 'Cancel', kind: 'cancel-wait', token },
       })
-      const wait: Wait = { kind, noticeId, token, message, ...(at === undefined ? {} : { at }) }
+      const wait: Wait = {
+        kind,
+        noticeId,
+        token,
+        message,
+        ...(at === undefined ? {} : { at }),
+        ...(kind === 'usage-limit' ? { limitWaits } : {}),
+      }
       await begin(id, wait, attempt)
       return true
     },
     has: (id) => waits.has(id),
     cancel: async (id) => {
-      counts.delete(id)
+      forget(id)
       const wait = drop(id)
       if (!wait) return
       await save(id, undefined)
@@ -167,14 +134,14 @@ export function createAutoRetry(deps: AutoRetryDeps): AutoRetry {
     cancelByToken: async (id, token) => {
       const wait = waits.get(id)
       if (!wait || wait.token !== token) return
-      counts.delete(id)
+      forget(id)
       drop(id)
       await save(id, undefined)
       await patchNotice(id, wait.noticeId, 'Cancelled.')
       await fail(id, wait.message)
     },
-    succeeded: (id) => void counts.delete(id),
-    rearm: () => rearmWaits({ deps, counts, save, patchNotice, fail, begin }),
+    succeeded: forget,
+    rearm: () => rearmWaits({ deps, counts, limits, save, patchNotice, fail, begin }),
     stop: () => {
       offWake()
       for (const wait of waits.values()) wait.stop?.()

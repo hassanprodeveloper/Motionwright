@@ -1,16 +1,17 @@
 import type { ResumeAt } from '@shared/sessions'
-import type { AutoRetryDeps } from './auto-retry'
+import type { AutoRetryDeps } from './auto-retry-types'
 
 /** The pieces of the wait controller that `rearm` needs. */
 export type WaitKit = {
   deps: AutoRetryDeps
   counts: Map<string, number>
+  limits: Map<string, number>
   save: (id: string, resumeAt: ResumeAt | undefined) => Promise<unknown>
   patchNotice: (id: string, noticeId: string, text: string) => Promise<unknown>
   fail: (id: string, message: string) => Promise<void>
   begin: (
     id: string,
-    wait: { kind: ResumeAt['kind']; at?: number; noticeId: string; token: string; message: string },
+    wait: { kind: ResumeAt['kind']; at?: number; noticeId: string; token: string; message: string; limitWaits?: number },
     attempt: number,
   ) => Promise<void>
 }
@@ -38,6 +39,7 @@ export async function rearmWaits(kit: WaitKit): Promise<void> {
     }
     const token = open?.type === 'notice' && open.action ? open.action.token : deps.newId()
     kit.counts.set(session.id, saved.attempt)
+    if (saved.limitWaits !== undefined) kit.limits.set(session.id, saved.limitWaits)
     const at = saved.at ? Date.parse(saved.at) : undefined
     await kit.begin(
       session.id,
@@ -46,6 +48,7 @@ export async function rearmWaits(kit: WaitKit): Promise<void> {
         noticeId: open?.id ?? deps.newId(),
         token,
         message: STOPPED,
+        ...(saved.limitWaits === undefined ? {} : { limitWaits: saved.limitWaits }),
         ...(at === undefined ? {} : { at }),
       },
       saved.attempt,

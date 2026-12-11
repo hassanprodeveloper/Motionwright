@@ -23,6 +23,8 @@ export const ResumeAt = z.object({
   at: z.iso.datetime().optional(),
   /** Back-off retries used for the original turn (offline and usage-limit waits do not count). */
   attempt: z.number().int().min(0).default(0),
+  /** Usage-limit waits used for the original turn; the harness gives up after 24. */
+  limitWaits: z.number().int().min(0).optional(),
 })
 export type ResumeAt = z.infer<typeof ResumeAt>
 
