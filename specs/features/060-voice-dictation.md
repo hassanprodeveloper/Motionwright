@@ -110,7 +110,7 @@ Only what is tied to Orca surfaces we do not have:
 
 ## Tasks
 
-Vertical slices, all in v1, one stacked PR. Each slice ends with `pnpm check` green and one Traject entry.
+Vertical slices, all in v1, one stacked PR. Each slice ends with `pnpm check` green.
 
 **Slice 1: speak → text lands (local)**
 - [x] ADR 0028, `NOTICE`, transcribe-cpp packages, asarUnpack, mic usage string, worker build entry
