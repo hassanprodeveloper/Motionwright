@@ -95,7 +95,13 @@ export function ActivityLog(props: ActivityLogProps): ReactElement {
         options={sessionOptions(props.runs)}
         onChange={(value) => props.onSession(value || undefined)}
       />
-      {runs.length === 0 ? (
+      {runs.length === 0 && props.sessionId ? (
+        <EmptyState
+          title="No activity in this chat"
+          description="Pick another chat or show every chat."
+          actions={<Button label="Show all chats" onClick={() => props.onSession(undefined)} />}
+        />
+      ) : runs.length === 0 ? (
         <EmptyState
           title="No activity yet"
           description="Agent turns and jobs show up here while they run."

@@ -2,6 +2,7 @@ import type { ReactNode } from 'react'
 import { Stack } from '@astryxdesign/core/Stack'
 import { SideNavItem, SideNavSection } from '@astryxdesign/core/SideNav'
 import { allNavItems, type Page } from '../../lib/nav-view'
+import { ActivityScreen } from '../activity/ActivityScreen'
 import { BrandKitsPage } from '../brand/BrandKitsPage'
 import { MemoryPage } from '../memory/MemoryPage'
 import { PageHeader } from '../PageHeader'
@@ -44,6 +45,8 @@ export type ShellPageProps = {
 
 export function ShellPage({ page, onGo, onOpenChat, onStartChat }: ShellPageProps): ReactNode {
   if (page === 'setup') return <SetupPage />
+  if (page === 'activity')
+    return <ActivityScreen onOpenSession={onOpenChat} onNewChat={() => onGo('home')} />
   if (page === 'memory') return <MemoryPage />
   if (page === 'brand') return <BrandKitsPage onOpenChat={onOpenChat} onStartChat={onStartChat} />
   if (page === 'library')
