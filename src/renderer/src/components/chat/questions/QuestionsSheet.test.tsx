@@ -39,3 +39,24 @@ describe('questions sheet in the chat view', () => {
     expect(html).toContain('Bold')
   })
 })
+
+describe('questions sheet options', () => {
+  it('marks the recommended option with a badge and its reason', () => {
+    const blocks = everyKind.map((b) =>
+      b.type === 'questions'
+        ? {
+            ...b,
+            questions: b.questions.map((q) => ({
+              ...q,
+              options: q.options.map((o, i) =>
+                i === 0 ? { ...o, recommended: true, reason: 'Fits the brand' } : o,
+              ),
+            })),
+          }
+        : b,
+    )
+    const html = view(blocks)
+    expect(html.match(/title="Recommended"/g)).toHaveLength(1)
+    expect(html).toContain('Fits the brand')
+  })
+})

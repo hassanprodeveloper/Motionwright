@@ -1,4 +1,4 @@
-import { useEffect, useState, type CSSProperties, type ReactNode } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 import { Button } from '@astryxdesign/core/Button'
 import { Icon } from '@astryxdesign/core/Icon'
 import { IconButton } from '@astryxdesign/core/IconButton'
@@ -9,24 +9,13 @@ import type { Answer } from '@shared/questions'
 import * as sheet from '../../../lib/chat/questions-sheet'
 import { QuestionOptionRow } from './QuestionOptionRow'
 import { PencilIcon, QuestionBubbleIcon } from './sheet-icons'
+import { controls, frame, header } from './sheet-styles'
 
 type Props = {
   block: sheet.QuestionsBlock
   onSubmit: (answers: Answer[]) => void
   /** Hides the sheet; the transcript line can bring it back. */
   onDismiss: () => void
-}
-
-const frame: CSSProperties = {
-  border: '1px solid var(--color-border)',
-  borderRadius: 'var(--radius-container)',
-  background: 'var(--color-background-popover)',
-  overflow: 'hidden',
-}
-const header: CSSProperties = {
-  padding: 'var(--spacing-3) var(--spacing-4)',
-  background: 'var(--color-background-muted)',
-  borderBottom: '1px solid var(--color-border)',
 }
 
 /**
@@ -64,13 +53,17 @@ export function QuestionsSheet({ block, onSubmit, onDismiss }: Props): ReactNode
   return (
     <div style={frame} data-questions-sheet={block.id}>
       <div style={header}>
-        <Stack direction="horizontal" gap={2} vAlign="start">
-          <Icon icon={QuestionBubbleIcon} color="secondary" />
+        <Stack direction="horizontal" gap={2} vAlign="center">
+          <span style={{ flex: 'none', display: 'flex' }}>
+            <Icon icon={QuestionBubbleIcon} color="secondary" />
+          </span>
           <div style={{ flex: '1 1 auto', minWidth: 0 }}>
             <Text weight="medium">{q.question}</Text>
           </div>
-          <Stack direction="horizontal" gap={0.5} vAlign="center">
-            <Text type="supporting" size="sm">{`${state.index + 1} of ${qs.length}`}</Text>
+          <div style={controls}>
+            <span style={{ whiteSpace: 'nowrap', marginInlineEnd: 'var(--spacing-1)' }}>
+              <Text type="supporting" size="sm">{`${state.index + 1} of ${qs.length}`}</Text>
+            </span>
             <IconButton
               label="Previous question"
               size="sm"
@@ -103,7 +96,7 @@ export function QuestionsSheet({ block, onSubmit, onDismiss }: Props): ReactNode
               icon={<Icon icon="close" />}
               onClick={onDismiss}
             />
-          </Stack>
+          </div>
         </Stack>
       </div>
       {!isCollapsed && (

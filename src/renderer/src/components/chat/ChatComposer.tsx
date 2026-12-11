@@ -90,7 +90,7 @@ export function ChatComposer(props: Props): ReactNode {
     }
   }
   return (
-    <div ref={rootRef}>
+    <div ref={rootRef} className="mw-composer">
       <DictationController />
       <AstryxComposer
         value={draft.text}
