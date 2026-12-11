@@ -1,5 +1,6 @@
 import { copyFile, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
+import { JobPaused } from '../../job-paused'
 import { defineRunner } from '../../types'
 import { wordsFromSentences } from './align'
 import { saveAudio, seconds1 } from './audio-output'
@@ -40,6 +41,7 @@ export const createVoiceoverRunner = (deps: AudioRunnerDeps) =>
       const parts = []
       for (const chunk of chunks) {
         ctx.signal.throwIfAborted()
+        if (ctx.pauseRequested?.()) throw new JobPaused() // finished parts stay in `dir` (spec 054 AC-21)
         const n = chunk.index + 1
         ctx.report({
           step: `Part ${String(n)} of ${String(chunks.length)}`,
