@@ -90,7 +90,7 @@ export function DictationController() {
     else void startDictation()
   }, [startDictation, stopDictation, setup])
 
-  useDictationControls(voice, dictationState, {
+  useDictationControls(voice, {
     start: () => void startDictation(),
     stop: () => void stopDictation(),
     cancel: cancelDictation,
