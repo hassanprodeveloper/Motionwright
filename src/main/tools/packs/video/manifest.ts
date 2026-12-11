@@ -1,3 +1,4 @@
+import { videoJoin } from './join-manifest'
 import type { PackManifest, Requirement, ToolManifest } from '@shared/tools/manifest'
 
 const base = {
@@ -33,7 +34,7 @@ export const videoWrite: ToolManifest = {
   summary:
     'Write or edit a motion-graphics video composition (HTML, CSS, GSAP timeline) for a target like YouTube, Shorts or Reels.',
   description:
-    'Writes whole files into the session\'s video work folder `name` (reuse the same name to edit; every file you send replaces the old one). The entry file is index.html: a root with data-composition-id="main", data-start, data-duration (seconds), data-width and data-height equal to the target canvas; timed elements have class="clip" with data-start, data-duration and data-track-index; one paused GSAP timeline registered as window.__timelines["main"]. Paths are relative (no .., no absolute paths); allowed types: html css js mjs json svg txt md. The target is recorded with the composition. Pass library images, logos or fonts as elements ({ ref, as }) to get assets/<as>; pass a voiceover as audio (an audio output handle) to get audio/<file> and audio/captions.json for word-timed captions. Next: video_render_draft.',
+    'Writes whole files into the session\'s video work folder `name` (reuse the same name to edit; every file you send replaces the old one). The entry file is index.html: a root with data-composition-id="main", data-start, data-duration (seconds), data-width and data-height equal to the target canvas; timed elements have class="clip" with data-start, data-duration and data-track-index; one paused GSAP timeline registered as window.__timelines["main"]. Paths are relative (no .., no absolute paths); allowed types: html css js mjs json svg txt md. The target is recorded with the composition. Pass library images, logos or fonts as elements ({ ref, as }) to get assets/<as>; pass a voiceover as audio (an audio output handle) to get audio/<file> and audio/captions.json for word-timed captions. Pass segment n to write one segment of a long video into segments/n (each within the target length); join them with video_join. Next: video_render_draft.',
   keywords: [
     'video',
     'motion graphics',
@@ -121,4 +122,11 @@ export const videoVerify: ToolManifest = {
   ],
 }
 
-export const videoToolManifests = [videoWrite, videoRenderDraft, videoRenderFinal, videoVerify]
+export { videoJoin }
+export const videoToolManifests = [
+  videoWrite,
+  videoRenderDraft,
+  videoRenderFinal,
+  videoVerify,
+  videoJoin,
+]

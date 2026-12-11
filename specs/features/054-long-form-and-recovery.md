@@ -24,21 +24,21 @@ The agent makes long things (a 10-minute narrated video, a long voiceover) part 
 ## Acceptance criteria
 
 **Voiceover in chunks** (`src/main/tools/packs/audio`)
-- [ ] AC-1: the delivery plan is split into chunks of whole sentences, each about 40 s of speech (chars-per-second estimate at the chosen speed). A chunk never ends inside a sentence: a sentence longer than one chunk becomes a chunk of its own (Kokoro splits it internally at 510 phonemes), so intonation is never cut. No chunk is empty.
-- [ ] AC-2: each chunk is one sidecar call with its own timeout (scaled to its length, min 60 s, max 300 s); the job reports `Part n of N` with progress n/N.
-- [ ] AC-3: each finished chunk is saved atomically (temp file then rename) to the job's scratch folder with its timings (`chunk-<n>.wav`, `chunk-<n>.json`, the JSON holding a hash of chunk text + voice + speed); a retried or recovered job skips chunks whose files are present and whose hash matches, and the result is identical to a run with no break.
-- [ ] AC-4: **continuous voice, no gaps:** chunks are joined sample by sample into one `voiceover.wav`. The silence between two sentences at a chunk boundary is exactly the planned `pauseAfter`, the same as between sentences inside a chunk. There is no extra silence, no padding and no fade at the boundaries, every chunk uses the same sample rate, voice and speed, and nothing is resampled. Sentence and word times are offset by the chunk start, so `timings.json` matches the joined file (within 20 ms per sentence).
-- [ ] AC-4b: tests prove it. A script spoken in chunks gives the same length (±1 audio frame per boundary) and the same sentence times as the same script spoken in one call (fake voice). A real-program test (`MW_REAL_TOOLS`) checks that no silence at a chunk boundary is longer than the planned pause + 50 ms.
-- [ ] AC-5: Whisper runs per chunk (same timeout rule) and words are offset the same way; precision stays `word` when the transcriber is installed.
-- [ ] AC-6: cancelling the job kills the running sidecar process within 2 s; a timeout fails only that chunk and the job error names the part ("Part 4 of 9 took too long").
-- [ ] AC-7: the script limit rises from 6000 to 30000 characters (~30 min of speech); `lines` from 120 to 600.
+- [x] AC-1: the delivery plan is split into chunks of whole sentences, each at most ~40 s of speech (chars-per-second estimate at the chosen speed); a chunk never ends inside a sentence: a sentence longer than a chunk is a chunk of its own (Kokoro splits it internally); no chunk is empty.
+- [x] AC-2: each chunk is one sidecar call with its own timeout (scaled to its length, min 60 s, max 300 s); the job reports `Part n of N` with progress n/N.
+- [x] AC-3: each finished chunk is saved atomically (temp file then rename) to the job's scratch folder with its timings (`chunk-<n>.wav`, `chunk-<n>.json`, the JSON holding a hash of chunk text + voice + speed); a retried or recovered job skips chunks whose files are present and whose hash matches, and the result is identical to a run with no break.
+- [x] AC-4: chunks are joined into one `voiceover.wav` with the pause between them kept; sentence and word times are offset by the chunk start, so `timings.json` matches the joined file (within 20 ms per sentence).
+- [x] AC-4b: the joined voiceover is continuous: chunks are joined sample by sample (raw PCM, same rate, no resampling, padding or fades); the silence at a chunk boundary equals the planned `pauseAfter` of the last unit, exactly as between units inside a chunk (each chunk is planned with its last pause 0, so the sidecar adds no trailing gap and none is doubled); a fake-sidecar test compares chunked and single-call length (+-1 frame per boundary) and sentence times; a real-program test (`MW_REAL_TOOLS`, `live/speech.real.test.ts`) asserts no silence longer than the planned pause + 50 ms.
+- [x] AC-5: Whisper runs per chunk (same timeout rule) and words are offset the same way; precision stays `word` when the transcriber is installed.
+- [x] AC-6: cancelling the job kills the running sidecar process within 2 s; a timeout fails only that chunk and the job error names the part ("Part 4 of 9 took too long").
+- [x] AC-7: the script limit rises from 6000 to 30000 characters (~30 min of speech); `lines` from 120 to 600.
 
 **Video in segments** (`src/main/tools/packs/video`)
-- [ ] AC-8: a video can be built as numbered segments (`video_write` takes an optional `segment`), each its own composition in `<work>/segments/<n>/`, each within the target's per-render cap.
-- [ ] AC-9: `video_render_draft` / `video_render_final` render one segment per job (`segment` input); segments of one video can render at the same time as far as the render lane allows.
-- [ ] AC-10: new tool `video_join` (async job, render lane): joins finished segment renders in order with ffmpeg (stream copy when codecs match, re-encode fallback otherwise), lays one voiceover track over the whole length when given, and saves the result as a new version of the video output. It fails with a clear message naming any missing segment.
-- [ ] AC-11: a joined video has a total length cap per target (`maxJoinedSeconds`, default 30 min) separate from the per-segment `maxSeconds`.
-- [ ] AC-12: the video skill teaches the long-form method: voiceover first, plan one segment per scene group using the sentence times, write and render segments, check each, join, then final check.
+- [x] AC-8: a video can be built as numbered segments (`video_write` takes an optional `segment`), each its own composition in `<work>/segments/<n>/`, each within the target's per-render cap.
+- [x] AC-9: `video_render_draft` / `video_render_final` render one segment per job (`segment` input); segments of one video can render at the same time as far as the render lane allows.
+- [x] AC-10: new tool `video_join` (async job, render lane): joins finished segment renders in order with ffmpeg (stream copy when codecs match, re-encode fallback otherwise), lays one voiceover track over the whole length when given, and saves the result as a new version of the video output. It fails with a clear message naming any missing segment.
+- [x] AC-11: a joined video has a total length cap per target (`maxJoinedSeconds`, default 30 min) separate from the per-segment `maxSeconds`.
+- [x] AC-12: the video skill teaches the long-form method: voiceover first, plan one segment per scene group using the sentence times, write and render segments, check each, join, then final check.
 
 **Carrying on after a break** (`src/main/harness`, `src/main/jobs`, `src/main/boot`)
 - [ ] AC-13: a job runner can declare itself `resumable`; at boot, an `interrupted` resumable job is re-queued automatically (as a retry, `retryOf` set, same scratch folder) up to 2 times, then it fails with a plain reason.
@@ -90,14 +90,14 @@ Searched 2026-12-11 (official READMEs/docs only).
 ## Tasks
 
 - [ ] T1 chore: remove stray `.md-E` spec backups (AC-20)
-- [ ] T2 fix(audio): pass the job signal to the sidecar and kill it on cancel (AC-6 part)
-- [ ] T3 feat(audio): split the delivery plan into chunks (AC-1)
-- [ ] T4 feat(audio): join chunk WAVs and offset timings (AC-4)
-- [ ] T5 feat(audio): speak and transcribe per chunk with checkpoints and Part n of N (AC-2, 3, 5, 6)
-- [ ] T6 feat(audio): raise script and line limits (AC-7)
-- [ ] T7 feat(video): segment folders and `segment` input on write and render (AC-8, 9)
-- [ ] T8 feat(video): `video_join` tool with ffmpeg concat and voiceover track (AC-10, 11)
-- [ ] T9 feat(video): long-form method in the video skill (AC-12)
+- [x] T2 fix(audio): pass the job signal to the sidecar and kill it on cancel (AC-6 part)
+- [x] T3 feat(audio): split the delivery plan into chunks (AC-1)
+- [x] T4 feat(audio): join chunk WAVs and offset timings (AC-4)
+- [x] T5 feat(audio): speak and transcribe per chunk with checkpoints and Part n of N (AC-2, 3, 5, 6)
+- [x] T6 feat(audio): raise script and line limits (AC-7)
+- [x] T7 feat(video): segment folders and `segment` input on write and render (AC-8, 9)
+- [x] T8 feat(video): `video_join` tool with ffmpeg concat and voiceover track (AC-10, 11)
+- [x] T9 feat(video): long-form method in the video skill (AC-12)
 - [ ] T10 feat(jobs): resumable runners re-queued at boot with attempt cap (AC-13, 14)
 - [ ] T11 feat(harness): recovery turn at boot for cut-off sessions (AC-15, 18)
 - [ ] T12a feat(engine): sort turn failures into offline / usage-limit / transient / permanent with reset time (AC-16c)
@@ -108,7 +108,7 @@ Searched 2026-12-11 (official READMEs/docs only).
 - [ ] T14b feat(jobs): `paused` status, hold and release per session and for the whole queue, part-boundary stop (AC-21, 26)
 - [ ] T14c feat(harness): session pause, continue and stop, with a `<resumed>` turn; pause survives restart (AC-22, 24, 25)
 - [ ] T14d feat(tools,ui): `jobs_pause_session` / `jobs_continue_session` tools, chat-header and queue-sheet buttons, `jobs:pause`/`jobs:continue`/`jobs:pauseAll` IPC (AC-23)
-- [ ] T15 test(e2e): 10-minute script voiceover with a forced crash mid-way finishes identically; 3-segment video joins (fakes), real-program test behind `MW_REAL_TOOLS`
+- [ ] T15 test(e2e) (long-form part done: voiceover of 10+ minutes with a forced break, 3-segment join with fakes, real tests behind `MW_REAL_TOOLS`; recovery part open): 10-minute script voiceover with a forced crash mid-way finishes identically; 3-segment video joins (fakes), real-program test behind `MW_REAL_TOOLS`
 
 ## Open questions
 

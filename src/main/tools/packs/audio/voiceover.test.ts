@@ -105,4 +105,15 @@ describe('audio_voiceover (spec 052)', () => {
       'af_heart',
     ])
   })
+
+  it('054 AC-7: accepts a 30000 character script and 600 lines, and refuses more', () => {
+    const tool = createVoiceover(fakeToolDeps())
+    const ok = (v: object) => tool.input.safeParse(v).success
+    expect(ok({ script: 'a'.repeat(30000) })).toBe(true)
+    expect(ok({ script: 'a'.repeat(30001) })).toBe(false)
+    expect(ok({ lines: Array.from({ length: 600 }, () => ({ text: 'Hi.' })) })).toBe(true)
+    expect(ok({ lines: Array.from({ length: 601 }, () => ({ text: 'Hi.' })) })).toBe(false)
+    const payload = { sessionId: randomUUID(), title: 'T', voice: 'af_heart', speed: 1 }
+    expect(VoiceoverPayload.safeParse({ ...payload, script: 'a'.repeat(30000) }).success).toBe(true)
+  })
 })

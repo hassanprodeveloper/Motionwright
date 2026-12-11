@@ -55,7 +55,15 @@ describe('AC-3 async and requirements', () => {
         .filter((m) => m.async)
         .map((m) => m.name)
         .sort(),
-    ).toEqual(['image_export', 'logo_export', 'video_render_draft', 'video_render_final'].sort())
+    ).toEqual(
+      [
+        'image_export',
+        'logo_export',
+        'video_join',
+        'video_render_draft',
+        'video_render_final',
+      ].sort(),
+    )
   })
   it('packs require nothing themselves, so availability is decided per tool', () => {
     for (const p of packs) expect(p.manifest.requires).toEqual([])
@@ -81,6 +89,7 @@ describe('AC-4 job runners', () => {
     const runners = packs.flatMap((p) => p.runners ?? []).map((r) => [r.kind, r.lane])
     expect(runners).toEqual([
       ['video.render', 'render'],
+      ['video.join', 'render'],
       ['image.export', 'still'],
       ['logo.export', 'still'],
     ])
@@ -95,6 +104,14 @@ describe('AC-4 job runners', () => {
         title: 'T',
         stage: 'draft',
         target: 'youtube-short',
+      },
+      'video.join': {
+        sessionId: id,
+        name: 'a',
+        title: 'T',
+        segments: 3,
+        stage: 'final',
+        target: 'youtube-video',
       },
       'image.export': {
         sessionId: id,

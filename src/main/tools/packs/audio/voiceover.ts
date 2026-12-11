@@ -12,8 +12,8 @@ import type { VoiceoverPayload } from './schemas'
 export const VoiceoverInput = z
   .object({
     title: z.string().trim().min(1).max(80).default('Voiceover'),
-    lines: z.array(ScriptLine).min(1).max(120).optional(),
-    script: z.string().trim().min(1).max(6000).optional(),
+    lines: z.array(ScriptLine).min(1).max(600).optional(),
+    script: z.string().trim().min(1).max(30000).optional(),
     voice: z.string().trim().min(1).max(80).optional(),
     speed: z.number().min(0.5).max(2).optional(),
   })
