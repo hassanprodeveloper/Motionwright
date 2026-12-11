@@ -1,13 +1,15 @@
 import type { BrandVoice } from '@shared/brand-voice'
+import { isRemovedPresetVoice } from '@shared/removed-voice'
 
-const PACK_PREFIX = 'pack-'
+/** What a kit voice means for speaking: a voice reference (`pack-<id>`, `own-<id>`), a removed preset, or a recording. */
+export type KitVoice =
+  { kind: 'ref'; ref: string } | { kind: 'removed'; id: string } | { kind: 'recording'; id: string }
 
-/** `pack-<id>` is the voice-pack sample of preset `<id>`; any other id is returned unchanged. */
-export const presetOfPackId = (id: string): string =>
-  id.startsWith(PACK_PREFIX) ? id.slice(PACK_PREFIX.length) : id
-
-/** The preset a kit voice speaks with, or undefined when it is a recording element (AC-35). */
-export const kitPresetId = (voice: BrandVoice): string | undefined => {
-  if (voice.kind === 'preset') return voice.id
-  return voice.ref.id.startsWith(PACK_PREFIX) ? presetOfPackId(voice.ref.id) : undefined
+export function kitVoiceOf(voice: BrandVoice): KitVoice {
+  if (voice.kind === 'preset') return { kind: 'removed', id: voice.id }
+  const id = voice.ref.id
+  if (isRemovedPresetVoice(id)) return { kind: 'removed', id }
+  return id.startsWith('pack-') || id.startsWith('own-')
+    ? { kind: 'ref', ref: id }
+    : { kind: 'recording', id }
 }

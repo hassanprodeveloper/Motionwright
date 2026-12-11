@@ -108,6 +108,44 @@ describe('chunked voiceover (spec 054)', () => {
     expect(other.calls.length).toBeGreaterThan(3)
   })
 
+  it('058 AC-7: the checkpoint hash includes the voice reference and engine version (its fingerprint)', async () => {
+    const dir = await tmp()
+    const first = fakeSidecar()
+    const withKey = (key: string, sc: FakeSidecar) =>
+      createVoiceoverRunner(
+        fakeRunnerDeps([], { voice: async () => ({ ...sc.voice, fingerprint: async () => key }) }),
+      )
+    const go = (runner: ReturnType<typeof withKey>) =>
+      runner.run(runner.payload.parse(payload()), fakeRunCtx(dir).ctx)
+    await go(withKey('ref-v1', first))
+    const same = fakeSidecar()
+    await go(withKey('ref-v1', same))
+    expect(same.calls).toEqual([]) // everything came from the checkpoints
+    const changed = fakeSidecar()
+    await go(withKey('ref-v2', changed))
+    expect(changed.calls.length).toBeGreaterThan(3) // a new reference or engine speaks every part again
+  })
+
+  it('058 AC-8: a voice that reports its takes puts the time left in the job step', async () => {
+    const sc = fakeSidecar()
+    const slow = {
+      speak: async (r: Parameters<typeof sc.voice.speak>[0]) => {
+        const words = r.text.split(/\s+/).length
+        for (const wall of [1, 2, 3])
+          r.onSpeak?.({
+            linesDone: 1,
+            linesTotal: 2,
+            remainingWords: words,
+            measure: { audioSeconds: 1, wallSeconds: wall * 5, words: 3 },
+          })
+        return sc.voice.speak(r)
+      },
+    }
+    const r = await run({ ...sc, voice: slow }, await tmp())
+    expect(r.steps.some((x) => /^Part 1 of \d+, about .+ left/.test(x.step ?? ''))).toBe(true)
+    expect(r.steps.some((x) => /computer is slow/.test(x.step ?? ''))).toBe(true)
+  })
+
   it('AC-6: a cancelled job stops before the next part', async () => {
     const sc = fakeSidecar()
     await expect(run(sc, await tmp(), AbortSignal.abort())).rejects.toThrow()

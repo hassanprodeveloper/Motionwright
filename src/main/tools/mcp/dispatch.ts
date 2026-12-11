@@ -24,7 +24,9 @@ const CANCELLED: ToolOutcome = { status: 'error', error: 'Cancelled.' }
 
 /** Shortens text to `max` chars, ending with TRUNCATED_MARK when cut. */
 export function truncate(text: string, max: number): string {
-  return text.length <= max ? text : `${text.slice(0, max - TRUNCATED_MARK.length)}${TRUNCATED_MARK}`
+  return text.length <= max
+    ? text
+    : `${text.slice(0, max - TRUNCATED_MARK.length)}${TRUNCATED_MARK}`
 }
 
 /** Cuts over-long text fields of a raw outcome, then checks its shape. */

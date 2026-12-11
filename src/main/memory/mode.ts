@@ -10,10 +10,7 @@ export const effectiveMode = (
 const HANDLE = /^[0-9a-f]{8}$/i
 
 /** Finds a memory by full id or by the 8-character handle shown in the bearings. */
-export const resolveMemoryId = (
-  idOrHandle: string,
-  ids: readonly string[],
-): string | undefined => {
+export const resolveMemoryId = (idOrHandle: string, ids: readonly string[]): string | undefined => {
   if (ids.includes(idOrHandle)) return idOrHandle
   if (!HANDLE.test(idOrHandle)) return undefined
   const hits = ids.filter((id) => id.startsWith(idOrHandle.toLowerCase()))

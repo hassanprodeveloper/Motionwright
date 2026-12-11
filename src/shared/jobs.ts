@@ -5,9 +5,22 @@ import { OutputHandle } from './tools/manifest'
 export const JobLane = z.enum(['render', 'still', 'audio', 'model'])
 export type JobLane = z.infer<typeof JobLane>
 
-export const JobStatus = z.enum(['queued', 'paused', 'running', 'done', 'failed', 'cancelled', 'interrupted'])
+export const JobStatus = z.enum([
+  'queued',
+  'paused',
+  'running',
+  'done',
+  'failed',
+  'cancelled',
+  'interrupted',
+])
 export type JobStatus = z.infer<typeof JobStatus>
-export const TERMINAL_JOB_STATUSES: readonly JobStatus[] = ['done', 'failed', 'cancelled', 'interrupted']
+export const TERMINAL_JOB_STATUSES: readonly JobStatus[] = [
+  'done',
+  'failed',
+  'cancelled',
+  'interrupted',
+]
 
 export const MAX_PENDING_JOBS_PER_SESSION = 5
 /** Most automatic re-runs of an interrupted resumable job (spec 054 AC-13). */

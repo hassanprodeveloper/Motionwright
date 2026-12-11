@@ -7,6 +7,7 @@ import { saveAudio, seconds1 } from './audio-output'
 import { splitIntoChunks } from './chunks'
 import { planDelivery } from './live/delivery'
 import { checkpointDir, speakPart } from './parts'
+import { partReporter } from './part-reporter'
 import type { AudioRunnerDeps } from './ports'
 import { TIMINGS_FILE, VOICEOVER_FILE, VoiceoverPayload } from './schemas'
 import type { VoiceoverTimings } from './schemas'
@@ -14,7 +15,7 @@ import { joinWavs, shiftSentences, shiftWords } from './stitch'
 
 const VOICEOVER_JOB = 'audio.voiceover'
 const VOICE_STEP = 'Voice is being generated'
-const NO_VOICE = 'The voice module is not installed. Install it on the Setup page, then try again.'
+const NO_VOICE = 'The voice engine is not installed. Install it on the Setup page, then try again.'
 
 /**
  * Speaks the lines in parts of whole sentences (spec 054), each part a sidecar call that is saved in the
@@ -33,12 +34,14 @@ export const createVoiceoverRunner = (deps: AudioRunnerDeps) =>
       const voice = await deps.voice()
       if (!voice) throw new Error(NO_VOICE)
       ctx.report({ step: VOICE_STEP })
+      const key = (await voice.fingerprint?.(p.voice)) ?? p.voice
       const text = p.lines ? p.lines.map((l) => l.text).join(' ') : (p.script ?? '')
-      const dir = await checkpointDir(ctx, { text, voice: p.voice, speed: p.speed })
+      const dir = await checkpointDir(ctx, { text, voice: p.voice, speed: p.speed, key })
       const plan = planDelivery({ script: p.script, lines: p.lines }, p.speed)
       const chunks = splitIntoChunks(plan.lines, p.speed)
       const transcriber = await deps.transcriber()
       const parts = []
+      const reporter = partReporter(ctx.report, chunks)
       for (const chunk of chunks) {
         ctx.signal.throwIfAborted()
         if (ctx.pauseRequested?.()) throw new JobPaused() // finished parts stay in `dir` (spec 054 AC-21)
@@ -52,6 +55,8 @@ export const createVoiceoverRunner = (deps: AudioRunnerDeps) =>
           total: chunks.length,
           dir,
           voiceId: p.voice,
+          voiceKey: key,
+          onSpeak: reporter(chunk.index),
           speed: p.speed,
           voice,
           transcriber,

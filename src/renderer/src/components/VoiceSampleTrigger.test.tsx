@@ -23,7 +23,7 @@ const html = (canChoose: boolean, selected?: string) =>
 describe('VoiceSampleTrigger', () => {
   it('opens the sample list when the pack is installed, with no Setup link', () => {
     const out = html(true)
-    expect(out).toContain('Choose a sample voice')
+    expect(out).toContain('Choose a voice')
     expect(out).not.toMatch(/<button[^>]*disabled/)
     expect(out).not.toContain('Open Setup')
   })

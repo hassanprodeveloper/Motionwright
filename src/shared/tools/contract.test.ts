@@ -12,7 +12,11 @@ describe('spec 048 tools IPC contract', () => {
       summary: 'Voiceover, music and captions.',
       tier: 'free',
       version: '1.0.0',
-      availability: { state: 'missing', missing: [{ kind: 'module', id: 'speech' }], fix: 'Install speech.' },
+      availability: {
+        state: 'missing',
+        missing: [{ kind: 'module', id: 'speech' }],
+        fix: 'Install speech.',
+      },
       tools: [
         {
           name: 'audio_voiceover',

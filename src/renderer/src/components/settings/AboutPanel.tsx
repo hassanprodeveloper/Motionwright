@@ -1,6 +1,7 @@
 import { useCallback } from 'react'
 import { Link } from '@astryxdesign/core/Link'
 import { Text } from '@astryxdesign/core/Text'
+import { VOICE_SLOW_NOTICE, VOICE_WATERMARK_NOTICE } from '@shared/voice-notices'
 import { invoke } from '../../lib/ipc'
 import { useLoad } from '../../lib/use-load'
 import { ErrorState } from '../states/ErrorState'
@@ -21,6 +22,13 @@ export function AboutPanel() {
       <SettingsCard title="Motionwright">
         <SettingsRow title="Version" control={<Text>{data.version}</Text>} />
         <SettingsRow title="Platform" control={<Text>{data.platform}</Text>} />
+      </SettingsCard>
+      <SettingsCard title="Voices">
+        <SettingsRow
+          title="Watermark"
+          description={VOICE_WATERMARK_NOTICE}
+          control={<Text>{VOICE_SLOW_NOTICE}</Text>}
+        />
       </SettingsCard>
       <SettingsCard title="Licences">
         <SettingsRow

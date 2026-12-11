@@ -85,7 +85,8 @@ export function createSessionService(deps: SessionServiceDeps): SessionService {
           throw err
         }
       }
-      const tabsNow = opened.kind === 'ok' ? { kind: 'ok' as const, tabs: await tabs.read() } : opened
+      const tabsNow =
+        opened.kind === 'ok' ? { kind: 'ok' as const, tabs: await tabs.read() } : opened
       return { session: toSummary((await store.get(session.id)) ?? session), tabs: tabsNow }
     },
     get: (id) => store.get(id),
@@ -101,7 +102,9 @@ export function createSessionService(deps: SessionServiceDeps): SessionService {
       await deps.turns.cancel(id)
       const jobs = await deps.jobs.list({ sessionId: id })
       for (const j of jobs.filter((j) => !TERMINAL_JOB_STATUSES.includes(j.status))) {
-        await deps.jobs.cancel(j.id).catch((err: unknown) => console.error('job cancel failed', err))
+        await deps.jobs
+          .cancel(j.id)
+          .catch((err: unknown) => console.error('job cancel failed', err))
       }
       await deps.turns.idle(id)
       await tabs.close(id)

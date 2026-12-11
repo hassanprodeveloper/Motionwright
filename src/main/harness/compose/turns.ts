@@ -77,6 +77,14 @@ export function composeTurns(
     newId,
   })
   const startResume = (bootedAt?: number) =>
-    startAutoResume({ jobs: queue, sessions: core.store, runner, bus: core.bus, now, newId, bootedAt })
+    startAutoResume({
+      jobs: queue,
+      sessions: core.store,
+      runner,
+      bus: core.bus,
+      now,
+      newId,
+      bootedAt,
+    })
   return { runner, startResume, autoRetry, pauser }
 }

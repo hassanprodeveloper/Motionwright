@@ -2,7 +2,7 @@
   "id": "speech-runtime",
   "name": "Speech runtime",
   "capability": "voice",
-  "purpose": "Runs preset voices (Kokoro) and finds word times for captions (faster-whisper) as a separate program (ADR 0017)",
+  "purpose": "Finds word times for captions (faster-whisper) as a separate program (ADR 0017)",
   "version": "3.11.18.1",
   "license": "PSF-2.0 (Python); MIT, BSD, Apache-2.0 and MPL-2.0 packages; GPL-3.0 phonemizer and eSpeak NG (espeakng-loader) run only as separate downloaded programs",
   "source": "https://github.com/astral-sh/python-build-standalone/releases/tag/20261201",

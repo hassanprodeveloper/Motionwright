@@ -41,7 +41,10 @@ export async function toMcpResult(
   sessionDir: string,
 ): Promise<McpCallResult> {
   if (outcome.status !== 'ok' || outcome.preview === undefined)
-    return { content: [{ type: 'text', text: JSON.stringify(outcome) }], isError: outcome.status === 'error' }
+    return {
+      content: [{ type: 'text', text: JSON.stringify(outcome) }],
+      isError: outcome.status === 'error',
+    }
   const { preview, ...rest } = outcome
   const data = await previewData(preview, sessionDir)
   const text = { type: 'text' as const, text: JSON.stringify(rest) }

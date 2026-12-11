@@ -31,16 +31,13 @@ describe('audio pack contract (spec 052)', () => {
     }
   })
 
-  it('AC-13: voiceover, recording and music are async jobs on the audio lane; only voiceover needs Kokoro', () => {
+  it('AC-13: voiceover, recording and music are async jobs on the audio lane; only voiceover needs the voice engine', () => {
     expect(byName('audio_voiceover')?.async).toBe(true)
     expect(byName('audio_use_recording')?.async).toBe(true)
     expect(byName('audio_use_recording')?.requires).toEqual([])
     expect(byName('audio_music')?.async).toBe(true)
     expect(byName('audio_captions')?.async).toBe(false)
-    expect(byName('audio_voiceover')?.requires).toEqual([
-      { kind: 'module', id: 'speech-runtime' },
-      { kind: 'module', id: 'kokoro-voices' },
-    ])
+    expect(byName('audio_voiceover')?.requires).toEqual([{ kind: 'module', id: 'voice-engine' }])
     expect(byName('audio_music')?.requires).toEqual([])
     expect(pack.runners?.map((r) => [r.kind, r.lane])).toEqual([
       ['audio.voiceover', 'audio'],

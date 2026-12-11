@@ -5,7 +5,10 @@ import { buildSystemPrompt, sessionSystemPrompt } from '../prompt/system-prompt'
 import { buildBearings } from './bearings'
 import type { TurnDeps } from './types'
 
-type ContextDeps = Pick<TurnDeps, 'sessionDir' | 'catalog' | 'brandSummary' | 'jobs' | 'memoryIndex'>
+type ContextDeps = Pick<
+  TurnDeps,
+  'sessionDir' | 'catalog' | 'brandSummary' | 'jobs' | 'memoryIndex'
+>
 
 const knownJobs = async (deps: Pick<TurnDeps, 'jobs'>, ids: readonly string[]): Promise<Job[]> =>
   (await Promise.all(ids.map((id) => deps.jobs.get(id)))).filter((j): j is Job => j !== undefined)

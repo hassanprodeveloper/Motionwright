@@ -35,14 +35,14 @@ export { PRUNE_AFTER_MS } from './recover'
  */
 export type JobQueueService = JobQueue &
   JobHold & {
-  /**
-   * Resolves once the queue has no internal work in flight: every save, slot start and listener call
-   * already triggered has run, including the handling of runners that already settled. Runner
-   * promises that have not settled do not count. Lets tests assert
-   * "nothing else started" without sleeping; the app does not need it.
-   */
-  idle: () => Promise<void>
-}
+    /**
+     * Resolves once the queue has no internal work in flight: every save, slot start and listener call
+     * already triggered has run, including the handling of runners that already settled. Runner
+     * promises that have not settled do not count. Lets tests assert
+     * "nothing else started" without sleeping; the app does not need it.
+     */
+    idle: () => Promise<void>
+  }
 
 const byCreated = (a: Job, b: Job): number => a.createdAt.localeCompare(b.createdAt)
 

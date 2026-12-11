@@ -40,11 +40,17 @@ export function MemoryPage(): ReactNode {
         subtitle="What the agent remembers about you. It stays on this computer and is sent only to the agent in your chats."
         actions={
           m.memories.length > 0 && (
-            <Button label="Delete all" variant="ghost" onClick={() => setConfirm({ kind: 'all' })} />
+            <Button
+              label="Delete all"
+              variant="ghost"
+              onClick={() => setConfirm({ kind: 'all' })}
+            />
           )
         }
       />
-      {failure && <Banner status="error" title={failure} isDismissable onDismiss={() => setFailure(null)} />}
+      {failure && (
+        <Banner status="error" title={failure} isDismissable onDismiss={() => setFailure(null)} />
+      )}
       {m.problems.length > 0 && (
         <Banner
           status="warning"

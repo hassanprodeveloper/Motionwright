@@ -115,5 +115,4 @@ describe('AC-22 pushes', () => {
     bs.sessionsChanged()
     expect(tasks).toHaveLength(2)
   })
-
 })

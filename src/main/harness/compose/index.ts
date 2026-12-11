@@ -47,13 +47,32 @@ export async function createHarness(deps: HarnessDeps) {
     if (!pauserRef.current) throw new Error('The app is still starting.')
     await pauserRef.current[act](sessionId)
   }
-  const sessionControl = { pause: control('pause'), continue: control('continue'), stop: control('stop') }
+  const sessionControl = {
+    pause: control('pause'),
+    continue: control('continue'),
+    stop: control('stop'),
+  }
   const tools = await composeTools(deps, core, assets, queue, packs, memory, sessionControl)
-  const { runner, startResume, autoRetry, pauser } = composeTurns(deps, core, assets, queue, tools, memory)
+  const { runner, startResume, autoRetry, pauser } = composeTurns(
+    deps,
+    core,
+    assets,
+    queue,
+    tools,
+    memory,
+  )
   pauserRef.current = pauser
-  const set = composeHandlerSet(deps, core, assets, queue, runner, tools, memory, { autoRetry, pauser }, [
-    appControl.handlers,
-  ])
+  const set = composeHandlerSet(
+    deps,
+    core,
+    assets,
+    queue,
+    runner,
+    tools,
+    memory,
+    { autoRetry, pauser },
+    [appControl.handlers],
+  )
   appControl.bind(set.handlers)
 
   let autoResume: AutoResume | undefined

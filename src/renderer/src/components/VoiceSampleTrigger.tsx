@@ -21,7 +21,7 @@ export function VoiceSampleTrigger({ availability, selectedLabel, onOpen, onOpen
         <Tooltip content={canChoose ? '' : availability.reason} isEnabled={!canChoose}>
           <span>
             <Button
-              label="Choose a sample voice"
+              label="Choose a voice"
               variant="secondary"
               size="sm"
               isDisabled={!canChoose}

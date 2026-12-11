@@ -32,7 +32,7 @@ const openCardOf =
 
 /**
  * The default packs in `DEFAULT_PACK_IDS` order, built from their ports. Studio, creative and brand
- * packs are wired for real, and so are W6's audio engines (Kokoro, Whisper, synth music from the installed
+ * packs are wired for real, and so are the audio engines (Chatterbox voices, Whisper, synth music from the installed
  * modules) and the research searcher (the user's `claude`) and page reader (guarded Node http).
  */
 export function composePacks(
@@ -47,12 +47,16 @@ export function composePacks(
     newId: deps.newId ?? randomUUID,
     now: deps.now ?? Date.now,
   })
-  const liveAudio = createLiveAudio({ modulePath: deps.modules.pathOf, root: deps.root })
+  const liveAudio = createLiveAudio({
+    modulePath: deps.modules.pathOf,
+    root: deps.root,
+    dataDir: deps.dataDir,
+  })
   const fakeAudio = deps.packPorts?.audio
   const audio = fakeAudio
     ? createAudioPack(fakeAudio.tools, fakeAudio.runners)
     : createAudioPack(
-        { presetVoices: liveAudio.presetVoices, brandVoice: brandVoice(deps.dataDir) },
+        { ...liveAudio.tools, brandVoice: brandVoice(deps.dataDir) },
         liveAudio.runners,
       )
   const liveResearch = createLiveResearch({

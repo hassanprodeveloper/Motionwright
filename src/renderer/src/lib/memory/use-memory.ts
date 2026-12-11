@@ -28,5 +28,12 @@ export function useMemory() {
     await invoke('memory:clear')
     await reload()
   }, [reload])
-  return { ...list, memories: list.data.memories, problems: list.data.problems, edit, remove, clear }
+  return {
+    ...list,
+    memories: list.data.memories,
+    problems: list.data.problems,
+    edit,
+    remove,
+    clear,
+  }
 }

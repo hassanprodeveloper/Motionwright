@@ -1,7 +1,15 @@
 import { randomUUID } from 'node:crypto'
 import { describe, expect, it } from 'vitest'
 import { JobPaused } from '../tools/job-paused'
-import { controlledRunner, okResult, sessionA, sessionB, setupQueue, spec, waitFor } from './test-kit'
+import {
+  controlledRunner,
+  okResult,
+  sessionA,
+  sessionB,
+  setupQueue,
+  spec,
+  waitFor,
+} from './test-kit'
 
 const statusOf = async (q: Awaited<ReturnType<typeof setupQueue>>['queue'], id: string) =>
   (await q.get(id))?.status
