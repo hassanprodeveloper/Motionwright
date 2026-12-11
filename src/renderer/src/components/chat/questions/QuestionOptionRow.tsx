@@ -1,4 +1,5 @@
 import type { CSSProperties, ReactNode } from 'react'
+import { Badge } from '@astryxdesign/core/Badge'
 import { Stack } from '@astryxdesign/core/Stack'
 import { Text } from '@astryxdesign/core/Text'
 import type { QuestionOption } from '@shared/questions'
@@ -7,7 +8,7 @@ type Props = { number: number; option: QuestionOption; isPicked: boolean; onPick
 
 const row = (isPicked: boolean): CSSProperties => ({
   display: 'flex',
-  alignItems: 'flex-start',
+  alignItems: 'center',
   gap: 'var(--spacing-3)',
   width: '100%',
   padding: 'var(--spacing-3)',
@@ -30,9 +31,11 @@ const badge: CSSProperties = {
   border: '1px solid var(--color-border-emphasized)',
 }
 
-/** One numbered answer in the questions sheet: number box, label and a supporting line. */
+/** One numbered answer in the questions sheet: number box, label (+ Recommended badge) and a supporting line. */
 export function QuestionOptionRow({ number, option, isPicked, onPick }: Props): ReactNode {
-  const detail = option.description ?? option.reason
+  const detail = [option.description, option.recommended ? option.reason : undefined]
+    .filter(Boolean)
+    .join(' · ')
   return (
     <button
       type="button"
@@ -47,7 +50,10 @@ export function QuestionOptionRow({ number, option, isPicked, onPick }: Props): 
         </Text>
       </span>
       <Stack gap={0.5}>
-        <Text weight="medium">{option.label}</Text>
+        <Stack direction="horizontal" gap={2} vAlign="center" wrap="wrap">
+          <Text weight="medium">{option.label}</Text>
+          {option.recommended && <Badge label="Recommended" variant="orange" />}
+        </Stack>
         {detail && <Text type="supporting">{detail}</Text>}
       </Stack>
     </button>
