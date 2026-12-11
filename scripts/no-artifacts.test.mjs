@@ -2,7 +2,9 @@ import { readFileSync, readdirSync } from 'node:fs'
 import { parse } from 'yaml'
 import { describe, expect, it } from 'vitest'
 
-// Spec 018 binding limit: this repository prepares a release but never creates or publishes one.
+// Spec 018 limit, relaxed by the owner (2026-12-11): packaging and releasing happen only in the
+// manually dispatched package.yml. Scripts, package.json and check.yml still run none of it.
+// pages.yml (added for the marketing site) is also manual and only publishes site/ to Pages.
 const FORBIDDEN =
   /\b(electron-builder|electron-forge|electron-packager|asar\s+pack|codesign|notarytool|signtool|gh\s+release|npm\s+publish|pnpm\s+publish|git\s+tag)\b/
 const FORBIDDEN_TRIGGERS = [
@@ -43,8 +45,8 @@ describe('no packaging, signing or publishing anywhere', () => {
     expect('pnpm build').not.toMatch(FORBIDDEN)
   })
 
-  it('has the two workflow files', () => {
-    expect(workflows.map((w) => w.file).sort()).toEqual(['check.yml', 'package.yml'])
+  it('has the three workflow files', () => {
+    expect(workflows.map((w) => w.file).sort()).toEqual(['check.yml', 'package.yml', 'pages.yml'])
   })
 
   describe.each(workflows)('workflow $file', ({ text, doc }) => {
@@ -52,33 +54,43 @@ describe('no packaging, signing or publishing anywhere', () => {
       expect(Object.keys(doc.on)).toEqual(['workflow_dispatch'])
       for (const t of FORBIDDEN_TRIGGERS) expect(doc.on[t]).toBeUndefined()
     })
-    it('has a read-only token and no secrets', () => {
+    it('has a read-only default token and no secrets', () => {
       expect(doc.permissions).toEqual({ contents: 'read' })
-      expect(text).not.toMatch(/secrets\.|GH_TOKEN|GITHUB_TOKEN|CSC_|APPLE_|WIN_CSC/)
+      expect(text).not.toMatch(/secrets\.|CSC_|APPLE_|WIN_CSC/)
     })
     it('pins every action to an exact version', () => {
       const uses = [...text.matchAll(/uses:\s*(\S+)/g)].map((m) => m[1])
       expect(uses.length).toBeGreaterThan(2)
       for (const u of uses) expect(u, u).toMatch(/@v\d+\.\d+\.\d+$/)
     })
-    it('releases nothing', () => {
-      expect(text).not.toMatch(/gh\s+release|softprops|action-gh-release|npm\s+publish|git\s+tag/)
-    })
   })
 
-  it('check.yml runs no packaging command', () => {
-    const jobs = Object.values(workflows.find((w) => w.file === 'check.yml').doc.jobs)
-    for (const job of jobs) for (const line of runLines(job)) expect(line).not.toMatch(FORBIDDEN)
+  it('check.yml runs no packaging command and releases nothing', () => {
+    const { text, doc } = workflows.find((w) => w.file === 'check.yml')
+    expect(text).not.toMatch(/gh\s+release|GH_TOKEN|GITHUB_TOKEN|github\.token/)
+    for (const job of Object.values(doc.jobs))
+      for (const line of runLines(job)) expect(line).not.toMatch(FORBIDDEN)
   })
 
-  it('package.yml may name electron-builder only in a job disabled with `if: false`, and says --publish never', () => {
-    const jobs = Object.entries(workflows.find((w) => w.file === 'package.yml').doc.jobs)
-    expect(jobs.length).toBeGreaterThan(0)
-    for (const [name, job] of jobs) {
-      expect(job.if, name).toBe(false)
-      for (const line of runLines(job).filter((l) => FORBIDDEN.test(l)))
-        expect(line).toContain('--publish never')
-    }
+  it('package.yml: electron-builder says --publish never; only the opt-in release job can write', () => {
+    const jobs = workflows.find((w) => w.file === 'package.yml').doc.jobs
+    for (const line of runLines(jobs.package).filter((l) => FORBIDDEN.test(l)))
+      expect(line).toContain('--publish never')
+    expect(jobs.package.permissions).toBeUndefined()
+    expect(jobs.release.if).toBe('${{ inputs.release }}')
+    expect(jobs.release.permissions).toEqual({ contents: 'write' })
+    expect(Object.keys(jobs).sort()).toEqual(['package', 'release'])
+  })
+
+  it('pages.yml only deploys site/ to Pages, with no packaging command', () => {
+    const { text, doc } = workflows.find((w) => w.file === 'pages.yml')
+    expect(Object.keys(doc.jobs)).toEqual(['deploy'])
+    const job = doc.jobs.deploy
+    expect(job.permissions).toEqual({ contents: 'read', pages: 'write', 'id-token': 'write' })
+    expect(runLines(job)).toEqual([])
+    expect(text).not.toMatch(FORBIDDEN)
+    const upload = job.steps.find((s) => s.uses?.startsWith('actions/upload-pages-artifact@'))
+    expect(upload.with.path).toBe('site')
   })
 
   it('release/ and out/ are ignored and hold nothing in git', () => {
