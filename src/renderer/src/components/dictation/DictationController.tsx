@@ -3,7 +3,7 @@ import { useCallback, useMemo, useRef, useState } from 'react'
 import { useToast } from '@astryxdesign/core/Toast'
 import {
   canStartDictation,
-  initialDictationSession,
+  createDictationSession,
   isDictationUnderway,
   type DictationSession,
 } from '@shared/dictation/session-machine'
@@ -37,7 +37,7 @@ export function DictationController() {
   const voice = useDictationSettings()
   const dictationState = useDictationStore((s) => s.dictationState)
   const capture = useAudioCapture(publishDictationMeter)
-  const sessionRef = useRef<DictationSession>(initialDictationSession)
+  const sessionRef = useRef<DictationSession>(createDictationSession(`${crypto.randomUUID()}:`))
   // Inserts the current session's finals where dictation started.
   const deliverRef = useRef<((text: string) => void) | null>(null)
   const keptRef = useRef<DictationKeptRecording | null>(null)

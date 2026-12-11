@@ -8,6 +8,8 @@ export type DictationSession = {
   run: number
   /** Speech events are accepted only for this id. */
   sessionId: string | null
+  /** Prefixes every session id, so two composers in one window never share one. */
+  idPrefix: string
   heardFinalText: boolean
 }
 
@@ -28,10 +30,15 @@ export type DictationSessionEvent =
   /** Teardown finished; back to idle. */
   | { type: 'ended' }
 
+export function createDictationSession(idPrefix = ''): DictationSession {
+  return { ...initialDictationSession, idPrefix }
+}
+
 export const initialDictationSession: DictationSession = {
   phase: 'idle',
   run: 0,
   sessionId: null,
+  idPrefix: '',
   heardFinalText: false,
 }
 
@@ -83,9 +90,15 @@ export function transitionDictationSession(
 
 function newSession(session: DictationSession, phase: DictationState): DictationSession {
   const run = session.run + 1
-  return { phase, run, sessionId: String(run), heardFinalText: false }
+  return {
+    phase,
+    run,
+    sessionId: `${session.idPrefix}${run}`,
+    idPrefix: session.idPrefix,
+    heardFinalText: false,
+  }
 }
 
 function dropSession(session: DictationSession, phase: DictationState): DictationSession {
-  return { phase, run: session.run + 1, sessionId: null, heardFinalText: false }
+  return { ...session, phase, run: session.run + 1, sessionId: null, heardFinalText: false }
 }
