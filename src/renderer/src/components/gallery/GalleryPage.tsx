@@ -49,7 +49,7 @@ export function GalleryPage(props: GalleryPageProps): ReactElement {
   const close = (): void => setPending(undefined)
   const collectionOptions = props.collections.map((c) => ({ value: c.id, label: c.name }))
   return (
-    <VStack gap={4} padding={4}>
+    <VStack gap={4}>
       <HStack gap={2} vAlign="end" wrap="wrap">
         <TextInput
           label="Search outputs"

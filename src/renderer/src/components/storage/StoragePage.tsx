@@ -73,7 +73,7 @@ function ExportRow(
  */
 export function StoragePage(props: StoragePageProps): ReactElement {
   return (
-    <VStack gap={5} padding={4}>
+    <VStack gap={5}>
       <HStack gap={2} hAlign="between" vAlign="center">
         <Heading level={1}>Storage</Heading>
         <Button label="Refresh" variant="ghost" onClick={props.onRefresh} />

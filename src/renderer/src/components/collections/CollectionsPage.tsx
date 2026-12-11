@@ -38,7 +38,7 @@ export function CollectionsPage(props: CollectionsPageProps): ReactElement {
   const close = (): void => setPending(undefined)
   const full = atLimit(collections)
   return (
-    <VStack gap={4} padding={4}>
+    <VStack gap={4}>
       <HStack gap={2} hAlign="between" vAlign="center">
         <Text type="supporting" color="secondary">
           {full

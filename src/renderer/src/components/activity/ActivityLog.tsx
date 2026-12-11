@@ -88,7 +88,7 @@ export function ActivityLog(props: ActivityLogProps): ReactElement {
     ? props.runs.filter((r) => r.sessionId === props.sessionId)
     : props.runs
   return (
-    <VStack gap={4} padding={4}>
+    <VStack gap={4}>
       <Selector
         label="Chat"
         value={props.sessionId ?? ''}
