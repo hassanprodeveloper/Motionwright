@@ -83,7 +83,8 @@ export function installPermissions(session: Session, options: Options): void {
     isMicrophoneRequest(
       permission,
       details.requestingUrl ?? origin,
-      { mediaTypes: details.mediaType ? [details.mediaType] : undefined },
+      // the check handler reports one `mediaType`; an unknown or missing one is not the microphone
+      { mediaTypes: details.mediaType === 'audio' ? ['audio'] : [] },
       pages,
     ),
   )
