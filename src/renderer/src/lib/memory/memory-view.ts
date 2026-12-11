@@ -1,4 +1,4 @@
-import type { Memory, MemoryKind } from '@shared/memory'
+import type { Memory, MemoryKind, MemoryMode } from '@shared/memory'
 
 export const KIND_ORDER: readonly MemoryKind[] = ['about-you', 'preference', 'correction', 'fact']
 
@@ -32,3 +32,10 @@ export const preview = (body: string, max = 140): string => {
   const line = (body.split('\n').find((l) => l.trim() !== '') ?? '').trim()
   return line.length > max ? `${line.slice(0, max - 1)}…` : line
 }
+
+/** The three memory settings (spec 055 AC-11), in the order shown. */
+export const MEMORY_MODE_OPTIONS: readonly { value: MemoryMode; label: string; description: string }[] = [
+  { value: 'on', label: 'On', description: 'The agent uses memory and saves new things you tell it.' },
+  { value: 'read-only', label: 'Read only', description: 'The agent uses memory but cannot save or forget.' },
+  { value: 'off', label: 'Off', description: 'The agent sees no memory and cannot save any.' },
+]

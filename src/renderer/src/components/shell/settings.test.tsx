@@ -22,6 +22,8 @@ describe('AC-48 general settings', () => {
     )
     for (const t of [
       'Web research',
+      'Memory',
+      'Read only',
       'Turns at once',
       'How many chats the agent works on at the same time',
     ])
