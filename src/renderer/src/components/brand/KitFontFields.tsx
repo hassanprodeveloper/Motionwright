@@ -43,15 +43,17 @@ export function KitFontFields(props: Props): ReactElement {
     if (r) done(role, r.check ?? refusal(family, r), r.ok)
   }
   const pick = (role: Role, family: string): void => {
-    const run = props.kitId !== undefined
-      ? invoke('brand:setKitFont', { kitId: props.kitId, role, family })
-      : invoke('fonts:use', { sessionId: props.sessionId, role, family })
+    const run =
+      props.kitId !== undefined
+        ? invoke('brand:setKitFont', { kitId: props.kitId, role, family })
+        : invoke('fonts:use', { sessionId: props.sessionId, role, family })
     void run.then((r) => finish(role, family, r)).catch((e) => failed(role, family, e))
   }
   const addFile = (role: Role): void => {
-    const run = props.kitId !== undefined
-      ? invoke('brand:addKitFontFile', { kitId: props.kitId, role })
-      : invoke('fonts:addFile', { sessionId: props.sessionId, role })
+    const run =
+      props.kitId !== undefined
+        ? invoke('brand:addKitFontFile', { kitId: props.kitId, role })
+        : invoke('fonts:addFile', { sessionId: props.sessionId, role })
     void run.then((r) => finish(role, '', r)).catch((e) => failed(role, '', e))
   }
   const failed = (role: Role, family: string, e: unknown): void =>

@@ -19,10 +19,7 @@ export function ActivityScreen(props: {
   const state = screenState({ isLoaded: a.isLoaded, error: a.error, count: a.runs.length })
   return (
     <Stack gap={4}>
-      <PageHeader
-        title="Activity"
-        subtitle="What the agent and the job queue did, newest first."
-      />
+      <PageHeader title="Activity" subtitle="What the agent and the job queue did, newest first." />
       <DataState
         state={state}
         error={a.error}

@@ -4,6 +4,7 @@ import { SideNavItem, SideNavSection } from '@astryxdesign/core/SideNav'
 import { allNavItems, type Page } from '../../lib/nav-view'
 import { ActivityScreen } from '../activity/ActivityScreen'
 import { BrandKitsPage } from '../brand/BrandKitsPage'
+import { CollectionsScreen } from '../collections/CollectionsScreen'
 import { MemoryPage } from '../memory/MemoryPage'
 import { PageHeader } from '../PageHeader'
 import { SetupPage } from '../SetupPage'
@@ -32,8 +33,7 @@ export function ShellNav({ page, onGo }: { page: Page | null; onGo: (p: Page) =>
 }
 
 /**
- * Non-chat pages. Setup and the kept voices list work; Gallery, Collections, Library,
- * Storage and Activity belong to W5/W7 and are wired here in Phase 2 when their builds are merged.
+ * Non-chat pages. Library still shows only the kept voices list.
  */
 export type ShellPageProps = {
   page: Page
@@ -46,6 +46,7 @@ export type ShellPageProps = {
 
 export function ShellPage({ page, onGo, onOpenChat, onStartChat }: ShellPageProps): ReactNode {
   if (page === 'setup') return <SetupPage />
+  if (page === 'collections') return <CollectionsScreen onOpen={() => onGo('gallery')} />
   if (page === 'storage') return <StorageScreen onOpenSession={onOpenChat} />
   if (page === 'activity')
     return <ActivityScreen onOpenSession={onOpenChat} onNewChat={() => onGo('home')} />
