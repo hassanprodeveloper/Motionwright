@@ -64,5 +64,11 @@ function EditForm({ memory, onSave, onClose }: Props & { memory: Memory }): Reac
 /** Edit a memory's title, kind and text (spec 055 AC-10); remounted per memory so it starts at the saved text. */
 export function MemoryEditDialog(props: Props): ReactNode {
   if (!props.memory) return null
-  return <EditForm key={`${props.memory.id}:${props.memory.updatedAt}`} {...props} memory={props.memory} />
+  return (
+    <EditForm
+      key={`${props.memory.id}:${props.memory.updatedAt}`}
+      {...props}
+      memory={props.memory}
+    />
+  )
 }

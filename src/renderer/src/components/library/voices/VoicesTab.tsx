@@ -4,6 +4,9 @@ import { Heading } from '@astryxdesign/core/Heading'
 import { VStack } from '@astryxdesign/core/VStack'
 import type { ElementView } from '@shared/assets/library'
 import { voiceSections } from '../../../lib/library/library-view'
+import { useOwnVoices } from '../../../lib/use-own-voices'
+import { useVoices } from '../../../lib/use-voices'
+import { OwnVoicesSection } from '../../OwnVoicesSection'
 import { VoicePackCard } from '../../VoicePackCard'
 import type { ElementGridProps } from '../ElementGrid'
 import { ElementGrid } from '../ElementGrid'
@@ -19,6 +22,11 @@ export type VoicesTabProps = Omit<ElementGridProps, 'elements'> & {
  * play and `@Name` only). When the pack is not installed, the kept `VoicePackCard` (imported where Phase 0
  * keeps it) offers the download.
  */
+/** "My voices": the user's own voices, added from a file or recorded in the app (spec 058). */
+function MyVoices(): ReactElement {
+  return <OwnVoicesSection voices={useOwnVoices(useVoices())} />
+}
+
 export function VoicesTab(props: VoicesTabProps): ReactElement {
   const { recordings, pack, showPackInstall } = voiceSections(
     props.elements,
@@ -37,6 +45,7 @@ export function VoicesTab(props: VoicesTabProps): ReactElement {
           isCompact
         />
       )}
+      <MyVoices />
       <Heading level={2}>Voice pack</Heading>
       {showPackInstall ? (
         <VoicePackCard

@@ -116,6 +116,8 @@ mac:
     - target: zip
       arch: [arm64, x64]
   identity: null # unsigned until the owner has a signing identity
+  extendInfo:
+    NSMicrophoneUsageDescription: Motionwright uses the microphone only when you choose Record your voice, to make a voice for your videos.
   hardenedRuntime: false # off while unsigned; entitlements are not written (unverified for v26)
 dmg:
   background: build/background.png

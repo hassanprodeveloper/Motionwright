@@ -65,7 +65,12 @@ export function GeneralSettings({ settings, onChange, isSaving = false }: Props)
             }}
           >
             {MEMORY_MODE_OPTIONS.map((o) => (
-              <RadioListItem key={o.value} value={o.value} label={o.label} description={o.description} />
+              <RadioListItem
+                key={o.value}
+                value={o.value}
+                label={o.label}
+                description={o.description}
+              />
             ))}
           </RadioList>
         }
