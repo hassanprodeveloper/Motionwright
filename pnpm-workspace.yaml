@@ -4,5 +4,6 @@ allowBuilds:
   '@astryxdesign/core': true
   '@astryxdesign/cli': true
   electron-winstaller: false
+  koffi: false # prebuilt @koromix/koffi-<platform> ships the addon; its build step is not needed (ADR 0026)
 minimumReleaseAgeExclude:
   - hyperframes@0.10.25
