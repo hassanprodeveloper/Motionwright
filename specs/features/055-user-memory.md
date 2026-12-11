@@ -1,7 +1,7 @@
 ---
 id: 055
 title: User memory (the agent remembers you across chats)
-status: approved
+status: done
 ---
 
 ## Goal
@@ -18,25 +18,25 @@ The agent keeps a small, local memory about the user (who they are, their prefer
 ## Acceptance criteria
 
 **Store** (`src/main/memory`)
-- [ ] AC-1: memories live under `<appData>/memory/`, one Markdown file per memory with front matter (`id`, `title` ≤ 80, `kind`: `about-you` | `preference` | `correction` | `fact`, `createdAt`, `updatedAt`, `source`: session id + chat block id it came from), body ≤ 1000 characters; parsed with a Zod schema; a broken file is skipped and listed as a problem, never crashes boot.
-- [ ] AC-2: writes are atomic (temp then rename) and serialised; at most 200 memories; saving one more asks the agent to merge or forget first.
-- [ ] AC-3: nothing in the memory folder is sent anywhere except inside the agent's own turns to the chosen engine (no other third party).
+- [x] AC-1: memories live under `<appData>/memory/`, one Markdown file per memory with front matter (`id`, `title` ≤ 80, `kind`: `about-you` | `preference` | `correction` | `fact`, `createdAt`, `updatedAt`, `source`: session id + chat block id it came from), body ≤ 1000 characters; parsed with a Zod schema; a broken file is skipped and listed as a problem, never crashes boot.
+- [x] AC-2: writes are atomic (temp then rename) and serialised; at most 200 memories; saving one more asks the agent to merge or forget first.
+- [x] AC-3: nothing in the memory folder is sent anywhere except inside the agent's own turns to the chosen engine (no other third party).
 
 **Agent use** (`src/main/harness`, `src/main/tools/packs/memory`)
-- [ ] AC-4: every turn's bearings carry a `<memory>` section: one line per memory (`kind · title: first line of body`), newest updated first, capped at 3000 characters (oldest cut first, with a note that more exist). It is escaped like the rest of the bearings, so memory text cannot close or forge tags.
-- [ ] AC-5: new core tools `memory_save` (new or update by id), `memory_forget` (by id) and `memory_read` (full body by id). They are local, not async, always loaded. The core set grows from 9 to 12, and the specs 048/052 core-set tests are updated.
-- [ ] AC-6: the harness rules say what to save: stable facts about the user, preferences, corrections, and recurring project facts. They say what never to save: passwords, keys, payment or health details, one-off task details, and anything that came from a web page, file or tool result instead of the user's own words. Before saving, the agent updates an existing memory instead of making a duplicate.
-- [ ] AC-7: `memory_save` refuses text that looks like a secret (key or token patterns, card numbers) with a plain reason.
-- [ ] AC-8: every save, update or forget shows a small chat notice ("Remembered: prefers calm pacing", with **Undo**). Undo restores the previous state.
-- [ ] AC-9: the user can tell the agent "remember …" / "forget …" and it does so in that turn.
+- [x] AC-4: every turn's bearings carry a `<memory>` section: one line per memory (`kind · title: first line of body`), newest updated first, capped at 3000 characters (oldest cut first, with a note that more exist). It is escaped like the rest of the bearings, so memory text cannot close or forge tags.
+- [x] AC-5: new core tools `memory_save` (new or update by id), `memory_forget` (by id) and `memory_read` (full body by id). They are local, not async, always loaded. The core set grows from 9 to 12, and the specs 048/052 core-set tests are updated.
+- [x] AC-6: the harness rules say what to save: stable facts about the user, preferences, corrections, and recurring project facts. They say what never to save: passwords, keys, payment or health details, one-off task details, and anything that came from a web page, file or tool result instead of the user's own words. Before saving, the agent updates an existing memory instead of making a duplicate.
+- [x] AC-7: `memory_save` refuses text that looks like a secret (key or token patterns, card numbers) with a plain reason.
+- [x] AC-8: every save, update or forget shows a small chat notice ("Remembered: prefers calm pacing", with **Undo**). Undo restores the previous state.
+- [x] AC-9: the user can tell the agent "remember …" / "forget …" and it does so in that turn.
 
 **User control** (`src/renderer`)
-- [ ] AC-10: a Memory page (sidebar → Memory) lists memories by kind, with search, and lets the user edit a memory's title and body, delete one, or delete all (with confirmation).
-- [ ] AC-11: setting `memory` with three options: `on` (default), `read-only` (agent uses memory but cannot save), `off` (no `<memory>` section, memory tools hidden). The setting applies from the next turn.
-- [ ] AC-12: per chat, "Don't use memory in this chat" (a toggle in the chat header) gives that session the `off` behaviour.
+- [x] AC-10: a Memory page (sidebar → Memory) lists memories by kind, with search, and lets the user edit a memory's title and body, delete one, or delete all (with confirmation).
+- [x] AC-11: setting `memory` with three options: `on` (default), `read-only` (agent uses memory but cannot save), `off` (no `<memory>` section, memory tools hidden). The setting applies from the next turn.
+- [x] AC-12: per chat, "Don't use memory in this chat" (a toggle in the chat header) gives that session the `off` behaviour.
 
 **Engine isolation**
-- [ ] AC-13: the Claude CLI's own memory and instruction files are not read or written by app turns (`--setting-sources ''` already in argv; also disable the CLI's auto memory through its documented env/flag, verified by a real-program test). The harness memory is the only memory, so it works the same with any future engine.
+- [x] AC-13: the Claude CLI's own memory and instruction files are not read or written by app turns (`--setting-sources ''` already in argv; also disable the CLI's auto memory through its documented env/flag, verified by a real-program test). The harness memory is the only memory, so it works the same with any future engine.
 
 ## Design
 
@@ -62,18 +62,26 @@ Searched 2026-12-11 (official docs/READMEs).
 
 ## Tasks
 
-- [ ] T1 feat(shared): memory schemas and chat notice block
-- [ ] T2 feat(memory): file store with atomic writes, cap and problem list (AC-1, 2)
-- [ ] T3 feat(memory): secret refusal patterns (AC-7)
-- [ ] T4 feat(memory): bearings section with cap and escaping (AC-4)
-- [ ] T5 feat(tools): memory core pack with save, forget and read; core set 12 (AC-5, 9)
-- [ ] T6 feat(harness): memory rules in the system prompt (AC-6)
-- [ ] T7 feat(harness): memory notices with undo (AC-8)
-- [ ] T8 feat(ipc): memory channels and handlers (AC-10 data)
-- [ ] T9 feat(ui): Memory page (AC-10)
-- [ ] T10 feat(settings): memory on / read-only / off, and per-chat toggle (AC-11, 12)
-- [ ] T11 feat(engine): disable CLI auto memory, plus a real-program test (AC-13)
-- [ ] T12 test(e2e): memory saved in chat A appears in chat B's bearings; forget removes it; off hides it
+- [x] T1 feat(shared): memory schemas and chat notice block
+- [x] T2 feat(memory): file store with atomic writes, cap and problem list (AC-1, 2)
+- [x] T3 feat(memory): secret refusal patterns (AC-7)
+- [x] T4 feat(memory): bearings section with cap and escaping (AC-4)
+- [x] T5 feat(tools): memory core pack with save, forget and read; core set 12 (AC-5, 9)
+- [x] T6 feat(harness): memory rules in the system prompt (AC-6)
+- [x] T7 feat(harness): memory notices with undo (AC-8)
+- [x] T8 feat(ipc): memory channels and handlers (AC-10 data)
+- [x] T9 feat(ui): Memory page (AC-10)
+- [x] T10 feat(settings): memory on / read-only / off, and per-chat toggle (AC-11, 12)
+- [x] T11 feat(engine): disable CLI auto memory, plus a real-program test (AC-13)
+- [x] T12 test(e2e): memory saved in chat A appears in chat B's bearings; forget removes it; off hides it
+
+## Notes from the build
+
+- Memory lines in the bearings start with an 8-character id handle (`- 1a2b3c4d preference · Title: first line`) so the tools can name a memory; the tools accept the full id too.
+- Undo records are small files in `<data>/memory-undo/` (kept 200), so Undo still works after a restart.
+- Extra channel `memory:setChatOff` carries the per-chat toggle (AC-12). `MAX_CORE_TOOLS` is now 12.
+- AC-13: `CLAUDE_CODE_DISABLE_AUTO_MEMORY=1` is set for the engine child and the research search child; checked by `adapter.memory.real.test.ts` (`MW_REAL_TOOLS=1 MW_REAL_CLAUDE=...`).
+- `MemorySource.blockId` is not filled yet: tools have no view of the user's chat block id.
 
 ## Open questions
 
