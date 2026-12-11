@@ -1,7 +1,7 @@
 ---
 id: 058
 title: Port voice samples, own voices, microphone and cloned voiceover to the harness
-status: approved
+status: done
 ---
 
 ## Goal
@@ -17,18 +17,18 @@ The voice work merged on `main` (archived spec `specs/archive/main/038-voice-sam
 ## Acceptance criteria
 
 **Voices**
-- [ ] AC-1: the voice picker and the Library Voices tab list sample voices (voice pack, already on the harness) plus own voices, each with play/pause (one at a time); "No voiceover" stays.
-- [ ] AC-2: own voices (port of `origin/main:src/main/voices/own.ts`): add a wav, mp3 or m4a of 5–30 s with the "I have the right to use this voice" confirmation; converted to mono 24 kHz wav in the app folder; rename and delete (delete of a voice in use warns). IPC `voices:pickOwn`, `voices:addOwn`, `voices:addOwnFromRecording` (≤ 10 MB), `voices:renameOwn`, `voices:deleteOwn`.
-- [ ] AC-3: recording in the app (ADR 0026): microphone permission only for `media` audio from the app's own page (`src/main/permissions.ts` port, macOS `askForMediaAccess`), `NSMicrophoneUsageDescription` in `electron-builder.yml`; a Record panel with level meter, 5–30 s limit, playback before saving.
-- [ ] AC-4: Kokoro preset voices are gone from every picker and from the agent's voice list; kits, elements or payloads that name a preset show "Voice no longer available" with a one-click replacement; the agent is told to pick a sample or own voice.
+- [x] AC-1: the voice picker and the Library Voices tab list sample voices (voice pack, already on the harness) plus own voices, each with play/pause (one at a time); "No voiceover" stays.
+- [x] AC-2: own voices (port of `origin/main:src/main/voices/own.ts`): add a wav, mp3 or m4a of 5–30 s with the "I have the right to use this voice" confirmation; converted to mono 24 kHz wav in the app folder; rename and delete (delete of a voice in use warns). IPC `voices:pickOwn`, `voices:addOwn`, `voices:addOwnFromRecording` (≤ 10 MB), `voices:renameOwn`, `voices:deleteOwn`.
+- [x] AC-3: recording in the app (ADR 0026): microphone permission only for `media` audio from the app's own page (`src/main/permissions.ts` port, macOS `askForMediaAccess`), `NSMicrophoneUsageDescription` in `electron-builder.yml`; a Record panel with level meter, 5–30 s limit, playback before saving.
+- [x] AC-4: Kokoro preset voices are gone from every picker and from the agent's voice list; kits, elements or payloads that name a preset show "Voice no longer available" with a one-click replacement; the agent is told to pick a sample or own voice.
 
 **Engine and voiceover**
-- [ ] AC-5: voice engine module (Chatterbox, MIT) ported from main: `modules/manifests/voice-engine.json` (hash-pinned Python, wheels, weights, ~3.5 GB, size shown before install), `scripts/resolve-voice-engine.mjs` + lib, our `chatterbox.py` sidecar (JSON over stdin/stdout, ADR 0017). Setup shows it; when missing, samples still play and voiceover says to install it.
-- [ ] AC-6: `audio_voiceover` takes `voice` = sample id (`pack-<id>`) or own voice id and speaks through Chatterbox with that reference. Per line: several takes, the best passes the automatic checks (no cut-off, no repeated words, sensible length, no clipping), then post-processing (trim, level) — port of `clone-*`, `takes`, `take-metrics`, `post`.
-- [ ] AC-7: the 054 machinery applies unchanged: lines grouped into parts with checkpoints (hash includes voice reference and engine version), `Part n of N` progress, pause at a part boundary, resumable after restart, cancel kills the sidecar process tree (`kill-tree` port), joined gapless with the planned pauses; Whisper timings per part as today.
-- [ ] AC-8: the UI and the agent say voiceover can take minutes on older computers (ETA from `voice-eta` port shown as the job step).
-- [ ] AC-9: every output carries Chatterbox's watermark (Perth wheel pinned); the About text says so.
-- [ ] AC-10: tests use fakes; real-engine tests behind `MW_REAL_TOOLS` + `MW_REAL_VOICE_ENGINE=<dir>`; licences in NOTICE / THIRD-PARTY (Chatterbox MIT; soxr LGPL-2.1+ as a separate replaceable wheel, never linked; certifi/tqdm MPL-2.0; pykakasi excluded).
+- [x] AC-5: voice engine module (Chatterbox, MIT) ported from main: `modules/manifests/voice-engine.json` (hash-pinned Python, wheels, weights, ~3.5 GB, size shown before install), `scripts/resolve-voice-engine.mjs` + lib, our `chatterbox.py` sidecar (JSON over stdin/stdout, ADR 0017). Setup shows it; when missing, samples still play and voiceover says to install it.
+- [x] AC-6: `audio_voiceover` takes `voice` = sample id (`pack-<id>`) or own voice id and speaks through Chatterbox with that reference. Per line: several takes, the best passes the automatic checks (no cut-off, no repeated words, sensible length, no clipping), then post-processing (trim, level) — port of `clone-*`, `takes`, `take-metrics`, `post`.
+- [x] AC-7: the 054 machinery applies unchanged: lines grouped into parts with checkpoints (hash includes voice reference and engine version), `Part n of N` progress, pause at a part boundary, resumable after restart, cancel kills the sidecar process tree (`kill-tree` port), joined gapless with the planned pauses; Whisper timings per part as today.
+- [x] AC-8: the UI and the agent say voiceover can take minutes on older computers (ETA from `voice-eta` port shown as the job step).
+- [x] AC-9: every output carries Chatterbox's watermark (Perth wheel pinned); the About text says so.
+- [x] AC-10: tests use fakes; real-engine tests behind `MW_REAL_TOOLS` + `MW_REAL_VOICE_ENGINE=<dir>`; licences in NOTICE / THIRD-PARTY (Chatterbox MIT; soxr LGPL-2.1+ as a separate replaceable wheel, never linked; certifi/tqdm MPL-2.0; pykakasi excluded).
 
 ## Design
 
@@ -48,11 +48,11 @@ Our own code on `origin/main` and its research `docs/research/038-voice-cloning.
 
 ## Tasks
 
-- [ ] T1 feat(voices): own voices store, conversion and IPC (AC-2)
-- [ ] T2 feat(main): microphone permission and Record panel (AC-3)
-- [ ] T3 feat(modules): voice engine manifest, resolver scripts, Setup card (AC-5)
-- [ ] T4 feat(audio): Chatterbox sidecar and Voice port with takes, checks and post (AC-6)
-- [ ] T5 feat(audio): wire clone voice into the chunked voiceover runner; kill tree; ETA (AC-7, 8)
-- [ ] T6 feat(audio,ui): remove Kokoro presets; "Voice no longer available" replacement; picker and Library list own + sample voices (AC-1, 4)
-- [ ] T7 docs: watermark note, NOTICE/THIRD-PARTY (AC-9, 10)
-- [ ] T8 test: real-engine tests behind flags; e2e with a fake engine (AC-10)
+- [x] T1 feat(voices): own voices store, conversion and IPC (AC-2)
+- [x] T2 feat(main): microphone permission and Record panel (AC-3)
+- [x] T3 feat(modules): voice engine manifest, resolver scripts, Setup card (AC-5)
+- [x] T4 feat(audio): Chatterbox sidecar and Voice port with takes, checks and post (AC-6)
+- [x] T5 feat(audio): wire clone voice into the chunked voiceover runner; kill tree; ETA (AC-7, 8)
+- [x] T6 feat(audio,ui): remove Kokoro presets; "Voice no longer available" replacement; picker and Library list own + sample voices (AC-1, 4)
+- [x] T7 docs: watermark note, NOTICE/THIRD-PARTY (AC-9, 10)
+- [x] T8 test: real-engine tests behind flags; e2e with a fake engine (AC-10)
