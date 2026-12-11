@@ -6,7 +6,10 @@ import { Stack } from '@astryxdesign/core/Stack'
 import { Text } from '@astryxdesign/core/Text'
 import type { OutputDetail } from '@shared/assets/gallery'
 import type { ChatBlock } from '@shared/chat-blocks'
+import { ConfirmCard } from './blocks/ConfirmCard'
 import { DecisionActions } from './blocks/DecisionActions'
+import { MemoryNotice } from './blocks/MemoryNotice'
+import { NoticeLine } from './blocks/NoticeLine'
 import { QuestionsCard } from './blocks/QuestionsCard'
 import { ResearchLine, TextBubble, ThinkingLine, ToolLine, TurnLine } from './blocks/SmallBlocks'
 import type { ChatActions } from './ChatView'
@@ -27,7 +30,7 @@ type Props = BlockRenderers & {
   isLast: boolean
   /** `outputs:get` results by outputId, fetched by the chat hook; undefined while loading. */
   outputs?: Readonly<Record<string, OutputDetail | null | undefined>>
-} & Pick<ChatActions, 'onSend' | 'onRetry'>
+} & Pick<ChatActions, 'onSend' | 'onRetry' | 'onCancelWait'>
 
 function Body(props: Props): ReactNode {
   const { block, onSend } = props
@@ -46,10 +49,18 @@ function Body(props: Props): ReactNode {
       return <ResearchLine block={block} />
     case 'questions':
       return <QuestionsCard block={block} onSend={onSend} />
+    case 'confirm':
+      return <ConfirmCard block={block} />
     case 'job':
       return renderJob(block)
     case 'note':
       return <Text type="supporting">{block.text}</Text>
+    case 'notice':
+      return block.topic === 'memory' ? (
+        <MemoryNotice block={block} />
+      ) : (
+        <NoticeLine block={block} onCancelWait={props.onCancelWait} />
+      )
     case 'plan':
       return (
         <Card>

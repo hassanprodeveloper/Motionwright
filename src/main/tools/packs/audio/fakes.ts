@@ -3,6 +3,7 @@ import type { BrandVoice } from '@shared/brand-voice'
 import type { Element } from '@shared/elements'
 import { element } from '../studio/fakes'
 import type { AudioRunnerDeps, AudioToolDeps, Transcriber } from './ports'
+import { wavFile } from './stitch'
 
 /** Test fakes for the audio pack (spec 052). */
 export const fakeToolDeps = (over: Partial<AudioToolDeps> = {}): AudioToolDeps => ({
@@ -49,6 +50,14 @@ export const libraryElements = (dir = '/library'): Element[] => [
     seconds: 42,
   }),
 ]
+
+export const TONE_RATE = 8000
+/** A real mono 16-bit WAV of `seconds` at a constant level, for stitching tests. */
+export const tone = (seconds: number, level = 1000): Buffer => {
+  const pcm = Buffer.alloc(Math.round(seconds * TONE_RATE) * 2)
+  for (let i = 0; i < pcm.length / 2; i += 1) pcm.writeInt16LE(level, i * 2)
+  return wavFile(pcm, TONE_RATE)
+}
 
 export const fakeTranscriber: Transcriber = {
   transcribe: async () => [

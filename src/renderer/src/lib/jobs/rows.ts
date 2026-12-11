@@ -23,6 +23,10 @@ export type JobRow = {
   /** Whole percent while running with known progress, else undefined (no bar). */
   percent?: number
   canCancel: boolean
+  /** The chat has work that can be held (queued or running). */
+  canPause: boolean
+  /** The job is held (spec 054). */
+  canContinue: boolean
   /** failed/interrupted, the session still exists (title known) and no job has `retryOf` = this id. */
   canRetry: boolean
 }
@@ -47,7 +51,9 @@ export function jobRows(
       tone: statusTone(job.status),
       detail: detailOf(job, jobs),
       percent: running ? percent(job.progress) : undefined,
-      canCancel: running || job.status === 'queued',
+      canCancel: running || job.status === 'queued' || job.status === 'paused',
+      canPause: running || job.status === 'queued',
+      canContinue: job.status === 'paused',
       canRetry: failed && title !== undefined && !retried.has(job.id),
     }
   })

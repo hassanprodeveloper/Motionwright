@@ -26,10 +26,16 @@ export const authorized = (header: string | undefined, token: Buffer): boolean =
 }
 
 /** Core (discovery included) + live loaded tools, sorted; unknown or tombstoned loaded names dropped. */
-export const allowedFor = (catalog: ToolCatalog, session: Session): string[] =>
+export const allowedFor = (
+  catalog: ToolCatalog,
+  session: Session,
+  hidden: readonly string[] = [],
+): string[] =>
   [
     ...new Set([
       ...catalog.core().map((m) => m.name),
       ...session.state.loadedTools.filter((n) => catalog.get(n) !== undefined),
     ]),
-  ].sort()
+  ]
+    .filter((n) => !hidden.includes(n))
+    .sort()

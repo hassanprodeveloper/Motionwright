@@ -21,6 +21,8 @@ describe('AC-48 general settings', () => {
           researchEnabled: true,
           maxConcurrentTurns: 5,
           voicePackSkipped: false,
+          memory: 'on',
+          continueAfterBreak: true,
           dictation: defaultDictationSettings,
         }}
         onChange={noop}
@@ -28,7 +30,10 @@ describe('AC-48 general settings', () => {
     )
     for (const t of [
       'Web research',
+      'Memory',
+      'Read only',
       'Turns at once',
+      'Carry on after a break',
       'How many chats the agent works on at the same time',
     ])
       expect(html).toContain(t)

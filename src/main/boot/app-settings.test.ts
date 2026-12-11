@@ -19,6 +19,8 @@ describe('AC-30 settings', () => {
       researchEnabled: true,
       maxConcurrentTurns: 3,
       voicePackSkipped: false,
+      memory: 'on',
+      continueAfterBreak: true,
       dictation: defaultDictationSettings,
     })
   })
@@ -31,6 +33,8 @@ describe('AC-30 settings', () => {
       researchEnabled: true,
       maxConcurrentTurns: 5,
       voicePackSkipped: false,
+      memory: 'on',
+      continueAfterBreak: true,
       dictation: defaultDictationSettings,
     })
     expect(b.saved).toHaveLength(1)
@@ -52,6 +56,8 @@ describe('AC-30 sync snapshot', () => {
       researchEnabled: false,
       maxConcurrentTurns: 2,
       voicePackSkipped: true,
+      memory: 'on',
+      continueAfterBreak: true,
       dictation: defaultDictationSettings,
     })
     const s = createAppSettings(b)
@@ -61,6 +67,8 @@ describe('AC-30 sync snapshot', () => {
       researchEnabled: false,
       maxConcurrentTurns: 2,
       voicePackSkipped: true,
+      memory: 'on',
+      continueAfterBreak: true,
       dictation: defaultDictationSettings,
     })
     await s.update({ maxConcurrentTurns: 7 })
@@ -78,12 +86,16 @@ describe('AC-30 settings.json backend', () => {
       researchEnabled: true,
       maxConcurrentTurns: 3,
       voicePackSkipped: false,
+      memory: 'on',
+      continueAfterBreak: true,
       dictation: defaultDictationSettings,
     })
     await b.write({
       researchEnabled: false,
       maxConcurrentTurns: 6,
       voicePackSkipped: true,
+      memory: 'on',
+      continueAfterBreak: true,
       dictation: defaultDictationSettings,
     })
     expect(await store.load()).toMatchObject({

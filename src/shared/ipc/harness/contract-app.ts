@@ -4,6 +4,7 @@ import {
   DictationSettingsPatch,
   defaultDictationSettings,
 } from '../../dictation/settings'
+import { MemoryMode } from '../../memory'
 import { DEFAULT_MAX_CONCURRENT_TURNS } from '../../sessions'
 import { MAX_CONCURRENT_TURNS_LIMIT } from '../../settings'
 
@@ -27,6 +28,10 @@ export const AppSettings = z.object({
   voicePackSkipped: z.boolean().default(false),
   /** Voice dictation (spec 057). */
   dictation: DictationSettings.default(defaultDictationSettings),
+  /** What the agent may do with user memory (spec 055 AC-11). */
+  memory: MemoryMode.default('on'),
+  /** Carry on by itself after a crash, lost internet or usage limit (spec 054 AC-17). */
+  continueAfterBreak: z.boolean().default(true),
 })
 export type AppSettings = z.infer<typeof AppSettings>
 
@@ -41,6 +46,8 @@ export const AppSettingsPatch = z
     voicePackSkipped: z.boolean(),
     /** Merged into the saved dictation settings field by field. */
     dictation: DictationSettingsPatch,
+    memory: MemoryMode,
+    continueAfterBreak: z.boolean(),
   })
   .partial()
   .refine((p) => Object.keys(p).length > 0, { message: 'Change at least one setting.' })

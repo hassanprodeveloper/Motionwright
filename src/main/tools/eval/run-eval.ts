@@ -19,7 +19,8 @@ export async function runSearchEval(
   const misses: EvalMiss[] = []
   for (const c of cases) {
     const got = (await catalog.find(c.request, { loaded: [], limit: k })).map((card) => card.name)
-    if (!c.expected.some((n) => got.includes(n))) misses.push({ request: c.request, expected: c.expected, got })
+    if (!c.expected.some((n) => got.includes(n)))
+      misses.push({ request: c.request, expected: c.expected, got })
   }
   const total = cases.length
   const hits = total - misses.length

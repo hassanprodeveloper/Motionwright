@@ -11,6 +11,8 @@ export type BearingsInput = {
   brandKit?: string
   /** Jobs in `state.waitingOn`, as far as the queue still knows them. */
   waitingJobs?: Pick<Job, 'id' | 'label' | 'status'>[]
+  /** Memory index lines from `memoryIndexText` (already escaped and capped); undefined = no section. */
+  memory?: string
 }
 
 const SHORTENED = '…(shortened)'
@@ -53,7 +55,7 @@ const render = ({ state, brandKit, waitingJobs = [] }: BearingsInput, p: Parts):
  * Never longer than BEARINGS_MAX: drops the oldest notes first, then cuts the brief and marks the cut with
  * "…(shortened)".
  */
-export const buildBearings = (input: BearingsInput): string => {
+const buildCore = (input: BearingsInput): string => {
   let notes = input.state.notes
   const brief = input.state.brief
   let text = render(input, { brief, notes })
@@ -69,4 +71,10 @@ export const buildBearings = (input: BearingsInput): string => {
   return text.length <= BEARINGS_MAX
     ? text
     : `${text.slice(0, BEARINGS_MAX - SHORTENED.length)}${SHORTENED}`
+}
+
+/** The core bearings (capped at BEARINGS_MAX) plus the `<memory>` section, which has its own cap (spec 055). */
+export const buildBearings = (input: BearingsInput): string => {
+  const core = buildCore(input)
+  return input.memory ? `${core}\n\n<memory>\n${input.memory}\n</memory>` : core
 }

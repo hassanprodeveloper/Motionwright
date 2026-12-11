@@ -2,18 +2,23 @@ import type { BrandVoice } from '@shared/brand-voice'
 import { notImplemented } from '../../../harness/not-implemented'
 import type { Mood, ScriptLine, Sentence, Word } from './schemas'
 
+/** Per call limits for the speech sidecar: cancel kills the process; `timeoutMs` bounds one call. */
+export type CallOptions = { signal?: AbortSignal | undefined; timeoutMs?: number | undefined }
+
 /** Speaks preset voices only (ADR 0007). Writes a WAV file and measures each sentence from the audio. */
 export type Voice = {
-  speak: (r: {
-    text: string
-    lines?: ScriptLine[]
-    voiceId: string
-    speed: number
-    outFile: string
-  }) => Promise<{ file: string; seconds: number; sentences: Sentence[] }>
+  speak: (
+    r: {
+      text: string
+      lines?: ScriptLine[]
+      voiceId: string
+      speed: number
+      outFile: string
+    } & CallOptions,
+  ) => Promise<{ file: string; seconds: number; sentences: Sentence[] }>
 }
 /** Word times from audio (Whisper module); used for recordings and to sharpen caption timing. */
-export type Transcriber = { transcribe: (file: string) => Promise<Word[]> }
+export type Transcriber = { transcribe: (file: string, opts?: CallOptions) => Promise<Word[]> }
 /** Makes a track of an exact length; the same request gives the same file (seeded). */
 export type Music = {
   generate: (r: {

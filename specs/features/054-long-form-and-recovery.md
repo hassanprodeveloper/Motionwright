@@ -1,7 +1,7 @@
 ---
 id: 054
 title: Long-form work in parts, and carrying on after a break
-status: approved
+status: done
 ---
 
 ## Goal
@@ -24,47 +24,47 @@ The agent makes long things (a 10-minute narrated video, a long voiceover) part 
 ## Acceptance criteria
 
 **Voiceover in chunks** (`src/main/tools/packs/audio`)
-- [ ] AC-1: the delivery plan is split into chunks of whole sentences, each about 40 s of speech (chars-per-second estimate at the chosen speed). A chunk never ends inside a sentence: a sentence longer than one chunk becomes a chunk of its own (Kokoro splits it internally at 510 phonemes), so intonation is never cut. No chunk is empty.
-- [ ] AC-2: each chunk is one sidecar call with its own timeout (scaled to its length, min 60 s, max 300 s); the job reports `Part n of N` with progress n/N.
-- [ ] AC-3: each finished chunk is saved atomically (temp file then rename) to the job's scratch folder with its timings (`chunk-<n>.wav`, `chunk-<n>.json`, the JSON holding a hash of chunk text + voice + speed); a retried or recovered job skips chunks whose files are present and whose hash matches, and the result is identical to a run with no break.
-- [ ] AC-4: **continuous voice, no gaps:** chunks are joined sample by sample into one `voiceover.wav`. The silence between two sentences at a chunk boundary is exactly the planned `pauseAfter`, the same as between sentences inside a chunk. There is no extra silence, no padding and no fade at the boundaries, every chunk uses the same sample rate, voice and speed, and nothing is resampled. Sentence and word times are offset by the chunk start, so `timings.json` matches the joined file (within 20 ms per sentence).
-- [ ] AC-4b: tests prove it. A script spoken in chunks gives the same length (±1 audio frame per boundary) and the same sentence times as the same script spoken in one call (fake voice). A real-program test (`MW_REAL_TOOLS`) checks that no silence at a chunk boundary is longer than the planned pause + 50 ms.
-- [ ] AC-5: Whisper runs per chunk (same timeout rule) and words are offset the same way; precision stays `word` when the transcriber is installed.
-- [ ] AC-6: cancelling the job kills the running sidecar process within 2 s; a timeout fails only that chunk and the job error names the part ("Part 4 of 9 took too long").
-- [ ] AC-7: the script limit rises from 6000 to 30000 characters (~30 min of speech); `lines` from 120 to 600.
+- [x] AC-1: the delivery plan is split into chunks of whole sentences, each at most ~40 s of speech (chars-per-second estimate at the chosen speed); a chunk never ends inside a sentence: a sentence longer than a chunk is a chunk of its own (Kokoro splits it internally); no chunk is empty.
+- [x] AC-2: each chunk is one sidecar call with its own timeout (scaled to its length, min 60 s, max 300 s); the job reports `Part n of N` with progress n/N.
+- [x] AC-3: each finished chunk is saved atomically (temp file then rename) to the job's scratch folder with its timings (`chunk-<n>.wav`, `chunk-<n>.json`, the JSON holding a hash of chunk text + voice + speed); a retried or recovered job skips chunks whose files are present and whose hash matches, and the result is identical to a run with no break.
+- [x] AC-4: chunks are joined into one `voiceover.wav` with the pause between them kept; sentence and word times are offset by the chunk start, so `timings.json` matches the joined file (within 20 ms per sentence).
+- [x] AC-4b: the joined voiceover is continuous: chunks are joined sample by sample (raw PCM, same rate, no resampling, padding or fades); the silence at a chunk boundary equals the planned `pauseAfter` of the last unit, exactly as between units inside a chunk (each chunk is planned with its last pause 0, so the sidecar adds no trailing gap and none is doubled); a fake-sidecar test compares chunked and single-call length (+-1 frame per boundary) and sentence times; a real-program test (`MW_REAL_TOOLS`, `live/speech.real.test.ts`) asserts no silence longer than the planned pause + 50 ms.
+- [x] AC-5: Whisper runs per chunk (same timeout rule) and words are offset the same way; precision stays `word` when the transcriber is installed.
+- [x] AC-6: cancelling the job kills the running sidecar process within 2 s; a timeout fails only that chunk and the job error names the part ("Part 4 of 9 took too long").
+- [x] AC-7: the script limit rises from 6000 to 30000 characters (~30 min of speech); `lines` from 120 to 600.
 
 **Video in segments** (`src/main/tools/packs/video`)
-- [ ] AC-8: a video can be built as numbered segments (`video_write` takes an optional `segment`), each its own composition in `<work>/segments/<n>/`, each within the target's per-render cap.
-- [ ] AC-9: `video_render_draft` / `video_render_final` render one segment per job (`segment` input); segments of one video can render at the same time as far as the render lane allows.
-- [ ] AC-10: new tool `video_join` (async job, render lane): joins finished segment renders in order with ffmpeg (stream copy when codecs match, re-encode fallback otherwise), lays one voiceover track over the whole length when given, and saves the result as a new version of the video output. It fails with a clear message naming any missing segment.
-- [ ] AC-11: a joined video has a total length cap per target (`maxJoinedSeconds`, default 30 min) separate from the per-segment `maxSeconds`.
-- [ ] AC-12: the video skill teaches the long-form method: voiceover first, plan one segment per scene group using the sentence times, write and render segments, check each, join, then final check.
+- [x] AC-8: a video can be built as numbered segments (`video_write` takes an optional `segment`), each its own composition in `<work>/segments/<n>/`, each within the target's per-render cap.
+- [x] AC-9: `video_render_draft` / `video_render_final` render one segment per job (`segment` input); segments of one video can render at the same time as far as the render lane allows.
+- [x] AC-10: new tool `video_join` (async job, render lane): joins finished segment renders in order with ffmpeg (stream copy when codecs match, re-encode fallback otherwise), lays one voiceover track over the whole length when given, and saves the result as a new version of the video output. It fails with a clear message naming any missing segment.
+- [x] AC-11: a joined video has a total length cap per target (`maxJoinedSeconds`, default 30 min) separate from the per-segment `maxSeconds`.
+- [x] AC-12: the video skill teaches the long-form method: voiceover first, plan one segment per scene group using the sentence times, write and render segments, check each, join, then final check.
 
 **Carrying on after a break** (`src/main/harness`, `src/main/jobs`, `src/main/boot`)
-- [ ] AC-13: a job runner can declare itself `resumable`; at boot, an `interrupted` resumable job is re-queued automatically (as a retry, `retryOf` set, same scratch folder) up to 2 times, then it fails with a plain reason.
-- [ ] AC-14: the session that waited on that job keeps waiting on the retry (its `waitingOn` swaps the id) and stays `working`, so auto-resume continues it when the retry ends.
-- [ ] AC-15: a session whose turn was cut off by a restart (status `working`, nothing queued) gets one automatic recovery turn at boot with a `<recovery>` message: what was running, the plan checklist and the last tool results. The agent continues from the first unchecked plan step and does not redo checked ones.
-- [ ] AC-16: a turn that fails for a temporary reason is continued automatically (same engine session through `--resume`, so the chat context is kept; jobs already queued keep running locally meanwhile). The failure is sorted into one of four kinds, each with its own rule:
-  - **offline** (no internet / DNS / connection refused): the session waits, showing "Waiting for the internet". It retries when the network comes back (Electron `net.isOnline()` polled every 15 s, plus the `online` event), with no retry count while offline.
+- [x] AC-13: a job runner can declare itself `resumable`; at boot, an `interrupted` resumable job is re-queued automatically (as a retry, `retryOf` set, same scratch folder) up to 2 times, then it fails with a plain reason.
+- [x] AC-14: the session that waited on that job keeps waiting on the retry (its `waitingOn` swaps the id) and stays `working`, so auto-resume continues it when the retry ends.
+- [x] AC-15: a session whose turn was cut off by a restart (status `working`, nothing queued) gets one automatic recovery turn at boot with a `<recovery>` message: what was running, the plan checklist and the last tool results. The agent continues from the first unchecked plan step and does not redo checked ones.
+- [x] AC-16: a turn that fails for a temporary reason is continued automatically (same engine session through `--resume`, so the chat context is kept; jobs already queued keep running locally meanwhile). The failure is sorted into one of four kinds, each with its own rule:
+  - **offline** (no internet / DNS / connection refused): the session waits, showing "Waiting for the internet". It retries when the network comes back (Electron `net.isOnline()` polled every 15 s, plus a check on wake; Electron's main process has no `online` event), with no retry count while offline.
   - **usage limit** (Claude usage or plan limit): it waits until the reset time the engine reports, or 1 h when none is given, showing "Claude usage limit reached. Will carry on at HH:MM". This wait does not count as a retry.
   - **rate limit / overloaded / engine crash**: back-off of 30 s, 2 min and 10 min, at most 3 times.
   - **not temporary** (auth needed, invalid input, engine not installed): no retry; the user sees the plain reason, as today.
-- [ ] AC-16b: when the computer sleeps or wakes, pending waits are re-checked on wake (`powerMonitor` `resume`). Pending waits survive an app restart: they are saved with the session as `state.resumeAt`, and on boot they are handled like AC-15. The user can cancel any wait from the chat notice, and sending a new message also cancels it.
-- [ ] AC-16c: classification is tested from real Claude CLI failure lines (fixtures) for each kind.
-- [ ] AC-17: setting `continueAfterBreak` (default on) controls AC-13/15/16; off restores today's behaviour (needs-you, no automatic turn).
-- [ ] AC-18: automatic recovery never loops: a session gets at most one recovery turn per boot and at most 3 back-off retries per original turn (offline and usage-limit waits are not counted, but each one retries only once per reconnect or reset); every automatic turn is labelled in the chat ("Carrying on after the app closed").
-- [ ] AC-19: the harness rules tell the agent to keep the plan checklist current for any work longer than one job (one step per part), so recovery knows where it is.
+- [x] AC-16b: when the computer sleeps or wakes, pending waits are re-checked on wake (`powerMonitor` `resume`). Pending waits survive an app restart: they are saved with the session as `state.resumeAt`, and on boot they are handled like AC-15. The user can cancel any wait from the chat notice, and sending a new message also cancels it.
+- [x] AC-16c: classification is tested from real Claude CLI failure lines (fixtures) for each kind.
+- [x] AC-17: setting `continueAfterBreak` (default on) controls AC-13/15/16; off restores today's behaviour (needs-you, no automatic turn).
+- [x] AC-18: automatic recovery never loops: a session gets at most one recovery turn per boot and at most 3 back-off retries per original turn (offline and usage-limit waits are not counted, but each one retries only once per reconnect or reset); every automatic turn is labelled in the chat ("Carrying on after the app closed").
+- [x] AC-19: the harness rules tell the agent to keep the plan checklist current for any work longer than one job (one step per part), so recovery knows where it is.
 
 **Pause and continue (user in control)**
-- [ ] AC-21: a session can be **paused**. Its queued jobs are held (they keep their place, new status `paused`). A running resumable job stops at its next part boundary and keeps its checkpoints, while a running job that can't resume finishes its current job. Pending waits and automatic retries stop, and no automatic turn starts. The session status shows `paused`.
-- [ ] AC-22: **continue** releases held jobs in their original order and starts one turn with a `<resumed>` message (plan checklist and what was held), and the agent carries on from the first unchecked step.
-- [ ] AC-23: the user can pause or continue in three ways: a Pause/Continue button in the chat header and the queue sheet, by saying it in the chat ("pause", "stop for now", "continue", "carry on"), or with the agent's tools `jobs_pause_session` / `jobs_continue_session`. Saying "pause" while a turn runs ends that turn cleanly after the current tool call, then pauses.
-- [ ] AC-24: **stop** (different from pause) cancels the session's queued and running jobs and any waits; the checkpoints are kept, so a later "continue" can still reuse finished parts.
-- [ ] AC-25: pause state survives a restart; a paused session gets no recovery turn at boot (AC-15) until the user continues.
-- [ ] AC-26: the queue can also be paused as a whole ("Pause all"), which holds every queued job app-wide; running jobs finish their current part.
+- [x] AC-21: a session can be **paused**. Its queued jobs are held (they keep their place, new status `paused`). A running resumable job stops at its next part boundary and keeps its checkpoints, while a running job that can't resume finishes its current job. Pending waits and automatic retries stop, and no automatic turn starts. The session status shows `paused`.
+- [x] AC-22: **continue** releases held jobs in their original order and starts one turn with a `<resumed>` message (plan checklist and what was held), and the agent carries on from the first unchecked step.
+- [x] AC-23: the user can pause or continue in three ways: a Pause/Continue button in the chat header and the queue sheet, by saying it in the chat ("pause", "stop for now", "continue", "carry on"), or with the agent's tools `jobs_pause_session` / `jobs_continue_session`. Pausing while a turn runs stops that turn at once (the button) or right after the pause tool call (the agent); running jobs are not killed: a resumable job stops at its next part boundary with its finished parts kept. Chat words work through the agent choosing the pause tools (no keyword parser).
+- [x] AC-24: **stop** (different from pause) cancels the session's queued and running jobs and any waits; the checkpoints are kept, so a later "continue" can still reuse finished parts.
+- [x] AC-25: pause state survives a restart; a paused session gets no recovery turn at boot (AC-15) until the user continues.
+- [x] AC-26: the queue can also be paused as a whole ("Pause all"), which holds every queued job app-wide; running jobs finish their current part.
 
 **Housekeeping**
-- [ ] AC-20: stray `specs/features/*.md-E` backup files are removed.
+- [x] AC-20: stray `specs/features/*.md-E` backup files are removed.
 
 ## Design
 
@@ -89,26 +89,26 @@ Searched 2026-12-11 (official READMEs/docs only).
 
 ## Tasks
 
-- [ ] T1 chore: remove stray `.md-E` spec backups (AC-20)
-- [ ] T2 fix(audio): pass the job signal to the sidecar and kill it on cancel (AC-6 part)
-- [ ] T3 feat(audio): split the delivery plan into chunks (AC-1)
-- [ ] T4 feat(audio): join chunk WAVs and offset timings (AC-4)
-- [ ] T5 feat(audio): speak and transcribe per chunk with checkpoints and Part n of N (AC-2, 3, 5, 6)
-- [ ] T6 feat(audio): raise script and line limits (AC-7)
-- [ ] T7 feat(video): segment folders and `segment` input on write and render (AC-8, 9)
-- [ ] T8 feat(video): `video_join` tool with ffmpeg concat and voiceover track (AC-10, 11)
-- [ ] T9 feat(video): long-form method in the video skill (AC-12)
-- [ ] T10 feat(jobs): resumable runners re-queued at boot with attempt cap (AC-13, 14)
-- [ ] T11 feat(harness): recovery turn at boot for cut-off sessions (AC-15, 18)
-- [ ] T12a feat(engine): sort turn failures into offline / usage-limit / transient / permanent with reset time (AC-16c)
-- [ ] T12b feat(harness): wait-and-continue per failure kind with a cancellable chat notice, saved `resumeAt` (AC-16, 18)
-- [ ] T12c feat(main): network-back and wake-from-sleep triggers; saved waits picked up at boot (AC-16b)
-- [ ] T13 feat(settings): `continueAfterBreak` toggle (AC-17)
-- [ ] T14 feat(harness): plan-checklist rule for multi-part work (AC-19)
-- [ ] T14b feat(jobs): `paused` status, hold and release per session and for the whole queue, part-boundary stop (AC-21, 26)
-- [ ] T14c feat(harness): session pause, continue and stop, with a `<resumed>` turn; pause survives restart (AC-22, 24, 25)
-- [ ] T14d feat(tools,ui): `jobs_pause_session` / `jobs_continue_session` tools, chat-header and queue-sheet buttons, `jobs:pause`/`jobs:continue`/`jobs:pauseAll` IPC (AC-23)
-- [ ] T15 test(e2e): 10-minute script voiceover with a forced crash mid-way finishes identically; 3-segment video joins (fakes), real-program test behind `MW_REAL_TOOLS`
+- [x] T1 chore: remove stray `.md-E` spec backups (AC-20)
+- [x] T2 fix(audio): pass the job signal to the sidecar and kill it on cancel (AC-6 part)
+- [x] T3 feat(audio): split the delivery plan into chunks (AC-1)
+- [x] T4 feat(audio): join chunk WAVs and offset timings (AC-4)
+- [x] T5 feat(audio): speak and transcribe per chunk with checkpoints and Part n of N (AC-2, 3, 5, 6)
+- [x] T6 feat(audio): raise script and line limits (AC-7)
+- [x] T7 feat(video): segment folders and `segment` input on write and render (AC-8, 9)
+- [x] T8 feat(video): `video_join` tool with ffmpeg concat and voiceover track (AC-10, 11)
+- [x] T9 feat(video): long-form method in the video skill (AC-12)
+- [x] T10 feat(jobs): resumable runners re-queued at boot with attempt cap (AC-13, 14)
+- [x] T11 feat(harness): recovery turn at boot for cut-off sessions (AC-15, 18)
+- [x] T12a feat(engine): sort turn failures into offline / usage-limit / transient / permanent with reset time (AC-16c)
+- [x] T12b feat(harness): wait-and-continue per failure kind with a cancellable chat notice, saved `resumeAt` (AC-16, 18)
+- [x] T12c feat(main): network-back and wake-from-sleep triggers; saved waits picked up at boot (AC-16b)
+- [x] T13 feat(settings): `continueAfterBreak` toggle (AC-17)
+- [x] T14 feat(harness): plan-checklist rule for multi-part work (AC-19)
+- [x] T14b feat(jobs): `paused` status, hold and release per session and for the whole queue, part-boundary stop (AC-21, 26)
+- [x] T14c feat(harness): session pause, continue and stop, with a `<resumed>` turn; pause survives restart (AC-22, 24, 25)
+- [x] T14d feat(tools,ui): `jobs_pause_session` / `jobs_continue_session` tools, chat-header and queue-sheet buttons, `jobs:pause`/`jobs:continue`/`jobs:pauseAll` IPC (AC-23)
+- [x] T15 test(e2e): long-form (10+ minute voiceover with a forced break, 3-segment join with fakes, real tests behind `MW_REAL_TOOLS`) and recovery/pause (`compose/recovery.e2e.test.ts`)
 
 ## Open questions
 

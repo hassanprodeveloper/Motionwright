@@ -2,6 +2,8 @@ import type { PackDefinition } from '../../types'
 import type { CreativeHost } from '../../../verify/host'
 import { unwiredHost } from '../../../verify/host'
 import { videoPackManifest } from './manifest'
+import { createVideoJoinRunner } from './join-runner'
+import { videoJoinTool } from './join-tool'
 import { createVideoRenderRunner } from './runner'
 import { VIDEO_SKILL } from './skill'
 import {
@@ -15,8 +17,14 @@ import {
 export const createVideoPack = (host: CreativeHost): PackDefinition => ({
   manifest: videoPackManifest,
   skill: VIDEO_SKILL,
-  tools: [videoWriteTool, videoRenderDraftTool, videoRenderFinalTool, videoVerifyTool(host)],
-  runners: [createVideoRenderRunner(host)],
+  tools: [
+    videoWriteTool,
+    videoRenderDraftTool,
+    videoRenderFinalTool,
+    videoVerifyTool(host),
+    videoJoinTool,
+  ],
+  runners: [createVideoRenderRunner(host), createVideoJoinRunner(host)],
 })
 
 export const pack: PackDefinition = createVideoPack(unwiredHost)

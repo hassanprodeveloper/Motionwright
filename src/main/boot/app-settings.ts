@@ -77,6 +77,8 @@ export function settingsBackend(store: SettingsStore): SettingsBackend {
         maxConcurrentTurns: s.turns.maxConcurrent,
         voicePackSkipped: s.voicePack.skipped,
         dictation: s.dictation,
+        memory: s.memory,
+        continueAfterBreak: s.continueAfterBreak,
       }
     },
     write: async (next) => {
@@ -86,6 +88,8 @@ export function settingsBackend(store: SettingsStore): SettingsBackend {
         turns: { ...s.turns, maxConcurrent: next.maxConcurrentTurns },
         voicePack: { ...s.voicePack, skipped: next.voicePackSkipped },
         dictation: next.dictation,
+        memory: next.memory,
+        continueAfterBreak: next.continueAfterBreak,
       }))
     },
   }

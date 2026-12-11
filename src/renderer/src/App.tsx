@@ -13,6 +13,7 @@ import { ReadinessScreen } from './components/ReadinessScreen'
 import { SettingsDialog } from './components/settings/SettingsDialog'
 import { useElements } from './lib/chat/use-elements'
 import { moduleHealthNote, type Page } from './lib/nav-view'
+import { useUiNavigate } from './lib/navigate-view'
 import { OpenSetupProvider } from './lib/open-setup'
 import { recentSessions, sidebarRows } from './lib/sessions/sidebar'
 import { tabItems } from './lib/sessions/tab-strip'
@@ -48,6 +49,13 @@ export function App(): ReactNode {
       }),
     [],
   )
+  useUiNavigate((to) => {
+    if (to.kind === 'chat') {
+      setView({ kind: 'chat' })
+      void sessions.open(to.id)
+    } else if (to.page === 'settings') setIsSettings(true)
+    else setView(to.page === 'home' ? { kind: 'home' } : { kind: 'page', page: to.page })
+  })
 
   if (!showShell) return <ReadinessScreen engine={engine} onContinue={() => setShowShell(true)} />
 

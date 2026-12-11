@@ -30,7 +30,7 @@ export type SessionStore = {
 
 /** Writes via a temp file then renames, so a crash never leaves half a file. */
 async function writeJson(path: string, value: unknown): Promise<void> {
-  const tmp = `${path}.tmp`
+  const tmp = `${path}.${randomUUID()}.tmp`
   await writeFile(tmp, JSON.stringify(value, null, 2))
   await moveFile(tmp, path)
 }

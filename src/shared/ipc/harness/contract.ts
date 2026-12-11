@@ -1,4 +1,5 @@
 import { appContract } from './contract-app'
+import { appControlContract } from './contract-app-control'
 import { brandContract } from './contract-brand'
 import { chatContract } from './contract-chat'
 import { dictationContract } from './contract-dictation'
@@ -6,6 +7,7 @@ import { dictationExtrasContract } from './contract-dictation-extras'
 import { elementsContract } from './contract-elements'
 import { engineContract } from './contract-engine'
 import { jobsContract } from './contract-jobs'
+import { memoryContract } from './contract-memory'
 import { outputsContract } from './contract-outputs'
 import { sessionsContract } from './contract-sessions'
 import { toolsContract } from './contract-tools'
@@ -28,6 +30,8 @@ export const harnessContract = {
   ...appContract,
   ...dictationContract,
   ...dictationExtrasContract,
+  ...appControlContract,
+  ...memoryContract,
 } as const
 
 export { harnessEvents }

@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto'
 import { copyFile, mkdir, readFile, readdir, rename, rm, stat, writeFile } from 'node:fs/promises'
 import { basename, join } from 'node:path'
 import { Element, ELEMENT_NAME_MAX, ElementKind } from '@shared/elements'
@@ -80,8 +81,9 @@ export function createElementStore(deps: ElementStoreDeps): ElementStore {
   const write = async (el: Element): Promise<Element> => {
     const valid = Element.parse(el)
     const target = join(dirOf(valid.kind, valid.id), 'element.json')
-    await writeFile(`${target}.tmp`, JSON.stringify(valid, null, 2))
-    await rename(`${target}.tmp`, target)
+    const tmp = `${target}.${randomUUID()}.tmp`
+    await writeFile(tmp, JSON.stringify(valid, null, 2))
+    await rename(tmp, target)
     return valid
   }
   const get = async (id: string): Promise<Element | undefined> => {

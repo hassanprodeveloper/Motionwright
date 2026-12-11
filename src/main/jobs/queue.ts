@@ -1,9 +1,10 @@
 import type { Job } from '@shared/jobs'
-import type { JobQueue } from '../harness/ports'
+import type { JobHold, JobQueue } from '../harness/ports'
 import { lanesOf } from './core'
 import type { JobQueueDeps, QueueCore } from './core'
 import { cancelLocked } from './cancel'
 import { enqueueLocked } from './enqueue'
+import { pauseAllLocked, pauseSessionLocked, releaseSessionLocked, resumeAllLocked } from './hold'
 import { recover } from './recover'
 import { retryLocked } from './retry'
 import { createSerial } from './serial'
@@ -32,7 +33,8 @@ export { PRUNE_AFTER_MS } from './recover'
  * - A slot freed by the grace timer is not freed again when the late runner finally settles.
  * - Every saved change is pushed to `onChange` listeners after it is written.
  */
-export type JobQueueService = JobQueue & {
+export type JobQueueService = JobQueue &
+  JobHold & {
   /**
    * Resolves once the queue has no internal work in flight: every save, slot start and listener call
    * already triggered has run, including the handling of runners that already settled. Runner
@@ -54,6 +56,7 @@ export function createJobQueue(deps: JobQueueDeps): JobQueueService {
     running: new Map(),
     closed: false,
     recovered: false,
+    pausedAll: false,
   }
   const { store } = deps
   return {
@@ -65,6 +68,11 @@ export function createJobQueue(deps: JobQueueDeps): JobQueueService {
       const all = (await store.list()).sort(byCreated)
       return filter?.sessionId ? all.filter((j) => j.sessionId === filter.sessionId) : all
     },
+    pauseSession: (id) => core.serial.run(() => pauseSessionLocked(core, id)),
+    resumeSession: (id) => core.serial.run(() => releaseSessionLocked(core, id)),
+    pauseAll: () => core.serial.run(() => pauseAllLocked(core)),
+    resumeAll: () => core.serial.run(() => resumeAllLocked(core)),
+    pausedAll: () => core.pausedAll,
     recover: () => recover(core),
     shutdown: () => shutdown(core),
     onChange: (fn) => {

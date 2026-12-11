@@ -31,6 +31,10 @@ export function QueueButton({ onOpenSession }: Props) {
         onCancel={(id) => void q.cancel(id)}
         onRetry={(id) => void q.retry(id)}
         onOpenSession={openSession}
+        onPauseSession={(id) => void q.pauseSession(id)}
+        onContinueSession={(id) => void q.continueSession(id)}
+        pausedAll={q.pausedAll}
+        onSetPausedAll={(on) => void q.setPausedAll(on)}
       />
     </>
   )

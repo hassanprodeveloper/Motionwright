@@ -3,16 +3,20 @@ import type { AppInfo } from '@shared/ipc/harness/contract-app'
 import type { ImageTools } from '../../assets/attachments/store'
 import type { AppSettingsService } from '../../boot/app-settings'
 import type { Probe } from '../../elements/rules'
+import type { PackDefinition } from '../../tools/types'
 import type { Engine } from '../../engine/port'
 import type { EngineSetup } from '../../engine/setup'
+import type { MachineInfo } from '@shared/modules'
 import type { ModuleService } from '../../modules/types'
 import type { FolderDialog, SaveDialog } from '../../outputs/export'
 import type { CreativeHost } from '../../verify/host'
 import type { AudioRunnerDeps, AudioToolDeps } from '../../tools/packs/audio/ports'
 import type { ResearchDeps } from '../../tools/packs/research/ports'
+import type { Clock } from '../../jobs/clock'
 import type { Push } from '../events'
 import type { SecretCipher } from '../../dictation/cloud/secret-file'
 import type { SpeechDeps } from './dictation'
+import type { SystemPort } from '../system'
 import type { Overrides } from './overrides'
 
 /** Native pieces main supplies (Electron dialogs, image codec); tests pass plain functions. */
@@ -39,6 +43,8 @@ export type HarnessDeps = {
   push: Push
   settings: AppSettingsService
   modules: Pick<ModuleService, 'pathOf'>
+  /** The module service and machine probe behind `app_modules` (spec 056); absent in tests that skip modules. */
+  moduleControl?: { modules: ModuleService; machine: () => Promise<MachineInfo> }
   /** Engine setup service (status, login, usage) behind the `engine:*` channels. */
   engineSetup: EngineSetup
   /** The available engines; a session uses the one whose `capabilities.id` equals `session.engine`. */
@@ -50,6 +56,10 @@ export type HarnessDeps = {
   log: (message: string, error?: unknown) => void
   now?: () => number
   newId?: () => string
+  /** Timers for waits and back-off (spec 054); the system clock when absent. */
+  clock?: Clock
+  /** Network state and wake-from-sleep (spec 054); always online when absent. */
+  system?: SystemPort
   /** Streaming patch throttle (0 in tests). */
   throttleMs?: number
   /** OS keychain for the dictation cloud keys (Electron `safeStorage` in production); absent = stored unencrypted. */
@@ -61,6 +71,8 @@ export type HarnessDeps = {
   }
   /** On-device dictation (spec 057); without it the `dictation:*` channels answer "not built yet". */
   speech?: SpeechDeps
+  /** Test seam: more packs (for example a resumable test runner) added after the default ones. */
+  extraPacks?: PackDefinition[]
   /** Test seams for pieces another workstream has not built yet (see `overrides.ts`). */
   overrides?: Overrides
 }

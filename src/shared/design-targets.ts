@@ -91,6 +91,8 @@ export type VideoTarget = Common & {
   fps: number
   /** Seconds the app builds at most. */
   maxSeconds: number
+  /** Seconds of a long video joined from segments (spec 054); each segment stays within `maxSeconds`. */
+  maxJoinedSeconds: number
 }
 
 export type Target = DesignTarget | VideoTarget

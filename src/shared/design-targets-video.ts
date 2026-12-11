@@ -1,6 +1,9 @@
 import type { VideoTarget, VideoTargetId } from './design-targets'
 import { EVEN_INSETS, VERTICAL_INSETS } from './design-targets-still'
 
+/** A video joined from segments may last 30 minutes unless a target says less. */
+export const DEFAULT_MAX_JOINED_SECONDS = 1800
+
 /** Video targets of the registry (`design-targets.ts`). Lengths are what the app builds at most. */
 const video = (
   id: VideoTargetId,
@@ -19,6 +22,7 @@ const video = (
   verified: false,
   fps: 30,
   maxSeconds,
+  maxJoinedSeconds: DEFAULT_MAX_JOINED_SECONDS,
   ...more,
 })
 

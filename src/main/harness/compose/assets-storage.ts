@@ -1,4 +1,5 @@
 import { statfs } from 'node:fs/promises'
+import { createActionLog } from '../../assets/activity/action-log'
 import { createActivityService } from '../../assets/activity/derive'
 import { createStorageService } from '../../assets/storage/service'
 import type { createTrash } from '../../assets/trash/store'
@@ -45,9 +46,11 @@ export function composeStorage(
     appVersion: deps.appVersion,
     emit: (progress) => deps.push('storage:exportProgress', progress),
   })
+  const actionLog = createActionLog(deps.dataDir)
   const activity = createActivityService({
     logs: core.readers.logs,
     jobs: (filter) => jobs().list(filter),
+    actions: actionLog.list,
   })
   return { storage, activity }
 }

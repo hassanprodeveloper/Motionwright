@@ -8,11 +8,12 @@ import type { CreativeHost } from '../../../verify/host'
 import { hyperframesTools } from '../../../verify/modules'
 import { workDir } from '../../../verify/workspace'
 import { CompositionMeta, VideoRenderPayload } from './inputs'
+import { segmentRoot } from './segments'
 import { buildRenderArgs, failureMessage, parseProgressLine, renderEnv } from './render-args'
 
 export const VIDEO_RENDER_KIND = 'video.render'
 const SOURCE = /\.(html|css|js|mjs|svg|json)$/i
-const NOT_SOURCE = new Set(['renders', 'audio', 'assets', 'composition.json'])
+const NOT_SOURCE = new Set(['renders', 'audio', 'assets', 'segments', 'composition.json'])
 
 /** Composition files relative to the session folder, index.html first (the version `source`). */
 async function sourcesOf(sessionDir: string, root: string): Promise<string[]> {
@@ -49,7 +50,7 @@ async function render(host: CreativeHost, p: VideoRenderPayload, ctx: JobRunCont
   const found = await hyperframesTools(ctx.modulePath)
   if (!found.ok) throw new Error(found.error)
   const target = VIDEO_TARGETS[p.target]
-  const root = workDir(ctx.sessionDir, 'video', p.name)
+  const root = segmentRoot(workDir(ctx.sessionDir, 'video', p.name), p.segment)
   const outFile = join(root, 'renders', `${p.stage}.mp4`)
   await mkdir(join(root, 'renders'), { recursive: true })
   const args = [

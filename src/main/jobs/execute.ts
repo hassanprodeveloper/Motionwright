@@ -1,6 +1,7 @@
 import { z } from 'zod'
 import { Job } from '@shared/jobs'
 import type { JobResult, JobRunContext } from '../tools/types'
+import { JobPaused } from '../tools/job-paused'
 import { isoNow } from './clock'
 import { background, ended, messageOf, persist, releaseSlot } from './core'
 import type { QueueCore, RunningEntry } from './core'
@@ -55,6 +56,8 @@ export async function startJob(core: QueueCore, id: string): Promise<void> {
     elements: deps.elements,
     modulePath: deps.modulePath,
     report: entry.throttle.report,
+    pauseRequested: () => entry.pauseRequested === true || core.pausedAll,
+    rootJobId: await rootOf(core, job),
   }
   let run: Promise<JobResult>
   try {
@@ -90,6 +93,7 @@ const ResultSchema = Job.shape.result.unwrap()
 
 /** Maps what the runner gave back to the job's final record. */
 function finished(core: QueueCore, job: Job, outcome: Outcome): Job {
+  if (!outcome.ok && outcome.error instanceof JobPaused) return { ...job, status: 'paused' }
   if (!outcome.ok) return ended(core, job, 'failed', messageOf(outcome.error))
   const result = ResultSchema.safeParse(outcome.result)
   if (!result.success) {
@@ -107,4 +111,15 @@ async function applyReport(core: QueueCore, entry: RunningEntry, update: JobRepo
   if (entry.ended) return
   const job = await core.deps.store.get(entry.id)
   if (job?.status === 'running') await persist(core, { ...job, ...update })
+}
+
+/** The first job of a retry chain (stable across automatic re-runs). */
+async function rootOf(core: QueueCore, job: Job): Promise<string> {
+  let current = job
+  for (let i = 0; i < 10 && current.retryOf; i++) {
+    const parent = await core.deps.store.get(current.retryOf)
+    if (!parent) break
+    current = parent
+  }
+  return current.id
 }

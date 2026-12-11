@@ -7,6 +7,7 @@ import { createJobStore } from '../../jobs/store'
 import type { PackDefinition } from '../../tools/types'
 import type { Assets } from './assets'
 import type { Core } from './core'
+import { jobRecovery } from './job-recovery'
 import type { HarnessDeps } from './types'
 
 /** The job queue on the packs' runners; every saved change is pushed to the renderer as `jobs:changed`. */
@@ -26,6 +27,7 @@ export function composeJobs(
     outputs: assets.outputFiles,
     elements: assets.elements,
     modulePath: (id) => deps.modules.pathOf(id),
+    recovery: jobRecovery(deps, core),
     sessionExists: async (id) => (await core.store.get(id)) !== undefined,
     ...(deps.newId ? { newId: deps.newId } : {}),
   })

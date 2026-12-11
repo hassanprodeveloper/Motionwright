@@ -1,6 +1,6 @@
 import type { Session } from '@shared/sessions'
 import type { ChatLog, ElementResolver, JobQueue, OutputStore } from '../../harness/ports'
-import type { StatePatch, ToolContext } from '../types'
+import type { SessionControl, StatePatch, ToolContext } from '../types'
 import { createJobTracker } from './track-job'
 
 /** Services the tool context is built from (W4 sessions and chat, W3 queue, W7 outputs/elements, modules). */
@@ -17,6 +17,8 @@ export type ToolContextDeps = {
   elements: ElementResolver
   jobs: Pick<JobQueue, 'enqueue' | 'get' | 'list' | 'cancel'>
   modulePath: (moduleId: string) => Promise<string | undefined>
+  /** Pause, continue and stop (spec 054); wired late because the turn runner is built after the tools. */
+  sessionControl?: SessionControl
   /** Injected for tests. */
   now?: () => number
   newId?: () => string
@@ -84,6 +86,7 @@ export function createContextFactory(
         return { jobId: job.id, position }
       },
       modulePath: deps.modulePath,
+      ...(deps.sessionControl ? { sessionControl: deps.sessionControl } : {}),
     }
     return ctx
   }

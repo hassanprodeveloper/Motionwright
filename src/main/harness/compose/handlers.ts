@@ -1,21 +1,23 @@
 import { harnessContract } from '@shared/ipc/harness/contract'
 import { engineHandlers } from '../../ipc/harness/handlers/engine'
 import { brandHandlers } from '../../ipc/harness/handlers/brand'
-import type { DictationService } from '../../dictation/dictation-service'
-import { dictationHandlers } from '../../ipc/harness/handlers/dictation'
 import type { HandlerGroup } from '../../ipc/harness/handlers'
 import { elementsHandlers } from '../../ipc/harness/handlers/elements'
 import { composeHandlers, createW4Handlers } from '../../ipc/harness/handlers'
 import { jobsHandlers } from '../../ipc/harness/handlers/jobs'
+import { memoryHandlers } from '../../ipc/harness/handlers/memory'
+import { recoveryHandlers } from '../../ipc/harness/handlers/recovery'
 import { outputsHandlers } from '../../ipc/harness/handlers/outputs'
 import { toolsHandlers } from '../../ipc/harness/handlers/tools'
 import { createChatService } from '../../sessions/chat/service'
 import { createSessionService } from '../../sessions/service'
 import { createTabsService } from '../../sessions/tabs-service'
 import { createBrandKitStore } from '../../tools/packs/brand-kit/store'
-import type { JobQueue, TurnRunner } from '../ports'
+import type { RecoveryHandlerDeps } from '../../ipc/harness/handlers/recovery'
+import type { JobHold, JobQueue, TurnRunner } from '../ports'
 import type { Assets } from './assets'
 import type { Core } from './core'
+import type { MemoryParts } from './memory'
 import type { composeTools } from './tools'
 import type { HarnessDeps } from './types'
 
@@ -26,11 +28,12 @@ export function composeHandlerSet(
   deps: HarnessDeps,
   core: Core,
   assets: Assets,
-  queue: JobQueue,
+  queue: JobQueue & JobHold,
   turns: TurnRunner,
   tools: Tools,
-  dictation: DictationService | undefined,
-  dictationExtras: HandlerGroup,
+  memory: Pick<MemoryParts, 'store' | 'notices'>,
+  recovery: Pick<RecoveryHandlerDeps, 'autoRetry' | 'pauser'>,
+  extra: HandlerGroup[] = [],
 ) {
   const { store, bus } = core
   const chat = createChatService({
@@ -65,15 +68,16 @@ export function composeHandlerSet(
       afterRetry: (job) => tools.trackJob(job.sessionId, job),
       log: (message, error) => deps.log(message, error),
     }),
+    recoveryHandlers({ ...recovery, hold: queue }),
     outputsHandlers(assets),
     elementsHandlers(assets.elementService, assets.attachments),
+    memoryHandlers(memory.store, memory.notices, core.access),
     brandHandlers({
       store: createBrandKitStore(deps.dataDir),
       dataDir: deps.dataDir,
       trash: assets.trash,
     }),
-    dictationHandlers(dictation),
-    dictationExtras,
+    ...extra,
   ])
   return { handlers, sessions, tabs, chat }
 }

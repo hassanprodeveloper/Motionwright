@@ -27,7 +27,7 @@ export const Requirement = z.discriminatedUnion('kind', [
 export type Requirement = z.infer<typeof Requirement>
 
 export const SUMMARY_MAX = 160
-export const MAX_CORE_TOOLS = 10
+export const MAX_CORE_TOOLS = 12
 
 export const ToolManifest = z.object({
   name: ToolName,

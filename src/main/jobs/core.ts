@@ -36,6 +36,14 @@ export type JobQueueDeps = {
   throttleMs?: number
   /** Defaults to CANCEL_GRACE_MS; timed with `clock.setTimer` (tests advance a fake clock). */
   cancelGraceMs?: number
+  /** Spec 054: re-queue interrupted resumable jobs at boot and keep paused sessions' jobs held. */
+  recovery?: {
+    /** `continueAfterBreak`; read at boot. */
+    enabled: () => boolean
+    /** Called after a re-queue so the session's `waitingOn` can swap the id (AC-14). */
+    onRequeued?: (old: Job, next: Job) => Promise<void> | void
+    isSessionPaused?: (sessionId: string) => Promise<boolean>
+  }
 }
 
 /** A job whose runner was called and has not settled yet. */
@@ -48,6 +56,8 @@ export type RunningEntry = {
   ended: boolean
   /** The lane slot was given back (on settle, or by the grace timer). */
   released: boolean
+  /** A pause was asked for; `ctx.pauseRequested()` reads this (spec 054). */
+  pauseRequested?: boolean
   /** Resolves when the runner settles, however it settles. */
   settled: Promise<void>
   clearGrace?: () => void
@@ -63,6 +73,8 @@ export type QueueCore = {
   running: Map<string, RunningEntry>
   closed: boolean
   recovered: boolean
+  /** "Pause all": nothing new starts while true (spec 054 AC-26). */
+  pausedAll: boolean
 }
 
 export const lanesOf = <T>(make: () => T): Record<JobLane, T> => ({

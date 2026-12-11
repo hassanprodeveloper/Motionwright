@@ -10,6 +10,13 @@ export type MemoryKind = z.infer<typeof MemoryKind>
 export const MEMORY_MAX_COUNT = 200
 export const MEMORY_BODY_MAX = 1000
 export const MEMORY_TITLE_MAX = 80
+/** A title is one line: a line break could forge extra lines in the `<memory>` index. */
+const MemoryTitle = z
+  .string()
+  .trim()
+  .min(1)
+  .max(MEMORY_TITLE_MAX)
+  .refine((t) => !/[\r\n]/.test(t), 'A title cannot contain line breaks')
 /** Cap of the `<memory>` bearings section (AC-4). */
 export const MEMORY_INDEX_MAX = 3000
 
@@ -19,7 +26,7 @@ export const MemorySource = z.object({ sessionId: z.uuid(), blockId: z.string().
 /** One memory file `<data>/memory/<id>.md` (front matter + body). */
 export const Memory = z.object({
   id: z.uuid(),
-  title: z.string().trim().min(1).max(MEMORY_TITLE_MAX),
+  title: MemoryTitle,
   kind: MemoryKind,
   body: z.string().trim().min(1).max(MEMORY_BODY_MAX),
   createdAt: z.iso.datetime(),

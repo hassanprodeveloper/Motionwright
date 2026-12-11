@@ -11,7 +11,7 @@ type Props = {
   isRunning: boolean
   outputs?: Readonly<Record<string, OutputDetail | null | undefined>>
 } & BlockRenderers &
-  Pick<ChatActions, 'onSend' | 'onRetry'>
+  Pick<ChatActions, 'onSend' | 'onRetry' | 'onCancelWait'>
 
 /** AC-40: one ChatBlockView per block in order; `turn` blocks show as "Worked for <n>s". */
 export function ChatTranscript({ blocks, isRunning, ...rest }: Props): ReactNode {

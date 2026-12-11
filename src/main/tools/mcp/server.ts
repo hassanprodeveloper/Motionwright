@@ -27,6 +27,8 @@ export type ToolServerDeps = {
   loadSession: (sessionId: string) => Promise<Session | undefined>
   /** A fresh ToolContext per call, with the latest session; production uses `createContextFactory`. */
   contextFor: (sessionId: string, turnId: string, signal: AbortSignal) => Promise<ToolContext>
+  /** Tools to leave out of this session's listing (memory tools when memory is off, spec 055 AC-11). */
+  hiddenFor?: (session: Session) => readonly string[]
 }
 
 export type HarnessToolServer = ToolServer & {
@@ -82,7 +84,7 @@ export async function createToolServer(deps: ToolServerDeps): Promise<HarnessToo
       turns.delete(id)
       calls.abort()
     }
-    const allowedTools = allowedFor(deps.catalog, session)
+    const allowedTools = allowedFor(deps.catalog, session, deps.hiddenFor?.(session))
     const tools: TurnTools = {
       registry: deps.registry,
       catalog: deps.catalog,
