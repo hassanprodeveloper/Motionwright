@@ -4,6 +4,9 @@ import { Button } from '@astryxdesign/core/Button'
 import { Card } from '@astryxdesign/core/Card'
 import { Text } from '@astryxdesign/core/Text'
 import { VStack } from '@astryxdesign/core/VStack'
+import type { MicrophoneTestHeard as Heard } from '../../../lib/voice-settings/use-recording-heard'
+import { CleanupTry } from './CleanupTry'
+import { MicrophoneTestHeard } from './MicrophoneTestHeard'
 import { microphoneAccessErrorMessage } from '../../../lib/voice-settings/microphone-error'
 import {
   MICROPHONE_TEST_MAX_SECONDS,
@@ -15,6 +18,10 @@ type Props = {
   phase: MicrophoneTestPhase
   /** 0..1, the live input level while recording. */
   level: number
+  /** What the ready speech model heard; null when none is ready. */
+  heard: Heard | null
+  /** The ready model's label, for the heard lines. */
+  modelLabel: string
   onStop: () => void
   onSkip: () => void
   onPlayAgain: () => void
@@ -51,7 +58,7 @@ function LevelMeter({ level }: { level: number }): ReactNode {
 
 /** The microphone test's recording, playback and result lines. */
 export function VoiceMicrophoneTestPanel(props: Props): ReactNode {
-  const { phase, level, onStop, onSkip, onPlayAgain, onTestAgain } = props
+  const { phase, level, heard, modelLabel, onStop, onSkip, onPlayAgain, onTestAgain } = props
   if (phase.kind === 'idle' || phase.kind === 'starting') return null
   let body: ReactNode
   if (phase.kind === 'failed') {
@@ -102,7 +109,15 @@ export function VoiceMicrophoneTestPanel(props: Props): ReactNode {
   }
   return (
     <Card padding={3} variant="muted">
-      <VStack gap={2}>{body}</VStack>
+      <VStack gap={2}>
+        {body}
+        {(phase.kind === 'playing' || phase.kind === 'done') && (
+          <MicrophoneTestHeard heard={heard} modelLabel={modelLabel} />
+        )}
+        {phase.kind === 'done' && heard?.kind === 'heard' && heard.text && (
+          <CleanupTry key={heard.text} initialText={heard.text} />
+        )}
+      </VStack>
     </Card>
   )
 }

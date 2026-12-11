@@ -39,6 +39,8 @@ describe('Voice panel sections', () => {
         catalogLoaded
         model={undefined}
         state={undefined}
+        setupModel={undefined}
+        onSetup={noop}
       />,
     )
     for (const t of [
@@ -55,7 +57,7 @@ describe('Voice panel sections', () => {
   })
 
   it('Microphone shows Input, Test and Stop after silence', () => {
-    const out = html(<MicrophoneSection voice={voice()} onChange={noop} />)
+    const out = html(<MicrophoneSection voice={voice()} onChange={noop} readyModel={undefined} />)
     for (const t of ['Microphone', 'Input', 'Test', 'Stop after silence', 'System default'])
       expect(out).toContain(t)
   })

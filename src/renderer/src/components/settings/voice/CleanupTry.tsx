@@ -11,8 +11,8 @@ import { ipcErrorMessage } from '../../../lib/voice-settings/ipc-error'
 import { cleanupResultText } from '../../../lib/voice-settings/cleanup-result'
 
 /** Runs AI cleanup on a typed sample, with the real wait, so the setting can be checked without dictating. */
-export function CleanupTry(): ReactNode {
-  const [text, setText] = useState('')
+export function CleanupTry({ initialText = '' }: { initialText?: string }): ReactNode {
+  const [text, setText] = useState(initialText)
   const [running, setRunning] = useState(false)
   const [result, setResult] = useState<DictationCleanupResult | null>(null)
   const run = async (): Promise<void> => {

@@ -1,6 +1,7 @@
 // Adapted from Orca src/renderer/src/components/settings/voice/VoiceDictationSettings.tsx (MIT, © 2026 Lovecast Inc.).
 import { useState } from 'react'
 import type { ReactNode } from 'react'
+import { Button } from '@astryxdesign/core/Button'
 import { Switch } from '@astryxdesign/core/Switch'
 import { Text } from '@astryxdesign/core/Text'
 import { useToast } from '@astryxdesign/core/Toast'
@@ -33,6 +34,10 @@ type Props = VoiceSectionProps & {
   catalogLoaded: boolean
   model: SpeechModelManifest | undefined
   state: SpeechModelState | undefined
+  /** The model one-click setup would pick; undefined hides the button. */
+  setupModel: SpeechModelManifest | undefined
+  /** Selects and downloads the model; the enable step is run here. */
+  onSetup: (modelId: string) => void
 }
 
 /** Dictation switch (asks for the microphone first), the fixed shortcut, and how it behaves. */
@@ -42,6 +47,8 @@ export function DictationSection({
   catalogLoaded,
   model,
   state,
+  setupModel,
+  onSetup,
 }: Props): ReactNode {
   const showToast = useToast()
   const [pending, setPending] = useState(false)
@@ -49,10 +56,11 @@ export function DictationSection({
     typeof navigator === 'undefined' ? '' : navigator.platform,
   )
   const mode = dictationShortcutMode(voice)
-  const toggle = (): Promise<void> =>
+  const toggle = (selection: { sttModel?: string } = {}): Promise<void> =>
     toggleDictation({
       enabled: voice.enabled,
-      update: onChange,
+      // The enable write repeats the selection: it can land before the first write settles.
+      update: (patch) => onChange({ ...patch, ...selection }),
       requestPermission: () => invoke('dictation:micPermission'),
       setPending,
       notify: (outcome) => {
@@ -70,14 +78,27 @@ export function DictationSection({
             : undefined
         }
         control={
-          <Switch
-            label="Dictation"
-            isLabelHidden
-            value={voice.enabled}
-            isDisabled={pending}
-            isLoading={pending}
-            onChange={() => void toggle()}
-          />
+          <div style={{ display: 'flex', gap: 'var(--spacing-3)', alignItems: 'center' }}>
+            {setupModel && (
+              <Button
+                label={`Set up `}
+                size="sm"
+                isDisabled={pending}
+                onClick={() => {
+                  onSetup(setupModel.id)
+                  if (!voice.enabled) void toggle({ sttModel: setupModel.id })
+                }}
+              />
+            )}
+            <Switch
+              label="Dictation"
+              isLabelHidden
+              value={voice.enabled}
+              isDisabled={pending}
+              isLoading={pending}
+              onChange={() => void toggle()}
+            />
+          </div>
         }
       />
       <SettingsRow title="Shortcut" control={<Text type="label">{shortcut}</Text>} />

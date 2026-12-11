@@ -2,6 +2,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { measureDictationAudioChunk } from '@shared/dictation/audio-meter'
 import { encodeMonoWav } from './microphone-wav'
+import { DICTATION_SAMPLE_RATE } from '../dictation/constants'
+import { useRecordingHeard } from './use-recording-heard'
 import {
   MICROPHONE_TEST_MAX_SECONDS,
   SPEECH_RMS,
@@ -25,7 +27,7 @@ async function openStream(deviceId: string | null): Promise<MediaStream> {
 }
 
 /** Records up to ten seconds from the chosen microphone, then plays it back. Nothing leaves the window. */
-export function useMicrophoneTest(deviceId: string | null) {
+export function useMicrophoneTest(deviceId: string | null, readyModelId: string | null = null) {
   const [phase, setPhase] = useState<MicrophoneTestPhase>({ kind: 'idle' })
   const [level, setLevel] = useState(0)
   const capture = useRef<Capture | null>(null)
@@ -35,6 +37,7 @@ export function useMicrophoneTest(deviceId: string | null) {
   const autoStop = useRef<ReturnType<typeof setTimeout> | null>(null)
   const audio = useRef<HTMLAudioElement | null>(null)
   const run = useRef(0)
+  const { heard, listen, reset } = useRecordingHeard(readyModelId)
 
   const stopCapture = useCallback(() => {
     if (clockTimer.current) clearInterval(clockTimer.current)
@@ -80,11 +83,12 @@ export function useMicrophoneTest(deviceId: string | null) {
       setPhase({ kind: 'done', total: 0, heardSpeech: false })
       return
     }
+    listen(samples, rate)
     const next = new Audio(URL.createObjectURL(encodeMonoWav(samples, rate)))
     audio.current = next
     next.onloadedmetadata = play
     next.onerror = () => setPhase({ kind: 'done', total: 0, heardSpeech: heardSpeech.current })
-  }, [play, stopCapture])
+  }, [listen, play, stopCapture])
 
   const start = useCallback(async () => {
     const mine = ++run.current
@@ -92,11 +96,12 @@ export function useMicrophoneTest(deviceId: string | null) {
     releaseAudio()
     frames.current = []
     heardSpeech.current = false
+    reset()
     setPhase({ kind: 'starting' })
     try {
       const stream = await openStream(deviceId)
       if (run.current !== mine) return stream.getTracks().forEach((track) => track.stop())
-      const context = new AudioContext()
+      const context = new AudioContext({ sampleRate: DICTATION_SAMPLE_RATE })
       const processor = context.createScriptProcessor(4096, 1, 1)
       processor.onaudioprocess = (event) => {
         const chunk = new Float32Array(event.inputBuffer.getChannelData(0))
@@ -119,7 +124,7 @@ export function useMicrophoneTest(deviceId: string | null) {
       250,
     )
     autoStop.current = setTimeout(stopRecording, MICROPHONE_TEST_MAX_SECONDS * 1000)
-  }, [deviceId, releaseAudio, stopCapture, stopRecording])
+  }, [deviceId, releaseAudio, reset, stopCapture, stopRecording])
 
   const skip = useCallback(() => {
     const current = audio.current
@@ -140,5 +145,5 @@ export function useMicrophoneTest(deviceId: string | null) {
   )
 
   const busy = phase.kind === 'starting' || phase.kind === 'recording' || phase.kind === 'playing'
-  return { phase, level, busy, start, stopRecording, play, skip }
+  return { phase, heard, level, busy, start, stopRecording, play, skip }
 }

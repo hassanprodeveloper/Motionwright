@@ -17,13 +17,19 @@ import { useMicrophoneTest } from '../../../lib/voice-settings/use-microphone-te
 import { SettingsCard } from '../SettingsCard'
 import { SettingsRow } from '../SettingsRow'
 import { ChoiceSelector } from './ChoiceSelector'
+import type { SpeechModelManifest } from '@shared/dictation/types'
 import type { VoiceSectionProps } from './voice-types'
 import { VoiceMicrophoneTestPanel } from './VoiceMicrophoneTestPanel'
 
 /** Input device, a recording test, and when to stop after silence. */
-export function MicrophoneSection({ voice, onChange }: VoiceSectionProps): ReactNode {
+type Props = VoiceSectionProps & {
+  /** The selected speech model, only when its files are ready. */
+  readyModel: SpeechModelManifest | undefined
+}
+
+export function MicrophoneSection({ voice, onChange, readyModel }: Props): ReactNode {
   const { devices, devicesKnown, refreshDevices } = useMicrophoneDevices(voice.enabled)
-  const test = useMicrophoneTest(voice.microphoneDeviceId)
+  const test = useMicrophoneTest(voice.microphoneDeviceId, readyModel?.id ?? null)
   const input = {
     devices,
     devicesKnown,
@@ -74,6 +80,8 @@ export function MicrophoneSection({ voice, onChange }: VoiceSectionProps): React
           <VoiceMicrophoneTestPanel
             phase={test.phase}
             level={test.level}
+            heard={test.heard}
+            modelLabel={readyModel?.label ?? ''}
             onStop={test.stopRecording}
             onSkip={test.skip}
             onPlayAgain={test.play}
