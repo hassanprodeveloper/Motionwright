@@ -28,7 +28,7 @@ export const Settings = z.object({
   continueAfterBreak: z.boolean().default(true),
   /** User memory (spec 055 AC-11). */
   memory: MemoryMode.default('on'),
-  /** Voice dictation (spec 057). Defaults keep settings files written before this key loading. */
+  /** Voice dictation (spec 060). Defaults keep settings files written before this key loading. */
   dictation: DictationSettings.default(defaultDictationSettings),
 })
 

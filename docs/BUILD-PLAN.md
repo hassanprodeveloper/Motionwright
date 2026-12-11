@@ -181,4 +181,5 @@ Then `main` (which had moved on with features built on the old app) was merged w
 - **057 brand palette and fonts:** palette code (culori, material-color-utilities, rampensau, poline) in `src/main/brand/palette`, tools `brand_suggest_palette` / `brand_tint_scale` / `brand_suggest_fonts` / `brand_use_font` / `brand_draft`, palette and font option cards, licence-gated Fontsource downloads on pick, brand kit drafts with autosave, Brand kits page.
 - **058 own voices and cloned voiceover:** own voice samples (import or record, rights confirm, mic permission per ADR 0026), Chatterbox voice engine module replacing Kokoro presets (ADR 0027), checkpoints keyed by voice reference and engine version.
 - **059 chat template parity:** user message row with Sent / Delivered, centred notices, artifact card, preview header, composer top actions with the research switch.
+- **060 voice dictation:** port of Orca's speech module: on-device transcribe-cpp in a utility process (ADR 0028), Parakeet/Whisper models as modules, cloud transcription, AI cleanup, Settings > Voice, composer mic.
 

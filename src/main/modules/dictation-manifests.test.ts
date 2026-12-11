@@ -5,7 +5,7 @@ import { dictationModuleId } from './dictation-manifests'
 
 const dictation = () => loadManifests().filter((m) => m.capability === 'dictation-model')
 
-describe('dictation model manifests (spec 057)', () => {
+describe('dictation model manifests (spec 060)', () => {
   it('has one module per local model plus the Silero VAD', () => {
     expect(dictation().map((m) => m.id)).toEqual([
       'stt-parakeet-tdt-0-6b-v3-int8',

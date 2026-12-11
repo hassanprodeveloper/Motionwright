@@ -26,7 +26,7 @@ export const AppSettings = z.object({
     .default(DEFAULT_MAX_CONCURRENT_TURNS),
   /** The user skipped the voice pack prompt on Setup; the pack stays installable (spec 038, review round 2). */
   voicePackSkipped: z.boolean().default(false),
-  /** Voice dictation (spec 057). */
+  /** Voice dictation (spec 060). */
   dictation: DictationSettings.default(defaultDictationSettings),
   /** What the agent may do with user memory (spec 055 AC-11). */
   memory: MemoryMode.default('on'),

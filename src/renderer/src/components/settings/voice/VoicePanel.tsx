@@ -13,7 +13,7 @@ import { MicrophoneSection } from './MicrophoneSection'
 import { SpeechModelSection } from './SpeechModelSection'
 import { WordsSection } from './WordsSection'
 
-/** Settings > Voice (spec 057), laid out like Orca's Voice pane: each change is one partial `settings:update`. */
+/** Settings > Voice (spec 060), laid out like Orca's Voice pane: each change is one partial `settings:update`. */
 export function VoicePanel(): ReactNode {
   const { settings, error, update } = useAppSettings()
   const models = useVoiceModels()

@@ -108,7 +108,7 @@ asarUnpack:
   - node_modules/yargs-parser/**
   - node_modules/yauzl/**
   - node_modules/zod/**
-  # On-device dictation (ADR 0026): the engine, its FFI and this platform's native library load in a utility process.
+  # On-device dictation (ADR 0028): the engine, its FFI and this platform's native library load in a utility process.
   - node_modules/transcribe-cpp/**
   - node_modules/koffi/**
   - node_modules/@koromix/**

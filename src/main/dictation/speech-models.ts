@@ -8,7 +8,7 @@ import type { ModuleService } from '../modules/types'
 
 /**
  * What the speech service needs from the model files. Orca's `ModelManager` is replaced by our module
- * system (spec 057): each model is a module, so downloads, hashes, resume and removal are the module
+ * system (spec 060): each model is a module, so downloads, hashes, resume and removal are the module
  * service's. Ids here are speech-model ids (`whisper-tiny`), never module ids.
  */
 export type SpeechModels = {

@@ -46,7 +46,7 @@ export type SttSession = {
 export type SttSessionState = {
   spawnWorker: SpawnSttWorkerProcess
   modelManager: SpeechModels
-  /** Cloud transcription (spec 057 slice 6); absent until it is built, then cloud models fail to start. */
+  /** Cloud transcription (spec 060 slice 6); absent until it is built, then cloud models fail to start. */
   cloud?: CloudTranscription
   engine: SttEngine | null
   sessions: Map<string, SttSession>

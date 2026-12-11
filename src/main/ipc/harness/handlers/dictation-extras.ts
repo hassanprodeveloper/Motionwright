@@ -25,7 +25,7 @@ export type DictationExtrasDeps = {
   log?: (message: string) => void
 }
 
-/** AI cleanup and cloud key channels (spec 057 slices 5 and 6), plus the cloud transcription the speech service uses. */
+/** AI cleanup and cloud key channels (spec 060 slices 5 and 6), plus the cloud transcription the speech service uses. */
 export function createDictationExtras(deps: DictationExtrasDeps): {
   handlers: HandlerGroup
   cloud: CloudTranscription

@@ -59,7 +59,7 @@ export function DictationSetupPill({
   const retired = Boolean(target.retired)
 
   useEscCloses(phase !== 'downloading', onClose)
-  // Spec 057 AC-4: a selected model that isn't on disk downloads in place, without a second tap.
+  // Spec 060 AC-4: a selected model that isn't on disk downloads in place, without a second tap.
   const autoStart = phase === 'notice'
   const startDownload = useEffectEvent(() => download.start())
   useEffect(() => {

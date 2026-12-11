@@ -10,7 +10,7 @@ import { createDictationBridge } from './dictation-bridge'
 
 // Type-only import of the contract: preload stays tiny and sandbox-safe. Main validates all payloads.
 const api = {
-  /** Voice dictation's audio path (spec 057): a MessagePort to the speech process, else `dictation:feed`. */
+  /** Voice dictation's audio path (spec 060): a MessagePort to the speech process, else `dictation:feed`. */
   dictation: createDictationBridge(ipcRenderer),
   invoke: <C extends IpcChannel>(channel: C, input?: IpcInput<C>): Promise<IpcOutput<C>> =>
     ipcRenderer.invoke(channel, input) as Promise<IpcOutput<C>>,

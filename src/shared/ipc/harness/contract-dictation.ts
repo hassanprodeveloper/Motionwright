@@ -1,7 +1,7 @@
 import { z } from 'zod'
 import { DictationEvent, SpeechModelManifest } from '../../dictation/types'
 
-/** Orca's SpeechModelState: one model's download state, from its module (spec 057). */
+/** Orca's SpeechModelState: one model's download state, from its module (spec 060). */
 export const SpeechModelState = z.object({
   id: z.string(),
   status: z.enum(['not-downloaded', 'downloading', 'extracting', 'ready', 'error']),
@@ -21,7 +21,7 @@ export type MicPermission = z.infer<typeof MicPermission>
 const Session = z.object({ sessionId: z.string().min(1) })
 
 /**
- * On-device dictation (spec 057, port of Orca's `speech:*` channels). Model files are modules; these
+ * On-device dictation (spec 060, port of Orca's `speech:*` channels). Model files are modules; these
  * channels wrap them by speech-model id. Audio normally arrives on the preload's MessagePort
  * (`dictation:audioPort`, an `ipcRenderer.postMessage` outside this contract); `dictation:feed` is the
  * fallback for cloud sessions and a refused port.

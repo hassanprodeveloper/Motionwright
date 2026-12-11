@@ -16,7 +16,7 @@ const PAUSE =
   'The agent pauses, continues and stops through jobs_pause_session, jobs_continue_session and jobs_stop_session (spec 054).'
 
 const DICTATION =
-  'Voice dictation is the user talking into their own composer, with their microphone, models and keys (spec 057).'
+  'Voice dictation is the user talking into their own composer, with their microphone, models and keys (spec 060).'
 
 export const NOT_FOR_AGENT: Readonly<Record<string, string>> = {
   'jobs:pause': PAUSE,

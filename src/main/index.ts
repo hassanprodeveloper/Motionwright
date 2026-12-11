@@ -115,7 +115,7 @@ void app.whenReady().then(async () => {
     if (typeof sessionId !== 'string' || !trusted(event.senderFrame?.url ?? '')) port.close()
     else audioPorts.hold(sessionId, port)
   })
-  // The microphone is for the app's own page alone, and never the camera (spec 057).
+  // The microphone is for the app's own page alone, and never the camera (spec 060).
   const allowMic = (permission: string, url: string, mediaTypes?: readonly string[]): boolean =>
     mayUseMicrophone({ permission, requestingUrl: url, mediaTypes }, (u) =>
       isAppUrl(

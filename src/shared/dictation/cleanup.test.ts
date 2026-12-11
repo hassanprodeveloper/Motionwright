@@ -7,7 +7,7 @@ import {
   sanitizeDictationCleanupOutput,
 } from './cleanup'
 
-describe('spec 057 AI cleanup (Orca dictation-cleanup)', () => {
+describe('spec 060 AI cleanup (Orca dictation-cleanup)', () => {
   it('is on only with the switch on and consent given to Claude', () => {
     expect(isDictationCleanupOn({ aiCleanup: true, aiCleanupConsentAgent: 'claude' })).toBe(true)
     expect(isDictationCleanupOn({ aiCleanup: true })).toBe(false)

@@ -42,7 +42,7 @@ type Props = {
  * bottom left (plus attach via `attachments:pick`, element menu) with the mention chips; attached images show in
  * the drawer. Stop and "Send now" while a turn runs. Never locked.
  *
- * Spec 057: the mic button and `DictationController` (Orca's dictation, ported) put spoken words at the
+ * Spec 060: the mic button and `DictationController` (Orca's dictation, ported) put spoken words at the
  * caret; Send while dictating waits for the last words to land.
  */
 export function ChatComposer(props: Props): ReactNode {

@@ -3,7 +3,7 @@ import { existsSync, realpathSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 
 /**
- * One transcribe-cpp native package per supported machine (ADR 0026). Intel Macs run on the CPU: its x64
+ * One transcribe-cpp native package per supported machine (ADR 0028). Intel Macs run on the CPU: its x64
  * build has no GPU backend.
  */
 export const TRANSCRIBE_CPP_PACKAGES: Readonly<Record<string, string>> = {

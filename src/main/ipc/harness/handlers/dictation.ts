@@ -3,7 +3,7 @@ import { NotBuiltYetError } from '../register'
 import type { HandlerGroup } from '.'
 import { dictationContract } from '@shared/ipc/harness/contract-dictation'
 
-/** On-device dictation channels (spec 057); the work is the speech service's. */
+/** On-device dictation channels (spec 060); the work is the speech service's. */
 const notBuilt = (): HandlerGroup =>
   Object.fromEntries(
     Object.keys(dictationContract).map((channel) => [

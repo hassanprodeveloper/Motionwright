@@ -14,7 +14,7 @@ const KeyStatus = z.object({
   encrypted: z.boolean(),
 })
 
-/** Dictation's AI cleanup and cloud transcription keys (spec 057, slices 5 and 6). */
+/** Dictation's AI cleanup and cloud transcription keys (spec 060, slices 5 and 6). */
 export const dictationExtrasContract = {
   /** Runs AI cleanup on dictated text; `off` when cleanup is off or not consented. */
   'dictation:cleanUp': {

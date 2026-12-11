@@ -11,7 +11,7 @@ import type { SpawnSttWorkerProcess } from '../../dictation/stt-worker-process'
 import type { ModuleService } from '../../modules/types'
 import type { HarnessDeps } from './types'
 
-/** What on-device dictation needs from outside the harness (spec 057); absent in tests that do not use it. */
+/** What on-device dictation needs from outside the harness (spec 060); absent in tests that do not use it. */
 export type SpeechDeps = {
   /** The module service: speech models are modules (`capability: dictation-model`). */
   modules: Pick<ModuleService, 'list' | 'install' | 'cancel' | 'remove'>

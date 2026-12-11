@@ -1,5 +1,5 @@
 ---
-id: 057
+id: 060
 title: Voice dictation in the prompt box (port of Orca's speech module)
 status: in-progress # built; ACs ticked below were seen in the running app # draft | approved | in-progress | done
 ---
@@ -98,7 +98,7 @@ All 16 kHz, files from `https://huggingface.co/<repo>/resolve/<revision>/<file>?
 - **Data** (`src/shared/settings.ts`, key `dictation`, all with Zod defaults):
   `enabled=false, modelId='', language='auto', mode='auto'|'hold'|'toggle' (auto), removeFillerWords=true, microphoneDeviceId=null, microphoneDeviceLabel=null, unloadAfterMinutes=15 (0 | n | null), stopAfterSilenceSeconds=60 (null|30|60|120), gpu='auto'|'off', vocabulary=[{term, heardAs?}], aiCleanup=false, aiCleanupConsent=false, correctionWord='scratch that', cleanupInstructions?`.
 - **Packaging**: `transcribe-cpp@0.4.1` dependency + the three platform packages as optional dependencies; `asarUnpack` transcribe-cpp, koffi, `@koromix/koffi-*`, `@transcribe-cpp/*`; `mac.extendInfo.NSMicrophoneUsageDescription`; Windows build copies MSVC CRT ≥ 14.40 next to `transcribe.dll` (Orca's `config/packaged-transcribe-cpp.cjs`). The utility-process worker is a second electron-vite main entry.
-- **Decision**: ADR 0026 "Dictation engine bundled (transcribe-cpp, MIT); models user-downloaded". `NOTICE`: Orca MIT, transcribe.cpp MIT, koffi MIT, Parakeet CC-BY-4.0 attribution.
+- **Decision**: ADR 0028 "Dictation engine bundled (transcribe-cpp, MIT); models user-downloaded". `NOTICE`: Orca MIT, transcribe.cpp MIT, koffi MIT, Parakeet CC-BY-4.0 attribution.
 
 ## Out of scope
 
@@ -113,7 +113,7 @@ Only what is tied to Orca surfaces we do not have:
 Vertical slices, all in v1, one stacked PR. Each slice ends with `pnpm check` green and one Traject entry.
 
 **Slice 1: speak → text lands (local)**
-- [x] ADR 0026, `NOTICE`, transcribe-cpp packages, asarUnpack, mic usage string, worker build entry
+- [x] ADR 0028, `NOTICE`, transcribe-cpp packages, asarUnpack, mic usage string, worker build entry
 - [x] Downloader upgrade (retry, stall timeout, Content-Range, size guard, aggregated progress)
 - [x] Shared types + `settings.dictation` + `contract-dictation.ts`
 - [x] Catalog (7 local + 3 cloud + retired ids) generating module manifests, incl. Silero VAD

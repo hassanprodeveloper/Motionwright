@@ -14,7 +14,7 @@ resources/platforms/youtube/LICENSE-youtube-agent-skill.
 
 Orca (https://github.com/stablyai/orca)
 Copyright (c) 2026 Lovecast Inc., MIT licence.
-Voice dictation (spec 057) is adapted from Orca's speech module: the speech
+Voice dictation (spec 060) is adapted from Orca's speech module: the speech
 engine host, model catalog, audio capture, text pipeline, settings pane and
 cloud and cleanup services. Each adapted file names its Orca source in its
 first line. Permission is hereby granted, free of charge, to any person
@@ -27,7 +27,7 @@ above copyright notice and this permission notice shall be included in all
 copies or substantial portions of the Software. THE SOFTWARE IS PROVIDED
 "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED.
 
-Speech models (downloaded by the user, not shipped; ADR 0026)
+Speech models (downloaded by the user, not shipped; ADR 0028)
 Parakeet TDT 0.6B v2 and v3 by NVIDIA, CC-BY-4.0
 (https://creativecommons.org/licenses/by/4.0/); GGUF conversions by
 handy-computer on Hugging Face. Whisper by OpenAI (MIT). Silero VAD by

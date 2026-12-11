@@ -70,7 +70,7 @@ export type HarnessDeps = {
     audio?: { tools: AudioToolDeps; runners: AudioRunnerDeps }
     research?: Pick<ResearchDeps, 'searcher' | 'fetcher'>
   }
-  /** On-device dictation (spec 057); without it the `dictation:*` channels answer "not built yet". */
+  /** On-device dictation (spec 060); without it the `dictation:*` channels answer "not built yet". */
   speech?: SpeechDeps
   /** Test seam: the network, system font list and font parser behind the font picker (spec 057). */
   fontPorts?: FontPorts

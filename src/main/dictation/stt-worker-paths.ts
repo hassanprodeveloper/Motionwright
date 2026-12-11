@@ -17,7 +17,7 @@ export function getSttWorkerPath(): string {
 }
 
 function speechNodeModulesDirCandidates(): string[] {
-  // Packaged: the engine is unpacked from app.asar so koffi can load its native library (ADR 0026).
+  // Packaged: the engine is unpacked from app.asar so koffi can load its native library (ADR 0028).
   if (app.isPackaged) return [resolveBundledPath(app.getAppPath(), 'node_modules')]
   return withStoreFolders(createRequire(import.meta.url).resolve.paths('transcribe-cpp') ?? [])
 }

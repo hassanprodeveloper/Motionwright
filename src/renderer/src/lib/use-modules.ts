@@ -3,7 +3,7 @@ import type { MachineInfo, ModuleView } from '@shared/modules'
 import { invoke, onEvent } from './ipc'
 import { errorMessage } from './screen-state'
 
-/** Speech models are managed in Settings > Voice, so the tool lists never show them (spec 057). */
+/** Speech models are managed in Settings > Voice, so the tool lists never show them (spec 060). */
 const listed = (m: ModuleView): boolean => m.capability !== 'dictation-model'
 
 const upsert = (list: ModuleView[], next: ModuleView): ModuleView[] =>

@@ -8,7 +8,7 @@ export type MediaRequest = {
 
 /**
  * Only the app's own page may use the microphone, and only the microphone: no camera, no other site
- * (spec 057). Everything else is refused, as before this handler existed.
+ * (spec 060). Everything else is refused, as before this handler existed.
  */
 export function mayUseMicrophone(
   request: MediaRequest,

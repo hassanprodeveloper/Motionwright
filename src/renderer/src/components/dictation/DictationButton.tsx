@@ -8,7 +8,7 @@ import { useDictationStore } from '../../lib/dictation/store'
 
 /**
  * The composer's mic: a tap toggles dictation, or in hold mode it records while pressed. While voice is
- * off or has no model it still taps, so the press shows how to set it up (spec 057 AC-2, AC-3).
+ * off or has no model it still taps, so the press shows how to set it up (spec 060 AC-2, AC-3).
  */
 export function DictationButton({ isDisabled = false }: { isDisabled?: boolean }) {
   const phase = useDictationStore((s) => s.dictationState)

@@ -5,7 +5,7 @@ import { registerDictationComposerTarget } from './insertion-target'
 import { useSendAfterDictation } from './use-dictation-queued-send'
 
 /**
- * Spec 057: makes a composer the place dictated words land (at the caret) and returns a send that waits
+ * Spec 060: makes a composer the place dictated words land (at the caret) and returns a send that waits
  * for the last words of a running dictation before it fires.
  */
 export function useComposerDictation<Mode>(send: (mode?: Mode) => void): {

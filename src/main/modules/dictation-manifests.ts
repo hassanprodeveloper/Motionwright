@@ -45,7 +45,7 @@ function manifestFor(
   }
 }
 
-/** One module per on-device speech model, plus the Silero VAD, generated from the catalog (spec 057). */
+/** One module per on-device speech model, plus the Silero VAD, generated from the catalog (spec 060). */
 export function dictationManifests(): ModuleManifest[] {
   const models = SPEECH_MODEL_CATALOG.flatMap((m) => {
     const file = m.provider === 'local' ? m.downloadFiles?.[0] : undefined

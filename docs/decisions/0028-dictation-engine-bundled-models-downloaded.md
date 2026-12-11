@@ -1,10 +1,10 @@
-# 0026. Dictation: transcribe-cpp is bundled, speech models are downloaded
+# 0028. Dictation: transcribe-cpp is bundled, speech models are downloaded
 
 Status: Accepted · Date: 2026-12-11 · Applies 0005, contrasts with 0017
 
 ## Context
 
-Spec 057 ports Orca's voice dictation (github.com/stablyai/orca, MIT, © 2026 Lovecast Inc.). Orca bundles the speech engine and downloads every model on request. The engine is transcribe-cpp 0.4.1 (MIT): a C/C++ library on ggml with Node bindings over koffi (MIT) and one prebuilt native package per platform (`@transcribe-cpp/darwin-arm64-metal`, `darwin-x64-cpu`, `win32-x64-cpu-vulkan`). Checked on npm on 2026-12-11. It loads and transcribes inside Electron 45's Node on an Intel Mac (spike: Whisper Tiny, 5.1 s of speech in under 1 s on the CPU).
+Spec 060 ports Orca's voice dictation (github.com/stablyai/orca, MIT, © 2026 Lovecast Inc.). Orca bundles the speech engine and downloads every model on request. The engine is transcribe-cpp 0.4.1 (MIT): a C/C++ library on ggml with Node bindings over koffi (MIT) and one prebuilt native package per platform (`@transcribe-cpp/darwin-arm64-metal`, `darwin-x64-cpu`, `win32-x64-cpu-vulkan`). Checked on npm on 2026-12-11. It loads and transcribes inside Electron 45's Node on an Intel Mac (spike: Whisper Tiny, 5.1 s of speech in under 1 s on the CPU).
 
 ADR 0017 made narration's runtime a separate downloaded Python program because it pulls in GPL code (espeak-ng, phonemizer). Nothing in the dictation engine is GPL.
 
