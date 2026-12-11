@@ -1,7 +1,8 @@
 import { existsSync } from 'node:fs'
 import { join } from 'node:path'
-import { app, BrowserWindow, ipcMain, shell } from 'electron'
+import { app, BrowserWindow, ipcMain, safeStorage, shell } from 'electron'
 import { createAppSettings, settingsBackend } from './boot/app-settings'
+import { cipherFromSafeStorage } from './dictation/cloud/secret-file'
 import { createRealEngineSetup } from './engine/claude-cli/wire'
 import { installErrorLog } from './diagnostics/error-log'
 import { createRealDiagnostics } from './diagnostics/wire'
@@ -56,6 +57,7 @@ void app.whenReady().then(async () => {
     settings: appSettings,
     modules,
     engineSetup: setup,
+    dictationCipher: cipherFromSafeStorage(safeStorage),
     engines: [createClaudeEngine(claude, setup)],
     host: processHost,
     native: createNative(processHost, (id) => modules.pathOf(id)),
