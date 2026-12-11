@@ -1,7 +1,7 @@
 ---
 id: 054
 title: Long-form work in parts, and carrying on after a break
-status: approved
+status: done
 ---
 
 ## Goal
@@ -45,7 +45,7 @@ The agent makes long things (a 10-minute narrated video, a long voiceover) part 
 - [x] AC-14: the session that waited on that job keeps waiting on the retry (its `waitingOn` swaps the id) and stays `working`, so auto-resume continues it when the retry ends.
 - [x] AC-15: a session whose turn was cut off by a restart (status `working`, nothing queued) gets one automatic recovery turn at boot with a `<recovery>` message: what was running, the plan checklist and the last tool results. The agent continues from the first unchecked plan step and does not redo checked ones.
 - [x] AC-16: a turn that fails for a temporary reason is continued automatically (same engine session through `--resume`, so the chat context is kept; jobs already queued keep running locally meanwhile). The failure is sorted into one of four kinds, each with its own rule:
-  - **offline** (no internet / DNS / connection refused): the session waits, showing "Waiting for the internet". It retries when the network comes back (Electron `net.isOnline()` polled every 15 s, plus the `online` event), with no retry count while offline.
+  - **offline** (no internet / DNS / connection refused): the session waits, showing "Waiting for the internet". It retries when the network comes back (Electron `net.isOnline()` polled every 15 s, plus a check on wake; Electron's main process has no `online` event), with no retry count while offline.
   - **usage limit** (Claude usage or plan limit): it waits until the reset time the engine reports, or 1 h when none is given, showing "Claude usage limit reached. Will carry on at HH:MM". This wait does not count as a retry.
   - **rate limit / overloaded / engine crash**: back-off of 30 s, 2 min and 10 min, at most 3 times.
   - **not temporary** (auth needed, invalid input, engine not installed): no retry; the user sees the plain reason, as today.
@@ -58,13 +58,13 @@ The agent makes long things (a 10-minute narrated video, a long voiceover) part 
 **Pause and continue (user in control)**
 - [x] AC-21: a session can be **paused**. Its queued jobs are held (they keep their place, new status `paused`). A running resumable job stops at its next part boundary and keeps its checkpoints, while a running job that can't resume finishes its current job. Pending waits and automatic retries stop, and no automatic turn starts. The session status shows `paused`.
 - [x] AC-22: **continue** releases held jobs in their original order and starts one turn with a `<resumed>` message (plan checklist and what was held), and the agent carries on from the first unchecked step.
-- [x] AC-23: the user can pause or continue in three ways: a Pause/Continue button in the chat header and the queue sheet, by saying it in the chat ("pause", "stop for now", "continue", "carry on"), or with the agent's tools `jobs_pause_session` / `jobs_continue_session`. Saying "pause" while a turn runs ends that turn cleanly after the current tool call, then pauses.
+- [x] AC-23: the user can pause or continue in three ways: a Pause/Continue button in the chat header and the queue sheet, by saying it in the chat ("pause", "stop for now", "continue", "carry on"), or with the agent's tools `jobs_pause_session` / `jobs_continue_session`. Pausing while a turn runs stops that turn at once (the button) or right after the pause tool call (the agent); running jobs are not killed: a resumable job stops at its next part boundary with its finished parts kept. Chat words work through the agent choosing the pause tools (no keyword parser).
 - [x] AC-24: **stop** (different from pause) cancels the session's queued and running jobs and any waits; the checkpoints are kept, so a later "continue" can still reuse finished parts.
 - [x] AC-25: pause state survives a restart; a paused session gets no recovery turn at boot (AC-15) until the user continues.
 - [x] AC-26: the queue can also be paused as a whole ("Pause all"), which holds every queued job app-wide; running jobs finish their current part.
 
 **Housekeeping**
-- [ ] AC-20: stray `specs/features/*.md-E` backup files are removed.
+- [x] AC-20: stray `specs/features/*.md-E` backup files are removed.
 
 ## Design
 
@@ -89,7 +89,7 @@ Searched 2026-12-11 (official READMEs/docs only).
 
 ## Tasks
 
-- [ ] T1 chore: remove stray `.md-E` spec backups (AC-20)
+- [x] T1 chore: remove stray `.md-E` spec backups (AC-20)
 - [x] T2 fix(audio): pass the job signal to the sidecar and kill it on cancel (AC-6 part)
 - [x] T3 feat(audio): split the delivery plan into chunks (AC-1)
 - [x] T4 feat(audio): join chunk WAVs and offset timings (AC-4)
@@ -108,7 +108,7 @@ Searched 2026-12-11 (official READMEs/docs only).
 - [x] T14b feat(jobs): `paused` status, hold and release per session and for the whole queue, part-boundary stop (AC-21, 26)
 - [x] T14c feat(harness): session pause, continue and stop, with a `<resumed>` turn; pause survives restart (AC-22, 24, 25)
 - [x] T14d feat(tools,ui): `jobs_pause_session` / `jobs_continue_session` tools, chat-header and queue-sheet buttons, `jobs:pause`/`jobs:continue`/`jobs:pauseAll` IPC (AC-23)
-- [ ] T15 test(e2e) (long-form part done: voiceover of 10+ minutes with a forced break, 3-segment join with fakes, real tests behind `MW_REAL_TOOLS`; recovery part open): 10-minute script voiceover with a forced crash mid-way finishes identically; 3-segment video joins (fakes), real-program test behind `MW_REAL_TOOLS`
+- [x] T15 test(e2e): long-form (10+ minute voiceover with a forced break, 3-segment join with fakes, real tests behind `MW_REAL_TOOLS`) and recovery/pause (`compose/recovery.e2e.test.ts`)
 
 ## Open questions
 

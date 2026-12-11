@@ -42,7 +42,7 @@ The agent keeps a small, local memory about the user (who they are, their prefer
 
 - **Logic:** `src/main/memory/store.ts` (list/get/save/forget, atomic, lock), `memory/format.ts` (front matter in and out), `memory/secrets.ts` (refusal patterns), `memory/index-text.ts` (bearings section with cap). Core pack `tools/packs/memory/` (3 tools + skill text). Bearings input gains `memory?: string`. Wiring in `harness/compose/`.
 - **IPC:** `memory:list`, `memory:get`, `memory:update`, `memory:delete`, `memory:clear`, `memory:undo` in `src/shared/ipc/harness/contract-memory.ts`; settings gains `memory`; sessions gain `state.memoryOff`.
-- **Data:** `src/shared/memory.ts` (`Memory`, `MemoryKind`, `MemoryDraft`); chat block kind `memory-notice` (`action: saved | updated | forgot`, `memoryId`, `undoToken`).
+- **Data:** `src/shared/memory.ts` (`Memory`, `MemoryKind`, `MemoryDraft`); the shared `notice` chat block with `topic: 'memory'` and an `undo-memory` action carrying the undo token (one notice kind for 054 and 055).
 - **UI:** Memory page (Astryx list, text field, dialog); notice row in the chat log; toggle in the chat header; setting on the Settings page.
 
 ## Prior art

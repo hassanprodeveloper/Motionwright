@@ -35,7 +35,7 @@ Anything the user can do with a button, the agent can do when asked ("open my la
   - safe: usage, trash list, restore from trash.
   - confirm: empty trash, export data.
 - [x] AC-9: `app_settings` covers settings:
-  - safe: read settings; change UI-only preferences such as theme and default target.
+  - safe: read settings; change UI-only preferences (today only `voicePackSkipped`; any setting not on the safe list asks).
   - confirm: anything that changes privacy, data sharing or spending. That means research on/off, memory mode, continue-after-break, concurrency limits, and any future paid-model setting.
 - [x] AC-10: `app_modules` covers modules:
   - safe: list modules and status; recheck.

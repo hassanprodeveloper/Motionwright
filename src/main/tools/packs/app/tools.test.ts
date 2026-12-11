@@ -49,6 +49,12 @@ describe('app tools (spec 056)', () => {
     expect(
       (await kit.call('app_settings', 'change_settings', { maxConcurrentTurns: 4 })).status,
     ).toBe('needs-input')
+    expect((await kit.call('app_settings', 'change_settings', { memory: 'off' })).status).toBe(
+      'needs-input',
+    )
+    expect(
+      (await kit.call('app_settings', 'change_settings', { continueAfterBreak: false })).status,
+    ).toBe('needs-input')
   })
 
   it('AC-8: emptying the trash asks, a dry run does not', async () => {
