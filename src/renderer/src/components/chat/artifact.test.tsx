@@ -17,7 +17,16 @@ const block: OutputBlock = {
   title: 'Launch thumbnail',
 }
 const detail = {
-  output: { id: OID, kind: 'image', title: 'Launch thumbnail' },
+  output: {
+    id: OID,
+    kind: 'image',
+    title: 'Launch thumbnail',
+    updatedAt: '2026-05-01T10:00:00.000Z',
+    versions: [
+      { id: 'v1', files: ['v1.png'] },
+      { id: 'v2', files: ['v2.png'] },
+    ],
+  },
   versions: [
     { id: 'v1', urls: ['app-media://output/a/v1.png'] },
     { id: 'v2', urls: ['app-media://output/a/v2.png'] },
@@ -52,8 +61,9 @@ describe('AC-3 preview panel', () => {
   it('shows the exact version asked for', () => {
     const html = renderToStaticMarkup(
       <PreviewPanel
-        open={{ outputId: OID, versionId: 'v1', title: 'Launch thumbnail' }}
+        open={{ outputId: OID, versionId: 'v1', title: 'Launch thumbnail', kind: 'image' }}
         detail={detail}
+        onSelectVersion={() => {}}
         onClose={() => {}}
       />,
     )

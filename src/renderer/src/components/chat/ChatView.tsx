@@ -58,7 +58,12 @@ export function ChatView(props: Props): ReactNode {
               onRetry={props.onRetry}
               onCancelWait={props.onCancelWait}
               onOpenOutput={(b) =>
-                setPreview({ outputId: b.outputId, versionId: b.versionId, title: b.title })
+                setPreview({
+                  outputId: b.outputId,
+                  versionId: b.versionId,
+                  title: b.title,
+                  kind: b.kind,
+                })
               }
             />
           </div>
