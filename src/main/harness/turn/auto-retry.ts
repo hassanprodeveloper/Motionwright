@@ -1,26 +1,18 @@
 import type { ResumeAt } from '@shared/sessions'
+import { failTurn, MAX_LIMIT_WAITS } from './auto-retry-fail'
 import { rearmWaits } from './auto-retry-rearm'
 import { withResume } from './auto-retry-types'
 import { dueAt } from './due-at'
 import type { AutoRetry, AutoRetryDeps, Wait } from './auto-retry-types'
-import {
-  BACKOFF_MS,
-  kindFor,
-  OFFLINE_POLL_MS,
-  waitLabel,
-  waitText,
-} from './wait-text'
+import { BACKOFF_MS, kindFor, OFFLINE_POLL_MS, waitLabel, waitText } from './wait-text'
 
 export type { AutoRetry, AutoRetryDeps } from './auto-retry-types'
-
-/** Usage-limit waits allowed for one original turn before the error is shown. */
-export const MAX_LIMIT_WAITS = 24
+export { MAX_LIMIT_WAITS }
 
 /**
- * Waits out a temporary failure and carries on (spec 054 AC-16 to AC-18). Offline: poll `isOnline` every
- * 15 s, no retry count. Usage limit: until the reported reset (else 1 h), at most 24 waits per original turn, then the error. Other temporary
- * failures: back-off 30 s, 2 min, 10 min, at most 3 per original turn. Every wait is a chat notice with a
- * Cancel token and is saved as `state.resumeAt`; waking from sleep re-checks all waits.
+ * Waits out a temporary failure and carries on (spec 054 AC-16..18): offline polls every 15 s, uncapped;
+ * usage limit waits for the reset (else 1 h), 24 times per turn; others back off 30 s, 2 min, 10 min, 3 times.
+ * Each wait is a notice with Cancel, saved as `state.resumeAt`; waking from sleep re-checks all waits.
  */
 export function createAutoRetry(deps: AutoRetryDeps): AutoRetry {
   const waits = new Map<string, Wait>()
@@ -40,11 +32,7 @@ export function createAutoRetry(deps: AutoRetryDeps): AutoRetry {
     return wait
   }
 
-  async function fail(id: string, message: string): Promise<void> {
-    const block = { type: 'error', at: clock.now(), id: deps.newId(), message, canRetry: true } as const
-    await deps.chat.add(id, block).catch(() => undefined)
-    await deps.writer.status(id, { status: 'failed', unread: true, activity: { kind: 'idle', queued: 0 } })
-  }
+  const fail = (id: string, message: string) => failTurn(deps, id, message)
 
   async function fire(id: string): Promise<void> {
     const wait = drop(id)
