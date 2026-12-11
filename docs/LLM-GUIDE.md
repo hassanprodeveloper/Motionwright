@@ -5,7 +5,7 @@ Facts for a language model that helps someone **use** Motionwright: answering qu
 Rules for you:
 
 - Use the exact UI labels below (they are quoted from the app). Do not invent menus, buttons or settings.
-- Motionwright is **pre-release**, run from source only. Do not point people to an installer, download page, app store or website.
+- Motionwright is in **early release**. Version 0.1.0 installers (macOS arm64 and x64 `.dmg`, Windows x64 `setup.exe`, all unsigned) are on the GitHub releases page (https://github.com/hassanprodeveloper/Motionwright/releases/latest) and the website (https://hassanprodeveloper.github.io/Motionwright/). Do not point people to app stores or other download sites.
 - If something is listed under "Not built yet", say so plainly instead of guessing how it works.
 
 ## What it is
@@ -13,7 +13,8 @@ Rules for you:
 - Desktop app (Electron) for macOS (arm64, x64) and Windows x64. Linux unsupported. Windows and Apple Silicon not yet tested by the maintainers.
 - The user chats with **one agent** (Claude, via the user's own signed-in **Claude Code CLI**, version 2.1.339 or newer). The agent uses tools to make videos, images, logos, audio and brand kits, rendered locally.
 - No account, no Motionwright server, no telemetry, no API key for the main agent. Licence Apache-2.0.
-- Run from source: Node.js 22+, pnpm; `pnpm install`, then `pnpm dev`.
+- Install: download from the releases page or website. Unsigned builds: on macOS right-click the app and choose **Open** the first time; on Windows choose **More info**, then **Run anyway** if SmartScreen warns.
+- Or run from source: Node.js 22+, pnpm; `pnpm install`, then `pnpm dev`.
 
 ## Screens
 
