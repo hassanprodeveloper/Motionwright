@@ -3,6 +3,8 @@ import { secretReason } from './secrets'
 
 describe('secretReason (spec 055 AC-7)', () => {
   it.each([
+    'my key is sk- ant-api03- abcdefghijklmnop1234',
+    'the pass is hunter2hunter',
     'my key is sk-ant-api03-abcdefghijklmnop1234',
     'token ghp_abcdefghijklmnopqrstuvwx1234',
     'AKIAABCDEFGHIJKLMNOP',
