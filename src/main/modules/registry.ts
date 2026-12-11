@@ -8,6 +8,7 @@ import kokoroVoices from './manifests/kokoro-voices.json'
 import voicePack from './manifests/voice-pack.json'
 import speechRuntime from './manifests/speech-runtime.json'
 import whisperSmallEn from './manifests/whisper-small-en.json'
+import { dictationManifests } from './dictation-manifests'
 
 export type Resolved =
   | { kind: 'download'; artifact: Artifact }
@@ -34,6 +35,7 @@ export function loadManifests(): ModuleManifest[] {
     kokoroVoices,
     whisperSmallEn,
     voicePack,
+    ...dictationManifests(),
   ].map((raw) => ModuleManifest.parse(raw))
   const ids = new Set<string>()
   for (const m of list) {
