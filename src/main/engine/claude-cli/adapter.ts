@@ -27,7 +27,7 @@ export type ClaudeCliDeps = {
   claudePath: () => Promise<string | undefined>
   /**
    * Base environment for the child (Phase 1: the old `claude/probe.childEnv`, API-key variables removed).
-   * The adapter adds `CLAUDE_CODE_DISABLE_CLAUDE_MDS=1`.
+   * The adapter adds `CLAUDE_CODE_DISABLE_CLAUDE_MDS=1` and `CLAUDE_CODE_DISABLE_AUTO_MEMORY=1` (spec 055 AC-13).
    */
   env: () => NodeJS.ProcessEnv
   /** Called whenever the CLI reports rate-limit windows during a turn. */
@@ -77,7 +77,7 @@ export const createClaudeCliEngine = (deps: ClaudeCliDeps): Engine => {
         serverName: turn.mcp.serverName,
         allowedTools: turn.mcp.allowedTools,
       })
-      const env = { ...deps.env(), CLAUDE_CODE_DISABLE_CLAUDE_MDS: '1' }
+      const env = { ...deps.env(), CLAUDE_CODE_DISABLE_CLAUDE_MDS: '1', CLAUDE_CODE_DISABLE_AUTO_MEMORY: '1' }
       const child = runClaudeChild({ bin, argv, env, turn })
       for await (const e of child.events) {
         if (e.type === 'limits') deps.onLimits?.(e.windows)
