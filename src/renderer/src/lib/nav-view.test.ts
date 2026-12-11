@@ -16,6 +16,7 @@ describe('nav config', () => {
         'collections',
         'library',
         'brand',
+        'memory',
         'storage',
         'activity',
         'setup',

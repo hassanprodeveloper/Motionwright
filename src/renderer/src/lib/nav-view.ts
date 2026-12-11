@@ -7,6 +7,7 @@ export type Page =
   | 'collections'
   | 'library'
   | 'brand'
+  | 'memory'
   | 'storage'
   | 'activity'
   | 'settings'
@@ -30,6 +31,7 @@ export const NAV_GROUPS: NavGroup[] = [
     items: [
       { id: 'library', label: 'Library' },
       { id: 'brand', label: 'Brand kits' },
+      { id: 'memory', label: 'Memory' },
       { id: 'storage', label: 'Storage' },
     ],
   },
