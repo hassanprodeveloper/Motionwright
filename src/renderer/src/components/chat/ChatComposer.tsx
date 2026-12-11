@@ -15,9 +15,12 @@ import type { Element } from '@shared/elements'
 import { composerView, type ComposerDraft } from '../../lib/chat/composer'
 import { withMention, withPicked } from '../../lib/chat/composer-actions'
 import { ChatSessionContext } from '../../lib/chat/session-context'
+import { useComposerDictation } from '../../lib/dictation/use-composer-dictation'
 import { invoke } from '../../lib/ipc'
 import { addMention } from '../../lib/mentions/mention-view'
 import { errorMessage } from '../../lib/screen-state'
+import { DictationButton } from '../dictation/DictationButton'
+import { DictationController } from '../dictation/DictationController'
 import { mentionTrigger } from '../mentions/mention-trigger'
 import { ComposerTopActions } from './ComposerTopActions'
 
@@ -38,6 +41,9 @@ type Props = {
  * library has elements), and a picked element joins `draft.mentions` via `addMention`. The actions sit at the
  * bottom left (plus attach via `attachments:pick`, element menu) with the mention chips; attached images show in
  * the drawer. Stop and "Send now" while a turn runs. Never locked.
+ *
+ * Spec 060: the mic button and `DictationController` (Orca's dictation, ported) put spoken words at the
+ * caret; Send while dictating waits for the last words to land.
  */
 export function ChatComposer(props: Props): ReactNode {
   const { draft, isRunning, onDraftChange, onSend, onStop, elements } = props
@@ -61,6 +67,9 @@ export function ChatComposer(props: Props): ReactNode {
   const send = (mode: SendMode): void => {
     if (view.canSend) onSend(mode)
   }
+  const { rootRef, inputRef, sendAfterDictation } = useComposerDictation<SendMode>((mode) =>
+    send(mode ?? view.enterMode),
+  )
   const attach = (): void => {
     if (!sessionId) return
     setProblem(null)
@@ -81,13 +90,14 @@ export function ChatComposer(props: Props): ReactNode {
     }
   }
   return (
-    <div className="mw-composer">
+    <div ref={rootRef} className="mw-composer">
+      <DictationController />
       <AstryxComposer
         value={draft.text}
         onChange={(text) => onDraftChange({ ...draft, text })}
-        onSubmit={() => send(view.enterMode)}
+        onSubmit={() => sendAfterDictation(view.enterMode)}
         placeholder={view.placeholder}
-        input={<ChatComposerInput triggers={triggers} label="Message" />}
+        input={<ChatComposerInput triggers={triggers} label="Message" handleRef={inputRef} />}
         status={problem ? { type: 'warning', message: problem } : undefined}
         statusPosition="top"
         drawer={
@@ -121,19 +131,20 @@ export function ChatComposer(props: Props): ReactNode {
           </Stack>
         }
         sendActions={
-          view.showStop ? (
-            <Stack direction="horizontal" gap={1}>
+          <Stack direction="horizontal" gap={1}>
+            <DictationButton />
+            {view.showStop && (
               <Button label="Stop" size="sm" icon={<Icon icon="stop" />} onClick={onStop} />
-              {view.showSendNow && (
-                <Button
-                  label="Send now"
-                  size="sm"
-                  isDisabled={!view.canSend}
-                  onClick={() => send('interrupt')}
-                />
-              )}
-            </Stack>
-          ) : undefined
+            )}
+            {view.showStop && view.showSendNow && (
+              <Button
+                label="Send now"
+                size="sm"
+                isDisabled={!view.canSend}
+                onClick={() => sendAfterDictation('interrupt')}
+              />
+            )}
+          </Stack>
         }
       />
     </div>

@@ -3,6 +3,7 @@ import { totalmem } from 'node:os'
 import { join } from 'node:path'
 import { app } from 'electron'
 import { z } from 'zod'
+import type { ModuleView } from '@shared/modules'
 import { createRun } from '../claude/probe'
 import { sendEvent } from '../claude/wire'
 import { detectMachine } from '../machine/detect'
@@ -17,7 +18,11 @@ import { createStateStore } from './state'
 const Gpu = z.object({ gpuDevice: z.array(z.object({ deviceString: z.string().optional() })) })
 
 /** Real-process wiring of the module service and machine detection. */
-export function createRealModules(inUse?: () => Promise<boolean>) {
+export function createRealModules(
+  inUse?: () => Promise<boolean>,
+  /** Also told of every module change (the speech models follow their modules). */
+  onModuleChange?: (view: ModuleView) => void,
+) {
   const toolsDir = join(app.getPath('userData'), 'tools')
   const machine = () =>
     detectMachine({
@@ -48,7 +53,10 @@ export function createRealModules(inUse?: () => Promise<boolean>) {
       file: process.execPath,
       args: [resolveBundledPath(app.getAppPath(), 'node_modules', packageName, bin)],
     }),
-    onChange: (view) => sendEvent('modules:changed', view),
+    onChange: (view) => {
+      sendEvent('modules:changed', view)
+      onModuleChange?.(view)
+    },
     inUse,
   })
   const { store: ownStore, own: ownVoices } = createRealOwnVoices(
@@ -62,5 +70,5 @@ export function createRealModules(inUse?: () => Promise<boolean>) {
     pickFile: pickPackFile,
     own: ownStore,
   })
-  return { modules, machine, voices, ownVoices, ownStore }
+  return { modules, machine, voices, ownVoices, ownStore, toolsDir }
 }

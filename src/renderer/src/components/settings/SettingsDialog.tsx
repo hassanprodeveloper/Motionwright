@@ -18,6 +18,8 @@ import { SettingsPanelBody } from './SettingsPanelBody'
 
 type Props = {
   isOpen: boolean
+  /** Opens on this panel (a mic tap asks for Voice); the rail still switches freely. */
+  initialPanel?: SettingsPanelId
   onClose: () => void
   engine: EngineHook
   onGo: (page: Page) => void
@@ -29,8 +31,8 @@ const FRAME = { height: 'min(46rem, calc(100dvh - 4rem))' }
  * Settings as a dialog, after the settings-dialog template (MIT, Meta Platforms; ADR 0018): category
  * list left, panel right. The header and the list stay put; only the panel scrolls (spec 022).
  */
-export function SettingsDialog({ isOpen, onClose, engine, onGo }: Props) {
-  const [panel, setPanel] = useState<SettingsPanelId>(DEFAULT_SETTINGS_PANEL)
+export function SettingsDialog({ isOpen, initialPanel, onClose, engine, onGo }: Props) {
+  const [panel, setPanel] = useState<SettingsPanelId>(initialPanel ?? DEFAULT_SETTINGS_PANEL)
   const titleId = useId()
   const isNarrow = useMediaQuery('(max-width: 640px)')
   const active = SETTINGS_PANELS.find((p) => p.id === panel) ?? SETTINGS_PANELS[0]!

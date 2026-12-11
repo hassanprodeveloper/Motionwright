@@ -10,6 +10,9 @@ import { composeBrandChoices } from './brand-choices'
 import { composeFonts } from './fonts'
 import { createBusy } from './busy'
 import { composeCore } from './core'
+import { composeDictation } from './dictation'
+import { composeDictationExtras } from './dictation-extras'
+import { dictationHandlers } from '../../ipc/harness/handlers/dictation'
 import { composeHandlerSet } from './handlers'
 import { composeJobs } from './jobs'
 import { composeMemory } from './memory'
@@ -73,6 +76,10 @@ export async function createHarness(deps: HarnessDeps) {
     memory,
   )
   pauserRef.current = pauser
+  const extras = composeDictationExtras(deps)
+  const dictation = deps.speech
+    ? composeDictation(deps, { ...deps.speech, cloud: extras.cloud })
+    : undefined
   const set = composeHandlerSet(
     deps,
     core,
@@ -83,7 +90,7 @@ export async function createHarness(deps: HarnessDeps) {
     memory,
     { autoRetry, pauser },
     { brand, fonts },
-    [appControl.handlers],
+    [appControl.handlers, dictationHandlers(dictation?.service), extras.handlers],
   )
   appControl.bind(set.handlers)
 
@@ -99,6 +106,10 @@ export async function createHarness(deps: HarnessDeps) {
     trash: assets.trash,
     outputs: assets.outputFiles,
     tools,
+    /** Re-warms the selected speech model (window focus); a no-op without on-device dictation. */
+    warmUpDictation: () => dictation?.warmUp(),
+    /** Drops every dictation's audio (the page that recorded it is gone). */
+    discardDictations: async () => dictation?.service.discardAll(),
     autoRetry,
     pauser,
     /** Boot order from the review: wipe, recover jobs, reset stale sessions, then start auto-resume. */
@@ -114,6 +125,7 @@ export async function createHarness(deps: HarnessDeps) {
         { sessions: core.store, jobs: queue, chat: core.chat, runner, settings: deps.settings },
         resetIds,
       )
+      await dictation?.start()
       void assets.storage.start().catch((e: unknown) => deps.log('trash sweep failed', e))
     },
     /** Quit order: auto-resume stops first, so no turn starts while jobs are shut down. */
@@ -121,6 +133,7 @@ export async function createHarness(deps: HarnessDeps) {
       autoResume?.stop()
       autoRetry.stop()
       stopBusy?.()
+      await dictation?.stop()
       await queue.shutdown()
       await tools.platform.server.close()
     },

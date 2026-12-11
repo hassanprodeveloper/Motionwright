@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { DictationSettings, defaultDictationSettings } from './dictation/settings'
 import { MemoryMode } from './memory'
 
 /** Most agent turns at once the user may choose (spec 050); default DEFAULT_MAX_CONCURRENT_TURNS (3). */
@@ -27,6 +28,8 @@ export const Settings = z.object({
   continueAfterBreak: z.boolean().default(true),
   /** User memory (spec 055 AC-11). */
   memory: MemoryMode.default('on'),
+  /** Voice dictation (spec 060). Defaults keep settings files written before this key loading. */
+  dictation: DictationSettings.default(defaultDictationSettings),
 })
 
 export type Settings = z.infer<typeof Settings>
@@ -40,4 +43,5 @@ export const defaultSettings: Settings = {
   turns: { maxConcurrent: DEFAULT_TURNS },
   continueAfterBreak: true,
   memory: 'on',
+  dictation: defaultDictationSettings,
 }

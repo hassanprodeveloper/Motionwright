@@ -1,4 +1,9 @@
 import { z } from 'zod'
+import {
+  DictationSettings,
+  DictationSettingsPatch,
+  defaultDictationSettings,
+} from '../../dictation/settings'
 import { MemoryMode } from '../../memory'
 import { DEFAULT_MAX_CONCURRENT_TURNS } from '../../sessions'
 import { MAX_CONCURRENT_TURNS_LIMIT } from '../../settings'
@@ -21,6 +26,8 @@ export const AppSettings = z.object({
     .default(DEFAULT_MAX_CONCURRENT_TURNS),
   /** The user skipped the voice pack prompt on Setup; the pack stays installable (spec 038, review round 2). */
   voicePackSkipped: z.boolean().default(false),
+  /** Voice dictation (spec 060). */
+  dictation: DictationSettings.default(defaultDictationSettings),
   /** What the agent may do with user memory (spec 055 AC-11). */
   memory: MemoryMode.default('on'),
   /** Carry on by itself after a crash, lost internet or usage limit (spec 054 AC-17). */
@@ -37,6 +44,8 @@ export const AppSettingsPatch = z
       .min(1, TURNS_RANGE_MESSAGE)
       .max(MAX_CONCURRENT_TURNS_LIMIT, TURNS_RANGE_MESSAGE),
     voicePackSkipped: z.boolean(),
+    /** Merged into the saved dictation settings field by field. */
+    dictation: DictationSettingsPatch,
     memory: MemoryMode,
     continueAfterBreak: z.boolean(),
   })

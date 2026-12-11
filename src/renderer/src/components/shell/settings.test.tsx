@@ -1,3 +1,4 @@
+import { defaultDictationSettings } from '@shared/dictation/settings'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 import { engineView, turnOptions } from '../../lib/sessions/settings-view'
@@ -22,6 +23,7 @@ describe('AC-48 general settings', () => {
           voicePackSkipped: false,
           memory: 'on',
           continueAfterBreak: true,
+          dictation: defaultDictationSettings,
         }}
         onChange={noop}
       />,

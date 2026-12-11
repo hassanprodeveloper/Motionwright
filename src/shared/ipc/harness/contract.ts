@@ -2,6 +2,8 @@ import { appContract } from './contract-app'
 import { appControlContract } from './contract-app-control'
 import { brandContract } from './contract-brand'
 import { chatContract } from './contract-chat'
+import { dictationContract } from './contract-dictation'
+import { dictationExtrasContract } from './contract-dictation-extras'
 import { elementsContract } from './contract-elements'
 import { engineContract } from './contract-engine'
 import { fontsContract } from './contract-fonts'
@@ -28,6 +30,8 @@ export const harnessContract = {
   ...brandContract,
   ...fontsContract,
   ...appContract,
+  ...dictationContract,
+  ...dictationExtrasContract,
   ...appControlContract,
   ...memoryContract,
 } as const

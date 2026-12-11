@@ -25,6 +25,8 @@ Domain language for the harness. Use these words in code, UI copy, docs and prom
 | **Output** | A named thing a session made (video, image, pdf, logo, audio, brand kit). | artifact, result |
 | **Version** | One saved state of an output (v1, v2…). Rollback makes an older one current. | revision |
 | **Element** | A library item (image, logo, font, voice, music, video) that can be @-mentioned. | asset (outside UI copy) |
+| **Dictation** | Speaking into the prompt box; the words land as text at the caret (spec 060). | voice input, speech (voice means narration voices) |
+| **Speech model** | A downloaded on-device model dictation runs (Parakeet, Whisper…), or a cloud one. | STT model |
 | **Mention** | An `@name` picked in the prompt box; the element goes to the turn as a reference. | tag |
 | **Brand kit** | Palette, fonts, logo, tone and voice that keep outputs consistent. Palette and fonts are enforced by verify. | style guide |
 | **Verify pass** | Code checks then a contact sheet the agent reviews; at most 3 per output. | QA |

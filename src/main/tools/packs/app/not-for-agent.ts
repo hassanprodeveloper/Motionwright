@@ -15,6 +15,9 @@ const MEMORY =
 const PAUSE =
   'The agent pauses, continues and stops through jobs_pause_session, jobs_continue_session and jobs_stop_session (spec 054).'
 
+const DICTATION =
+  'Voice dictation is the user talking into their own composer, with their microphone, models and keys (spec 060).'
+
 export const NOT_FOR_AGENT: Readonly<Record<string, string>> = {
   'jobs:pause': PAUSE,
   'jobs:continue': PAUSE,
@@ -61,5 +64,23 @@ export const NOT_FOR_AGENT: Readonly<Record<string, string>> = {
   'elements:add': BYTES,
   'storage:exportCancel': 'Cancels a save dialog progress bar the user is watching.',
   'activity:list': 'The agent reads its own work with jobs_status.',
+  'dictation:cancel': DICTATION,
+  'dictation:cancelCleanUp': DICTATION,
+  'dictation:cancelDownload': DICTATION,
+  'dictation:catalog': DICTATION,
+  'dictation:cleanUp': DICTATION,
+  'dictation:clearCompatibleProvider': DICTATION,
+  'dictation:clearOpenAiKey': DICTATION,
+  'dictation:compatibleProvider': DICTATION,
+  'dictation:deleteModel': DICTATION,
+  'dictation:downloadModel': DICTATION,
+  'dictation:feed': DICTATION,
+  'dictation:micPermission': DICTATION,
+  'dictation:modelStates': DICTATION,
+  'dictation:openAiKeyStatus': DICTATION,
+  'dictation:saveCompatibleProvider': DICTATION,
+  'dictation:saveOpenAiKey': DICTATION,
+  'dictation:start': DICTATION,
+  'dictation:stop': DICTATION,
   'app:confirm': 'The user clicking a confirmation card; the agent can never approve for the user.',
 }

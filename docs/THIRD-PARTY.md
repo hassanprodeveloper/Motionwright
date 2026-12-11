@@ -36,7 +36,7 @@ One row per open-source project Motionwright uses or adapts: name, URL, licence 
 
 <!-- generated:start (node scripts/notices.mjs) -->
 
-## Production dependency tree (292 packages)
+## Production dependency tree (300 packages)
 
 Generated from `pnpm licenses list --prod --json` (packages installed on the generating machine) plus npm registry data for the packages that only other supported machines install (`scripts/platform-licences.json`). The set is the lockfile closure filtered to darwin-arm64, darwin-x64 and win32-x64. Whether `pnpm licenses` itself honours another platform is not relied on.
 
@@ -69,6 +69,9 @@ Generated from `pnpm licenses list --prod --json` (packages installed on the gen
 | @jimp/tiff | 0.22.12 | MIT | bundled npm dependency (transitive) |
 | @jimp/types | 0.22.12 | MIT | bundled npm dependency (transitive) |
 | @jimp/utils | 0.22.12 | MIT | bundled npm dependency (transitive) |
+| @koromix/koffi-darwin-arm64 | 3.5.0 | MIT | bundled npm dependency (transitive; other platform, licence from npm registry) |
+| @koromix/koffi-darwin-x64 | 3.5.0 | MIT | bundled npm dependency (transitive) |
+| @koromix/koffi-win32-x64 | 3.5.0 | MIT | bundled npm dependency (transitive; other platform, licence from npm registry) |
 | @material/material-color-utilities | 0.4.0 | Apache-2.0 | bundled npm dependency (direct) |
 | @mixmark-io/domino | 2.3.0 | (BSD-2-Clause AND MIT) | bundled npm dependency (transitive) |
 | @modelcontextprotocol/sdk | 1.32.2 | MIT | bundled npm dependency (direct) |
@@ -77,6 +80,9 @@ Generated from `pnpm licenses list --prod --json` (packages installed on the gen
 | @stylexjs/stylex | 0.19.2 | MIT | bundled npm dependency (direct) |
 | @swc/helpers | 0.5.24 | Apache-2.0 | bundled npm dependency (transitive) |
 | @tokenizer/token | 0.3.0 | MIT | bundled npm dependency (transitive) |
+| @transcribe-cpp/darwin-arm64-metal | 0.4.1 | MIT | bundled npm dependency (transitive; other platform, licence from npm registry) |
+| @transcribe-cpp/darwin-x64-cpu | 0.4.1 | MIT | bundled npm dependency (transitive) |
+| @transcribe-cpp/win32-x64-cpu-vulkan | 0.4.1 | MIT | bundled npm dependency (transitive; other platform, licence from npm registry) |
 | @types/node | 16.9.1 | MIT | bundled npm dependency (transitive) |
 | @types/node | 18.19.130 | MIT | bundled npm dependency (transitive) |
 | @types/node | 26.6.11 | MIT | bundled npm dependency (transitive) |
@@ -218,6 +224,7 @@ Generated from `pnpm licenses list --prod --json` (packages installed on the gen
 | jpeg-js | 0.4.4 | BSD-3-Clause | bundled npm dependency (transitive) |
 | json-schema-traverse | 1.0.0 | MIT | bundled npm dependency (transitive) |
 | json-schema-typed | 8.0.2 | BSD-2-Clause | bundled npm dependency (transitive) |
+| koffi | 3.5.0 | MIT | bundled npm dependency (transitive) |
 | linkedom | 0.18.15 | ISC | bundled npm dependency (direct) |
 | lucide-react | 1.88.0 | ISC | bundled npm dependency (transitive) |
 | math-intrinsics | 1.1.0 | MIT | bundled npm dependency (transitive) |
@@ -303,6 +310,7 @@ Generated from `pnpm licenses list --prod --json` (packages installed on the gen
 | toidentifier | 1.0.1 | MIT | bundled npm dependency (transitive) |
 | token-types | 4.2.1 | MIT | bundled npm dependency (transitive) |
 | tr46 | 0.0.3 | MIT | bundled npm dependency (transitive) |
+| transcribe-cpp | 0.4.1 | MIT | bundled npm dependency (direct) |
 | tslib | 2.9.1 | 0BSD | bundled npm dependency (transitive; other platform, licence from npm registry) |
 | turndown | 7.2.5 | MIT | bundled npm dependency (transitive) |
 | type-is | 2.1.0 | MIT | bundled npm dependency (transitive) |
@@ -349,6 +357,6 @@ Taken from the module manifests in `src/main/modules/manifests/`. The user downl
 | Voice pack (voice-pack) | 1.0.0 | Unconfirmed: sample provenance pending owner | downloaded program, source https://github.com/hassanprodeveloper/Motionwright/releases/tag/voice-pack-1.0.0 |
 | Whisper small (English) (whisper-small-en) | 1.0.0 | MIT | downloaded program, source https://huggingface.co/Systran/faster-whisper-small.en/tree/d1d751a5f8271d482d14ca55d9e2deeebbae577f |
 
-Speech runtime wheels (name version, from the manifest; per-wheel licences are NOT recorded in the manifest and are unverified): anyio 4.16.0, attrs 26.1.0, av 18.1.1, click 8.5.1, cloudpickle 3.1.3, coloredlogs 15.0.1, ctranslate2 4.9.2, dlinfo 2.0.0, espeakng_loader 0.2.4, faster_whisper 1.2.1, filelock 4.3.3, flatbuffers 25.12.19, fsspec 2026.9.0, h11 0.16.0, hf_xet 1.8.2, httpcore2 2.18.1, httpx2 2.18.1, huggingface_hub 2.6.0, humanfriendly 10.1, idna 3.21, joblib 1.6.0, kokoro_onnx 0.6.1, mpmath 1.3.0, numpy 2.2.6, onnxruntime 1.23.2, packaging 26.4, phonemizer 3.6.0, protobuf 7.36.2, pyyaml 6.0.4, sympy 1.14.0, tokenizers 0.23.3, tqdm 4.70.1, truststore 0.10.5, typing_extensions 4.16.0.
+Speech runtime wheels (name version, from the manifest; per-wheel licences are NOT recorded in the manifest and are unverified): anyio 4.16.0, attrs 26.1.0, av 18.1.1, click 8.5.1, cloudpickle 3.1.3, coloredlogs 15.0.1, ctranslate2 4.9.2, dlinfo 2.0.0, espeakng_loader 0.2.4, faster_whisper 1.2.1, filelock 4.3.3, flatbuffers 25.12.19, fsspec 2026.9.0, h11 0.16.0, hf_xet 1.8.2, httpcore2 2.18.1, httpx2 2.18.1, huggingface_hub 2.6.0, humanfriendly 10.1, idna 3.21, joblib 1.6.0, mpmath 1.3.0, numpy 2.2.6, onnxruntime 1.23.2, packaging 26.4, phonemizer 3.6.0, protobuf 7.36.2, pyyaml 6.0.4, sympy 1.14.0, tokenizers 0.23.3, tqdm 4.70.1, truststore 0.10.5, typing_extensions 4.16.0.
 
 <!-- generated:end -->

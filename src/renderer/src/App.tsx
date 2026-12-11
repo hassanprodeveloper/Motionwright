@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import type { ReactNode } from 'react'
 import { Banner } from '@astryxdesign/core/Banner'
 import { BottomBar } from './components/shell/BottomBar'
@@ -20,6 +20,8 @@ import { tabItems } from './lib/sessions/tab-strip'
 import { useEngine } from './lib/sessions/use-engine'
 import { useSessions } from './lib/sessions/use-sessions'
 import { useModules } from './lib/use-modules'
+import { onSettingsPanelRequest } from './lib/settings-request'
+import type { SettingsPanelId } from './lib/settings-view'
 
 /** What fills the content area: the active tab's chat, Home, or a page from the nav. */
 type View = { kind: 'chat' } | { kind: 'home' } | { kind: 'page'; page: Page }
@@ -37,6 +39,16 @@ export function App(): ReactNode {
   const [view, setView] = useState<View>({ kind: 'home' })
   const [isSettings, setIsSettings] = useState(false)
   const [dialog, setDialog] = useState<SessionDialog>(null)
+  // A request (a mic tap asking for Settings > Voice) remounts the dialog on that panel.
+  const [settingsTarget, setSettingsTarget] = useState<{ panel: SettingsPanelId; n: number }>()
+  useEffect(
+    () =>
+      onSettingsPanelRequest((panel) => {
+        setSettingsTarget((t) => ({ panel, n: (t?.n ?? 0) + 1 }))
+        setIsSettings(true)
+      }),
+    [],
+  )
   useUiNavigate((to) => {
     if (to.kind === 'chat') {
       setView({ kind: 'chat' })
@@ -139,6 +151,8 @@ export function App(): ReactNode {
         </HarnessShell>
         <ShellDialogs sessions={sessions} dialog={dialog} onClose={() => setDialog(null)} />
         <SettingsDialog
+          key={settingsTarget?.n ?? 0}
+          initialPanel={settingsTarget?.panel}
           isOpen={isSettings}
           onClose={() => setIsSettings(false)}
           onGo={go}

@@ -8,6 +8,7 @@ import voiceEngine from './manifests/voice-engine.json'
 import voicePack from './manifests/voice-pack.json'
 import speechRuntime from './manifests/speech-runtime.json'
 import whisperSmallEn from './manifests/whisper-small-en.json'
+import { dictationManifests } from './dictation-manifests'
 
 export type Resolved =
   | { kind: 'download'; artifact: Artifact }
@@ -33,6 +34,7 @@ export function loadManifests(): ModuleManifest[] {
     speechRuntime,
     whisperSmallEn,
     voicePack,
+    ...dictationManifests(),
     voiceEngine,
   ].map((raw) => ModuleManifest.parse(raw))
   const ids = new Set<string>()

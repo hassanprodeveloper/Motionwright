@@ -14,7 +14,7 @@ describe('settings panels', () => {
   it('lists only panels backed by real data, once each, general first', () => {
     const ids = SETTINGS_PANELS.map((p) => p.id)
     expect(new Set(ids).size).toBe(ids.length)
-    expect(ids).toEqual(['general', 'claude', 'storage', 'tools', 'diagnostics', 'about'])
+    expect(ids).toEqual(['general', 'voice', 'claude', 'storage', 'tools', 'diagnostics', 'about'])
     expect(DEFAULT_SETTINGS_PANEL).toBe('general')
   })
 

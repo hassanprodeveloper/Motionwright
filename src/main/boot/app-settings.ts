@@ -42,7 +42,13 @@ export function createAppSettings(backend: SettingsBackend): AppSettingsService 
       const run = chain.then(async () => {
         const parsed = AppSettingsPatch.safeParse(patch)
         if (!parsed.success) throw new Error(parsed.error.issues[0]?.message ?? 'Invalid settings.')
-        const next = AppSettings.parse({ ...(await backend.read()), ...parsed.data })
+        const current = await backend.read()
+        const { dictation, ...rest } = parsed.data
+        const next = AppSettings.parse({
+          ...current,
+          ...rest,
+          dictation: { ...current.dictation, ...dictation },
+        })
         await backend.write(next)
         snapshot = next
         for (const l of listeners) l(next)
@@ -70,6 +76,7 @@ export function settingsBackend(store: SettingsStore): SettingsBackend {
         researchEnabled: s.research.enabled,
         maxConcurrentTurns: s.turns.maxConcurrent,
         voicePackSkipped: s.voicePack.skipped,
+        dictation: s.dictation,
         memory: s.memory,
         continueAfterBreak: s.continueAfterBreak,
       }
@@ -80,6 +87,7 @@ export function settingsBackend(store: SettingsStore): SettingsBackend {
         research: { ...s.research, enabled: next.researchEnabled },
         turns: { ...s.turns, maxConcurrent: next.maxConcurrentTurns },
         voicePack: { ...s.voicePack, skipped: next.voicePackSkipped },
+        dictation: next.dictation,
         memory: next.memory,
         continueAfterBreak: next.continueAfterBreak,
       }))

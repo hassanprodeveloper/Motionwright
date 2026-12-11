@@ -3,10 +3,15 @@ import type { MachineInfo, ModuleView } from '@shared/modules'
 import { invoke, onEvent } from './ipc'
 import { errorMessage } from './screen-state'
 
+/** Speech models are managed in Settings > Voice, so the tool lists never show them (spec 060). */
+const listed = (m: ModuleView): boolean => m.capability !== 'dictation-model'
+
 const upsert = (list: ModuleView[], next: ModuleView): ModuleView[] =>
-  list.some((m) => m.id === next.id)
-    ? list.map((m) => (m.id === next.id ? next : m))
-    : [...list, next]
+  !listed(next)
+    ? list
+    : list.some((m) => m.id === next.id)
+      ? list.map((m) => (m.id === next.id ? next : m))
+      : [...list, next]
 
 export function useModules() {
   const [modules, setModules] = useState<ModuleView[]>([])
@@ -16,7 +21,7 @@ export function useModules() {
 
   const load = useCallback(async () => {
     try {
-      setModules(await invoke('modules:list'))
+      setModules((await invoke('modules:list')).filter(listed))
       setMachine(await invoke('machine:info'))
       setError(null)
       setLoaded(true)
@@ -44,7 +49,8 @@ export function useModules() {
     /** Deletes the module's files; rejects when it is built in or a job runs. */
     remove: (id: string) => invoke('modules:remove', { id }).then(apply),
     cancel: (id: string) => void invoke('modules:cancel', { id }),
-    recheckAll: () => void invoke('modules:recheckAll').then(setModules),
+    recheckAll: () =>
+      void invoke('modules:recheckAll').then((all) => setModules(all.filter(listed))),
     installRequired: async () => {
       for (const m of modules)
         if (m.required && m.state === 'missing')

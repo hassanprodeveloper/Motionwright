@@ -10,6 +10,7 @@ import { AboutPanel } from './AboutPanel'
 import { DiagnosticsPanel } from './DiagnosticsPanel'
 import { StoragePanel } from './StoragePanel'
 import { ToolsPanel } from './ToolsPanel'
+import { VoicePanel } from './voice/VoicePanel'
 
 type Props = {
   panel: SettingsPanelId
@@ -35,6 +36,8 @@ export function SettingsPanelBody({ panel, engine, onGo }: Props): ReactNode {
   switch (panel) {
     case 'general':
       return <GeneralBody />
+    case 'voice':
+      return <VoicePanel />
     case 'claude':
       return (
         <EngineSetupCard

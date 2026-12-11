@@ -1,10 +1,24 @@
 import { existsSync } from 'node:fs'
 import { join } from 'node:path'
-import { app, BrowserWindow, ipcMain, session, shell, systemPreferences } from 'electron'
+import {
+  app,
+  BrowserWindow,
+  ipcMain,
+  safeStorage,
+  session,
+  shell,
+  systemPreferences,
+} from 'electron'
 import { createAppSettings, settingsBackend } from './boot/app-settings'
+import { cipherFromSafeStorage } from './dictation/cloud/secret-file'
 import { createRealEngineSetup } from './engine/claude-cli/wire'
 import { installErrorLog } from './diagnostics/error-log'
 import { createRealDiagnostics } from './diagnostics/wire'
+import { createAudioPorts } from './dictation/audio-port'
+import { mayUseMicrophone } from './dictation/media-permission'
+import { createMicAccess } from './dictation/mic-permission'
+import { createModuleChanges } from './dictation/module-changes'
+import { discardWhenRendererGone } from './dictation/renderer-lifetime'
 import { createClaudeEngine, createHarness } from './harness/compose'
 import type { Push } from './harness/events'
 import { createNative } from './harness/compose/native'
@@ -48,7 +62,11 @@ void app.whenReady().then(async () => {
   await store.load()
   const dataDir = join(root, 'data')
   const { setup, service: claude } = createRealEngineSetup(store)
-  const { modules, machine, voices, ownVoices } = createRealModules()
+  const moduleChanges = createModuleChanges()
+  const { modules, machine, voices, ownVoices, toolsDir } = createRealModules(
+    undefined,
+    moduleChanges.emit,
+  )
   const appSettings = createAppSettings(settingsBackend(store))
   await appSettings.load()
   // Only the app's own page may call IPC (security review L5).
@@ -58,7 +76,15 @@ void app.whenReady().then(async () => {
       process.env['ELECTRON_RENDERER_URL'],
       join(import.meta.dirname, '../renderer/index.html'),
     )
+  const audioPorts = createAudioPorts()
   const harness = await createHarness({
+    speech: {
+      modules,
+      toolsDir,
+      moduleChanges: moduleChanges.subscribe,
+      mic: createMicAccess(systemPreferences, (url) => shell.openExternal(url)),
+      ports: audioPorts,
+    },
     dataDir,
     root,
     appVersion: app.getVersion(),
@@ -67,6 +93,7 @@ void app.whenReady().then(async () => {
     modules,
     moduleControl: { modules, machine },
     engineSetup: setup,
+    dictationCipher: cipherFromSafeStorage(safeStorage),
     engines: [createClaudeEngine(claude, setup)],
     host: processHost,
     native: createNative(processHost, (id) => modules.pathOf(id)),
@@ -81,6 +108,42 @@ void app.whenReady().then(async () => {
   // Boot order: wipeLegacyData → queue.recover → bootHarness → startAutoResume.
   await harness.start().catch((e: unknown) => errorLog.add(`harness start failed: ${e}`))
   registerChannels(ipcMain, harnessContract, harness.handlers, trusted)
+  // The preload posts a dictation's audio port just before its `dictation:start`, on the same ordered pipe.
+  ipcMain.on('dictation:audioPort', (event, sessionId: unknown) => {
+    const port = event.ports[0]
+    if (!port) return
+    if (typeof sessionId !== 'string' || !trusted(event.senderFrame?.url ?? '')) port.close()
+    else audioPorts.hold(sessionId, port)
+  })
+  // The microphone is for the app's own page alone, and never the camera (spec 060).
+  const allowMic = (permission: string, url: string, mediaTypes?: readonly string[]): boolean =>
+    mayUseMicrophone({ permission, requestingUrl: url, mediaTypes }, (u) =>
+      isAppUrl(
+        u,
+        process.env['ELECTRON_RENDERER_URL'],
+        join(import.meta.dirname, '../renderer/index.html'),
+      ),
+    )
+  session.defaultSession.setPermissionRequestHandler((_wc, permission, callback, details) =>
+    callback(
+      allowMic(
+        permission,
+        details.requestingUrl,
+        'mediaTypes' in details ? details.mediaTypes : undefined,
+      ),
+    ),
+  )
+  session.defaultSession.setPermissionCheckHandler((_wc, permission, origin, details) =>
+    allowMic(
+      permission,
+      origin,
+      'mediaType' in details && details.mediaType ? [details.mediaType] : undefined,
+    ),
+  )
+  app.on('browser-window-created', (_event, win) =>
+    discardWhenRendererGone(win, () => void harness.discardDictations()),
+  )
+  app.on('browser-window-focus', () => harness.warmUpDictation())
   registerKeptIpc(
     createKeptHandlers({
       modules,
