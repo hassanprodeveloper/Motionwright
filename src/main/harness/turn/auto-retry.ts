@@ -1,4 +1,3 @@
-import type { EngineFailure } from '@shared/engine'
 import type { ResumeAt } from '@shared/sessions'
 import { rearmWaits } from './auto-retry-rearm'
 import { withResume } from './auto-retry-types'
