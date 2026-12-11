@@ -10,10 +10,12 @@ import { ConfirmCard } from './blocks/ConfirmCard'
 import { DecisionActions } from './blocks/DecisionActions'
 import { MemoryNotice } from './blocks/MemoryNotice'
 import { NoticeLine } from './blocks/NoticeLine'
+import type { MessageStatus } from '../../lib/chat/message-status'
 import { QuestionsCard } from './blocks/QuestionsCard'
 import { ResearchLine, TextBubble, ThinkingLine, ToolLine, TurnLine } from './blocks/SmallBlocks'
 import type { ChatActions } from './ChatView'
 import { defaultRenderers } from './default-renderers'
+import { UserMessageRow } from './UserMessageRow'
 
 type Of<T extends ChatBlock['type']> = Extract<ChatBlock, { type: T }>
 
@@ -30,6 +32,8 @@ type Props = BlockRenderers & {
   isLast: boolean
   /** `outputs:get` results by outputId, fetched by the chat hook; undefined while loading. */
   outputs?: Readonly<Record<string, OutputDetail | null | undefined>>
+  /** Sent or Delivered, set on the newest user message only (AC-1). */
+  userStatus?: MessageStatus
 } & Pick<ChatActions, 'onSend' | 'onRetry' | 'onCancelWait'>
 
 function Body(props: Props): ReactNode {
@@ -38,7 +42,11 @@ function Body(props: Props): ReactNode {
   const renderOutput = props.renderOutput ?? defaultRenderers.renderOutput
   switch (block.type) {
     case 'text':
-      return <TextBubble block={block} />
+      return block.role === 'user' ? (
+        <UserMessageRow block={block} status={props.userStatus} />
+      ) : (
+        <TextBubble block={block} />
+      )
     case 'thinking':
       return <ThinkingLine block={block} />
     case 'tool-call':
