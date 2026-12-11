@@ -1,9 +1,8 @@
 import { z } from 'zod'
 import { VoiceSample } from '../voice-samples'
+import { EntryName, MAX_RECORDING_BYTES, VoiceUpload } from '../voices'
 
-/** A voice the user added (slice C fills this in; the list is always empty until then). */
-export const VoiceUpload = z.object({ id: z.string().min(1), name: z.string().min(1) })
-export type VoiceUpload = z.infer<typeof VoiceUpload>
+export { MAX_RECORDING_BYTES, VoiceUpload }
 
 /** Voice sample channels (spec 038), spread into the main contract. */
 export const voicesContract = {
@@ -31,4 +30,32 @@ export const voicesContract = {
     input: z.object({ id: z.string().min(1) }),
     output: z.union([z.object({ url: z.string() }), z.object({ missing: z.literal(true) })]),
   },
+  /** Opens the file dialog in main for the user's own voice clip (wav, mp3 or m4a); null when cancelled. */
+  'voices:pickOwn': { input: z.void(), output: z.string().nullable() },
+  /** Adds the user's own voice: 5 to 30 s of clear speech; rejects unless the rights are confirmed. */
+  'voices:addOwn': {
+    input: z.object({
+      path: z.string().min(1),
+      name: EntryName.optional(),
+      rightsConfirmed: z.boolean(),
+    }),
+    output: VoiceUpload,
+  },
+  /** Adds a voice recorded in the app (a mono 16-bit wav, 5 to 30 s); same checks and storage as `voices:addOwn`. */
+  'voices:addOwnFromRecording': {
+    input: z.object({
+      data: z.instanceof(Uint8Array).refine((d) => d.byteLength <= MAX_RECORDING_BYTES, {
+        message: 'This recording is too large.',
+      }),
+      name: EntryName.optional(),
+      rightsConfirmed: z.boolean(),
+    }),
+    output: VoiceUpload,
+  },
+  'voices:renameOwn': {
+    input: z.object({ id: z.uuid(), name: EntryName }),
+    output: VoiceUpload,
+  },
+  /** Deletes the voice and its audio. */
+  'voices:deleteOwn': { input: z.object({ id: z.uuid() }), output: z.void() },
 } as const

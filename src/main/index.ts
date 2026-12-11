@@ -39,7 +39,7 @@ void app.whenReady().then(async () => {
   await store.load()
   const dataDir = join(root, 'data')
   const { setup, service: claude } = createRealEngineSetup(store)
-  const { modules, machine, voices } = createRealModules()
+  const { modules, machine, voices, ownVoices } = createRealModules()
   const appSettings = createAppSettings(settingsBackend(store))
   await appSettings.load()
   // Only the app's own page may call IPC (security review L5).
@@ -77,6 +77,7 @@ void app.whenReady().then(async () => {
       modules,
       machine,
       voices,
+      ownVoices,
       dataFolder: { path: dataDir, reveal: (path) => shell.showItemInFolder(path) },
       diagnostics: createRealDiagnostics({
         claude,
