@@ -1,49 +1,22 @@
 // Adapted from Orca src/renderer/src/components/dictation/use-audio-capture.ts (MIT, © 2026 Lovecast Inc.).
 import { useCallback, useRef } from 'react'
+import type { StartAudioCaptureOptions, StartAudioCaptureResult } from './capture-types'
 import { connectCaptureWorklet, createCaptureContext } from './capture-graph'
 import { DICTATION_SAMPLE_RATE } from './constants'
 import { openMicrophoneCaptureStream } from './open-microphone-stream'
+import {
+  closeContext,
+  emptyNodes,
+  releaseNodes,
+  watchTrackEnded,
+  type Nodes,
+} from './capture-nodes'
 import { StartupAudioBuffer } from './startup-audio-buffer'
 import { useAudioCaptureMeter, type DictationMeterPublisher } from './use-audio-capture-meter'
 import { useAudioCaptureStopTail, type StopCaptureOptions } from './use-audio-capture-stop-tail'
 
-type StartAudioCaptureOptions = {
-  bufferAudio?: boolean
-  sessionId?: string
-  /** null/undefined = system default input device */
-  microphoneDeviceId?: string | null
-  /** Cached label, used to re-resolve a device whose id was re-salted */
-  microphoneDeviceLabel?: string | null
-  /** Fires when the live input device disappears mid-capture */
-  onCaptureLost?: () => void
-  /** Fires when the host's session accepts no more audio (cloud upload cap) */
-  onAudioLimitReached?: () => void
-  /** Sees every 16 kHz frame as it's captured, before any buffering */
-  onFrame?: (samples: Float32Array) => void
-}
-
-export type StartAudioCaptureResult = { fellBackToDefaultMicrophone: boolean }
-
-type Nodes = {
-  stream: MediaStream | null
-  context: AudioContext | null
-  source: MediaStreamAudioSourceNode | null
-  processor: AudioWorkletNode | null
-  trackLostCleanup: (() => void) | null
-}
-
-const closeContext = (context: AudioContext | null): void => {
-  if (context && context.state !== 'closed') void context.close()
-}
-
 export function useAudioCapture(publishMeter?: DictationMeterPublisher) {
-  const nodesRef = useRef<Nodes>({
-    stream: null,
-    context: null,
-    source: null,
-    processor: null,
-    trackLostCleanup: null,
-  })
+  const nodesRef = useRef<Nodes>(emptyNodes())
   const isCapturingRef = useRef(false)
   const startRequestRef = useRef(0)
   const bufferRef = useRef(new StartupAudioBuffer())
@@ -52,22 +25,10 @@ export function useAudioCapture(publishMeter?: DictationMeterPublisher) {
   const { resetMeter, measureLevel, getLastSpeechAt } = useAudioCaptureMeter(publishMeter)
 
   const cleanupCaptureResources = useCallback(() => {
-    const nodes = nodesRef.current
-    nodes.trackLostCleanup?.()
-    nodes.processor?.disconnect()
-    nodes.source?.disconnect()
-    closeContext(nodes.context)
-    nodes.stream?.getTracks().forEach((track) => track.stop())
-    nodesRef.current = {
-      stream: null,
-      context: null,
-      source: null,
-      processor: null,
-      trackLostCleanup: null,
-    }
+    releaseNodes(nodesRef.current)
+    nodesRef.current = emptyNodes()
   }, [])
 
-  // The one place a 16 kHz frame leaves capture: the startup buffer or the speech host.
   const deliverFrame = useCallback((samples: Float32Array, onLimit?: () => void) => {
     if (bufferRef.current.buffering) {
       bufferRef.current.append({ samples, sessionId: sessionIdRef.current })
@@ -131,14 +92,12 @@ export function useAudioCapture(publishMeter?: DictationMeterPublisher) {
         isCapturingRef.current = true
 
         // Device loss ends the track but leaves zero-filled processing alive; stop capture so dictation cannot appear healthy.
+        const lost = options.onCaptureLost
         const track = stream.getAudioTracks()[0]
-        if (options.onCaptureLost && track) {
-          const lost = options.onCaptureLost
-          const handleEnded = (): void => {
+        if (lost && track) {
+          nodesRef.current.trackLostCleanup = watchTrackEnded(track, () => {
             if (!isStale() && isCapturingRef.current) lost()
-          }
-          track.addEventListener('ended', handleEnded)
-          nodesRef.current.trackLostCleanup = () => track.removeEventListener('ended', handleEnded)
+          })
         }
         return { fellBackToDefaultMicrophone }
       } catch (err) {

@@ -25,5 +25,9 @@ const subscribe = (listener: () => void): (() => void) => {
 }
 
 export function useDictationMeter(): DictationMeterState {
-  return useSyncExternalStore(subscribe, () => meter)
+  return useSyncExternalStore(
+    subscribe,
+    () => meter,
+    () => meter,
+  )
 }

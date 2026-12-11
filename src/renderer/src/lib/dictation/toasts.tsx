@@ -38,6 +38,7 @@ export function createDictationToasts(show: ShowToastFn) {
     noSpeechDetected: () => info('No speech detected.'),
     speechError: (message: string) => error(`Speech error: ${message}`),
     microphoneDisconnected: () => info('Microphone disconnected. Dictation stopped.'),
+    deleteFailed: (label: string) => error(`Failed to delete ${label}.`),
     stoppedAfterSilence: (seconds: number) => info(`Stopped after ${seconds} seconds of silence`),
     missedText: (body: string, isError: boolean, detail?: string) =>
       void show({

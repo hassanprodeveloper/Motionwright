@@ -49,5 +49,5 @@ export function useDictationSettings(): DictationSettings {
       window.removeEventListener(CHANGED_EVENT, refresh)
     }
   }, [])
-  return useSyncExternalStore(subscribe, getDictationSettings)
+  return useSyncExternalStore(subscribe, getDictationSettings, getDictationSettings)
 }

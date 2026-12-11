@@ -82,5 +82,9 @@ export function subscribeModelStateEvents(): () => void {
 }
 
 export function useDictationStore<T>(select: (s: Snapshot) => T): T {
-  return useSyncExternalStore(subscribe, () => select(snapshot))
+  return useSyncExternalStore(
+    subscribe,
+    () => select(snapshot),
+    () => select(snapshot),
+  )
 }
