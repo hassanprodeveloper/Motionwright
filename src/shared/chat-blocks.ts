@@ -6,6 +6,8 @@ import { Answer, Question } from './questions'
 import { ResearchBlock } from './research'
 import { JobLane } from './jobs'
 import { OutputKind, VersionId } from './outputs'
+import { PaletteOption } from './brand-palette'
+import { FontOption } from './fonts'
 import { MAX_MENTIONS_PER_MESSAGE, Mention } from './elements'
 
 const id = z.string().min(1)
@@ -50,7 +52,14 @@ export const ChatBlock = z.discriminatedUnion('type', [
     decision: Decision.optional(),
   }),
   /** A queued or running job; the UI reads live state from `jobs:changed`. */
-  z.object({ type: z.literal('job'), at: Stamp, id, jobId: z.uuid(), lane: JobLane, label: z.string() }),
+  z.object({
+    type: z.literal('job'),
+    at: Stamp,
+    id,
+    jobId: z.uuid(),
+    lane: JobLane,
+    label: z.string(),
+  }),
   /** A version of an output the session made. */
   z.object({
     type: z.literal('output'),
@@ -65,6 +74,24 @@ export const ChatBlock = z.discriminatedUnion('type', [
     removed: z.boolean().optional(),
   }),
   ResearchBlock,
+  /** 1 to 3 checked palettes made by code (spec 057); the button sends the palette id, never a colour. */
+  z.object({
+    type: z.literal('palette-options'),
+    at: Stamp,
+    id,
+    palettes: z.array(PaletteOption).min(1).max(6),
+    /** The palette the user applied. */
+    appliedId: z.string().optional(),
+  }),
+  /** Font candidates with Use buttons (spec 057); the button sends the candidate id. */
+  z.object({
+    type: z.literal('font-options'),
+    at: Stamp,
+    id,
+    fonts: z.array(FontOption).min(1).max(8),
+    /** Candidate ids already used, by role. */
+    used: z.array(z.object({ id: z.string(), role: z.enum(['heading', 'body', 'both']) })).optional(),
+  }),
   /** A line from the harness, for example "Resumed: render finished". */
   z.object({ type: z.literal('note'), at: Stamp, id, text: z.string() }),
   /**
@@ -78,7 +105,11 @@ export const ChatBlock = z.discriminatedUnion('type', [
     topic: z.enum(['wait', 'recovery', 'pause', 'memory']),
     text: z.string(),
     action: z
-      .object({ label: z.string(), kind: z.enum(['cancel-wait', 'undo-memory']), token: z.string() })
+      .object({
+        label: z.string(),
+        kind: z.enum(['cancel-wait', 'undo-memory']),
+        token: z.string(),
+      })
       .optional(),
     done: z.boolean().optional(),
   }),
@@ -108,11 +139,24 @@ export const UserMessage = z.discriminatedUnion('kind', [
       attachments: z.array(z.uuid()).max(ATTACH_LIMITS.maxCount).optional(),
       mentions: z.array(Mention).max(MAX_MENTIONS_PER_MESSAGE).optional(),
     })
-    .refine((m) => m.text.length > 0 || (m.attachments?.length ?? 0) > 0 || (m.mentions?.length ?? 0) > 0, {
-      message: 'Write a message, attach an image or mention an element.',
-    }),
+    .refine(
+      (m) => m.text.length > 0 || (m.attachments?.length ?? 0) > 0 || (m.mentions?.length ?? 0) > 0,
+      {
+        message: 'Write a message, attach an image or mention an element.',
+      },
+    ),
   z.object({ kind: z.literal('questions'), questionsId: id, answers: z.array(Answer).min(1) }),
-  z.object({ kind: z.literal('plan-decision'), planId: id, decision: Decision, note: z.string().optional() }),
-  z.object({ kind: z.literal('output-decision'), outputBlockId: id, decision: Decision, note: z.string().optional() }),
+  z.object({
+    kind: z.literal('plan-decision'),
+    planId: id,
+    decision: Decision,
+    note: z.string().optional(),
+  }),
+  z.object({
+    kind: z.literal('output-decision'),
+    outputBlockId: id,
+    decision: Decision,
+    note: z.string().optional(),
+  }),
 ])
 export type UserMessage = z.infer<typeof UserMessage>

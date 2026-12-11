@@ -177,3 +177,8 @@ Built after the harness, same method (lead adds kernel types first in `2ffa38c`,
 - **055 user memory:** local Markdown memory store, `<memory>` bearings section, core tools `memory_save` / `memory_forget` / `memory_read` (core set now 12), Memory page, on / read-only / off and per-chat off; saves refused in turns that read outside content; the Claude CLI's own auto memory is off.
 - **056 agent app control:** `app_*` tools over the same IPC handlers as the UI, safe / confirm / never tiers, one-time confirm tokens redeemable only from the user's click, coverage test over every channel.
 
+Then `main` (which had moved on with features built on the old app) was merged with `-s ours` so PR #8 is mergeable, and main's newer features were ported onto the harness:
+- **057 brand palette and fonts:** palette code (culori, material-color-utilities, rampensau, poline) in `src/main/brand/palette`, tools `brand_suggest_palette` / `brand_tint_scale` / `brand_suggest_fonts` / `brand_use_font` / `brand_draft`, palette and font option cards, licence-gated Fontsource downloads on pick, brand kit drafts with autosave, Brand kits page.
+- **058 own voices and cloned voiceover:** own voice samples (import or record, rights confirm, mic permission per ADR 0026), Chatterbox voice engine module replacing Kokoro presets (ADR 0027), checkpoints keyed by voice reference and engine version.
+- **059 chat template parity:** user message row with Sent / Delivered, centred notices, artifact card, preview header, composer top actions with the research switch.
+

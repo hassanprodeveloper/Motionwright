@@ -65,9 +65,14 @@ describe('AC-21 pause', () => {
     const queued = makeJob({ sessionId: s.id, status: 'queued' })
     rig.jobs.put(queued)
     await rig.pauser.pause(s.id)
-    expect(await rig.sessions.get(s.id)).toMatchObject({ status: 'paused', state: { paused: true } })
+    expect(await rig.sessions.get(s.id)).toMatchObject({
+      status: 'paused',
+      state: { paused: true },
+    })
     expect((await rig.jobs.get(queued.id))?.status).toBe('paused')
-    expect(rig.chat.blocks(s.id).some((b) => b.type === 'notice' && b.text === PAUSED_NOTE)).toBe(true)
+    expect(rig.chat.blocks(s.id).some((b) => b.type === 'notice' && b.text === PAUSED_NOTE)).toBe(
+      true,
+    )
     expect(statuses(rig.bus, s.id).at(-1)).toBe('paused')
   })
 
@@ -81,7 +86,12 @@ describe('AC-21 pause', () => {
       sessions: rig.sessions,
       writer,
       chat: rig.chat,
-      queue: { list: async () => [], cancel: noop as never, pauseSession: noop, resumeSession: noop },
+      queue: {
+        list: async () => [],
+        cancel: noop as never,
+        pauseSession: noop,
+        resumeSession: noop,
+      },
       runner: rig.runner,
       autoRetry: { cancel: noop },
       now: Date.now,
@@ -107,7 +117,13 @@ describe('AC-22 continue', () => {
     const rig = await setup()
     const s = await rig.newSession()
     await rig.sessions.update(s.id, {
-      state: { ...s.state, plan: [{ title: 'Voiceover', done: true }, { title: 'Scene 1', done: false }] },
+      state: {
+        ...s.state,
+        plan: [
+          { title: 'Voiceover', done: true },
+          { title: 'Scene 1', done: false },
+        ],
+      },
     })
     const held = makeJob({ sessionId: s.id, status: 'queued', label: 'Rendering scene 1' })
     rig.jobs.put(held)
@@ -124,7 +140,11 @@ describe('AC-22 continue', () => {
     const after = await rig.sessions.get(s.id)
     expect(after?.state.paused).toBeUndefined()
     expect(after?.status).not.toBe('paused')
-    expect(rig.chat.blocks(s.id).some((b) => b.type === 'note' && /Continuing after a pause/.test(b.text))).toBe(true)
+    expect(
+      rig.chat
+        .blocks(s.id)
+        .some((b) => b.type === 'note' && /Continuing after a pause/.test(b.text)),
+    ).toBe(true)
   })
 
   it('does nothing for a chat that is not paused', async () => {
@@ -143,7 +163,9 @@ describe('AC-24 stop', () => {
     const queued = makeJob({ sessionId: s.id, status: 'queued' })
     const done = makeJob({ sessionId: s.id, status: 'done' })
     for (const j of [running, queued, done]) rig.jobs.put(j)
-    await rig.sessions.update(s.id, { state: { ...s.state, waitingOn: [running.id], paused: true } })
+    await rig.sessions.update(s.id, {
+      state: { ...s.state, waitingOn: [running.id], paused: true },
+    })
     await rig.pauser.stop(s.id)
     expect(rig.calls).toEqual([`cancel ${running.id}`, `cancel ${queued.id}`])
     const after = await rig.sessions.get(s.id)

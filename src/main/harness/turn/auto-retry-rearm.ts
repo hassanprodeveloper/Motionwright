@@ -11,7 +11,14 @@ export type WaitKit = {
   fail: (id: string, message: string) => Promise<void>
   begin: (
     id: string,
-    wait: { kind: ResumeAt['kind']; at?: number; noticeId: string; token: string; message: string; limitWaits?: number },
+    wait: {
+      kind: ResumeAt['kind']
+      at?: number
+      noticeId: string
+      token: string
+      message: string
+      limitWaits?: number
+    },
     attempt: number,
   ) => Promise<void>
 }

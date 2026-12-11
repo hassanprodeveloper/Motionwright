@@ -17,6 +17,7 @@ import type { Push } from '../events'
 import type { SecretCipher } from '../../dictation/cloud/secret-file'
 import type { SpeechDeps } from './dictation'
 import type { SystemPort } from '../system'
+import type { FontPorts } from './fonts'
 import type { Overrides } from './overrides'
 
 /** Native pieces main supplies (Electron dialogs, image codec); tests pass plain functions. */
@@ -71,6 +72,8 @@ export type HarnessDeps = {
   }
   /** On-device dictation (spec 057); without it the `dictation:*` channels answer "not built yet". */
   speech?: SpeechDeps
+  /** Test seam: the network, system font list and font parser behind the font picker (spec 057). */
+  fontPorts?: FontPorts
   /** Test seam: more packs (for example a resumable test runner) added after the default ones. */
   extraPacks?: PackDefinition[]
   /** Test seams for pieces another workstream has not built yet (see `overrides.ts`). */

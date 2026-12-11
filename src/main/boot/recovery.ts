@@ -32,7 +32,9 @@ export async function startRecoveryTurns(
     if (session.state.paused || session.state.resumeAt) continue
     const jobs = await deps.jobs.list({ sessionId: id })
     const { blocks } = await deps.chat.read(id)
-    const live = jobs.filter((j) => ['queued', 'running', 'paused', 'interrupted'].includes(j.status))
+    const live = jobs.filter((j) =>
+      ['queued', 'running', 'paused', 'interrupted'].includes(j.status),
+    )
     await deps.runner.resume(id, recoveryPrompt(session, live, blocks), RECOVERY_NOTE)
     started.push(id)
   }

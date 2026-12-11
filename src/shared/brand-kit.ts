@@ -118,6 +118,8 @@ export type BrandKitPatch = z.infer<typeof BrandKitPatch>
 
 export const BrandKit = BrandKitDraft.extend({
   id: z.uuid(),
+  /** Absent means saved. Kits in progress are `BrandKitInProgress`, not `BrandKit`. */
+  status: z.literal('saved').optional(),
   /** Starts at 1; every update adds 1. */
   version: z.number().int().min(1),
   createdAt: z.iso.datetime(),
@@ -127,9 +129,31 @@ export const BrandKit = BrandKitDraft.extend({
 })
 export type BrandKit = z.infer<typeof BrandKit>
 
+/**
+ * A kit being made in a chat (spec 057): saved as a draft once it has a name, and turned into a `BrandKit` by
+ * itself when it has a name, five colours and two fonts. Stored in the kits folder like a kit.
+ */
+export const UNNAMED_DRAFT = 'Untitled kit'
+export const BrandKitInProgress = z.strictObject({
+  id: z.uuid(),
+  status: z.literal('draft'),
+  name: z.string().trim().min(1).max(60),
+  palette: z.array(PaletteColor).max(MAX_PALETTE).default([]),
+  fonts: z.strictObject({ heading: BrandFont.optional(), body: BrandFont.optional() }).default({}),
+  tone: z.string().trim().max(200).default(''),
+  /** The chat that makes it; the draft card opens it. */
+  sourceSessionId: z.uuid(),
+  createdAt: z.iso.datetime(),
+  updatedAt: z.iso.datetime(),
+})
+export type BrandKitInProgress = z.infer<typeof BrandKitInProgress>
+
 /** One row of the kit list (brand:list, brand_list). */
 export const BrandKitSummary = z.object({
   id: z.uuid(),
+  /** `draft` kits are still being made in the chat `sessionId`. */
+  status: z.enum(['draft', 'saved']).default('saved'),
+  sessionId: z.uuid().optional(),
   name: z.string(),
   version: z.number().int().min(1),
   updatedAt: z.iso.datetime(),

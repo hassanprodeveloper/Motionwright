@@ -34,8 +34,20 @@ export const preview = (body: string, max = 140): string => {
 }
 
 /** The three memory settings (spec 055 AC-11), in the order shown. */
-export const MEMORY_MODE_OPTIONS: readonly { value: MemoryMode; label: string; description: string }[] = [
-  { value: 'on', label: 'On', description: 'The agent uses memory and saves new things you tell it.' },
-  { value: 'read-only', label: 'Read only', description: 'The agent uses memory but cannot save or forget.' },
+export const MEMORY_MODE_OPTIONS: readonly {
+  value: MemoryMode
+  label: string
+  description: string
+}[] = [
+  {
+    value: 'on',
+    label: 'On',
+    description: 'The agent uses memory and saves new things you tell it.',
+  },
+  {
+    value: 'read-only',
+    label: 'Read only',
+    description: 'The agent uses memory but cannot save or forget.',
+  },
   { value: 'off', label: 'Off', description: 'The agent sees no memory and cannot save any.' },
 ]

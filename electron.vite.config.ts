@@ -6,7 +6,8 @@ const shared = { '@shared': resolve('src/shared') }
 
 export default defineConfig({
   main: {
-    plugins: [externalizeDepsPlugin({ exclude: ['zod'] })],
+    // The Material package ships extensionless ESM imports that Node cannot load, so it is bundled.
+    plugins: [externalizeDepsPlugin({ exclude: ['zod', '@material/material-color-utilities'] })],
     // The speech engine runs in its own utility process, so it is a second entry beside the app's
     // (ADR 0026); the host forks `out/main/stt-worker.js`.
     build: {

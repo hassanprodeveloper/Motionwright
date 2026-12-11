@@ -24,7 +24,11 @@ async function plan(deps: DiscoveryDeps, names: string[], loaded: string[]): Pro
       const fix = tomb.replacedBy ? `Load ${tomb.replacedBy} instead.` : 'Search with tools_find.'
       out.refused.push({ name, reason: `was removed. ${tomb.note}`, fix })
     } else if (!manifest) {
-      out.refused.push({ name, reason: 'is not a tool.', fix: 'Search with tools_find for the exact name.' })
+      out.refused.push({
+        name,
+        reason: 'is not a tool.',
+        fix: 'Search with tools_find for the exact name.',
+      })
     } else if (manifest.core || loaded.includes(name)) {
       out.present.push(name)
     } else {

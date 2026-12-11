@@ -39,7 +39,6 @@ describe('AC-40 chat view', () => {
       'Which style?',
       'Thumbnail plan',
       'JOB Rendering thumbnail',
-      'PREVIEW Launch thumbnail',
       'Launch thumbnail',
       'Resumed: render finished',
       'The engine stopped',

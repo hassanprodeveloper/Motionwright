@@ -7,6 +7,7 @@ export const NavigatePage = z.enum([
   'collections',
   'library',
   'brand',
+  'brand-kits',
   'storage',
   'activity',
   'settings',

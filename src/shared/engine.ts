@@ -32,7 +32,12 @@ export type EngineFailure = z.infer<typeof EngineFailure>
  * `key` groups the deltas of one streamed block; `id` is the engine's tool-use id.
  */
 export const EngineEvent = z.discriminatedUnion('type', [
-  z.object({ type: z.literal('delta'), channel: z.enum(['text', 'thinking']), key: z.string(), text: z.string() }),
+  z.object({
+    type: z.literal('delta'),
+    channel: z.enum(['text', 'thinking']),
+    key: z.string(),
+    text: z.string(),
+  }),
   z.object({ type: z.literal('block-end'), key: z.string() }),
   z.object({ type: z.literal('tool-start'), id: z.string(), name: z.string() }),
   z.object({ type: z.literal('tool-input'), id: z.string(), input: z.unknown() }),
@@ -42,11 +47,18 @@ export const EngineEvent = z.discriminatedUnion('type', [
     type: z.literal('done'),
     engineSessionId: z.string().optional(),
     usage: z
-      .object({ inputTokens: z.number().int(), outputTokens: z.number().int(), cachedTokens: z.number().int() })
+      .object({
+        inputTokens: z.number().int(),
+        outputTokens: z.number().int(),
+        cachedTokens: z.number().int(),
+      })
       .partial()
       .optional(),
   }),
-  z.object({ type: z.literal('error'), message: z.string(), code: EngineErrorCode.optional(),
+  z.object({
+    type: z.literal('error'),
+    message: z.string(),
+    code: EngineErrorCode.optional(),
     /** Set only for a temporary failure (spec 054). */
     failure: EngineFailure.optional(),
   }),

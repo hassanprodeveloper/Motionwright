@@ -1,6 +1,14 @@
 import { existsSync } from 'node:fs'
 import { join } from 'node:path'
-import { app, BrowserWindow, ipcMain, safeStorage, session, shell, systemPreferences } from 'electron'
+import {
+  app,
+  BrowserWindow,
+  ipcMain,
+  safeStorage,
+  session,
+  shell,
+  systemPreferences,
+} from 'electron'
 import { createAppSettings, settingsBackend } from './boot/app-settings'
 import { cipherFromSafeStorage } from './dictation/cloud/secret-file'
 import { createRealEngineSetup } from './engine/claude-cli/wire'
@@ -15,11 +23,14 @@ import { createClaudeEngine, createHarness } from './harness/compose'
 import type { Push } from './harness/events'
 import { createNative } from './harness/compose/native'
 import { createKeptHandlers } from './ipc/handlers'
+import { createBrandKitStore } from './tools/packs/brand-kit/store'
+import { createVoiceUsage } from './voices/usage'
 import { registerChannels } from './ipc/harness/register'
 import { registerKeptIpc } from './ipc/register'
 import { harnessContract } from '@shared/ipc/harness/contract'
 import { registerMediaProtocol, registerMediaScheme } from './media/protocol'
 import { createRealModules } from './modules/wire'
+import { builtIndexUrl, installPermissions } from './permissions'
 import { createSettingsStore } from './settings/store'
 import { electronSystem } from './system/electron-system'
 import { processHost } from './verify/process'
@@ -40,13 +51,22 @@ void app.whenReady().then(async () => {
   const dockIcon = join(import.meta.dirname, '../../resources/icon.png')
   if (process.platform === 'darwin' && existsSync(dockIcon)) app.dock?.setIcon(dockIcon)
   registerMediaProtocol()
+  installPermissions(session.defaultSession, {
+    devUrl: process.env['ELECTRON_RENDERER_URL'],
+    indexUrl: builtIndexUrl(import.meta.dirname),
+    platform: process.platform,
+    askMac: () => systemPreferences.askForMediaAccess('microphone'),
+  }) // microphone for our own page only, nothing else (ADR 0026)
   const root = app.getPath('userData')
   const store = createSettingsStore(root)
   await store.load()
   const dataDir = join(root, 'data')
   const { setup, service: claude } = createRealEngineSetup(store)
   const moduleChanges = createModuleChanges()
-  const { modules, machine, voices, toolsDir } = createRealModules(undefined, moduleChanges.emit)
+  const { modules, machine, voices, ownVoices, toolsDir } = createRealModules(
+    undefined,
+    moduleChanges.emit,
+  )
   const appSettings = createAppSettings(settingsBackend(store))
   await appSettings.load()
   // Only the app's own page may call IPC (security review L5).
@@ -129,6 +149,8 @@ void app.whenReady().then(async () => {
       modules,
       machine,
       voices,
+      ownVoices,
+      voiceUsage: createVoiceUsage(createBrandKitStore(dataDir)),
       dataFolder: { path: dataDir, reveal: (path) => shell.showItemInFolder(path) },
       diagnostics: createRealDiagnostics({
         claude,

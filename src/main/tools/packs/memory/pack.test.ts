@@ -73,7 +73,10 @@ describe('memory pack (spec 055 AC-5)', () => {
   it('AC-7 refuses secrets with a plain reason and saves nothing', async () => {
     const { call, store } = await setup()
     const r = await call('memory_save', { ...save, body: 'my password: hunter2hunter' })
-    expect(r).toMatchObject({ status: 'error', error: expect.stringContaining('nothing was saved') })
+    expect(r).toMatchObject({
+      status: 'error',
+      error: expect.stringContaining('nothing was saved'),
+    })
     expect((await store.list()).memories).toHaveLength(0)
   })
 

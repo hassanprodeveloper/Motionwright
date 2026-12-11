@@ -2,7 +2,7 @@ import { createReadStream } from 'node:fs'
 import { stat } from 'node:fs/promises'
 import { Readable } from 'node:stream'
 import { resolveW7File, w7TypeOf } from './serve-harness'
-import { resolveVoiceSampleFile } from './serve-voice'
+import { resolveOwnVoiceFile, resolveVoiceSampleFile } from './serve-voice'
 
 const notFound = (): Response => new Response(null, { status: 404 })
 
@@ -24,6 +24,7 @@ async function resolveFile(
   url: URL,
   toolsDir: string | undefined,
 ): Promise<string | undefined> {
+  if (url.hostname === 'own-voice') return resolveOwnVoiceFile(dataDir, url)
   if (url.hostname === 'voice-sample')
     return toolsDir ? resolveVoiceSampleFile(toolsDir, url) : undefined
   return resolveW7File(dataDir, url)

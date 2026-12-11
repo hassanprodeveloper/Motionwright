@@ -5,7 +5,14 @@ describe('isExternalAllowed', () => {
   it('allows https and mailto only', () => {
     expect(isExternalAllowed('https://example.com/a')).toBe(true)
     expect(isExternalAllowed('mailto:a@b.co')).toBe(true)
-    for (const u of ['http://x.com', 'file:///etc/passwd', 'smb://h/s', 'ms-msdt:/x', 'javascript:1', 'nope'])
+    for (const u of [
+      'http://x.com',
+      'file:///etc/passwd',
+      'smb://h/s',
+      'ms-msdt:/x',
+      'javascript:1',
+      'nope',
+    ])
       expect(isExternalAllowed(u)).toBe(false)
   })
 })

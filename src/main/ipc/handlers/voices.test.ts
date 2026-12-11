@@ -5,9 +5,19 @@ import { describe, expect, it, vi } from 'vitest'
 import { VOICE_SAMPLES } from '@shared/voice-samples'
 import { voicePackDir } from '../../voices/pack'
 import { createStateStore } from '../../modules/state'
+import type { OwnVoices } from '../../voices/own'
 import { createVoicesService } from '../../voices/service'
 import { makeZip } from '../../voices/zip-fixture'
 import { voicesHandlers } from './voices'
+
+const noOwn: OwnVoices = {
+  pick: async () => undefined,
+  list: async () => [],
+  add: async () => Promise.reject(new Error('none')),
+  addRecording: async () => Promise.reject(new Error('none')),
+  rename: async () => Promise.reject(new Error('none')),
+  remove: async () => undefined,
+}
 
 describe('voices:importPack', () => {
   it('imports, re-checks the modules and returns the count', async () => {
@@ -18,6 +28,8 @@ describe('voices:importPack', () => {
     const recheckAll = vi.fn(async () => [])
     const handlers = voicesHandlers(
       createVoicesService({ toolsDir, state: createStateStore(toolsDir), modules: { recheckAll } }),
+      noOwn,
+      async () => [],
     )
     expect(await handlers['voices:importPack']({ path: zip })).toEqual({ imported: 1 })
     expect(recheckAll).toHaveBeenCalledOnce()
@@ -33,6 +45,8 @@ describe('voices:list and voices:sampleUrl', () => {
         state: createStateStore(toolsDir),
         modules: { recheckAll: async () => [] },
       }),
+      noOwn,
+      async () => [],
     )
     return { toolsDir, handlers }
   }
@@ -77,6 +91,8 @@ describe('voices:pickPack', () => {
         modules: { recheckAll },
         pickFile,
       }),
+      noOwn,
+      async () => [],
     )
     return { dir, handlers, recheckAll }
   }
@@ -102,5 +118,43 @@ describe('voices:pickPack', () => {
     await writeFile(bad, 'not a zip')
     const { handlers } = await make(async () => bad)
     await expect(handlers['voices:pickPack']()).rejects.toThrow(/not a valid voice pack/)
+  })
+})
+
+describe('own voices over IPC', () => {
+  it('lists the uploads and passes add, rename, delete and pick to the own-voices service', async () => {
+    const dir = await mkdtemp(join(tmpdir(), 'mw-vo-'))
+    const up = { id: crypto.randomUUID(), name: 'Me', seconds: 9, createdAt: 'now' }
+    const own: OwnVoices = {
+      pick: async () => '/clip.wav',
+      list: async () => [up],
+      add: vi.fn(async () => up),
+      addRecording: vi.fn(async () => up),
+      rename: vi.fn(async (_id: string, name: string) => ({ ...up, name })),
+      remove: vi.fn(async () => undefined),
+    }
+    const handlers = voicesHandlers(
+      createVoicesService({
+        toolsDir: dir,
+        state: createStateStore(dir),
+        modules: { recheckAll: async () => [] },
+      }),
+      own,
+      async (id) => (id === up.id ? ['brand kit "Acme"'] : []),
+    )
+    expect(await handlers['voices:usage']({ id: up.id })).toEqual(['brand kit "Acme"'])
+    expect((await handlers['voices:list']()).uploads).toEqual([up])
+    expect(await handlers['voices:pickOwn']()).toBe('/clip.wav')
+    expect(await handlers['voices:addOwn']({ path: '/clip.wav', rightsConfirmed: true })).toEqual(
+      up,
+    )
+    const data = new Uint8Array(50)
+    expect(await handlers['voices:addOwnFromRecording']({ data, rightsConfirmed: true })).toEqual(
+      up,
+    )
+    expect(own.addRecording).toHaveBeenCalledWith({ data, rightsConfirmed: true })
+    expect((await handlers['voices:renameOwn']({ id: up.id, name: 'Bo' })).name).toBe('Bo')
+    await handlers['voices:deleteOwn']({ id: up.id })
+    expect(own.remove).toHaveBeenCalledWith(up.id)
   })
 })

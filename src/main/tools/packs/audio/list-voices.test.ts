@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto'
 import { describe, expect, it } from 'vitest'
 import { fakeCtx } from '../studio/fakes'
-import { fakeToolDeps, kitVoice, libraryElements } from './fakes'
+import { OWN_ID, fakeToolDeps, kitVoice, libraryElements } from './fakes'
 import { NO_VOICE_MODULE, RECORDINGS_HEADING, createListVoices } from './list-voices'
 
 const text = async (
@@ -17,45 +17,57 @@ const text = async (
   return out.summary
 }
 
-describe('audio_list_voices (spec 052)', () => {
-  it('AC-22: lists presets with language, library recordings for audio_use_recording, and No voiceover', async () => {
+describe('audio_list_voices (spec 052, 058)', () => {
+  it('AC-1: lists sample voices, own voices, recordings for audio_use_recording, and No voiceover', async () => {
     const all = await text(createListVoices(fakeToolDeps()), {})
-    expect(all).toContain('af_heart')
-    expect(all).toContain('en-GB')
+    expect(all).toContain('pack-af_heart')
+    expect(all).toContain(`own-${OWN_ID}`)
+    expect(all).toContain('My voice')
     expect(all).toContain('My narration')
     expect(all).toContain('audio_use_recording')
     expect(all).not.toContain('Intro song')
+    expect(all).toMatch(/several minutes/i)
     expect(all).toMatch(/no voiceover/i)
-    expect(await text(createListVoices(fakeToolDeps()), { kind: 'preset' })).not.toContain(
-      'My narration',
-    )
+    const voices = await text(createListVoices(fakeToolDeps()), { kind: 'voice' })
+    expect(voices).not.toContain('My narration')
+    expect(voices).toContain(`own-${OWN_ID}`)
   })
 
   it('AC-22: marks the brand kit voice as the default', async () => {
-    const kit = kitVoice({ kind: 'preset', id: 'bm_george', speed: 1 })
+    const kit = kitVoice({ kind: 'element', ref: { id: 'pack-af_heart', kind: 'voice' } })
     const tool = createListVoices(fakeToolDeps({ brandVoice: kit.brandVoice }))
     const brandKitId = randomUUID()
     const ctx = await fakeCtx({ brandKitId }, { elements: libraryElements() })
-    expect(await text(tool, {}, ctx)).toMatch(/bm_george.*brand kit/i)
+    expect(await text(tool, {}, ctx)).toMatch(/pack-af_heart.*brand kit/i)
     expect(kit.asked).toEqual([brandKitId])
   })
 
-  it('AC-22: without the voice module says how to install it and still lists recordings', async () => {
-    const out = await text(
-      createListVoices(fakeToolDeps({ presetVoices: async () => undefined })),
+  it('AC-4: a brand kit voice that was a removed preset says Voice no longer available', async () => {
+    const kit = kitVoice({ kind: 'preset', id: 'bm_george' })
+    const tool = createListVoices(fakeToolDeps({ brandVoice: kit.brandVoice }))
+    const ctx = await fakeCtx({ brandKitId: randomUUID() }, { elements: libraryElements() })
+    expect(await text(tool, {}, ctx)).toMatch(/Voice no longer available.*bm_george/)
+  })
+
+  it('AC-5: without the voice pack or engine says how to install them and still lists recordings', async () => {
+    const tool = createListVoices(fakeToolDeps({ engineBlocker: async () => NO_VOICE_MODULE }))
+    const ctx = await fakeCtx(
       {},
+      { elements: libraryElements().filter((e) => e.source !== 'pack') },
     )
+    const out = await text(tool, {}, ctx)
     expect(out).toContain(NO_VOICE_MODULE)
     expect(out).toContain('My narration')
   })
 
-  it('AC-36: voice-pack samples (source pack) are listed with the presets, never as recordings', async () => {
+  it('AC-36: voice-pack samples (source pack) are never listed as recordings', async () => {
     const all = await text(createListVoices(fakeToolDeps()), {})
-    const [presets, recordings] = all.split(RECORDINGS_HEADING)
-    expect(presets).toContain('pack-af_heart')
+    const [voices, recordings] = all.split(RECORDINGS_HEADING)
+    expect(voices).toContain('pack-af_heart')
     expect(recordings ?? '').not.toContain('Heart sample')
     expect(recordings ?? '').toContain('My narration')
-    const onlyRecordings = await text(createListVoices(fakeToolDeps()), { kind: 'recording' })
-    expect(onlyRecordings).not.toContain('Heart sample')
+    expect(await text(createListVoices(fakeToolDeps()), { kind: 'recording' })).not.toContain(
+      'Heart sample',
+    )
   })
 })

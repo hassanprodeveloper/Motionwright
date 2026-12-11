@@ -2,8 +2,9 @@ import { z } from 'zod'
 import { ElementRef } from './elements'
 
 /**
- * The kit's narrator (lead decision): a preset voice (Kokoro voice id, optional speed) or a voice element
- * from the library (a user recording or pack sample).
+ * The kit's narrator (lead decision): a voice element (a voice-pack sample `pack-<id>`, an own voice
+ * `own-<id>`, or a user recording). The `preset` kind is the removed Kokoro voices (spec 058): kept readable so old kits load,
+ * reported as "Voice no longer available".
  */
 export const BrandVoice = z.discriminatedUnion('kind', [
   z.strictObject({

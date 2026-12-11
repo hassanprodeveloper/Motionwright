@@ -45,8 +45,7 @@ export type SessionControl = {
 
 /** A partial bearings change, or a function from the current state to one (applied under the store lock). */
 export type StatePatch =
-  | Partial<Session['state']>
-  | ((state: Session['state']) => Partial<Session['state']>)
+  Partial<Session['state']> | ((state: Session['state']) => Partial<Session['state']>)
 
 export type ToolDefinition<I extends z.ZodType = z.ZodType> = {
   manifest: ToolManifest

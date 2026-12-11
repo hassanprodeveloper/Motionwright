@@ -60,7 +60,7 @@ describe('audio job runners (spec 052)', () => {
       voice: 'af_heart',
       speed: 1,
     })
-    await expect(runner.run(payload, ctx)).rejects.toThrow(/voice module/i)
+    await expect(runner.run(payload, ctx)).rejects.toThrow(/voice engine/i)
   })
 
   it('AC-34: a recording keeps its extension; with Whisper it gets word timings; without it, sentence timing from the script and a warning', async () => {

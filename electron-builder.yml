@@ -63,6 +63,7 @@ asarUnpack:
   - node_modules/esbuild/**
   - node_modules/escalade/**
   - node_modules/fast-deep-equal/**
+  - node_modules/font-list/**
   - node_modules/fontkit/**
   - node_modules/get-caller-file/**
   - node_modules/get-east-asian-width/**
@@ -122,7 +123,7 @@ mac:
       arch: [arm64, x64]
   identity: null # unsigned until the owner has a signing identity
   extendInfo:
-    NSMicrophoneUsageDescription: Motionwright listens to your microphone only while you dictate a prompt.
+    NSMicrophoneUsageDescription: Motionwright uses the microphone only while you dictate a prompt, or when you choose Record your voice to make a voice for your videos.
   hardenedRuntime: false # off while unsigned; entitlements are not written (unverified for v26)
 dmg:
   background: build/background.png

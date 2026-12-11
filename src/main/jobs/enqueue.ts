@@ -26,7 +26,9 @@ export async function enqueueLocked(
   const parsed = runner.payload.safeParse(spec.payload)
   if (!parsed.success) throw new JobQueueError('invalid-payload', parsed.error.message)
   const pending = (await core.deps.store.list()).filter(
-    (j) => j.sessionId === spec.sessionId && (j.status === 'queued' || j.status === 'running' || j.status === 'paused'),
+    (j) =>
+      j.sessionId === spec.sessionId &&
+      (j.status === 'queued' || j.status === 'running' || j.status === 'paused'),
   )
   if (pending.length >= MAX_PENDING_JOBS_PER_SESSION) throw new JobQueueError('pending-cap')
   const held = (await core.deps.recovery?.isSessionPaused?.(spec.sessionId)) === true

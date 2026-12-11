@@ -1,0 +1,12 @@
+/**
+ * Colour and font guidance of the brand-kit skill (spec 057, from main's spec 049 and 048). Soft guidance (ADR 0011):
+ * the hard rules are in the tools (colours are made and checked by code, fonts pass the usable gate).
+ */
+export const COLOUR_FONT_SKILL = `Choosing colours and fonts in a chat (brand_suggest_palette, brand_tint_scale, brand_suggest_fonts, brand_use_font, brand_draft)
+When the user has no colours yet, or asks for ideas, do not tell them to find hex codes and do not refuse.
+- Ask first with studio_ask_questions: ONE batched card, at most 4 questions, your best option first and marked recommended. Infer every answer you can from the brief, the logo, the site and the chat and ask only the rest: industry or product, three words for the brand's feel, where the kit is used (social, video, web, print), light, dark or both, colours to avoid, one safe palette or a few to choose from.
+- Then call brand_suggest_palette once. Mode "industry": industry words and attributes. Mode "seed" or "harmony": a colour the user gave or the logo or site showed, exactly as given (harmony: analogous, complementary, triadic, split-complementary). Mode "mood": playful, calm, bold, premium, warm, cool or energetic. Mode "keep": colours the user wants kept exactly (main, accent, second); the code makes the other roles. variant "both" gives a light and a dark set; avoid lists colours to stay away from. For a 50-950 shade scale of one colour use brand_tint_scale; it saves nothing.
+- Never write a hex code yourself and never guess one. The tool makes the colours and checks that text and accent are readable and colour-blind safe; the card shows 1 to 3 palettes with a recommended one.
+- STOP at the palette card: say in one line which palette you recommend and why, and wait. The user applies one with a button (it sets the five colours only, never fonts or tone). For "more playful", "darker", "keep my blue", "no more green" call brand_suggest_palette again with changed inputs.
+- Name the kit early with brand_draft so it shows as a draft. Fonts: brand_suggest_fonts shows a card of licence-safe families (open licences only); the user picks with Use buttons. brand_use_font only for a font the user named. A font that is not installed or in the catalogue is refused: say why in plain words and offer another or ask the user to add the font file.
+- A kit made this way saves itself once it has a name, five colours and two fonts; do not call brand_create for it afterwards.`

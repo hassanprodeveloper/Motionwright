@@ -1,19 +1,31 @@
 import { randomUUID } from 'node:crypto'
 import { describe, expect, it } from 'vitest'
 import { fakeCtx } from '../studio/fakes'
-import { fakeToolDeps, kitVoice } from './fakes'
+import type { BrandVoice } from '@shared/brand-voice'
+import { ownVoiceRef } from '@shared/voices'
+import { OWN_ID, fakeToolDeps, kitVoice, libraryElements } from './fakes'
 import { NO_VOICE_MODULE } from './list-voices'
 import { VoiceoverPayload } from './schemas'
 import { USE_RECORDING_FIX, createVoiceover } from './voiceover'
 
 const lines = [{ text: 'Hello there.', delivery: 'warm', pause: 'beat' }]
 
-describe('audio_voiceover (spec 052)', () => {
+const SAMPLE = 'pack-af_heart' // the fake library's voice-pack sample
+const OWN = ownVoiceRef(OWN_ID)
+const withSamples = () => fakeCtx({}, { elements: libraryElements() })
+const withKit = (voice: BrandVoice) => {
+  const kit = kitVoice(voice)
+  return { kit, tool: createVoiceover(fakeToolDeps({ brandVoice: kit.brandVoice })) }
+}
+const errorText = (out: { status: string; error?: string; fix?: string }) =>
+  `${out.error ?? ''} ${out.fix ?? ''}`
+
+describe('audio_voiceover (spec 052, 058)', () => {
   it('AC-14: enqueues one waited-on audio.voiceover job on the audio lane and returns queued', async () => {
     const tool = createVoiceover(fakeToolDeps())
-    const ctx = await fakeCtx()
+    const ctx = await withSamples()
     const out = await tool.run(
-      tool.input.parse({ title: 'Launch narration', lines, voice: 'af_heart' }),
+      tool.input.parse({ title: 'Launch narration', lines, voice: SAMPLE }),
       ctx,
     )
     expect(out.status).toBe('queued')
@@ -26,84 +38,89 @@ describe('audio_voiceover (spec 052)', () => {
       waitedOn: true,
     })
     expect(job?.label).toContain('Launch narration')
-    const payload = VoiceoverPayload.parse(job?.payload)
-    expect(payload).toMatchObject({ voice: 'af_heart', lines, speed: 1 })
+    expect(VoiceoverPayload.parse(job?.payload)).toMatchObject({ voice: SAMPLE, lines, speed: 1 })
     expect(ctx.blocks).toEqual([]) // the harness posts the job block, not the pack
-    if (out.status === 'queued') expect(out.summary).toMatch(/end your turn|resumed/i)
+    if (out.status === 'queued') expect(out.summary).toMatch(/several minutes.*end your turn/i)
   })
 
-  it('AC-15: uses the brand kit voice and speed (asked for state.brandKitId) when no voice is given; a given voice wins', async () => {
-    const kit = kitVoice({ kind: 'preset', id: 'bm_george', speed: 1.1 })
-    const tool = createVoiceover(fakeToolDeps({ brandVoice: kit.brandVoice }))
+  it('AC-6: speaks in an own voice the user added, and refuses an own voice that is gone', async () => {
+    const tool = createVoiceover(fakeToolDeps())
+    const ctx = await withSamples()
+    expect((await tool.run(tool.input.parse({ script: 'Hi.', voice: OWN }), ctx)).status).toBe(
+      'queued',
+    )
+    expect(VoiceoverPayload.parse(ctx.queued[0]?.payload).voice).toBe(OWN)
+    const gone = await tool.run(
+      tool.input.parse({ script: 'Hi.', voice: 'own-aaaaaaaa-5a4d-4e6f-9a7b-1c2d3e4f5a6b' }),
+      ctx,
+    )
+    expect(gone.status).toBe('error')
+  })
+
+  it('AC-15: uses the brand kit voice when no voice is given; a given voice wins', async () => {
+    const { kit, tool } = withKit({ kind: 'element', ref: { id: OWN, kind: 'voice' } })
     const brandKitId = randomUUID()
-    const ctx = await fakeCtx({ brandKitId })
+    const ctx = await fakeCtx({ brandKitId }, { elements: libraryElements() })
     await tool.run(tool.input.parse({ script: 'Hi.' }), ctx)
-    await tool.run(tool.input.parse({ script: 'Hi.', voice: 'af_heart' }), ctx)
+    await tool.run(tool.input.parse({ script: 'Hi.', voice: SAMPLE }), ctx)
     const [brand, given] = ctx.queued.map((j) => VoiceoverPayload.parse(j.payload))
-    expect(brand).toMatchObject({ voice: 'bm_george', speed: 1.1 })
-    expect(given?.voice).toBe('af_heart')
+    expect(brand?.voice).toBe(OWN)
+    expect(given?.voice).toBe(SAMPLE)
     expect(kit.asked[0]).toBe(brandKitId)
   })
 
   it('AC-15: with no voice and no brand kit voice, returns an error pointing to audio_list_voices', async () => {
     const tool = createVoiceover(fakeToolDeps())
-    const ctx = await fakeCtx()
+    const ctx = await withSamples()
     const out = await tool.run(tool.input.parse({ script: 'Hi.' }), ctx)
     expect(out.status).toBe('error')
-    if (out.status === 'error')
-      expect(`${out.error} ${out.fix ?? ''}`).toContain('audio_list_voices')
+    if (out.status === 'error') expect(errorText(out)).toContain('audio_list_voices')
     expect(ctx.queued).toHaveLength(0)
   })
 
-  it('AC-16: an unknown preset or a recording id is an error (recordings use audio_use_recording); a missing module says how to install', async () => {
-    const ctx = await fakeCtx()
+  it('AC-4: a removed preset voice, in the call or in the brand kit, says Voice no longer available', async () => {
+    const ctx = await fakeCtx({ brandKitId: randomUUID() }, { elements: libraryElements() })
+    const plain = createVoiceover(fakeToolDeps())
+    const given = await plain.run(plain.input.parse({ script: 'Hi.', voice: 'af_heart' }), ctx)
+    expect(given.status === 'error' && given.error).toMatch(/Voice no longer available/)
+    for (const voice of [
+      { kind: 'preset', id: 'bm_george', speed: 1.1 },
+      { kind: 'element', ref: { id: 'bm_george', kind: 'voice' } },
+    ] as const) {
+      const { tool } = withKit(voice)
+      const out = await tool.run(tool.input.parse({ script: 'Hi.' }), ctx)
+      expect(out.status === 'error' && out.error).toMatch(/Voice no longer available/)
+      if (out.status === 'error') expect(errorText(out)).toContain('audio_list_voices')
+    }
+    expect(ctx.queued).toHaveLength(0)
+  })
+
+  it('AC-16: a recording id is an error (recordings use audio_use_recording); a missing sample or engine says how to fix it', async () => {
+    const ctx = await withSamples()
     const tool = createVoiceover(fakeToolDeps())
-    expect(
-      (await tool.run(tool.input.parse({ script: 'Hi.', voice: 'zz_nobody' }), ctx)).status,
-    ).toBe('error')
     const rec = await tool.run(tool.input.parse({ script: 'Hi.', voice: 'rec-1' }), ctx)
-    if (rec.status === 'error')
-      expect(`${rec.error} ${rec.fix ?? ''}`).toContain('audio_use_recording')
+    if (rec.status === 'error') expect(errorText(rec)).toContain('audio_use_recording')
     else expect.fail(rec.status)
-    const noModule = createVoiceover(fakeToolDeps({ presetVoices: async () => undefined }))
-    const out = await noModule.run(noModule.input.parse({ script: 'Hi.', voice: 'af_heart' }), ctx)
+    const noPack = await tool.run(
+      tool.input.parse({ script: 'Hi.', voice: SAMPLE }),
+      await fakeCtx(),
+    )
+    expect(noPack.status === 'error' && errorText(noPack)).toMatch(/voice pack/)
+    const noEngine = createVoiceover(fakeToolDeps({ engineBlocker: async () => NO_VOICE_MODULE }))
+    const out = await noEngine.run(noEngine.input.parse({ script: 'Hi.', voice: SAMPLE }), ctx)
     expect(out.status === 'error' && out.error).toBe(NO_VOICE_MODULE)
     expect(ctx.queued).toHaveLength(0)
   })
 
   it('AC-35: a brand kit voice that is a recording element is refused with the audio_use_recording fix', async () => {
-    const kit = kitVoice({ kind: 'element', ref: { id: 'rec-1', kind: 'voice' } })
-    const tool = createVoiceover(fakeToolDeps({ brandVoice: kit.brandVoice }))
+    const { kit, tool } = withKit({ kind: 'element', ref: { id: 'rec-1', kind: 'voice' } })
     const brandKitId = randomUUID()
     const ctx = await fakeCtx({ brandKitId })
     const out = await tool.run(tool.input.parse({ script: 'Hi.' }), ctx)
     expect(out.status).toBe('error')
-    if (out.status === 'error') expect(`${out.error} ${out.fix ?? ''}`).toContain(USE_RECORDING_FIX)
+    if (out.status === 'error') expect(errorText(out)).toContain(USE_RECORDING_FIX)
     expect(ctx.queued).toHaveLength(0)
     expect(kit.asked).toEqual([brandKitId])
-  })
-
-  it('AC-35: a brand kit preset voice without a speed speaks at speed 1', async () => {
-    const tool = createVoiceover(fakeToolDeps(kitVoice({ kind: 'preset', id: 'af_heart' })))
-    const ctx = await fakeCtx({ brandKitId: randomUUID() })
-    await tool.run(tool.input.parse({ script: 'Hi.' }), ctx)
-    expect(VoiceoverPayload.parse(ctx.queued[0]?.payload)).toMatchObject({
-      voice: 'af_heart',
-      speed: 1,
-    })
-  })
-
-  it('AC-35: a pack-<id> voice element (kit voice or given voice) maps to preset <id>', async () => {
-    const tool = createVoiceover(
-      fakeToolDeps(kitVoice({ kind: 'element', ref: { id: 'pack-bm_george', kind: 'voice' } })),
-    )
-    const ctx = await fakeCtx({ brandKitId: randomUUID() })
-    await tool.run(tool.input.parse({ script: 'Hi.' }), ctx)
-    await tool.run(tool.input.parse({ script: 'Hi.', voice: 'pack-af_heart' }), ctx)
-    expect(ctx.queued.map((j) => VoiceoverPayload.parse(j.payload).voice)).toEqual([
-      'bm_george',
-      'af_heart',
-    ])
   })
 
   it('054 AC-7: accepts a 30000 character script and 600 lines, and refuses more', () => {

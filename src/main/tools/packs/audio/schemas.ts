@@ -21,11 +21,9 @@ export type ScriptLine = z.infer<typeof ScriptLine>
 export const Mood = z.enum(['calm', 'upbeat', 'dramatic'])
 export type Mood = z.infer<typeof Mood>
 
-/** A preset voice id of the Kokoro module, for example `af_heart` (ADR 0007: presets only, no cloning). */
-export const PresetVoiceId = z
-  .string()
-  .regex(/^[a-z]{2}_[a-z0-9]+$/, 'Use a preset id from audio_list_voices.')
-export type PresetVoiceId = z.infer<typeof PresetVoiceId>
+/** A voice to speak with: a voice-pack sample `pack-<id>` or one of the user's own voices `own-<id>` (spec 058). */
+export const VoiceRef = z.string().trim().min(1).max(80)
+export type VoiceRef = z.infer<typeof VoiceRef>
 
 /** A library element of one kind, given to a tool as an `ElementRef` (lead decision, kernel v2). */
 export const elementOf = (kind: 'voice' | 'music') =>
@@ -76,7 +74,7 @@ export const VoiceoverPayload = z.object({
   title,
   lines: z.array(ScriptLine).max(600).optional(),
   script: z.string().trim().min(1).max(30000).optional(),
-  voice: PresetVoiceId,
+  voice: VoiceRef,
   speed: z.number().min(0.5).max(2),
 })
 export type VoiceoverPayload = z.infer<typeof VoiceoverPayload>

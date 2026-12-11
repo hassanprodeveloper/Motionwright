@@ -128,7 +128,15 @@ export function App(): ReactNode {
               elements={elements}
             />
           ) : view.kind === 'page' ? (
-            <ShellPage page={view.page} onGo={go} />
+            <ShellPage
+              page={view.page}
+              onGo={go}
+              onOpenChat={openChat}
+              onStartChat={(text) => {
+                setView({ kind: 'chat' })
+                void sessions.create({ message: { kind: 'text', text } })
+              }}
+            />
           ) : (
             <HomeLanding
               recent={recentSessions(sessions.sessions)}

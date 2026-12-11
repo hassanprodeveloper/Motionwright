@@ -8,6 +8,7 @@ import { chunkTimeoutMs } from './chunks'
 import type { Chunk } from './chunks'
 import { pauseSeconds } from './live/delivery'
 import { SidecarTimeout } from './live/sidecar'
+import type { SpeakProgress } from './clone/eta'
 import type { Transcriber, Voice } from './ports'
 import { Sentence, Word } from './schemas'
 
@@ -35,12 +36,12 @@ const sha = (v: unknown): string => createHash('sha256').update(JSON.stringify(v
 /** Folder for the checkpoints of one voiceover: keyed by what is said, so a retry (new job id) finds it. */
 export async function checkpointDir(
   ctx: JobRunContext,
-  p: { text: string; voice: string; speed: number },
+  p: { text: string; voice: string; speed: number; key?: string },
 ): Promise<string> {
   const dir = join(
     ctx.sessionDir,
     'tmp',
-    `voiceover-${sha([p.text, p.voice, p.speed]).slice(0, 16)}`,
+    `voiceover-${sha([p.text, p.voice, p.speed, p.key ?? '']).slice(0, 16)}`,
   )
   await mkdir(dir, { recursive: true })
   return dir
@@ -60,10 +61,13 @@ export type PartJob = {
   total: number
   dir: string
   voiceId: string
+  /** The voice's reference audio and the engine version (`Voice.fingerprint`): a change makes a new checkpoint. */
+  voiceKey?: string
   speed: number
   voice: Voice
   transcriber: Transcriber | undefined
   signal: AbortSignal
+  onSpeak?: ((p: SpeakProgress) => void) | undefined
 }
 
 /** Speaks (and transcribes) one chunk, or reuses its checkpoint when the hash of text + voice + speed matches. */
@@ -72,7 +76,13 @@ export async function speakPart(j: PartJob): Promise<Part> {
   const name = `chunk-${String(chunk.index + 1)}`
   const [wav, json] = [join(dir, `${name}.wav`), join(dir, `${name}.json`)]
   const text = chunk.pieces.map((p) => p.text).join(' ')
-  const hash = sha([text, j.voiceId, j.speed, chunk.pieces.map((p) => [p.delivery, p.pause])])
+  const hash = sha([
+    text,
+    j.voiceId,
+    j.voiceKey ?? '',
+    j.speed,
+    chunk.pieces.map((p) => [p.delivery, p.pause]),
+  ])
   const last = chunk.pieces.at(-1)
   const gap = last ? pauseSeconds(last) : 0
   const opts = { signal: j.signal, timeoutMs: chunkTimeoutMs(chunk, j.speed) }
@@ -98,6 +108,7 @@ export async function speakPart(j: PartJob): Promise<Part> {
         voiceId: j.voiceId,
         speed: j.speed,
         outFile: `${wav}.part`,
+        onSpeak: j.onSpeak,
         ...opts,
       })
       await rename(spoken.file, wav)

@@ -27,10 +27,9 @@ const render = ({ state, brandKit, waitingJobs = [] }: BearingsInput, p: Parts):
   ]
   if (state.plan.length > 0)
     out.push(
-      [
-        'Plan:',
-        ...state.plan.map((s) => `- [${s.done ? 'x' : ' '}] ${escapeTags(s.title)}`),
-      ].join('\n'),
+      ['Plan:', ...state.plan.map((s) => `- [${s.done ? 'x' : ' '}] ${escapeTags(s.title)}`)].join(
+        '\n',
+      ),
     )
   if (p.notes.length > 0)
     out.push(['Notes:', ...p.notes.map((n) => `- ${escapeTags(n)}`)].join('\n'))

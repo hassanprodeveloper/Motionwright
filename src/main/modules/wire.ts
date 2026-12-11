@@ -11,6 +11,7 @@ import { resolveBundledPath } from './bundled-path'
 import { loadManifests } from './registry'
 import { createModuleService } from './service'
 import { pickPackFile } from '../voices/pick'
+import { createRealOwnVoices } from '../voices/own-wire'
 import { createVoicesService } from '../voices/service'
 import { createStateStore } from './state'
 
@@ -58,6 +59,16 @@ export function createRealModules(
     },
     inUse,
   })
-  const voices = createVoicesService({ toolsDir, state, modules, pickFile: pickPackFile })
-  return { modules, machine, voices, toolsDir }
+  const { store: ownStore, own: ownVoices } = createRealOwnVoices(
+    join(app.getPath('userData'), 'data'),
+    modules,
+  )
+  const voices = createVoicesService({
+    toolsDir,
+    state,
+    modules,
+    pickFile: pickPackFile,
+    own: ownStore,
+  })
+  return { modules, machine, voices, ownVoices, ownStore, toolsDir }
 }

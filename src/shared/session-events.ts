@@ -34,4 +34,8 @@ export const SessionsChanged = z.object({ sessions: z.array(SessionSummary) })
 export type SessionsChanged = z.infer<typeof SessionsChanged>
 
 /** A session event before the bus stamps `seq` on it. */
-export type SessionEventInput = SessionEvent extends infer E ? (E extends unknown ? Omit<E, 'seq'> : never) : never
+export type SessionEventInput = SessionEvent extends infer E
+  ? E extends unknown
+    ? Omit<E, 'seq'>
+    : never
+  : never

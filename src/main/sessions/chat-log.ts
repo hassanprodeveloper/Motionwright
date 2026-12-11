@@ -84,7 +84,9 @@ export function createChatLog(deps: { dataDir: string; bus: EventBus }): ChatLog
   const chains = new Map<string, Promise<void>>()
   const save = (sessionId: string, event: LoggedEvent): Promise<void> => {
     const prev = chains.get(sessionId) ?? Promise.resolve()
-    const next = prev.catch(() => undefined).then(() => appendChatLog(deps.dataDir, sessionId, [event]))
+    const next = prev
+      .catch(() => undefined)
+      .then(() => appendChatLog(deps.dataDir, sessionId, [event]))
     chains.set(sessionId, next)
     return next
   }

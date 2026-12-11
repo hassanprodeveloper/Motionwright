@@ -60,17 +60,15 @@ export function createCatalog(deps: CatalogDeps): ToolCatalog {
     const ranked = [...hits.filter((m) => !m.deprecated), ...hits.filter((m) => m.deprecated)]
     const top = ranked.slice(0, clampLimit(opts.limit))
     return Promise.all(
-      top.map(
-        async (m): Promise<ToolCard> => ({
-          name: m.name,
-          pack: m.pack,
-          summary: m.deprecated
-            ? `Deprecated, use ${m.deprecated.replacedBy ?? 'another tool'}. ${m.summary}`
-            : m.summary,
-          availability: await availability(m.name),
-          loaded: opts.loaded.includes(m.name),
-        }),
-      ),
+      top.map(async (m): Promise<ToolCard> => ({
+        name: m.name,
+        pack: m.pack,
+        summary: m.deprecated
+          ? `Deprecated, use ${m.deprecated.replacedBy ?? 'another tool'}. ${m.summary}`
+          : m.summary,
+        availability: await availability(m.name),
+        loaded: opts.loaded.includes(m.name),
+      })),
     )
   }
 

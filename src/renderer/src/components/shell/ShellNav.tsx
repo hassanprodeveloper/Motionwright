@@ -2,6 +2,7 @@ import type { ReactNode } from 'react'
 import { Stack } from '@astryxdesign/core/Stack'
 import { SideNavItem, SideNavSection } from '@astryxdesign/core/SideNav'
 import { allNavItems, type Page } from '../../lib/nav-view'
+import { BrandKitsPage } from '../brand/BrandKitsPage'
 import { MemoryPage } from '../memory/MemoryPage'
 import { PageHeader } from '../PageHeader'
 import { SetupPage } from '../SetupPage'
@@ -29,12 +30,22 @@ export function ShellNav({ page, onGo }: { page: Page | null; onGo: (p: Page) =>
 }
 
 /**
- * Non-chat pages. Setup and the kept voices list work; Gallery, Collections, Library, Brand kits,
+ * Non-chat pages. Setup and the kept voices list work; Gallery, Collections, Library,
  * Storage and Activity belong to W5/W7 and are wired here in Phase 2 when their builds are merged.
  */
-export function ShellPage({ page, onGo }: { page: Page; onGo: (p: Page) => void }): ReactNode {
+export type ShellPageProps = {
+  page: Page
+  onGo: (p: Page) => void
+  /** Opens a chat tab. */
+  onOpenChat: (sessionId: string) => void
+  /** Starts a new chat with a first message. */
+  onStartChat: (text: string) => void
+}
+
+export function ShellPage({ page, onGo, onOpenChat, onStartChat }: ShellPageProps): ReactNode {
   if (page === 'setup') return <SetupPage />
   if (page === 'memory') return <MemoryPage />
+  if (page === 'brand') return <BrandKitsPage onOpenChat={onOpenChat} onStartChat={onStartChat} />
   if (page === 'library')
     return (
       <Stack gap={4}>

@@ -4,7 +4,6 @@ import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { planDelivery } from './delivery'
 import { createLiveAudio } from './index'
-import type { Exec } from './sidecar'
 import { createSynthMusic } from './synth-music'
 
 describe('live audio ports (spec 052 Phase 2)', () => {
@@ -28,39 +27,19 @@ describe('live audio ports (spec 052 Phase 2)', () => {
     expect(a.equals(c)).toBe(false)
   })
 
-  it('without the speech modules there are no preset voices, no voice and no transcriber', async () => {
-    const live = createLiveAudio({ modulePath: async () => undefined, root: tmpdir() })
-    expect(await live.presetVoices()).toBeUndefined()
-    expect(await live.runners.voice()).toBeUndefined()
+  it('without the speech modules there is no transcriber, and the voice says the engine is missing', async () => {
+    const root = await mkdtemp(join(tmpdir(), 'mw-live-'))
+    const live = createLiveAudio({ modulePath: async () => undefined, root, dataDir: root })
     expect(await live.runners.transcriber()).toBeUndefined()
-  })
-
-  it('with the modules installed the voice speaks through the sidecar and maps units to sentences', async () => {
-    const root = await mkdtemp(join(tmpdir(), 'mw-speech-'))
-    const seen: string[] = []
-    const exec: Exec = async (_file, args, input) => {
-      seen.push(args.at(-1) ?? '')
-      const request = JSON.parse(input) as { units: unknown[] }
-      const units = request.units.map((_, i) => ({ start: i, end: i + 0.9 }))
-      return { ok: true, stdout: JSON.stringify({ seconds: units.length, units }) }
-    }
-    const live = createLiveAudio({
-      modulePath: async (id) => `/mods/${id}/bin`,
-      root,
-      exec,
-    })
-    expect((await live.presetVoices())?.map((v) => v.id)).toContain('af_heart')
-    const voice = await live.runners.voice()
-    const out = await voice?.speak({
-      text: 'Hello there.',
-      voiceId: 'af_heart',
-      speed: 1,
-      outFile: join(root, 'v.wav'),
-    })
-    expect(seen).toEqual(['speak'])
-    expect(out?.sentences[0]?.text).toBe('Hello there.')
+    expect(await live.tools.engineBlocker()).toMatch(/voice engine is not installed/)
+    expect(await live.tools.ownVoices()).toEqual([])
     await expect(
-      voice?.speak({ text: 'Hi.', voiceId: 'rec-1', speed: 1, outFile: join(root, 'x.wav') }),
-    ).rejects.toThrow(/preset/i)
+      (await live.runners.voice())?.speak({
+        text: 'Hi.',
+        voiceId: 'pack-arlo',
+        speed: 1,
+        outFile: join(root, 'x.wav'),
+      }),
+    ).rejects.toThrow(/voice engine is not installed/)
   })
 })

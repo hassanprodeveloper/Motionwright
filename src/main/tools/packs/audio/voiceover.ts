@@ -2,13 +2,14 @@ import { z } from 'zod'
 import { ToolManifest } from '@shared/tools/manifest'
 import type { ToolOutcome } from '@shared/tools/manifest'
 import { defineTool } from '../../types'
-import { kitPresetId, presetOfPackId } from './kit-voice'
-import { NO_VOICE_MODULE } from './list-voices'
+import { isRemovedPresetVoice, REMOVED_VOICE_MESSAGE } from '@shared/removed-voice'
+import { ownVoiceId } from '@shared/voices'
+import { kitVoiceOf } from './kit-voice'
 import type { AudioToolDeps } from './ports'
-import { PresetVoiceId, ScriptLine } from './schemas'
+import { ScriptLine } from './schemas'
 import type { VoiceoverPayload } from './schemas'
 
-/** `lines` (written for the ear) wins over `script`. `voice`: a preset id; else the brand kit's. Recordings: audio_use_recording. */
+/** `lines` (written for the ear) wins over `script`. `voice`: `pack-<id>` or `own-<id>`; else the brand kit's. Recordings: audio_use_recording. */
 export const VoiceoverInput = z
   .object({
     title: z.string().trim().min(1).max(80).default('Voiceover'),
@@ -31,9 +32,9 @@ export const voiceoverManifest = ToolManifest.parse({
   version: '1.0.0',
   label: 'Queueing the voiceover',
   summary:
-    'Voiceover narration: speak script lines in a preset voice with delivery and pauses; returns sentence timings.',
+    "Voiceover narration: speak script lines in a sample voice or the user's own voice with delivery and pauses; returns sentence timings.",
   description:
-    'Queues a voiceover job and returns at once; end your turn and you are resumed with the audio output and its sentence times when it is done. Write lines for the ear, one sentence each, with a delivery (neutral, warm, upbeat, calm, emphatic, soft) and a pause after (none, short, beat, long). voice is a preset id from audio_list_voices; without it the brand kit voice is used. A voice-pack sample `pack-<id>` is preset `<id>`. A recording (a voice element, or a brand kit voice that is an element) cannot speak new text: use audio_use_recording. Pace scenes to the returned times; make captions with audio_captions.',
+    'Queues a voiceover job and returns at once; end your turn and you are resumed with the audio output and its sentence times when it is done. Write lines for the ear, one sentence each, with a delivery (neutral, warm, upbeat, calm, emphatic, soft) and a pause after (none, short, beat, long). voice is a sample voice `pack-<id>` or an own voice `own-<id>` from audio_list_voices; without it the brand kit voice is used. The old preset voices were removed. A recording (a voice element that is not a sample) cannot speak new text: use audio_use_recording. Voices are made on the computer and can take several minutes on older ones: tell the user. Pace scenes to the returned times; make captions with audio_captions.',
   keywords: [
     'voiceover',
     'narration',
@@ -53,50 +54,61 @@ export const voiceoverManifest = ToolManifest.parse({
   ],
   risk: 'local',
   async: true,
-  requires: [
-    { kind: 'module', id: 'speech-runtime' },
-    { kind: 'module', id: 'kokoro-voices' },
-  ],
+  requires: [{ kind: 'module', id: 'voice-engine' }],
 })
 
 export const QUEUED_SUMMARY =
-  'Voiceover queued. End your turn now; you are resumed with the audio output and its sentence times when it is done.'
+  'Voiceover queued. It can take several minutes on older computers; tell the user. End your turn now; you are resumed with the audio output and its sentence times when it is done.'
 
 const err = (error: string, fix?: string): ToolOutcome => ({
   status: 'error',
   error,
   ...(fix ? { fix } : {}),
 })
-const PICK = 'Call audio_list_voices and pick a preset voice id, or ask the user.'
+const PICK =
+  'Call audio_list_voices and pick a sample (pack-<id>) or own (own-<id>) voice id, or ask the user.'
+
+const NOT_INSTALLED =
+  'Call audio_list_voices; sample voices need the voice pack from the Setup page.'
 
 export const createVoiceover = (deps: AudioToolDeps) =>
   defineTool({
     manifest: voiceoverManifest,
     input: VoiceoverInput,
     run: async ({ title, lines, script, voice, speed }, ctx) => {
-      let id = voice ? presetOfPackId(voice) : undefined
-      let kitSpeed: number | undefined
+      let id = voice
       if (!id) {
         const kitId = ctx.session.state.brandKitId
         const kit = kitId ? await deps.brandVoice(kitId) : undefined
         if (!kit) return err('No voice was given and the brand kit has none.', PICK)
-        id = kitPresetId(kit)
-        if (!id) return err('The brand kit voice is a recording.', USE_RECORDING_FIX)
-        if (kit.kind === 'preset') kitSpeed = kit.speed
+        const k = kitVoiceOf(kit)
+        if (k.kind === 'removed') return err(REMOVED_VOICE_MESSAGE, PICK)
+        if (k.kind === 'recording')
+          return err('The brand kit voice is a recording.', USE_RECORDING_FIX)
+        id = k.ref
       }
-      const presets = await deps.presetVoices()
-      if (!presets) return err(NO_VOICE_MODULE)
-      if (!presets.some((v) => v.id === id)) {
-        return PresetVoiceId.safeParse(id).success
-          ? err(`"${id}" is not a preset voice.`, PICK)
-          : err(`"${id}" is not a preset voice; it looks like a recording.`, USE_RECORDING_FIX)
-      }
+      if (isRemovedPresetVoice(id)) return err(REMOVED_VOICE_MESSAGE, PICK)
+      const own = ownVoiceId(id)
+      if (own !== undefined) {
+        if (!(await deps.ownVoices()).some((v) => v.id === own))
+          return err(`"${id}" is not one of the user's own voices.`, PICK)
+      } else if (id.startsWith('pack-')) {
+        const samples = await ctx.elements.search('', ['voice'])
+        if (!samples.some((e) => e.id === id && e.source === 'pack'))
+          return err(`"${id}" is not an installed sample voice.`, NOT_INSTALLED)
+      } else
+        return err(
+          `"${id}" is not a sample or own voice; it looks like a recording.`,
+          USE_RECORDING_FIX,
+        )
+      const blocked = await deps.engineBlocker()
+      if (blocked) return err(blocked)
       const payload: VoiceoverPayload = {
         sessionId: ctx.session.id,
         title,
         ...(lines ? { lines } : { script: script ?? '' }),
         voice: id,
-        speed: speed ?? kitSpeed ?? 1,
+        speed: speed ?? 1,
       }
       const { jobId, position } = await ctx.enqueue({
         sessionId: ctx.session.id,

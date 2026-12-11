@@ -13,6 +13,7 @@ const PAGE: Record<NavigatePage, Page> = {
   collections: 'collections',
   library: 'library',
   brand: 'brand',
+  'brand-kits': 'brand',
   storage: 'storage',
   activity: 'activity',
   settings: 'settings',
