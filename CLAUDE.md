@@ -27,7 +27,7 @@ Desktop app: Electron + React 19 + TypeScript (electron-vite), UI via Astryx des
 ## Workflow (SDD)
 
 Skills: `.claude/skills/` (Matt Pocock) – mapping in `specs/README.md`.
-Spec first (`specs/README.md`) → user approves → tests first (`/tdd`) → atomic Conventional Commits → `pnpm check` → mark spec done → log slice to Traject.
+Spec first (`specs/README.md`) → user approves → tests first (`/tdd`) → atomic Conventional Commits → `pnpm check` → mark spec done.
 Plan in vertical slices (UI → logic → IPC → data). One slice finished before the next.
 
 ## Rules

@@ -73,6 +73,11 @@ The industry-to-palette table (src/main/brand/palette/industry/) was
 converted from its colors.csv and ui-reasoning.csv. No code was used. The licence
 copy is in resources/brand-kit/LICENSE-ui-ux-pro-max.
 
+skills (https://github.com/mattpocock/skills)
+Copyright (c) 2026 Matt Pocock, MIT licence. Agent skills copied into .claude/skills/ for
+contributors' coding agents (development only, not part of the app). Licence copy:
+.claude/skills/LICENSE-mattpocock-skills.
+
 Fontsource (https://github.com/fontsource/fontsource), MIT licence for the project.
 The brand kit font picker lists about 100 families (src/main/fonts/catalogue.ts) and, when the
 user picks one, downloads its woff2 file from the Fontsource files on cdn.jsdelivr.net into the
