@@ -107,6 +107,11 @@ asarUnpack:
   - node_modules/yargs-parser/**
   - node_modules/yauzl/**
   - node_modules/zod/**
+  # On-device dictation (ADR 0026): the engine, its FFI and this platform's native library load in a utility process.
+  - node_modules/transcribe-cpp/**
+  - node_modules/koffi/**
+  - node_modules/@koromix/**
+  - node_modules/@transcribe-cpp/**
 mac:
   category: public.app-category.video
   icon: build/icon.icns
@@ -116,6 +121,8 @@ mac:
     - target: zip
       arch: [arm64, x64]
   identity: null # unsigned until the owner has a signing identity
+  extendInfo:
+    NSMicrophoneUsageDescription: Motionwright listens to your microphone only while you dictate a prompt.
   hardenedRuntime: false # off while unsigned; entitlements are not written (unverified for v26)
 dmg:
   background: build/background.png
