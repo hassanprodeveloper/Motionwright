@@ -33,7 +33,7 @@ export type MemoryStore = {
   /** Newest updated first; broken files are listed as problems, never thrown. */
   list: () => Promise<{ memories: Memory[]; problems: MemoryProblem[] }>
   get: (id: string) => Promise<Memory | undefined>
-  /** New when `draft.id` is absent, otherwise an update of that memory (kind and source may change). */
+  /** New when `draft.id` is absent, otherwise an update of that memory (kind may change; the original source is kept). */
   save: (draft: MemoryDraft, source?: MemorySource) => Promise<SaveResult>
   /** Deletes one; returns what it was, or undefined when it did not exist. */
   forget: (id: string) => Promise<Memory | undefined>
@@ -106,7 +106,7 @@ export function createMemoryStore(deps: MemoryStoreDeps): MemoryStore {
       if (draft.id && !previous) throw new MemoryNotFoundError(draft.id)
       if (!previous && (await readAll()).memories.length >= MEMORY_MAX_COUNT)
         throw new MemoryFullError()
-      const src = source ?? previous?.source
+      const src = previous?.source ?? source
       const memory = Memory.parse({
         id: previous?.id ?? newId(),
         title: draft.title,

@@ -95,3 +95,13 @@ describe('memory store (spec 055 AC-1, AC-2)', () => {
     expect(await store.clear()).toBe(1)
   })
 })
+
+describe('memory store source', () => {
+  it('an update keeps the original source', async () => {
+    const { store } = await setup()
+    const first = { sessionId: randomUUID() }
+    const { memory } = await store.save(draft('A'), first)
+    const updated = await store.save({ ...draft('A2'), id: memory.id }, { sessionId: randomUUID() })
+    expect(updated.memory.source).toEqual(first)
+  })
+})
