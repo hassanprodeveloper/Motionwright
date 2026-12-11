@@ -2,6 +2,8 @@ import { ACTIVITY_LIMIT, ACTIVITY_STEP_MAX } from '@shared/assets/activity'
 import type { ActivityRun, RunStep } from '@shared/assets/activity'
 import type { ChatBlock } from '@shared/chat-blocks'
 import type { Job } from '@shared/jobs'
+import { actionRun } from './action-log'
+import type { ActionEntry } from './action-log'
 
 export type SessionLog = { id: string; title: string; blocks: readonly ChatBlock[] }
 
@@ -103,6 +105,8 @@ export type ActivityDeps = {
   logs: (sessionId?: string) => Promise<SessionLog[]>
   /** W3 `JobQueue.list`. */
   jobs: (filter?: { sessionId?: string }) => Promise<Job[]>
+  /** App actions by the agent or the user (spec 056). */
+  actions?: (sessionId?: string) => Promise<ActionEntry[]>
 }
 
 /** Behind `activity:list`. */
@@ -112,9 +116,11 @@ export function createActivityService(deps: ActivityDeps) {
       const logs = await deps.logs(filter.sessionId)
       const titles = new Map(logs.map((l) => [l.id, l.title]))
       const jobs = await deps.jobs(filter.sessionId ? { sessionId: filter.sessionId } : undefined)
+      const actions = (await deps.actions?.(filter.sessionId)) ?? []
       return mergeRuns([
         ...logs.flatMap(turnRuns),
         ...jobs.map((j) => jobRun(j, titles.get(j.sessionId))),
+        ...actions.map((a) => actionRun(a, titles.get(a.sessionId))),
       ])
     },
   }

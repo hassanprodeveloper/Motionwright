@@ -5,6 +5,7 @@ import type { AppSettingsService } from '../../boot/app-settings'
 import type { Probe } from '../../elements/rules'
 import type { Engine } from '../../engine/port'
 import type { EngineSetup } from '../../engine/setup'
+import type { MachineInfo } from '@shared/modules'
 import type { ModuleService } from '../../modules/types'
 import type { FolderDialog, SaveDialog } from '../../outputs/export'
 import type { CreativeHost } from '../../verify/host'
@@ -37,6 +38,8 @@ export type HarnessDeps = {
   push: Push
   settings: AppSettingsService
   modules: Pick<ModuleService, 'pathOf'>
+  /** The module service and machine probe behind `app_modules` (spec 056); absent in tests that skip modules. */
+  moduleControl?: { modules: ModuleService; machine: () => Promise<MachineInfo> }
   /** Engine setup service (status, login, usage) behind the `engine:*` channels. */
   engineSetup: EngineSetup
   /** The available engines; a session uses the one whose `capabilities.id` equals `session.engine`. */

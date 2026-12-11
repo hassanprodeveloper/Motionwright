@@ -18,6 +18,16 @@ export const EXPECTED_TOOLS = {
   research: ['research_search_web', 'research_fetch_page'],
   studio: ['studio_check_platform_metadata', 'studio_destination_presets'],
   jobs: ['jobs_cancel'],
+  app: [
+    'app_navigate',
+    'app_sessions',
+    'app_outputs',
+    'app_elements',
+    'app_storage',
+    'app_settings',
+    'app_modules',
+    'app_engine',
+  ],
 } as const
 
 /** Core tools of the packs; with the 3 discovery tools the fixed core set is 9 of MAX_CORE_TOOLS (10). */

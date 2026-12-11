@@ -55,6 +55,7 @@ void app.whenReady().then(async () => {
     push,
     settings: appSettings,
     modules,
+    moduleControl: { modules, machine },
     engineSetup: setup,
     engines: [createClaudeEngine(claude, setup)],
     host: processHost,

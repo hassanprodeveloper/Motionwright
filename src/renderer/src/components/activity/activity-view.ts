@@ -45,6 +45,13 @@ export const durationText = (
   return end === undefined ? undefined : msText(end - run.startedAt)
 }
 
+/** An app action shows who did it: "You: ..." for a click, "Agent: ..." for a safe action (spec 056). */
+const runTitle = (run: ActivityRun): string => {
+  if (run.kind === 'turn') return 'Agent turn'
+  if (run.kind === 'action') return `${run.actor === 'user' ? 'You' : 'Agent'}: ${run.label}`
+  return run.label
+}
+
 /** One list row: title (turn: "Agent turn", job: its label), session, status label, duration, tone. */
 export const activityRow = (
   run: ActivityRun,
@@ -58,10 +65,10 @@ export const activityRow = (
   tone: Tone
 } => ({
   id: run.id,
-  title: run.kind === 'turn' ? 'Agent turn' : run.label,
+  title: runTitle(run),
   session: run.sessionTitle,
   status: STATUS_LABEL[run.status],
-  duration: durationText(run, now),
+  duration: run.kind === 'action' ? undefined : durationText(run, now),
   tone: TONE[run.status],
 })
 

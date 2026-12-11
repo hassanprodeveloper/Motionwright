@@ -3,6 +3,7 @@ import { engineHandlers } from '../../ipc/harness/handlers/engine'
 import { brandHandlers } from '../../ipc/harness/handlers/brand'
 import { elementsHandlers } from '../../ipc/harness/handlers/elements'
 import { composeHandlers, createW4Handlers } from '../../ipc/harness/handlers'
+import type { HandlerGroup } from '../../ipc/harness/handlers'
 import { jobsHandlers } from '../../ipc/harness/handlers/jobs'
 import { outputsHandlers } from '../../ipc/harness/handlers/outputs'
 import { toolsHandlers } from '../../ipc/harness/handlers/tools'
@@ -26,6 +27,7 @@ export function composeHandlerSet(
   queue: JobQueue,
   turns: TurnRunner,
   tools: Tools,
+  extra: HandlerGroup[] = [],
 ) {
   const { store, bus } = core
   const chat = createChatService({
@@ -67,6 +69,7 @@ export function composeHandlerSet(
       dataDir: deps.dataDir,
       trash: assets.trash,
     }),
+    ...extra,
   ])
   return { handlers, sessions, tabs, chat }
 }

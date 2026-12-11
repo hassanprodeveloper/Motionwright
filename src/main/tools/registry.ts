@@ -1,5 +1,6 @@
 import type { Tombstone } from '@shared/tools/manifest'
 import { checkAcrossPacks, checkPack, checkReplacements } from './registry-checks'
+import { pack as app } from './packs/app'
 import { pack as audio } from './packs/audio'
 import { pack as brandKit } from './packs/brand-kit'
 import { pack as imageDesign } from './packs/image-design'
@@ -25,6 +26,7 @@ export const DEFAULT_PACK_IDS = [
   'brand-kit',
   'audio',
   'research',
+  'app',
 ] as const
 
 export type RegisteredTool = { tool: ToolDefinition; pack: PackDefinition }
@@ -79,7 +81,8 @@ export function createRegistry(
   const problems = validatePacks(packs, tombstones)
   if (problems.length > 0) throw new RegistryError(problems)
   const byName = new Map<string, RegisteredTool>()
-  for (const pack of packs) for (const tool of pack.tools) byName.set(tool.manifest.name, { tool, pack })
+  for (const pack of packs)
+    for (const tool of pack.tools) byName.set(tool.manifest.name, { tool, pack })
   const sorted = [...byName.values()].sort((a, b) =>
     a.tool.manifest.name.localeCompare(b.tool.manifest.name),
   )
@@ -96,5 +99,5 @@ export function createRegistry(
 
 /** The real packs, in DEFAULT_PACK_IDS order. */
 export function loadDefaultPacks(): PackDefinition[] {
-  return [studio, jobs, video, imageDesign, logo, brandKit, audio, research]
+  return [studio, jobs, video, imageDesign, logo, brandKit, audio, research, app]
 }
