@@ -34,4 +34,6 @@ export const chatContract = {
   'chat:cancel': { input: z.object({ id }), output: z.void() },
   /** Runs the last turn again; refused unless the chat ends with a retryable error. */
   'chat:retry': { input: z.object({ id }), output: z.void() },
+  /** Cancels a "waiting to carry on" notice; `token` comes from the notice's action (spec 054 AC-16b). */
+  'chat:cancelWait': { input: z.object({ id, token: z.string().min(1) }), output: z.void() },
 } as const

@@ -63,6 +63,7 @@ export const createTurnRunner = (deps: TurnDeps): TurnRunnerService => {
         if (!batch.retry) lastBatch.set(sessionId, batch.items)
         state.ctrl = new AbortController()
         const outcome = await runTurn(env, sessionId, batch, state.ctrl.signal)
+        if (outcome === 'done') deps.autoRetry?.succeeded(sessionId)
         let next = state.cancelled ? [] : inbox.take(sessionId)
         if (next.length === 0) {
           await finishLoop(deps, writer, sessionId, state.cancelled ? 'stopped' : outcome)
@@ -106,6 +107,7 @@ export const createTurnRunner = (deps: TurnDeps): TurnRunnerService => {
   return {
     send: async (sessionId, prompt, mode) => {
       const { text, imageIds, mentions } = prompt
+      await deps.autoRetry?.cancel(sessionId) // a new message cancels a pending wait (AC-16b)
       deliver(sessionId, {
         id: deps.newId(),
         at: deps.now(),

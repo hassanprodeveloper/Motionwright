@@ -4,13 +4,15 @@ import { brandHandlers } from '../../ipc/harness/handlers/brand'
 import { elementsHandlers } from '../../ipc/harness/handlers/elements'
 import { composeHandlers, createW4Handlers } from '../../ipc/harness/handlers'
 import { jobsHandlers } from '../../ipc/harness/handlers/jobs'
+import { recoveryHandlers } from '../../ipc/harness/handlers/recovery'
 import { outputsHandlers } from '../../ipc/harness/handlers/outputs'
 import { toolsHandlers } from '../../ipc/harness/handlers/tools'
 import { createChatService } from '../../sessions/chat/service'
 import { createSessionService } from '../../sessions/service'
 import { createTabsService } from '../../sessions/tabs-service'
 import { createBrandKitStore } from '../../tools/packs/brand-kit/store'
-import type { JobQueue, TurnRunner } from '../ports'
+import type { RecoveryHandlerDeps } from '../../ipc/harness/handlers/recovery'
+import type { JobHold, JobQueue, TurnRunner } from '../ports'
 import type { Assets } from './assets'
 import type { Core } from './core'
 import type { composeTools } from './tools'
@@ -23,9 +25,10 @@ export function composeHandlerSet(
   deps: HarnessDeps,
   core: Core,
   assets: Assets,
-  queue: JobQueue,
+  queue: JobQueue & JobHold,
   turns: TurnRunner,
   tools: Tools,
+  recovery: Pick<RecoveryHandlerDeps, 'autoRetry' | 'pauser'>,
 ) {
   const { store, bus } = core
   const chat = createChatService({
@@ -60,6 +63,7 @@ export function composeHandlerSet(
       afterRetry: (job) => tools.trackJob(job.sessionId, job),
       log: (message, error) => deps.log(message, error),
     }),
+    recoveryHandlers({ ...recovery, hold: queue }),
     outputsHandlers(assets),
     elementsHandlers(assets.elementService, assets.attachments),
     brandHandlers({

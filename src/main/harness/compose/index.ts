@@ -1,4 +1,5 @@
 import { bootHarness } from '../../boot'
+import { startRecoveryTurns } from '../../boot/recovery'
 import { wipeLegacyData } from '../../boot/legacy-wipe'
 import type { AutoResume } from '../turn/auto-resume'
 import { composeAssets } from './assets'
@@ -36,8 +37,8 @@ export async function createHarness(deps: HarnessDeps) {
   const queue = composeJobs(deps, core, assets, packs)
   queueRef.current = queue
   const tools = await composeTools(deps, core, assets, queue, packs)
-  const { runner, startResume } = composeTurns(deps, core, assets, queue, tools)
-  const set = composeHandlerSet(deps, core, assets, queue, runner, tools)
+  const { runner, startResume, autoRetry, pauser } = composeTurns(deps, core, assets, queue, tools)
+  const set = composeHandlerSet(deps, core, assets, queue, runner, tools, { autoRetry, pauser })
 
   let autoResume: AutoResume | undefined
   let stopBusy: (() => void) | undefined
@@ -51,18 +52,26 @@ export async function createHarness(deps: HarnessDeps) {
     trash: assets.trash,
     outputs: assets.outputFiles,
     tools,
+    autoRetry,
+    pauser,
     /** Boot order from the review: wipe, recover jobs, reset stale sessions, then start auto-resume. */
     start: async (): Promise<void> => {
       await wipeLegacyData(deps.dataDir)
       await queue.recover()
-      await bootHarness(core.store, queue)
+      const { resetIds } = await bootHarness(core.store, queue)
       stopBusy = busy.start(queue, runner)
       autoResume = await startResume()
+      await autoRetry.rearm()
+      await startRecoveryTurns(
+        { sessions: core.store, jobs: queue, chat: core.chat, runner, settings: deps.settings },
+        resetIds,
+      )
       void assets.storage.start().catch((e: unknown) => deps.log('trash sweep failed', e))
     },
     /** Quit order: auto-resume stops first, so no turn starts while jobs are shut down. */
     stop: async (): Promise<void> => {
       autoResume?.stop()
+      autoRetry.stop()
       stopBusy?.()
       await queue.shutdown()
       await tools.platform.server.close()

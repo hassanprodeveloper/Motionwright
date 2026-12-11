@@ -1,5 +1,5 @@
 import type { Job } from '@shared/jobs'
-import type { JobQueue } from '../harness/ports'
+import type { JobHold, JobQueue } from '../harness/ports'
 import { lanesOf } from './core'
 import type { JobQueueDeps, QueueCore } from './core'
 import { cancelLocked } from './cancel'
@@ -33,13 +33,8 @@ export { PRUNE_AFTER_MS } from './recover'
  * - A slot freed by the grace timer is not freed again when the late runner finally settles.
  * - Every saved change is pushed to `onChange` listeners after it is written.
  */
-export type JobQueueService = JobQueue & {
-  /** Spec 054: hold or release a chat's jobs, or the whole queue ("Pause all"). */
-  pauseSession: (sessionId: string) => Promise<void>
-  resumeSession: (sessionId: string) => Promise<void>
-  pauseAll: () => Promise<void>
-  resumeAll: () => Promise<void>
-  pausedAll: () => boolean
+export type JobQueueService = JobQueue &
+  JobHold & {
   /**
    * Resolves once the queue has no internal work in flight: every save, slot start and listener call
    * already triggered has run, including the handling of runners that already settled. Runner

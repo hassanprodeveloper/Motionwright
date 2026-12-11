@@ -10,7 +10,9 @@ import type { FolderDialog, SaveDialog } from '../../outputs/export'
 import type { CreativeHost } from '../../verify/host'
 import type { AudioRunnerDeps, AudioToolDeps } from '../../tools/packs/audio/ports'
 import type { ResearchDeps } from '../../tools/packs/research/ports'
+import type { Clock } from '../../jobs/clock'
 import type { Push } from '../events'
+import type { SystemPort } from '../system'
 import type { Overrides } from './overrides'
 
 /** Native pieces main supplies (Electron dialogs, image codec); tests pass plain functions. */
@@ -48,6 +50,10 @@ export type HarnessDeps = {
   log: (message: string, error?: unknown) => void
   now?: () => number
   newId?: () => string
+  /** Timers for waits and back-off (spec 054); the system clock when absent. */
+  clock?: Clock
+  /** Network state and wake-from-sleep (spec 054); always online when absent. */
+  system?: SystemPort
   /** Streaming patch throttle (0 in tests). */
   throttleMs?: number
   /** Test seams: replace the live engines of the audio pack and the web access of the research pack. */

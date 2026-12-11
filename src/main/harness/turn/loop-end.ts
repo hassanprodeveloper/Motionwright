@@ -9,12 +9,18 @@ import type { TurnDeps } from './types'
  * `endStatus` over the fresh chat and the waited-on jobs still pending. A deleted session is left alone.
  */
 export async function finishLoop(
-  deps: Pick<TurnDeps, 'sessions' | 'chat' | 'jobs'>,
+  deps: Pick<TurnDeps, 'sessions' | 'chat' | 'jobs' | 'autoRetry'>,
   writer: SessionWriter,
   sessionId: string,
   outcome: TurnOutcome,
 ): Promise<void> {
   const activity = { kind: 'idle', queued: 0 } as const
+  // Waiting to carry on (spec 054): `auto-retry` already wrote the working status.
+  if (outcome === 'failed' && deps.autoRetry?.has(sessionId)) return
+  if ((await deps.sessions.get(sessionId))?.state.paused) {
+    await writer.status(sessionId, { status: 'paused', unread: false, activity })
+    return
+  }
   if (outcome === 'stopped') {
     await writer.status(sessionId, { status: 'idle', unread: false, activity })
     return
