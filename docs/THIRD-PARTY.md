@@ -330,8 +330,8 @@ Taken from the module manifests in `src/main/modules/manifests/`. The user downl
 | Browser engine (browser) | 158.0.8127.107 | BSD-3-Clause | downloaded program, source https://googlechromelabs.github.io/chrome-for-testing/ |
 | ffmpeg (ffmpeg) | 6.1.1 | GPL-3.0-or-later | downloaded program, source https://github.com/eugeneware/ffmpeg-static/releases/tag/b6.1.1 |
 | ffprobe (ffprobe) | 6.1.1 | GPL-3.0-or-later | downloaded program, source https://github.com/eugeneware/ffmpeg-static/releases/tag/b6.1.1 |
-| Kokoro voices (kokoro-voices) | 1.0.0 | Apache-2.0 | downloaded program, source https://github.com/thewh1teagle/kokoro-onnx/releases/tag/model-files-v1.0 |
 | Speech runtime (speech-runtime) | 3.11.18.1 | PSF-2.0 (Python); MIT, BSD, Apache-2.0 and MPL-2.0 packages; GPL-3.0 phonemizer and eSpeak NG (espeakng-loader) run only as separate downloaded programs | downloaded program, source https://github.com/astral-sh/python-build-standalone/releases/tag/20261201 |
+| Voice engine (voice-engine) | 0.1.7 | MIT (Chatterbox code and weights); PSF-2.0 (Python); MIT, BSD, Apache-2.0, ISC and MPL-2.0 packages; LGPL-2.1-or-later soxr (https://github.com/dofuuz/python-soxr) as a separate downloaded wheel the user can replace | downloaded program, source https://github.com/resemble-ai/chatterbox |
 | Voice pack (voice-pack) | 1.0.0 | Unconfirmed: sample provenance pending owner | downloaded program, source https://github.com/hassanprodeveloper/Motionwright/releases/tag/voice-pack-1.0.0 |
 | Whisper small (English) (whisper-small-en) | 1.0.0 | MIT | downloaded program, source https://huggingface.co/Systran/faster-whisper-small.en/tree/d1d751a5f8271d482d14ca55d9e2deeebbae577f |
 
