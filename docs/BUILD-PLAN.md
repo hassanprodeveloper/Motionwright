@@ -169,3 +169,11 @@ The lead merges the seven branches one at a time (`pnpm check` after each).
 2. Turn on the remaining cross-workstream pending tests; switch on the search eval gate (≥ 90% top-5).
 3. Scenario evals with the fake engine (video, image, logo, brand kit, research, auto-resume, delete/restore, chat context after cancel and after lost session).
 4. `mw-verifier` over specs 046–053; fix, then mark specs done; log the slice to Traject.
+
+## Follow-up slices (2026-12-11)
+
+Built after the harness, same method (lead adds kernel types first in `2ffa38c`, then parallel builders in worktrees, lead merges, independent verifiers + security review):
+- **054 long-form work and recovery:** voiceover in gapless parts with checkpoints (Kokoro edge silence trimmed so pauses match the plan exactly), video segments + `video_join`, resumable jobs re-queued at boot, recovery turn after a cut-off, waits for offline / usage limit / back-off, pause, continue and stop.
+- **055 user memory:** local Markdown memory store, `<memory>` bearings section, core tools `memory_save` / `memory_forget` / `memory_read` (core set now 12), Memory page, on / read-only / off and per-chat off; saves refused in turns that read outside content; the Claude CLI's own auto memory is off.
+- **056 agent app control:** `app_*` tools over the same IPC handlers as the UI, safe / confirm / never tiers, one-time confirm tokens redeemable only from the user's click, coverage test over every channel.
+
