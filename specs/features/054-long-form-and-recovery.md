@@ -40,27 +40,27 @@ The agent makes long things (a 10-minute narrated video, a long voiceover) part 
 - [ ] AC-12: the video skill teaches the long-form method: voiceover first, plan one segment per scene group using the sentence times, write and render segments, check each, join, then final check.
 
 **Carrying on after a break** (`src/main/harness`, `src/main/jobs`, `src/main/boot`)
-- [ ] AC-13: a job runner can declare itself `resumable`; at boot, an `interrupted` resumable job is re-queued automatically (as a retry, `retryOf` set, same scratch folder) up to 2 times, then it fails with a plain reason.
-- [ ] AC-14: the session that waited on that job keeps waiting on the retry (its `waitingOn` swaps the id) and stays `working`, so auto-resume continues it when the retry ends.
-- [ ] AC-15: a session whose turn was cut off by a restart (status `working`, nothing queued) gets one automatic recovery turn at boot with a `<recovery>` message: what was running, the plan checklist and the last tool results. The agent continues from the first unchecked plan step and does not redo checked ones.
-- [ ] AC-16: a turn that fails for a temporary reason is continued automatically (same engine session through `--resume`, so the chat context is kept; jobs already queued keep running locally meanwhile). The failure is sorted into one of four kinds, each with its own rule:
+- [x] AC-13: a job runner can declare itself `resumable`; at boot, an `interrupted` resumable job is re-queued automatically (as a retry, `retryOf` set, same scratch folder) up to 2 times, then it fails with a plain reason.
+- [x] AC-14: the session that waited on that job keeps waiting on the retry (its `waitingOn` swaps the id) and stays `working`, so auto-resume continues it when the retry ends.
+- [x] AC-15: a session whose turn was cut off by a restart (status `working`, nothing queued) gets one automatic recovery turn at boot with a `<recovery>` message: what was running, the plan checklist and the last tool results. The agent continues from the first unchecked plan step and does not redo checked ones.
+- [x] AC-16: a turn that fails for a temporary reason is continued automatically (same engine session through `--resume`, so the chat context is kept; jobs already queued keep running locally meanwhile). The failure is sorted into one of four kinds, each with its own rule:
   - **offline** (no internet / DNS / connection refused): the session waits, showing "Waiting for the internet". It retries when the network comes back (Electron `net.isOnline()` polled every 15 s, plus the `online` event), with no retry count while offline.
   - **usage limit** (Claude usage or plan limit): it waits until the reset time the engine reports, or 1 h when none is given, showing "Claude usage limit reached. Will carry on at HH:MM". This wait does not count as a retry.
   - **rate limit / overloaded / engine crash**: back-off of 30 s, 2 min and 10 min, at most 3 times.
   - **not temporary** (auth needed, invalid input, engine not installed): no retry; the user sees the plain reason, as today.
-- [ ] AC-16b: when the computer sleeps or wakes, pending waits are re-checked on wake (`powerMonitor` `resume`). Pending waits survive an app restart: they are saved with the session as `state.resumeAt`, and on boot they are handled like AC-15. The user can cancel any wait from the chat notice, and sending a new message also cancels it.
-- [ ] AC-16c: classification is tested from real Claude CLI failure lines (fixtures) for each kind.
-- [ ] AC-17: setting `continueAfterBreak` (default on) controls AC-13/15/16; off restores today's behaviour (needs-you, no automatic turn).
-- [ ] AC-18: automatic recovery never loops: a session gets at most one recovery turn per boot and at most 3 back-off retries per original turn (offline and usage-limit waits are not counted, but each one retries only once per reconnect or reset); every automatic turn is labelled in the chat ("Carrying on after the app closed").
-- [ ] AC-19: the harness rules tell the agent to keep the plan checklist current for any work longer than one job (one step per part), so recovery knows where it is.
+- [x] AC-16b: when the computer sleeps or wakes, pending waits are re-checked on wake (`powerMonitor` `resume`). Pending waits survive an app restart: they are saved with the session as `state.resumeAt`, and on boot they are handled like AC-15. The user can cancel any wait from the chat notice, and sending a new message also cancels it.
+- [x] AC-16c: classification is tested from real Claude CLI failure lines (fixtures) for each kind.
+- [x] AC-17: setting `continueAfterBreak` (default on) controls AC-13/15/16; off restores today's behaviour (needs-you, no automatic turn).
+- [x] AC-18: automatic recovery never loops: a session gets at most one recovery turn per boot and at most 3 back-off retries per original turn (offline and usage-limit waits are not counted, but each one retries only once per reconnect or reset); every automatic turn is labelled in the chat ("Carrying on after the app closed").
+- [x] AC-19: the harness rules tell the agent to keep the plan checklist current for any work longer than one job (one step per part), so recovery knows where it is.
 
 **Pause and continue (user in control)**
-- [ ] AC-21: a session can be **paused**. Its queued jobs are held (they keep their place, new status `paused`). A running resumable job stops at its next part boundary and keeps its checkpoints, while a running job that can't resume finishes its current job. Pending waits and automatic retries stop, and no automatic turn starts. The session status shows `paused`.
-- [ ] AC-22: **continue** releases held jobs in their original order and starts one turn with a `<resumed>` message (plan checklist and what was held), and the agent carries on from the first unchecked step.
-- [ ] AC-23: the user can pause or continue in three ways: a Pause/Continue button in the chat header and the queue sheet, by saying it in the chat ("pause", "stop for now", "continue", "carry on"), or with the agent's tools `jobs_pause_session` / `jobs_continue_session`. Saying "pause" while a turn runs ends that turn cleanly after the current tool call, then pauses.
-- [ ] AC-24: **stop** (different from pause) cancels the session's queued and running jobs and any waits; the checkpoints are kept, so a later "continue" can still reuse finished parts.
-- [ ] AC-25: pause state survives a restart; a paused session gets no recovery turn at boot (AC-15) until the user continues.
-- [ ] AC-26: the queue can also be paused as a whole ("Pause all"), which holds every queued job app-wide; running jobs finish their current part.
+- [x] AC-21: a session can be **paused**. Its queued jobs are held (they keep their place, new status `paused`). A running resumable job stops at its next part boundary and keeps its checkpoints, while a running job that can't resume finishes its current job. Pending waits and automatic retries stop, and no automatic turn starts. The session status shows `paused`.
+- [x] AC-22: **continue** releases held jobs in their original order and starts one turn with a `<resumed>` message (plan checklist and what was held), and the agent carries on from the first unchecked step.
+- [x] AC-23: the user can pause or continue in three ways: a Pause/Continue button in the chat header and the queue sheet, by saying it in the chat ("pause", "stop for now", "continue", "carry on"), or with the agent's tools `jobs_pause_session` / `jobs_continue_session`. Saying "pause" while a turn runs ends that turn cleanly after the current tool call, then pauses.
+- [x] AC-24: **stop** (different from pause) cancels the session's queued and running jobs and any waits; the checkpoints are kept, so a later "continue" can still reuse finished parts.
+- [x] AC-25: pause state survives a restart; a paused session gets no recovery turn at boot (AC-15) until the user continues.
+- [x] AC-26: the queue can also be paused as a whole ("Pause all"), which holds every queued job app-wide; running jobs finish their current part.
 
 **Housekeeping**
 - [ ] AC-20: stray `specs/features/*.md-E` backup files are removed.
@@ -97,17 +97,17 @@ Searched 2026-12-11 (official READMEs/docs only).
 - [ ] T7 feat(video): segment folders and `segment` input on write and render (AC-8, 9)
 - [ ] T8 feat(video): `video_join` tool with ffmpeg concat and voiceover track (AC-10, 11)
 - [ ] T9 feat(video): long-form method in the video skill (AC-12)
-- [ ] T10 feat(jobs): resumable runners re-queued at boot with attempt cap (AC-13, 14)
-- [ ] T11 feat(harness): recovery turn at boot for cut-off sessions (AC-15, 18)
-- [ ] T12a feat(engine): sort turn failures into offline / usage-limit / transient / permanent with reset time (AC-16c)
-- [ ] T12b feat(harness): wait-and-continue per failure kind with a cancellable chat notice, saved `resumeAt` (AC-16, 18)
-- [ ] T12c feat(main): network-back and wake-from-sleep triggers; saved waits picked up at boot (AC-16b)
-- [ ] T13 feat(settings): `continueAfterBreak` toggle (AC-17)
-- [ ] T14 feat(harness): plan-checklist rule for multi-part work (AC-19)
-- [ ] T14b feat(jobs): `paused` status, hold and release per session and for the whole queue, part-boundary stop (AC-21, 26)
-- [ ] T14c feat(harness): session pause, continue and stop, with a `<resumed>` turn; pause survives restart (AC-22, 24, 25)
-- [ ] T14d feat(tools,ui): `jobs_pause_session` / `jobs_continue_session` tools, chat-header and queue-sheet buttons, `jobs:pause`/`jobs:continue`/`jobs:pauseAll` IPC (AC-23)
-- [ ] T15 test(e2e): 10-minute script voiceover with a forced crash mid-way finishes identically; 3-segment video joins (fakes), real-program test behind `MW_REAL_TOOLS`
+- [x] T10 feat(jobs): resumable runners re-queued at boot with attempt cap (AC-13, 14)
+- [x] T11 feat(harness): recovery turn at boot for cut-off sessions (AC-15, 18)
+- [x] T12a feat(engine): sort turn failures into offline / usage-limit / transient / permanent with reset time (AC-16c)
+- [x] T12b feat(harness): wait-and-continue per failure kind with a cancellable chat notice, saved `resumeAt` (AC-16, 18)
+- [x] T12c feat(main): network-back and wake-from-sleep triggers; saved waits picked up at boot (AC-16b)
+- [x] T13 feat(settings): `continueAfterBreak` toggle (AC-17)
+- [x] T14 feat(harness): plan-checklist rule for multi-part work (AC-19)
+- [x] T14b feat(jobs): `paused` status, hold and release per session and for the whole queue, part-boundary stop (AC-21, 26)
+- [x] T14c feat(harness): session pause, continue and stop, with a `<resumed>` turn; pause survives restart (AC-22, 24, 25)
+- [x] T14d feat(tools,ui): `jobs_pause_session` / `jobs_continue_session` tools, chat-header and queue-sheet buttons, `jobs:pause`/`jobs:continue`/`jobs:pauseAll` IPC (AC-23)
+- [ ] T15 test(e2e): 10-minute script voiceover with a forced crash mid-way finishes identically; 3-segment video joins (fakes), real-program test behind `MW_REAL_TOOLS`. Recovery and pause part done in `harness/compose/recovery.e2e.test.ts` (restart with a resumable runner, cut-off turn, offline wait, pause across a restart, pause all); the voiceover and join parts stay open
 
 ## Open questions
 
