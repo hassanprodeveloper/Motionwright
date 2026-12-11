@@ -10,9 +10,9 @@
     "node": ">=22"
   },
   "scripts": {
-    "dev": "node scripts/brand-dev-electron.mjs && electron-vite dev",
+    "dev": "electron-vite dev",
     "build": "electron-vite build",
-    "preview": "node scripts/brand-dev-electron.mjs && electron-vite preview",
+    "preview": "electron-vite preview",
     "typecheck": "tsc --noEmit -p tsconfig.node.json && tsc --noEmit -p tsconfig.web.json",
     "lint": "eslint .",
     "format": "prettier --write .",
@@ -20,14 +20,15 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "pack:voices": "node scripts/build-voice-pack.mjs",
-    "check": "pnpm typecheck && pnpm lint && pnpm test"
+    "check": "pnpm typecheck && pnpm lint && pnpm test",
+    "test:pending": "MW_PENDING=1 vitest run --passWithNoTests"
   },
   "dependencies": {
     "@astryxdesign/core": "^0.7.19",
     "@astryxdesign/theme-neutral": "^0.7.19",
-    "@material/material-color-utilities": "^0.4.0",
     "@modelcontextprotocol/sdk": "1.32.2",
     "@stylexjs/stylex": "^0.19.2",
+    "@material/material-color-utilities": "^0.4.0",
     "css-tree": "3.2.1",
     "culori": "^4.0.2",
     "defuddle": "0.19.13",
@@ -36,12 +37,14 @@
     "fontkit": "2.0.4",
     "hyperframes": "0.10.25",
     "linkedom": "0.18.15",
+    "minisearch": "7.2.0",
     "node-vibrant": "4.0.4",
     "poline": "0.13.1",
     "rampensau": "2.4.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "robots-parser": "3.1.2",
+    "transcribe-cpp": "0.4.1",
     "yaml": "^2.9.1",
     "yazl": "3.3.1",
     "zod": "^4.6.7"

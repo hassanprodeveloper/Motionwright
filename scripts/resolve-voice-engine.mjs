@@ -144,7 +144,7 @@ async function main() {
       expect: '^voice-engine-ready$',
       timeoutMs: 180000,
     },
-    fallback: 'No sample or uploaded voices: use a preset voice or a narration recording',
+    fallback: 'No voiceover in a sample or own voice: use a narration recording or no voiceover',
   }
   writeFileSync(join(manifests, 'voice-engine.json'), JSON.stringify(manifest, null, 2) + '\n')
   writeFileSync(join(dir, 'packages.json'), JSON.stringify(report, null, 2))

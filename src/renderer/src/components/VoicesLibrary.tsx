@@ -7,9 +7,9 @@ import type { VoicesFilter } from '../lib/voices-view'
 import { screenState } from '../lib/screen-state'
 import { useOwnVoices } from '../lib/use-own-voices'
 import { useVoices } from '../lib/use-voices'
-import { OwnVoicesSection } from './OwnVoicesSection'
 import { DataState } from './states/DataState'
 import { EmptyState } from './states/EmptyState'
+import { OwnVoicesSection } from './OwnVoicesSection'
 import { VoiceGrid } from './VoiceGrid'
 import { VoicesToolbar } from './VoicesToolbar'
 
@@ -26,7 +26,6 @@ export function VoicesLibrary({ onInstallPack = noop }: { onInstallPack?: () => 
   const total = voices.data.samples.length
   return (
     <Stack gap={4}>
-      <OwnVoicesSection voices={own} />
       {voices.isLoaded && view.packMissing && (
         <Banner
           status="info"
@@ -35,6 +34,7 @@ export function VoicesLibrary({ onInstallPack = noop }: { onInstallPack?: () => 
           endContent={<Button label="Install voice pack" onClick={onInstallPack} />}
         />
       )}
+      <OwnVoicesSection voices={own} />
       <VoicesToolbar filter={filter} onChange={setFilter} />
       <DataState
         state={screenState({ isLoaded: voices.isLoaded, error: voices.error, count: total })}

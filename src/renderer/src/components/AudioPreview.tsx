@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { announcePlaying, stopWhenOthersPlay } from '../lib/audio-bus'
 import { Button } from '@astryxdesign/core/Button'
 
 type Props = { label: string; getUrl: () => Promise<string | null> }
@@ -7,7 +8,17 @@ type Props = { label: string; getUrl: () => Promise<string | null> }
 export function AudioPreview({ label, getUrl }: Props) {
   const audio = useRef<HTMLAudioElement | null>(null)
   const [isPlaying, setPlaying] = useState(false)
-  useEffect(() => () => audio.current?.pause(), [])
+  const self = useRef(Symbol('own-voice-preview'))
+  useEffect(() => {
+    const off = stopWhenOthersPlay(self.current, () => {
+      audio.current?.pause()
+      setPlaying(false)
+    })
+    return () => {
+      off()
+      audio.current?.pause()
+    }
+  }, [])
 
   const toggle = async () => {
     if (isPlaying) {
@@ -17,6 +28,7 @@ export function AudioPreview({ label, getUrl }: Props) {
     }
     const url = await getUrl()
     if (!url) return
+    announcePlaying(self.current)
     const el = new Audio(url)
     el.onended = () => setPlaying(false)
     audio.current = el

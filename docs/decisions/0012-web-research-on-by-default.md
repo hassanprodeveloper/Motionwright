@@ -1,6 +1,6 @@
 # 0012. Web research is on by default
 
-Status: Accepted · Date: 2026-12-08 · Amends 0002
+Status: Accepted · Date: 2026-12-08 · Amends 0002 · Amended by 0023 (research is one global switch, `settings.research.enabled`; results live in the session, not a generation folder)
 
 ## Context
 

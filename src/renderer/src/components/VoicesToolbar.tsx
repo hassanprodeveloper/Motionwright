@@ -26,7 +26,7 @@ export function VoicesToolbar({ filter, onChange }: Props) {
         startIcon="search"
         hasClear
       />
-      <Stack direction="horizontal" gap={3} vAlign="center" wrap="wrap" hAlign="start">
+      <Stack direction="horizontal" gap={3} vAlign="center" wrap="wrap">
         <ToggleButtonGroup
           label="Filter by gender"
           value={filter.gender ?? 'all'}
@@ -38,7 +38,6 @@ export function VoicesToolbar({ filter, onChange }: Props) {
         </ToggleButtonGroup>
         <Selector
           label="Use case"
-          isLabelHidden
           options={[
             { value: 'all', label: 'All use cases' },
             ...VOICE_USE_CASES.map((u) => ({ value: u, label: u })),

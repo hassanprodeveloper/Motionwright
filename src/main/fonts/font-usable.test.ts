@@ -2,13 +2,7 @@ import { describe, expect, it } from 'vitest'
 import type { FontCandidate } from '@shared/fonts'
 import { checkFont } from './font-usable'
 
-const file: FontCandidate = {
-  id: 'a',
-  family: 'Lora',
-  ext: 'woff2',
-  origin: 'catalogue',
-  file: 'lora.woff2',
-}
+const file: FontCandidate = { id: 'a', family: 'Lora', origin: 'catalogue' }
 const facts = (installed: string[], embedded: FontCandidate[] = []) => ({
   isInstalled: async (f: string) => installed.some((i) => i.toLowerCase() === f.toLowerCase()),
   embedded: async (f: string) => embedded.find((e) => e.family.toLowerCase() === f.toLowerCase()),
@@ -27,6 +21,7 @@ describe('checkFont', () => {
       family: 'Lora',
       state: 'embedded',
       origin: 'catalogue',
+      elementId: 'a',
     })
   })
 

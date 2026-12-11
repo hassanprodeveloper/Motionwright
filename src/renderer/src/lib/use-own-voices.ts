@@ -1,4 +1,5 @@
 import { useCallback } from 'react'
+import { ownVoiceRef } from '@shared/voices'
 import { invoke } from './ipc'
 import type { useVoices } from './use-voices'
 
@@ -36,14 +37,16 @@ export function useOwnVoices(voices: ReturnType<typeof useVoices>) {
     },
     [reload],
   )
+  /** Where the voice is in use (brand kits), for the delete warning; empty when it cannot be told. */
   const usage = useCallback(
-    async (id: string) => (await invoke('library:usage', { library: 'voices', id })).count,
+    (id: string) => invoke('voices:usage', { id }).catch((): string[] => []),
     [],
   )
-  const previewUrl = useCallback(
-    (id: string) => invoke('library:previewUrl', { library: 'voices', id }),
-    [],
-  )
+  /** The playable URL of an own voice, or null when its file is gone. */
+  const previewUrl = useCallback(async (id: string) => {
+    const found = await invoke('voices:sampleUrl', { id: ownVoiceRef(id) })
+    return 'url' in found ? found.url : null
+  }, [])
   return {
     uploads: voices.data.uploads,
     pick,

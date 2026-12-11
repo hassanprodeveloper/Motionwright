@@ -24,8 +24,9 @@ export async function fetchExtras(opts: {
       url: extra.url,
       dest: file,
       sha256: extra.sha256,
+      expectedSize: extra.sizeBytes,
       signal: opts.signal,
-      onProgress: (done) => opts.onProgress(base + done, opts.total),
+      onProgress: (done) => opts.onProgress(Math.min(base + done, opts.total), opts.total),
     })
     base += extra.sizeBytes
     out.push({ extra, file })

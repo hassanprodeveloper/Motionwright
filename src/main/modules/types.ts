@@ -12,6 +12,11 @@ export type ModuleService = {
   /** Deletes a downloaded module's files and state entry (spec 016). Refused for bundled modules and while a job runs. */
   remove: (id: string) => Promise<ModuleView>
   recheckAll: () => Promise<ModuleView[]>
+  /**
+   * What a tool runs: the installed binary, or for a bundled script (HyperFrames) the script path; undefined
+   * when the module is not installed. Feeds `ToolContext.modulePath` and the pack requirements.
+   */
+  pathOf: (id: string) => Promise<string | undefined>
 }
 
 export type Deps = {

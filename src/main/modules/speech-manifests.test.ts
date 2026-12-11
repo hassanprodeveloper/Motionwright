@@ -12,7 +12,7 @@ const artifacts = (m: ModuleManifest) =>
   m.delivery.kind === 'download' ? Object.entries(m.delivery.artifacts) : []
 
 describe('speech module manifests (ADR 0017)', () => {
-  const ids = ['speech-runtime', 'kokoro-voices', 'whisper-small-en']
+  const ids = ['speech-runtime', 'whisper-small-en']
 
   it('exist, are optional and have an exact pinned version', () => {
     for (const id of ids) {
@@ -70,7 +70,6 @@ describe('speech module manifests (ADR 0017)', () => {
   })
 
   it('model modules are data only and healthy when their file exists', () => {
-    expect(byId('kokoro-voices').health.fileOnly).toBe(true)
     expect(byId('whisper-small-en').health.fileOnly).toBe(true)
   })
 })

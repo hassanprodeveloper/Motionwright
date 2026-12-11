@@ -42,6 +42,30 @@
     "homepage": "https://sharp.pixelplumbing.com"
   },
   {
+    "name": "@koromix/koffi-darwin-arm64",
+    "version": "3.5.0",
+    "license": "MIT",
+    "homepage": "https://koffi.dev/"
+  },
+  {
+    "name": "@koromix/koffi-win32-x64",
+    "version": "3.5.0",
+    "license": "MIT",
+    "homepage": "https://koffi.dev/"
+  },
+  {
+    "name": "@transcribe-cpp/darwin-arm64-metal",
+    "version": "0.4.1",
+    "license": "MIT",
+    "homepage": "https://github.com/handy-computer/transcribe.cpp#readme"
+  },
+  {
+    "name": "@transcribe-cpp/win32-x64-cpu-vulkan",
+    "version": "0.4.1",
+    "license": "MIT",
+    "homepage": "https://github.com/handy-computer/transcribe.cpp#readme"
+  },
+  {
     "name": "tslib",
     "version": "2.9.1",
     "license": "0BSD",

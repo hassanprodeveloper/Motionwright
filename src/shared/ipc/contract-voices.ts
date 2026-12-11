@@ -1,19 +1,8 @@
 import { z } from 'zod'
-import { EntryName } from '../library'
-import { Settings } from '../settings'
 import { VoiceSample } from '../voice-samples'
+import { EntryName, MAX_RECORDING_BYTES, VoiceUpload } from '../voices'
 
-/** A voice the user added to speak new scripts (`own:<id>` in a voice setting). */
-export const VoiceUpload = z.object({
-  id: z.string().min(1),
-  name: z.string().min(1),
-  seconds: z.number().positive(),
-  createdAt: z.string(),
-})
-export type VoiceUpload = z.infer<typeof VoiceUpload>
-
-/** The largest recording main accepts: 30 s of 16-bit mono at 96 kHz is about 5.8 MB. */
-export const MAX_RECORDING_BYTES = 10 * 1024 * 1024
+export { MAX_RECORDING_BYTES, VoiceUpload }
 
 /** Voice sample channels (spec 038), spread into the main contract. */
 export const voicesContract = {
@@ -26,11 +15,6 @@ export const voicesContract = {
   'voices:pickPack': {
     input: z.void(),
     output: z.object({ imported: z.number().int().nonnegative() }).nullable(),
-  },
-  /** Remembers that the user does not want the voice pack prompt in Setup (they can still install it later). */
-  'settings:setVoicePackSkipped': {
-    input: z.object({ skipped: z.boolean() }),
-    output: Settings,
   },
   /** All catalogue samples (so cards render before the pack is installed) and whether the pack is on disk. */
   'voices:list': {
@@ -72,6 +56,8 @@ export const voicesContract = {
     input: z.object({ id: z.uuid(), name: EntryName }),
     output: VoiceUpload,
   },
-  /** Moves the voice to the trash. */
+  /** Deletes the voice and its audio. */
+  /** Where an own voice is in use (brand kits that name it), as short phrases; empty when nothing uses it. */
+  'voices:usage': { input: z.object({ id: z.uuid() }), output: z.array(z.string()) },
   'voices:deleteOwn': { input: z.object({ id: z.uuid() }), output: z.void() },
 } as const

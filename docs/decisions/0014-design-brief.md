@@ -1,6 +1,6 @@
 # 0014. Design brief: copy a design to another generation
 
-Status: Accepted · Date: 2026-12-08
+Status: Accepted · Date: 2026-12-08 · **Superseded by 0023**
 
 ## Context
 

@@ -1,18 +1,19 @@
 import { ipcMain } from 'electron'
-import { ipcContract } from '@shared/ipc/contract'
-import type { IpcChannel, IpcInput, IpcOutput } from '@shared/ipc/contract'
+import type { z } from 'zod'
+import { keptContract } from '@shared/ipc/contract'
+import type { KeptContract } from '@shared/ipc/contract'
+import { registerChannels, type SenderCheck } from './harness/register'
 
+export type KeptChannel = keyof KeptContract
+
+/** Handlers for the domains kept from the old app; TypeScript errors if one is missing. */
 export type IpcHandlers = {
-  [C in IpcChannel]: (input: IpcInput<C>) => IpcOutput<C> | Promise<IpcOutput<C>>
+  [C in KeptChannel]: (
+    input: z.output<KeptContract[C]['input']>,
+  ) => z.input<KeptContract[C]['output']> | Promise<z.input<KeptContract[C]['output']>>
 }
 
-/** Registers every contract channel; input and output are validated with the contract's Zod schemas. */
-export function registerIpc(handlers: IpcHandlers): void {
-  for (const channel of Object.keys(ipcContract) as IpcChannel[]) {
-    const { input, output } = ipcContract[channel]
-    const handler = handlers[channel] as (arg: unknown) => unknown
-    ipcMain.handle(channel, async (_event, raw: unknown) =>
-      output.parse(await handler(input.parse(raw))),
-    )
-  }
+/** Registers every kept channel; input and output are validated with the contract's Zod schemas. */
+export function registerKeptIpc(handlers: IpcHandlers, trusted?: SenderCheck): void {
+  registerChannels(ipcMain, keptContract, handlers, trusted)
 }

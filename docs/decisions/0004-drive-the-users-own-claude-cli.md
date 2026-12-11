@@ -1,6 +1,6 @@
 # 0004. Drive the user's own Claude CLI
 
-Status: Accepted · Date: 2026-12-08 · Owner decision 2026-12-08: proceed (see terms check)
+Status: Accepted · Date: 2026-12-08 · Owner decision 2026-12-08: proceed (see terms check) · Amended by 0020 (engine port)
 
 ## Context
 

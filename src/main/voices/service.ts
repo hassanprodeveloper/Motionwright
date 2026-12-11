@@ -1,9 +1,11 @@
 import { access } from 'node:fs/promises'
+import { ownVoiceId } from '@shared/voices'
 import { findVoiceSample, VOICE_SAMPLES, type VoiceSample } from '@shared/voice-samples'
 import type { ModuleService } from '../modules/service'
 import type { StateStore } from '../modules/state'
 import { importVoicePack } from './import'
 import { isPackInstalled } from './installed'
+import type { OwnStore } from './own-store'
 import { samplePath } from './pack'
 
 const exists = (path: string): Promise<boolean> =>
@@ -27,6 +29,8 @@ export function createVoicesService(deps: {
   modules: Pick<ModuleService, 'recheckAll'>
   /** The native open dialog; undefined when cancelled. Absent in tests that never pick. */
   pickFile?: () => Promise<string | undefined>
+  /** The user's own voices; their `own-<id>` references play from `app-media://own-voice/<id>`. */
+  own?: Pick<OwnStore, 'get'>
 }): VoicesService {
   const importPack: VoicesService['importPack'] = async (path) => {
     const result = await importVoicePack({
@@ -48,6 +52,11 @@ export function createVoicesService(deps: {
       samples: [...VOICE_SAMPLES],
     }),
     sampleUrl: async (id) => {
+      const mine = ownVoiceId(id)
+      if (mine !== undefined)
+        return (await deps.own?.get(mine))
+          ? { url: `app-media://own-voice/${mine}` }
+          : { missing: true }
       if (!findVoiceSample(id)) throw new Error('Unknown voice sample')
       const file = samplePath(deps.toolsDir, id)
       return file && (await exists(file))

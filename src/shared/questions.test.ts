@@ -100,19 +100,6 @@ describe('validateAnswers', () => {
   })
 })
 
-describe('skipped answers', () => {
-  const qs = AskQuestionsInput.parse({ questions: [q(), q({ id: 'tags' })] }).questions
-  const skip = { questionId: 'tags', optionIds: [], skipped: true }
-  it('accepts a skipped question and says so in the text sent to the agent', () => {
-    const answers = [{ questionId: 'hook', optionIds: ['a'] }, skip]
-    expect(validateAnswers(qs, answers)).toBeUndefined()
-    expect(answersText(qs, answers)).toContain('- Which hook?: skipped')
-  })
-  it('still refuses a question with no answer and no skip', () => {
-    expect(validateAnswers(qs, [{ questionId: 'hook', optionIds: ['a'] }])).toMatch(/answer/i)
-  })
-})
-
 describe('answer text', () => {
   const qs = AskQuestionsInput.parse({ questions: [q()] }).questions
   it('names labels and free text', () => {

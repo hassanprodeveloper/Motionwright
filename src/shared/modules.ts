@@ -87,6 +87,8 @@ export type ModuleState = z.infer<typeof ModuleState>
 export const ModuleView = z.object({
   id: z.string(),
   name: z.string(),
+  /** What the module is for; `dictation-model` ones are listed in Settings > Voice, not the tool lists. */
+  capability: z.string().optional(),
   purpose: z.string(),
   version: z.string(),
   license: z.string(),

@@ -1,6 +1,6 @@
 import { FONT_LICENCES, MAX_FONT_BYTES } from '@shared/fonts'
 import type { FontEntry } from '@shared/fonts'
-import { sniffFont } from '../brand/sniff'
+import { sniffFont } from './sniff'
 
 /** What the parser tells about a font file; the app reads it with fontkit. */
 export type FontInfo = { family: string; hasGlyph: (codePoint: number) => boolean }

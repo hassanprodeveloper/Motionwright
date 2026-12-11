@@ -29,7 +29,7 @@ const isAppPage = (url: string, pages: AppPages): boolean => {
   return pages.devUrl !== undefined && originOf(url) === originOf(pages.devUrl)
 }
 
-/** True only for audio-only media (the microphone) asked for by the app's own page (ADR 0020). */
+/** True only for audio-only media (the microphone) asked for by the app's own page (ADR 0026). */
 export function isMicrophoneRequest(
   permission: string,
   url: string,
@@ -70,7 +70,7 @@ type Options = AppPages & {
   askMac: () => Promise<boolean>
 }
 
-/** Allows the microphone for the app's own page and denies every other permission request (ADR 0020). */
+/** Allows the microphone for the app's own page and denies every other permission request (ADR 0026). */
 export function installPermissions(session: Session, options: Options): void {
   const pages: AppPages = { devUrl: options.devUrl, indexUrl: options.indexUrl }
   session.setPermissionRequestHandler((_wc, permission, callback, details) => {
@@ -83,7 +83,8 @@ export function installPermissions(session: Session, options: Options): void {
     isMicrophoneRequest(
       permission,
       details.requestingUrl ?? origin,
-      { mediaTypes: details.mediaType ? [details.mediaType] : undefined },
+      // the check handler reports one `mediaType`; an unknown or missing one is not the microphone
+      { mediaTypes: details.mediaType === 'audio' ? ['audio'] : [] },
       pages,
     ),
   )

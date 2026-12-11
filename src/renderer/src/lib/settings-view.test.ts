@@ -1,13 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { ClaudeStatus } from '@shared/claude'
-import type { StorageUsage } from '@shared/storage'
-import {
-  DEFAULT_SETTINGS_PANEL,
-  SETTINGS_PANELS,
-  claudeFacts,
-  storageSummary,
-  videosLabel,
-} from './settings-view'
+import { DEFAULT_SETTINGS_PANEL, SETTINGS_PANELS, claudeFacts } from './settings-view'
 
 const ready: ClaudeStatus = {
   state: 'ready',
@@ -21,7 +14,7 @@ describe('settings panels', () => {
   it('lists only panels backed by real data, once each, general first', () => {
     const ids = SETTINGS_PANELS.map((p) => p.id)
     expect(new Set(ids).size).toBe(ids.length)
-    expect(ids).toEqual(['general', 'claude', 'storage', 'tools', 'diagnostics', 'about'])
+    expect(ids).toEqual(['general', 'voice', 'claude', 'storage', 'tools', 'diagnostics', 'about'])
     expect(DEFAULT_SETTINGS_PANEL).toBe('general')
   })
 
@@ -45,29 +38,5 @@ describe('claudeFacts', () => {
     ])
     expect(claudeFacts({ state: 'not-installed', checkedAt: 'now' })).toEqual([])
     expect(claudeFacts(null)).toEqual([])
-  })
-})
-
-describe('storageSummary', () => {
-  it('sums the categories and reports free disk', () => {
-    const usage = {
-      categories: { outputs: 1024 ** 3, history: 0, working: 0, libraries: 0, trash: 0 },
-      modules: [],
-      generations: [{ id: 'a', title: 'A', outputs: 1, history: 1 }],
-      freeBytes: 20 * 1024 ** 3,
-      unreadable: 0,
-    } as unknown as StorageUsage
-    expect(storageSummary(usage)).toEqual({
-      used: '1.0 GB',
-      free: '20.0 GB',
-      generations: 1,
-    })
-  })
-})
-
-describe('videosLabel', () => {
-  it('counts the videos listed in Storage, not every generation', () => {
-    expect(videosLabel(1)).toBe('1 video')
-    expect(videosLabel(5)).toBe('5 videos')
   })
 })

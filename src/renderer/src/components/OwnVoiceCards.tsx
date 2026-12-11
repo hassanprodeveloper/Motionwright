@@ -6,8 +6,8 @@ import { Heading } from '@astryxdesign/core/Heading'
 import { Section } from '@astryxdesign/core/Section'
 import { Stack } from '@astryxdesign/core/Stack'
 import { Text } from '@astryxdesign/core/Text'
-import type { VoiceUpload } from '@shared/ipc/contract-voices'
-import { durationLabel } from '../lib/library-view'
+import type { VoiceUpload } from '@shared/voices'
+import { durationLabel } from '../lib/own-voice-view'
 import { AudioPreview } from './AudioPreview'
 
 type Props = {

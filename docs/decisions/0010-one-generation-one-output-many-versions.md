@@ -1,6 +1,6 @@
 # 0010. One generation, one output, many versions
 
-Status: Accepted · Date: 2026-12-08 · Clarified 2026-12-08 (gallery detail)
+Status: Accepted · Date: 2026-12-08 · Clarified 2026-12-08 (gallery detail) · **Superseded by 0023**
 
 ## Context
 

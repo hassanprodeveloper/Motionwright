@@ -1,6 +1,7 @@
 import { z } from 'zod'
 import { Stamp } from './stamp'
 import { AttachmentRef } from './attachments'
+import { MAX_MENTIONS_PER_MESSAGE, Mention } from './elements'
 
 /**
  * Streaming shapes of the chat (spec 024). Additive: old chats and old readers keep working.
@@ -75,6 +76,8 @@ export const QueuedMessage = z.object({
   mode: SendMode,
   /** Images that go with it (spec 026). */
   attachments: z.array(AttachmentRef).optional(),
+  /** Elements the message mentions, kept so a queued message shows and sends them (spec 050). */
+  mentions: z.array(Mention).max(MAX_MENTIONS_PER_MESSAGE).optional(),
 })
 export type QueuedMessage = z.infer<typeof QueuedMessage>
 
