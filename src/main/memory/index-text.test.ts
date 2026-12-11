@@ -56,3 +56,18 @@ describe('bearings memory section', () => {
     expect(buildBearings({ state })).not.toContain('<memory>')
   })
 })
+
+describe('memory titles are one line', () => {
+  it('the shared schema refuses line breaks in a title', async () => {
+    const { MemoryDraft } = await import('@shared/memory')
+    const base = { kind: 'fact', body: 'x' }
+    expect(MemoryDraft.safeParse({ ...base, title: 'a\nb' }).success).toBe(false)
+    expect(MemoryDraft.safeParse({ ...base, title: 'a\rb' }).success).toBe(false)
+    expect(MemoryDraft.safeParse({ ...base, title: 'ab' }).success).toBe(true)
+  })
+  it('the index collapses whitespace in the title and first line', () => {
+    const text = memoryIndexText([mem(1, { title: 'a \n\n - b', body: 'x\t\t  y' })]) ?? ''
+    expect(text.split('\n')).toHaveLength(1)
+    expect(text).toContain('a - b: x y')
+  })
+})

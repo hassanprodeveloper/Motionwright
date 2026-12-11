@@ -6,14 +6,16 @@ import { escapeTags } from '../security/escape-tags'
 export const MEMORY_HANDLE_LENGTH = 8
 const FIRST_LINE_MAX = 160
 
+const oneLine = (text: string): string => text.replace(/\s+/g, ' ').trim()
+
 const firstLine = (body: string): string => {
-  const line = (body.split('\n').find((l) => l.trim() !== '') ?? '').trim()
+  const line = oneLine(body.split('\n').find((l) => l.trim() !== '') ?? '')
   return line.length > FIRST_LINE_MAX ? `${line.slice(0, FIRST_LINE_MAX - 1)}…` : line
 }
 
 const lineOf = (m: Memory): string =>
   escapeTags(
-    `- ${m.id.slice(0, MEMORY_HANDLE_LENGTH)} ${m.kind} · ${m.title}: ${firstLine(m.body)}`,
+    `- ${m.id.slice(0, MEMORY_HANDLE_LENGTH)} ${m.kind} · ${oneLine(m.title)}: ${firstLine(m.body)}`,
   )
 
 /**
