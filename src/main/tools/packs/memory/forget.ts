@@ -41,7 +41,10 @@ export const createMemoryForget = (deps: MemoryDeps) =>
           error: mode === 'off' ? 'Memory is off.' : 'Memory is read-only: nothing was forgotten.',
         }
       if (readOutsideContent(await deps.chatBlocks(ctx.session.id))) return OUTSIDE_REFUSAL
-      const id = resolveMemoryId(given, (await deps.store.list()).memories.map((m) => m.id))
+      const id = resolveMemoryId(
+        given,
+        (await deps.store.list()).memories.map((m) => m.id),
+      )
       const forgotten = id ? await deps.store.forget(id) : undefined
       if (!forgotten)
         return {

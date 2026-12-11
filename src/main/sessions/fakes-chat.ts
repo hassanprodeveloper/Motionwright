@@ -43,7 +43,10 @@ export function fakeChatLog(
 }
 
 /** Records `put` calls; with `trashDir` it really moves the path there, like W7's trash. */
-export function fakeTrash(ops: string[] = [], trashDir?: string): SessionTrash & {
+export function fakeTrash(
+  ops: string[] = [],
+  trashDir?: string,
+): SessionTrash & {
   items: { path: string; kind: string; title: string }[]
 } {
   const items: { path: string; kind: string; title: string }[] = []

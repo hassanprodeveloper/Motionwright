@@ -77,7 +77,11 @@ export const createClaudeCliEngine = (deps: ClaudeCliDeps): Engine => {
         serverName: turn.mcp.serverName,
         allowedTools: turn.mcp.allowedTools,
       })
-      const env = { ...deps.env(), CLAUDE_CODE_DISABLE_CLAUDE_MDS: '1', CLAUDE_CODE_DISABLE_AUTO_MEMORY: '1' }
+      const env = {
+        ...deps.env(),
+        CLAUDE_CODE_DISABLE_CLAUDE_MDS: '1',
+        CLAUDE_CODE_DISABLE_AUTO_MEMORY: '1',
+      }
       const child = runClaudeChild({ bin, argv, env, turn })
       for await (const e of child.events) {
         if (e.type === 'limits') deps.onLimits?.(e.windows)

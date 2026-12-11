@@ -9,15 +9,17 @@ const BYTES = 'Takes file bytes or a native picker for the user; the agent has n
  * Harness channels the agent never reaches through an app tool, each with the reason (spec 056 AC-16).
  * A new channel must be mapped to an `app_*` action or listed here, or the coverage test fails.
  */
-const MEMORY = 'The agent uses memory_save, memory_forget and memory_read; the Memory page is the user\'s own control (spec 055).'
+const MEMORY =
+  "The agent uses memory_save, memory_forget and memory_read; the Memory page is the user's own control (spec 055)."
 
-const PAUSE = 'The agent pauses, continues and stops through jobs_pause_session, jobs_continue_session and jobs_stop_session (spec 054).'
+const PAUSE =
+  'The agent pauses, continues and stops through jobs_pause_session, jobs_continue_session and jobs_stop_session (spec 054).'
 
 export const NOT_FOR_AGENT: Readonly<Record<string, string>> = {
   'jobs:pause': PAUSE,
   'jobs:continue': PAUSE,
-  'jobs:pauseAll': 'Pausing every chat is the user\'s own control (queue sheet).',
-  'jobs:resumeAll': 'Releasing every chat is the user\'s own control (queue sheet).',
+  'jobs:pauseAll': "Pausing every chat is the user's own control (queue sheet).",
+  'jobs:resumeAll': "Releasing every chat is the user's own control (queue sheet).",
   'jobs:queueState': PAUSE,
   'chat:cancelWait': COMPOSER,
   'memory:list': MEMORY,

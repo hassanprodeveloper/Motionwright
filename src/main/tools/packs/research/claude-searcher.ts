@@ -51,7 +51,11 @@ export function createClaudeSearcher({ claudePath, env, timeoutMs = 45_000 }: De
       const signal = AbortSignal.any([outer, AbortSignal.timeout(timeoutMs)])
       const child = spawn(bin, searchArgv(), {
         cwd: tmpdir(),
-        env: { ...env(), CLAUDE_CODE_DISABLE_CLAUDE_MDS: '1', CLAUDE_CODE_DISABLE_AUTO_MEMORY: '1' },
+        env: {
+          ...env(),
+          CLAUDE_CODE_DISABLE_CLAUDE_MDS: '1',
+          CLAUDE_CODE_DISABLE_AUTO_MEMORY: '1',
+        },
         stdio: ['pipe', 'pipe', 'pipe'],
         windowsHide: true,
       })

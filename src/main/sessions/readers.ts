@@ -57,7 +57,11 @@ export function createChatReaders(deps: {
           ? await store.list()
           : [await store.get(sessionId)].filter((s) => s !== undefined)
       return Promise.all(
-        sessions.map(async (s) => ({ id: s.id, title: s.title, blocks: (await chat.read(s.id)).blocks })),
+        sessions.map(async (s) => ({
+          id: s.id,
+          title: s.title,
+          blocks: (await chat.read(s.id)).blocks,
+        })),
       )
     },
   }

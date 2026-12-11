@@ -32,7 +32,8 @@ export async function recover(core: QueueCore): Promise<void> {
       else if (job.status === 'paused') {
         // Held jobs stay held while their chat is paused; otherwise they carry on.
         const held = (await core.deps.recovery?.isSessionPaused?.(job.sessionId)) === true
-        if (!held && runners.get(job.kind)) queued.push(await persist(core, { ...job, status: 'queued' }))
+        if (!held && runners.get(job.kind))
+          queued.push(await persist(core, { ...job, status: 'queued' }))
       } else if (job.status === 'queued') {
         if (runners.get(job.kind)) queued.push(job)
         else await persist(core, ended(core, job, 'failed', NO_RUNNER))

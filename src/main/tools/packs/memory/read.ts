@@ -30,7 +30,10 @@ export const createMemoryRead = (deps: MemoryDeps) =>
     run: async ({ id: given }, ctx) => {
       if (effectiveMode(deps.mode(), ctx.session.state) === 'off')
         return { status: 'error', error: 'Memory is off.' }
-      const id = resolveMemoryId(given, (await deps.store.list()).memories.map((m) => m.id))
+      const id = resolveMemoryId(
+        given,
+        (await deps.store.list()).memories.map((m) => m.id),
+      )
       const memory = id ? await deps.store.get(id) : undefined
       if (!memory)
         return {

@@ -49,7 +49,13 @@ describe('AC-30 settings', () => {
 describe('AC-30 sync snapshot', () => {
   it('AC-30 current() is the defaults before load, the saved value after, and follows update', async () => {
     const b = backend()
-    await b.write({ researchEnabled: false, maxConcurrentTurns: 2, voicePackSkipped: true, memory: 'on', continueAfterBreak: true })
+    await b.write({
+      researchEnabled: false,
+      maxConcurrentTurns: 2,
+      voicePackSkipped: true,
+      memory: 'on',
+      continueAfterBreak: true,
+    })
     const s = createAppSettings(b)
     expect(s.current()).toEqual(AppSettings.parse({}))
     await s.load()
@@ -78,7 +84,13 @@ describe('AC-30 settings.json backend', () => {
       memory: 'on',
       continueAfterBreak: true,
     })
-    await b.write({ researchEnabled: false, maxConcurrentTurns: 6, voicePackSkipped: true, memory: 'on', continueAfterBreak: true })
+    await b.write({
+      researchEnabled: false,
+      maxConcurrentTurns: 6,
+      voicePackSkipped: true,
+      memory: 'on',
+      continueAfterBreak: true,
+    })
     expect(await store.load()).toMatchObject({
       research: { enabled: false },
       voicePack: { skipped: true },

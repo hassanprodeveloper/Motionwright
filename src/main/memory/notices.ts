@@ -63,7 +63,10 @@ export function createMemoryNotices(deps: MemoryNoticeDeps): MemoryNotices {
     const names = await readdir(dir).catch(() => [] as string[])
     if (names.length <= KEEP_RECORDS) return
     const dated = await Promise.all(
-      names.map(async (n) => ({ n, t: (await stat(join(dir, n)).catch(() => undefined))?.mtimeMs ?? 0 })),
+      names.map(async (n) => ({
+        n,
+        t: (await stat(join(dir, n)).catch(() => undefined))?.mtimeMs ?? 0,
+      })),
     )
     dated.sort((a, b) => a.t - b.t)
     await Promise.all(

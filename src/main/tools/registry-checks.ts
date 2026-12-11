@@ -59,8 +59,7 @@ export function checkAcrossPacks(packs: readonly PackDefinition[]): string[] {
   for (const n of dupes(tools.map((t) => t.manifest.name)))
     out.push(`Tool name "${n}" is used more than once.`)
   const core = tools.filter((t) => t.manifest.core).length
-  if (core > MAX_CORE_TOOLS)
-    out.push(`${core} core tools; at most ${MAX_CORE_TOOLS} are allowed.`)
+  if (core > MAX_CORE_TOOLS) out.push(`${core} core tools; at most ${MAX_CORE_TOOLS} are allowed.`)
   const kinds = packs.flatMap((p) => (p.runners ?? []).map((r) => r.kind))
   for (const k of dupes(kinds)) out.push(`Job runner kind "${k}" is used more than once.`)
   return out

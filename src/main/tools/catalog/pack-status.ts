@@ -34,16 +34,14 @@ export async function listPackStatus(
     packs.map(async (p): Promise<PackStatus> => {
       const sorted = [...p.tools].sort((a, b) => a.manifest.name.localeCompare(b.manifest.name))
       const tools = await Promise.all(
-        sorted.map(
-          async ({ manifest: m }): Promise<ToolStatus> => ({
-            name: m.name,
-            label: m.label,
-            summary: m.summary,
-            core: m.core,
-            deprecated: m.deprecated !== undefined,
-            availability: await catalog.availability(m.name),
-          }),
-        ),
+        sorted.map(async ({ manifest: m }): Promise<ToolStatus> => ({
+          name: m.name,
+          label: m.label,
+          summary: m.summary,
+          core: m.core,
+          deprecated: m.deprecated !== undefined,
+          availability: await catalog.availability(m.name),
+        })),
       )
       const { id, title, summary, tier, version } = p.manifest
       return { id, title, summary, tier, version, availability: combine(tools), tools }
