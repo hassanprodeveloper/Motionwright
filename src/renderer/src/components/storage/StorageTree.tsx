@@ -28,7 +28,13 @@ export function StorageTree(props: {
       data={rows}
       idKey="key"
       density="compact"
-      emptyState={<EmptyState title="Nothing stored yet" isCompact />}
+      emptyState={
+        <EmptyState
+          title="Nothing stored yet"
+          description="Chats and the outputs they make show up here with their size."
+          isCompact
+        />
+      }
       columns={[
         {
           key: 'name',

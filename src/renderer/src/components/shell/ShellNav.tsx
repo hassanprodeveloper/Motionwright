@@ -7,6 +7,7 @@ import { BrandKitsPage } from '../brand/BrandKitsPage'
 import { MemoryPage } from '../memory/MemoryPage'
 import { PageHeader } from '../PageHeader'
 import { SetupPage } from '../SetupPage'
+import { StorageScreen } from '../storage/StorageScreen'
 import { VoicesLibrary } from '../VoicesLibrary'
 import { NAV_ICONS } from '../NavIcons'
 
@@ -45,6 +46,7 @@ export type ShellPageProps = {
 
 export function ShellPage({ page, onGo, onOpenChat, onStartChat }: ShellPageProps): ReactNode {
   if (page === 'setup') return <SetupPage />
+  if (page === 'storage') return <StorageScreen onOpenSession={onOpenChat} />
   if (page === 'activity')
     return <ActivityScreen onOpenSession={onOpenChat} onNewChat={() => onGo('home')} />
   if (page === 'memory') return <MemoryPage />

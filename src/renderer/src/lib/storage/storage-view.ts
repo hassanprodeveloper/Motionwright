@@ -138,3 +138,20 @@ export const formatBytes = (bytes: number): string => {
   const text = unit > 0 && value < 10 ? value.toFixed(1) : String(Math.round(value))
   return `${text} ${UNITS[unit] ?? 'B'}`
 }
+
+/** Confirm text before deleting trash for good: one named item, or everything, with the dry-run size. */
+export const emptyTrashPrompt = (
+  name: string | undefined,
+  bytes: number,
+): { title: string; body: string; confirm: string } =>
+  name === undefined
+    ? {
+        title: 'Empty the trash?',
+        body: `Everything in the trash is deleted for good and ${formatBytes(bytes)} is freed. This cannot be undone.`,
+        confirm: 'Empty trash',
+      }
+    : {
+        title: `Delete “${name}” now?`,
+        body: `It is deleted for good and ${formatBytes(bytes)} is freed. This cannot be undone.`,
+        confirm: 'Delete now',
+      }
