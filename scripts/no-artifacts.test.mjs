@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest'
 
 // Spec 018 limit, relaxed by the owner (2026-12-11): packaging and releasing happen only in the
 // manually dispatched package.yml. Scripts, package.json and check.yml still run none of it.
+// pages.yml (added for the marketing site) is also manual and only publishes site/ to Pages.
 const FORBIDDEN =
   /\b(electron-builder|electron-forge|electron-packager|asar\s+pack|codesign|notarytool|signtool|gh\s+release|npm\s+publish|pnpm\s+publish|git\s+tag)\b/
 const FORBIDDEN_TRIGGERS = [
@@ -44,8 +45,8 @@ describe('no packaging, signing or publishing anywhere', () => {
     expect('pnpm build').not.toMatch(FORBIDDEN)
   })
 
-  it('has the two workflow files', () => {
-    expect(workflows.map((w) => w.file).sort()).toEqual(['check.yml', 'package.yml'])
+  it('has the three workflow files', () => {
+    expect(workflows.map((w) => w.file).sort()).toEqual(['check.yml', 'package.yml', 'pages.yml'])
   })
 
   describe.each(workflows)('workflow $file', ({ text, doc }) => {
@@ -79,6 +80,17 @@ describe('no packaging, signing or publishing anywhere', () => {
     expect(jobs.release.if).toBe('${{ inputs.release }}')
     expect(jobs.release.permissions).toEqual({ contents: 'write' })
     expect(Object.keys(jobs).sort()).toEqual(['package', 'release'])
+  })
+
+  it('pages.yml only deploys site/ to Pages, with no packaging command', () => {
+    const { text, doc } = workflows.find((w) => w.file === 'pages.yml')
+    expect(Object.keys(doc.jobs)).toEqual(['deploy'])
+    const job = doc.jobs.deploy
+    expect(job.permissions).toEqual({ contents: 'read', pages: 'write', 'id-token': 'write' })
+    expect(runLines(job)).toEqual([])
+    expect(text).not.toMatch(FORBIDDEN)
+    const upload = job.steps.find((s) => s.uses?.startsWith('actions/upload-pages-artifact@'))
+    expect(upload.with.path).toBe('site')
   })
 
   it('release/ and out/ are ignored and hold nothing in git', () => {
