@@ -47,6 +47,7 @@ describe('AC-13, AC-14 a resumable job survives a restart', () => {
     again.done = state.done
     const b = await restart(a, ok, { extraPacks: [partsPack(again)] })
     await until(async () => (await b.blocks(id)).some((x) => x.type === 'note'))
+    await until(async () => b.fake.turns.length > 0) // the resumed turn starts after the note
     await b.harness.settled()
     const jobs = await b.harness.queue.list({ sessionId: id })
     const retry = jobs.find((j) => j.retryOf === job.id)

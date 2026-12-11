@@ -25,10 +25,13 @@ export async function recoverAtBoot(
     job.status !== 'interrupted' &&
     job.endedAt !== undefined &&
     Date.parse(job.endedAt) >= deps.bootedAt
-  const fresh = [...jobs.values()].filter((j) => isTerminal(j) && j.waitedOn && thisRun(j))
+  const handled = new Set(seen) // ended after the subscription: already handled as a normal end
+  const fresh = [...jobs.values()].filter(
+    (j) => isTerminal(j) && j.waitedOn && thisRun(j) && !handled.has(j.id),
+  )
   const ended = (id: string): boolean => {
     const job = jobs.get(id)
-    return !job || (isTerminal(job) && !thisRun(job))
+    return !handled.has(id) && (!job || (isTerminal(job) && !thisRun(job)))
   }
   for (const job of jobs.values()) if (isTerminal(job)) seen.add(job.id)
   for (const session of await deps.sessions.list()) {

@@ -98,15 +98,15 @@ export async function startAutoResume(deps: AutoResumeDeps): Promise<AutoResume>
     else if (marked) track(mark(sessionId))
   })
 
-  // A job re-queued by recovery can end during boot, before the subscription below: handle it as a normal end.
-  const fresh = await recoverAtBoot(deps, writer, seen)
-  for (const job of fresh) track(onEnded(job))
-
+  // Subscribe before reading the job list, so a job that ends while boot runs is never missed.
   const offChange = deps.jobs.onChange((job) => {
     if (stopped || !isTerminal(job) || seen.has(job.id)) return
     seen.add(job.id)
     track(onEnded(job))
   })
+  // A job re-queued by recovery can end before this started: handle it as a normal end, not AC-37.
+  const fresh = await recoverAtBoot(deps, writer, seen)
+  for (const job of fresh) track(onEnded(job))
   return {
     settled: async () => {
       while (inFlight.size > 0) await Promise.all(inFlight)
