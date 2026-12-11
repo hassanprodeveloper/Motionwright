@@ -1,11 +1,12 @@
 import { z } from 'zod'
 import { ToolManifest } from '@shared/tools/manifest'
 import { defineTool } from '../../types'
-import { kitPresetId } from './kit-voice'
+import { kitVoiceOf } from './kit-voice'
+import { ownVoiceRef } from '@shared/voices'
 import type { AudioToolDeps } from './ports'
 
 export const ListVoicesInput = z.object({
-  kind: z.enum(['all', 'preset', 'recording']).default('all'),
+  kind: z.enum(['all', 'voice', 'recording']).default('all'),
 })
 export type ListVoicesInput = z.infer<typeof ListVoicesInput>
 
@@ -13,7 +14,7 @@ export type ListVoicesInput = z.infer<typeof ListVoicesInput>
 export const RECORDINGS_HEADING = 'Your recordings (use audio_use_recording):'
 
 export const NO_VOICE_MODULE =
-  'Preset voices need the voice module. Tell the user to install it on the Setup page, or use a narration recording or no voiceover.'
+  'Sample voices need the voice pack, and every voice needs the voice engine. Tell the user to install them on the Setup page, or use a narration recording or no voiceover.'
 
 export const listVoicesManifest = ToolManifest.parse({
   name: 'audio_list_voices',
@@ -21,9 +22,9 @@ export const listVoicesManifest = ToolManifest.parse({
   version: '1.0.0',
   label: 'Listing voices',
   summary:
-    'List voices for voiceover: preset voices with language, narration recordings, and the brand kit default.',
+    "List voices for voiceover: sample voices, the user's own voices, narration recordings, and the brand kit default.",
   description:
-    'Lists the preset voices of the installed voice module (id, name, language; voice-pack samples are listed with them, never as recordings), the narration recordings the user uploaded in the library (voice elements, used with audio_use_recording), which preset the brand kit uses, and "No voiceover". Use it before asking the user to pick a voice; offer the brand kit voice first.',
+    'Lists the sample voices of the installed voice pack (`pack-<id>`), the user\'s own voices (`own-<id>`), both spoken with audio_voiceover; the narration recordings the user uploaded in the library (voice elements, played as they are with audio_use_recording); which voice the brand kit uses; and "No voiceover". Use it before asking the user to pick a voice; offer the brand kit voice first. The old preset voices no longer exist.',
   keywords: [
     'voices',
     'voice list',
@@ -50,31 +51,40 @@ export const createListVoices = (deps: AudioToolDeps) =>
     run: async ({ kind }, ctx) => {
       const kitId = ctx.session.state.brandKitId
       const kit = kitId ? await deps.brandVoice(kitId) : undefined
-      const kitPreset = kit ? kitPresetId(kit) : undefined
+      const kitChoice = kit ? kitVoiceOf(kit) : undefined
+      const kitRef = kitChoice?.kind === 'ref' ? kitChoice.ref : undefined
       const voices = await ctx.elements.search('', ['voice'])
       const samples = voices.filter((e) => e.source === 'pack')
       const recordings = voices.filter((e) => e.source !== 'pack')
       const out: string[] = []
       if (kind !== 'recording') {
-        const presets = await deps.presetVoices()
-        if (!presets) out.push(NO_VOICE_MODULE)
-        else {
-          out.push('Preset voices (use the id with audio_voiceover):')
-          for (const v of presets)
-            out.push(
-              `- ${v.id}: ${v.name}, ${v.language}${v.id === kitPreset ? ' (brand kit voice, the default)' : ''}`,
-            )
-          for (const s of samples)
-            out.push(`- ${s.id}: ${s.name} (voice-pack sample, same as ${s.id.slice(5)})`)
-        }
+        const mine = await deps.ownVoices()
+        const star = (id: string): string =>
+          id === kitRef ? ' (brand kit voice, the default)' : ''
+        out.push('Sample voices (use the id with audio_voiceover):')
+        if (samples.length === 0) out.push(`- (none) ${NO_VOICE_MODULE}`)
+        for (const s of samples) out.push(`- ${s.id}: ${s.name}${star(s.id)}`)
+        out.push('Your own voices (use the id with audio_voiceover):')
+        if (mine.length === 0) out.push('- (none added)')
+        for (const v of mine)
+          out.push(
+            `- ${ownVoiceRef(v.id)}: ${v.name}, ${String(Math.round(v.seconds))} s${star(ownVoiceRef(v.id))}`,
+          )
+        const blocked = await deps.engineBlocker()
+        if (blocked) out.push(blocked)
+        out.push('Speaking can take several minutes on older computers; tell the user.')
+        if (kitChoice?.kind === 'removed')
+          out.push(
+            `Voice no longer available: the brand kit voice "${kitChoice.id}" was a removed preset. Ask the user to pick a sample or own voice.`,
+          )
       }
-      if (kind !== 'preset') {
+      if (kind !== 'voice') {
         out.push(RECORDINGS_HEADING)
         if (recordings.length === 0) out.push('- (none uploaded)')
         for (const r of recordings)
           out.push(`- ${r.id}: ${r.name}${r.seconds ? `, ${Math.round(r.seconds)} s` : ''}`)
-        if (kit?.kind === 'element' && kitPreset === undefined)
-          out.push(`The brand kit voice is the recording ${kit.ref.id}.`)
+        if (kitChoice?.kind === 'recording')
+          out.push(`The brand kit voice is the recording ${kitChoice.id}.`)
       }
       out.push('- No voiceover: skip narration and make the video silent or with music only.')
       return { status: 'ok', summary: out.join('\n'), handles: [] }

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { fakeRunnerDeps, fakeToolDeps } from '../../../tools/packs/audio/fakes'
+import { OWN_ID, fakeRunnerDeps, fakeToolDeps } from '../../../tools/packs/audio/fakes'
 import { FAKE_MODULES } from '../../../verify/testing/fake-host'
 import { buildKit, finishJobs, load, run } from './eval-kit'
 
@@ -15,7 +15,7 @@ describe('eval: audio voiceover (spec 046)', () => {
               run('audio_voiceover', {
                 title: 'Launch narration',
                 script: 'Hello there. Welcome to the launch.',
-                voice: 'af_heart',
+                voice: `own-${OWN_ID}`,
               }),
               { stream: 'Recording the voiceover.' },
             ]
@@ -23,15 +23,14 @@ describe('eval: audio voiceover (spec 046)', () => {
       {
         packPorts,
         modules: {
-          pathOf: async (m) =>
-            m === 'speech-runtime' || m === 'kokoro-voices' ? '/fake/' + m : FAKE_MODULES[m],
+          pathOf: async (m) => (m === 'voice-engine' ? '/fake/voice-engine' : FAKE_MODULES[m]),
         },
       },
     )
     const id = await kit.create('Add a voiceover')
     await finishJobs(kit, id, 2)
 
-    expect(spoken).toEqual(['speak:af_heart:1'])
+    expect(spoken).toEqual([`speak:own-${OWN_ID}:1`])
     const [job] = await kit.harness.queue.list({ sessionId: id })
     expect(job).toMatchObject({ kind: 'audio.voiceover', lane: 'audio', status: 'done' })
     const [out] = await kit.harness.outputs.list(id)

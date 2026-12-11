@@ -15,7 +15,7 @@ export const estimateSeconds = (text: string, speed: number): number =>
 
 /**
  * Groups lines (already planned) into chunks of whole lines. A chunk never ends inside a sentence: a line
- * longer than a chunk becomes a chunk of its own (Kokoro splits it internally). No chunk is empty and the
+ * longer than a chunk becomes a chunk of its own (the voice splits it into pieces itself). No chunk is empty and the
  * order of the text never changes.
  */
 export function splitIntoChunks(

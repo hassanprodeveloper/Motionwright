@@ -50,7 +50,14 @@ export const ChatBlock = z.discriminatedUnion('type', [
     decision: Decision.optional(),
   }),
   /** A queued or running job; the UI reads live state from `jobs:changed`. */
-  z.object({ type: z.literal('job'), at: Stamp, id, jobId: z.uuid(), lane: JobLane, label: z.string() }),
+  z.object({
+    type: z.literal('job'),
+    at: Stamp,
+    id,
+    jobId: z.uuid(),
+    lane: JobLane,
+    label: z.string(),
+  }),
   /** A version of an output the session made. */
   z.object({
     type: z.literal('output'),
@@ -78,7 +85,11 @@ export const ChatBlock = z.discriminatedUnion('type', [
     topic: z.enum(['wait', 'recovery', 'pause', 'memory']),
     text: z.string(),
     action: z
-      .object({ label: z.string(), kind: z.enum(['cancel-wait', 'undo-memory']), token: z.string() })
+      .object({
+        label: z.string(),
+        kind: z.enum(['cancel-wait', 'undo-memory']),
+        token: z.string(),
+      })
       .optional(),
     done: z.boolean().optional(),
   }),
@@ -108,11 +119,24 @@ export const UserMessage = z.discriminatedUnion('kind', [
       attachments: z.array(z.uuid()).max(ATTACH_LIMITS.maxCount).optional(),
       mentions: z.array(Mention).max(MAX_MENTIONS_PER_MESSAGE).optional(),
     })
-    .refine((m) => m.text.length > 0 || (m.attachments?.length ?? 0) > 0 || (m.mentions?.length ?? 0) > 0, {
-      message: 'Write a message, attach an image or mention an element.',
-    }),
+    .refine(
+      (m) => m.text.length > 0 || (m.attachments?.length ?? 0) > 0 || (m.mentions?.length ?? 0) > 0,
+      {
+        message: 'Write a message, attach an image or mention an element.',
+      },
+    ),
   z.object({ kind: z.literal('questions'), questionsId: id, answers: z.array(Answer).min(1) }),
-  z.object({ kind: z.literal('plan-decision'), planId: id, decision: Decision, note: z.string().optional() }),
-  z.object({ kind: z.literal('output-decision'), outputBlockId: id, decision: Decision, note: z.string().optional() }),
+  z.object({
+    kind: z.literal('plan-decision'),
+    planId: id,
+    decision: Decision,
+    note: z.string().optional(),
+  }),
+  z.object({
+    kind: z.literal('output-decision'),
+    outputBlockId: id,
+    decision: Decision,
+    note: z.string().optional(),
+  }),
 ])
 export type UserMessage = z.infer<typeof UserMessage>

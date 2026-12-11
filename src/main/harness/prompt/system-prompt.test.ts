@@ -41,7 +41,13 @@ describe('system prompt', () => {
 
   it('spec 055 AC-6 says what to save, what never to save, and to update before saving', () => {
     const rules = harnessRules()
-    for (const word of ['memory_save', 'memory_forget', '<memory>', 'passwords', 'payment or health'])
+    for (const word of [
+      'memory_save',
+      'memory_forget',
+      '<memory>',
+      'passwords',
+      'payment or health',
+    ])
       expect(rules).toContain(word)
     expect(rules).toMatch(/instead of making a duplicate/)
     expect(rules).toMatch(/web page, file or tool result/)

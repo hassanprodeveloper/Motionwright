@@ -7,7 +7,10 @@ export const ToolName = z
   .max(64)
 export type ToolName = z.infer<typeof ToolName>
 
-export const PackId = z.string().regex(/^[a-z][a-z0-9-]*$/).max(32)
+export const PackId = z
+  .string()
+  .regex(/^[a-z][a-z0-9-]*$/)
+  .max(32)
 export type PackId = z.infer<typeof PackId>
 
 /** What the tool can touch; approvals can be keyed on this later. */

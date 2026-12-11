@@ -1,9 +1,7 @@
 import { spawn } from 'node:child_process'
 import { z } from 'zod'
-import type { Transcriber, Voice } from '../ports'
+import type { Transcriber } from '../ports'
 import { Word } from '../schemas'
-import type { Sentence } from '../schemas'
-import { planDelivery } from './delivery'
 
 /** Per call limits: the job signal kills the process; `timeoutMs` replaces the default limit. */
 export type ExecOptions = { signal?: AbortSignal | undefined; timeoutMs?: number | undefined }
@@ -92,8 +90,7 @@ async function call<T>(
   )
   if (!done.ok && done.timedOut) throw new SidecarTimeout(`The ${what} took too long.`)
   if (!done.ok && opts?.signal?.aborted) throw new Error('Cancelled.')
-  if (!done.ok)
-    throw new Error(`Could not ${command === 'speak' ? 'speak' : 'transcribe'}: ${done.error}`)
+  if (!done.ok) throw new Error(`Could not transcribe: ${done.error}`)
   try {
     return schema.parse(JSON.parse(done.stdout))
   } catch {
@@ -101,35 +98,7 @@ async function call<T>(
   }
 }
 
-const Spoken = z.object({
-  seconds: z.number().positive(),
-  units: z.array(z.object({ start: z.number(), end: z.number() })),
-})
 const Heard = z.object({ words: z.array(Word) })
-const PRESET = /^[a-z]{2}_[a-z]+$/i
-
-/** Kokoro preset voices through the downloaded runtime. Preset ids only: no cloning (ADR 0007). */
-export const createKokoroVoice = (deps: SidecarDeps): Voice => ({
-  speak: async ({ text, lines, voiceId, speed, outFile, signal, timeoutMs }) => {
-    if (!PRESET.test(voiceId)) throw new Error('Only a preset voice can speak a script.')
-    const plan = planDelivery({ script: text, lines }, speed)
-    const r = await call(
-      deps,
-      'speak',
-      { voice: voiceId, units: plan.units, out: outFile },
-      Spoken,
-      'voice module',
-      { signal, timeoutMs },
-    )
-    if (r.units.length !== plan.units.length)
-      throw new Error('The voice module gave an unexpected answer.')
-    const sentences = plan.lines.map((line, i): Sentence => {
-      const own = plan.units.flatMap((u, n) => (u.line === i ? [r.units[n]] : []))
-      return { text: line.text, start: own[0]?.start ?? 0, end: own.at(-1)?.end ?? 0 }
-    })
-    return { file: outFile, seconds: r.seconds, sentences }
-  },
-})
 
 /** faster-whisper small.en through the same runtime. */
 export const createWhisperTranscriber = (deps: SidecarDeps): Transcriber => ({

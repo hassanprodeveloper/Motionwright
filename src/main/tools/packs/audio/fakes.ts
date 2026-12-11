@@ -5,12 +5,13 @@ import { element } from '../studio/fakes'
 import type { AudioRunnerDeps, AudioToolDeps, Transcriber } from './ports'
 import { wavFile } from './stitch'
 
+/** The id of the own voice the fake tool deps know (spoken as `own-<OWN_ID>`). */
+export const OWN_ID = '3f2b8c1e-5a4d-4e6f-9a7b-1c2d3e4f5a6b'
+
 /** Test fakes for the audio pack (spec 052). */
 export const fakeToolDeps = (over: Partial<AudioToolDeps> = {}): AudioToolDeps => ({
-  presetVoices: async () => [
-    { id: 'af_heart', name: 'Heart', language: 'en-US' },
-    { id: 'bm_george', name: 'George', language: 'en-GB' },
-  ],
+  ownVoices: async () => [{ id: OWN_ID, name: 'My voice', seconds: 12 }],
+  engineBlocker: async () => undefined,
   brandVoice: async () => undefined,
   ...over,
 })

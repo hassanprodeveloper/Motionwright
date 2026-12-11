@@ -16,7 +16,9 @@ export type LabelMap = Readonly<Record<string, string>>
 const DETAIL_MAX = 160
 
 const asRecord = (v: unknown): Record<string, unknown> | undefined =>
-  typeof v === 'object' && v !== null && !Array.isArray(v) ? (v as Record<string, unknown>) : undefined
+  typeof v === 'object' && v !== null && !Array.isArray(v)
+    ? (v as Record<string, unknown>)
+    : undefined
 
 const text = (v: unknown): string | undefined => (typeof v === 'string' && v ? v : undefined)
 

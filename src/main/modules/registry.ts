@@ -4,7 +4,6 @@ import browser from './manifests/browser.json'
 import ffmpeg from './manifests/ffmpeg.json'
 import ffprobe from './manifests/ffprobe.json'
 import hyperframes from './manifests/hyperframes.json'
-import kokoroVoices from './manifests/kokoro-voices.json'
 import voiceEngine from './manifests/voice-engine.json'
 import voicePack from './manifests/voice-pack.json'
 import speechRuntime from './manifests/speech-runtime.json'
@@ -32,7 +31,6 @@ export function loadManifests(): ModuleManifest[] {
     browser,
     hyperframes,
     speechRuntime,
-    kokoroVoices,
     whisperSmallEn,
     voicePack,
     voiceEngine,

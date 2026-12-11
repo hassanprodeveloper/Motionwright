@@ -43,7 +43,9 @@ async function drive(engine: Engine, input: EngineTurnInput, blocks: StreamBlock
  * saved engine session; else make an id, save it first and start it; an engine without resume gets the
  * transcript instead. A lost session is rebuilt once under a new saved id with the transcript.
  */
-export async function runEngine(r: EngineRun): Promise<{ outcome: TurnOutcome; error?: string; failure?: EngineFailure }> {
+export async function runEngine(
+  r: EngineRun,
+): Promise<{ outcome: TurnOutcome; error?: string; failure?: EngineFailure }> {
   const { session, engine, writer } = r
   const resume = engine.capabilities.resume
   const fresh = async (): Promise<string> => {

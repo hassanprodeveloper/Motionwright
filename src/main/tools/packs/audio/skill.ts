@@ -3,7 +3,9 @@ export const AUDIO_SKILL = `# Audio: voiceover, music, captions
 
 Voice
 - Before the first voiceover, know the voice: the brand kit voice if there is one; else run audio_list_voices and ask the user with studio_ask_questions (recommend one, keep "No voiceover" as an option). Never invent a voice id.
-- A recording the user made (a voice element) goes through audio_use_recording: it is played as it is and cannot say new text (no voice cloning). Pass what it says as script when you know it.
+- Voices are samples (pack-<id>) or the user's own voices (own-<id>); both speak new text through audio_voiceover. The old preset voices are gone: if a kit or an old request names one, say it is no longer available and ask for a sample or own voice.
+- A recording the user made (a voice element) goes through audio_use_recording: it is played as it is and cannot say new text. Pass what it says as script when you know it.
+- Speaking in these voices can take several minutes on older computers; say so when you queue it. The job shows the parts and the time left.
 - Write for the ear: short sentences, one per line, numbers as words where they are read aloud, no symbols or URLs. Give each line a delivery and a pause; use "beat" before a key point and "long" at a scene change.
 
 Jobs

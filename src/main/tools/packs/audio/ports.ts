@@ -36,25 +36,25 @@ export type Music = {
   }) => Promise<{ file: string }>
 }
 
-export type PresetVoice = { id: string; name: string; language: string }
+/** An own voice the user added (spec 058): spoken as `own-<id>`. */
+export type OwnVoiceInfo = { id: string; name: string; seconds: number }
 
 /**
- * What the audio tools read beyond `ToolContext` (library elements come from `ctx.elements`). Phase 2 wires
- * `presetVoices` from the installed Kokoro module (`ctx.modulePath`) and `brandVoice` from W5's kit store.
+ * What the audio tools read beyond `ToolContext` (library elements and voice-pack samples come from `ctx.elements`).
+ * `brandVoice` comes from the brand kit store; the other two from the voice engine and the own-voice store.
  */
 export type AudioToolDeps = {
-  /** Preset voices of the installed speech module, or undefined when the module is not installed. */
-  presetVoices: () => Promise<PresetVoice[] | undefined>
-  /**
-   * The voice of a brand kit, if it has one (W5 `BrandVoice`). A `preset` is spoken; an `element` with id
-   * `pack-<id>` (a voice-pack sample) maps to preset `<id>`; any other element is a recording.
-   */
+  /** The user's own voices. */
+  ownVoices: () => Promise<OwnVoiceInfo[]>
+  /** Why the voice engine cannot speak right now (not installed, not working), or undefined when it can. */
+  engineBlocker: () => Promise<string | undefined>
+  /** The voice of a brand kit, if it has one (W5 `BrandVoice`). */
   brandVoice: (brandKitId: string) => Promise<BrandVoice | undefined>
 }
 
 /**
- * What the audio job runners need. Phase 2 builds `voice`/`transcriber` from `modulePath('speech-runtime')`,
- * `kokoro-voices` and `whisper-small-en` (`main:src/main/audio/speech-modules.ts`); undefined = not installed.
+ * What the audio job runners need. `voice` is Chatterbox over the voice-engine module (spec 058); `transcriber` is
+ * Whisper from `speech-runtime` and `whisper-small-en`; undefined = not installed.
  * A recording's length comes from its resolved element's `seconds` (W7), never from ffprobe.
  */
 export type AudioRunnerDeps = {
@@ -64,7 +64,8 @@ export type AudioRunnerDeps = {
 }
 
 export const liveAudioToolDeps: AudioToolDeps = {
-  presetVoices: () => notImplemented('audio presetVoices (wired in Phase 2)'),
+  ownVoices: () => notImplemented('audio ownVoices (wired in Phase 2)'),
+  engineBlocker: () => notImplemented('audio engineBlocker (wired in Phase 2)'),
   brandVoice: () => notImplemented('audio brandVoice (wired in Phase 2)'),
 }
 
