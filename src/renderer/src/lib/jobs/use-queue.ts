@@ -13,6 +13,11 @@ export type QueueState = {
   markSeen: () => void
   cancel: (jobId: string) => Promise<void>
   retry: (jobId: string) => Promise<void>
+  /** "Pause all" is on (spec 054 AC-26). */
+  pausedAll: boolean
+  setPausedAll: (paused: boolean) => Promise<void>
+  pauseSession: (sessionId: string) => Promise<void>
+  continueSession: (sessionId: string) => Promise<void>
 }
 
 const logError = (what: string) => (error: unknown) => console.error(`[jobs] ${what}`, error)
@@ -22,6 +27,7 @@ export function useQueue(): QueueState {
   const [jobs, setJobs] = useState<JobSummary[]>([])
   const [titles, setTitles] = useState<Record<string, string>>({})
   const [seenAt, setSeenAt] = useState<string>()
+  const [pausedAll, setPaused] = useState(false)
 
   useEffect(() => {
     let live = true
@@ -34,6 +40,9 @@ export function useQueue(): QueueState {
     invokeHarness('jobs:list', {})
       .then((listed) => live && setJobs((pushed) => mergeListed(listed, pushed)))
       .catch(logError('jobs:list failed'))
+    invokeHarness('jobs:queueState')
+      .then((s) => live && setPaused(s.pausedAll))
+      .catch(logError('jobs:queueState failed'))
     invokeHarness('sessions:list')
       .then((sessions) => live && setTitles(titlesOf(sessions)))
       .catch(logError('sessions:list failed'))
@@ -54,7 +63,31 @@ export function useQueue(): QueueState {
     if (job) setJobs((all) => upsertJob(all, job))
   }, [])
 
-  return { jobs, titles, seenAt, markSeen, cancel, retry }
+  const setPausedAll = useCallback(async (paused: boolean) => {
+    await invokeHarness(paused ? 'jobs:pauseAll' : 'jobs:resumeAll').catch(
+      logError('pause all failed'),
+    )
+    setPaused(paused)
+  }, [])
+  const pauseSession = useCallback(async (sessionId: string) => {
+    await invokeHarness('jobs:pause', { sessionId }).catch(logError('pause failed'))
+  }, [])
+  const continueSession = useCallback(async (sessionId: string) => {
+    await invokeHarness('jobs:continue', { sessionId }).catch(logError('continue failed'))
+  }, [])
+
+  return {
+    jobs,
+    titles,
+    seenAt,
+    markSeen,
+    cancel,
+    retry,
+    pausedAll,
+    setPausedAll,
+    pauseSession,
+    continueSession,
+  }
 }
 
 /** One job, live (`jobs:get` then `jobs:changed`); undefined until loaded or when unknown. */

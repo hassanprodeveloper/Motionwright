@@ -10,10 +10,19 @@ type Props = {
   onCancel: (jobId: string) => void
   onRetry: (jobId: string) => void
   onOpenSession: (sessionId: string) => void
+  onPauseSession?: (sessionId: string) => void
+  onContinueSession?: (sessionId: string) => void
 }
 
 /** One job in the queue sheet: chat title, label, status, step or reason, progress, actions. */
-export function QueueRow({ row, onCancel, onRetry, onOpenSession }: Props) {
+export function QueueRow({
+  row,
+  onCancel,
+  onRetry,
+  onOpenSession,
+  onPauseSession,
+  onContinueSession,
+}: Props) {
   return (
     <Stack gap={1} data-testid="queue-row" data-status={row.status}>
       <Stack direction="horizontal" gap={2} vAlign="center" justify="between">
@@ -36,6 +45,22 @@ export function QueueRow({ row, onCancel, onRetry, onOpenSession }: Props) {
       <Stack direction="horizontal" gap={2}>
         {row.canCancel && (
           <Button label="Cancel" variant="ghost" size="sm" onClick={() => onCancel(row.id)} />
+        )}
+        {row.canPause && onPauseSession && (
+          <Button
+            label="Pause chat"
+            variant="ghost"
+            size="sm"
+            onClick={() => onPauseSession(row.sessionId)}
+          />
+        )}
+        {row.canContinue && onContinueSession && (
+          <Button
+            label="Continue"
+            variant="secondary"
+            size="sm"
+            onClick={() => onContinueSession(row.sessionId)}
+          />
         )}
         {row.canRetry && (
           <Button label="Retry" variant="secondary" size="sm" onClick={() => onRetry(row.id)} />

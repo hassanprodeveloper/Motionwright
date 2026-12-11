@@ -11,10 +11,20 @@ export type QueueListProps = {
   onCancel: (jobId: string) => void
   onRetry: (jobId: string) => void
   onOpenSession: (sessionId: string) => void
+  onPauseSession?: (sessionId: string) => void
+  onContinueSession?: (sessionId: string) => void
 }
 
 /** Every job, running first, then waiting, then recent finished (spec 049). */
-export function QueueList({ jobs, titles, onCancel, onRetry, onOpenSession }: QueueListProps) {
+export function QueueList({
+  jobs,
+  titles,
+  onCancel,
+  onRetry,
+  onOpenSession,
+  onPauseSession,
+  onContinueSession,
+}: QueueListProps) {
   const rows = jobRows(jobs, titles)
   if (rows.length === 0)
     return (
@@ -33,6 +43,8 @@ export function QueueList({ jobs, titles, onCancel, onRetry, onOpenSession }: Qu
           onCancel={onCancel}
           onRetry={onRetry}
           onOpenSession={onOpenSession}
+          onPauseSession={onPauseSession}
+          onContinueSession={onContinueSession}
         />
       ))}
     </Stack>

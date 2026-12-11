@@ -16,6 +16,8 @@ export type ChatActions = {
   onCancel: () => void
   onCancelQueued: (queuedId: string) => void
   onRetry: () => void
+  /** Cancels a "waiting to carry on" notice (spec 054). */
+  onCancelWait?: (token: string) => void
 }
 
 type Props = ChatActions & {
@@ -50,6 +52,7 @@ export function ChatView(props: Props): ReactNode {
           renderOutput={props.renderOutput}
           onSend={props.onSend}
           onRetry={props.onRetry}
+          onCancelWait={props.onCancelWait}
         />
       </div>
       <QueuedMessages queue={state.queue} onCancel={props.onCancelQueued} />
