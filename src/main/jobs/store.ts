@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto'
 import { mkdir, readdir, readFile, rename, rm, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { Job } from '@shared/jobs'
@@ -39,7 +40,7 @@ export function createJobStore(dataDir: string): JobStore {
       const file = fileOf(valid.id)
       if (!file) throw new Error(`Invalid job id: ${valid.id}`)
       await mkdir(dir, { recursive: true })
-      const tmp = `${file}.tmp`
+      const tmp = `${file}.${randomUUID()}.tmp`
       await writeFile(tmp, JSON.stringify(valid, null, 2))
       await rename(tmp, file)
     },

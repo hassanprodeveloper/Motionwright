@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto'
 import { copyFile, mkdir, readFile, readdir, rename, rm, writeFile } from 'node:fs/promises'
 import { basename, join } from 'node:path'
 import { Output, OutputVersion } from '@shared/outputs'
@@ -15,7 +16,7 @@ export async function readOutput(dir: string): Promise<Output | undefined> {
 /** Writes `output.json.tmp` then renames it, so a crash never leaves half a file. */
 export async function writeOutput(dir: string, output: Output): Promise<Output> {
   const valid = Output.parse(output)
-  const tmp = join(dir, 'output.json.tmp')
+  const tmp = join(dir, `output.json.${randomUUID()}.tmp`)
   await writeFile(tmp, JSON.stringify(valid, null, 2))
   await rename(tmp, join(dir, 'output.json'))
   return valid

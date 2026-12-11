@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto'
 import { mkdir, readFile, readdir, rename, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { z } from 'zod'
@@ -34,8 +35,9 @@ export async function writeCollection(dataDir: string, c: Collection): Promise<C
   const valid = Collection.parse(c)
   await mkdir(collectionsDir(dataDir), { recursive: true })
   const target = collectionFile(dataDir, c.id)
-  await writeFile(`${target}.tmp`, JSON.stringify(valid, null, 2))
-  await rename(`${target}.tmp`, target)
+  const tmp = `${target}.${randomUUID()}.tmp`
+  await writeFile(tmp, JSON.stringify(valid, null, 2))
+  await rename(tmp, target)
   return valid
 }
 
