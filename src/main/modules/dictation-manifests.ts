@@ -4,6 +4,8 @@ import { SPEECH_MODEL_CATALOG } from '../dictation/catalog/models'
 import { SILERO_VAD_MODEL } from '../dictation/catalog/silero'
 
 export const DICTATION_MODEL_CAPABILITY = 'dictation-model'
+/** Pinned file revisions change only with the catalog; bump when a model is re-pinned. */
+export const DICTATION_MODULE_VERSION = '1.0.0'
 
 /** The module id of a speech model (or the Silero VAD helper): `stt-` + the id with dots as dashes. */
 export const dictationModuleId = (modelId: string): string => `stt-${modelId.replaceAll('.', '-')}`
@@ -30,7 +32,7 @@ function manifestFor(
     name,
     capability: DICTATION_MODEL_CAPABILITY,
     purpose,
-    version: '1.0.0',
+    version: DICTATION_MODULE_VERSION,
     license: licence,
     source: `https://huggingface.co/${repo}`,
     required: false,
