@@ -1,6 +1,6 @@
-import { mkdtemp, rm, writeFile } from 'node:fs/promises'
+import { mkdtemp, rm, stat, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
-import { basename, extname, join } from 'node:path'
+import { basename, extname, isAbsolute, join } from 'node:path'
 import { MAX_RECORDING_BYTES } from '@shared/voices'
 import type { VoiceUpload } from '@shared/voices'
 import type { OwnRecord, OwnStore } from './own-store'
@@ -10,8 +10,11 @@ export type Probe = (file: string) => Promise<{ seconds: number; hasAudio: boole
 export const OWN_EXTENSIONS = ['wav', 'mp3', 'm4a']
 export const MIN_SECONDS = 5
 export const MAX_SECONDS = 30
+/** A 30 s clip is a few MB; anything this big is not a voice clip. */
+export const MAX_OWN_BYTES = 50 * 1024 * 1024
+const ISSUED_MS = 30 * 60_000
 
-type Code = 'rights' | 'type' | 'short' | 'long' | 'audio' | 'tools' | 'missing'
+type Code = 'rights' | 'type' | 'short' | 'long' | 'audio' | 'tools' | 'missing' | 'path' | 'big'
 
 /** A refusal with a plain sentence for the user and a code for tests and callers. */
 export class OwnVoiceError extends Error {
@@ -54,7 +57,18 @@ export function createOwnVoices(deps: Deps) {
     if (!entry) throw new OwnVoiceError('missing', 'That voice is not here.')
     return entry
   }
-  const add = async (input: {
+  /** Paths the open dialog returned in this run; `add` accepts only these, so the renderer cannot name any file. */
+  const issued = new Map<string, number>()
+  const isIssued = (path: string): boolean => {
+    const at = issued.get(path)
+    return at !== undefined && Date.now() - at < ISSUED_MS
+  }
+  const pick = async (): Promise<string | undefined> => {
+    const path = await deps.pickFile()
+    if (path && isAbsolute(path)) issued.set(path, Date.now())
+    return path
+  }
+  const addPath = async (input: {
     path: string
     name?: string | undefined
     rightsConfirmed: boolean
@@ -63,6 +77,13 @@ export function createOwnVoices(deps: Deps) {
       throw new OwnVoiceError('rights', 'Please confirm you have the right to use this voice.')
     if (!OWN_EXTENSIONS.includes(extname(input.path).slice(1).toLowerCase()))
       throw new OwnVoiceError('type', 'Use a wav, mp3 or m4a file.')
+    const size = await stat(input.path).then(
+      (s) => (s.isFile() ? s.size : Number.POSITIVE_INFINITY),
+      () => undefined,
+    )
+    if (size === undefined) throw new OwnVoiceError('missing', 'That file is not here any more.')
+    if (size > MAX_OWN_BYTES)
+      throw new OwnVoiceError('big', 'This file is too big for a voice clip.')
     const probed = await deps.probe(input.path)
     if (!probed.hasAudio) throw new OwnVoiceError('audio', 'This file has no sound in it.')
     if (probed.seconds < MIN_SECONDS)
@@ -75,7 +96,7 @@ export function createOwnVoices(deps: Deps) {
     try {
       const out = join(work, 'voice.wav')
       await deps
-        .run(ffmpeg, ['-y', '-i', input.path, '-vn', '-ac', '1', '-ar', '24000', out])
+        .run(ffmpeg, ['-y', '-i', `file:${input.path}`, '-vn', '-ac', '1', '-ar', '24000', out])
         .catch(() => {
           throw new OwnVoiceError('audio', 'This file could not be read as sound.')
         })
@@ -93,8 +114,15 @@ export function createOwnVoices(deps: Deps) {
       await rm(work, { recursive: true, force: true })
     }
   }
+  const add: typeof addPath = async (input) => {
+    if (!isAbsolute(input.path) || !isIssued(input.path))
+      throw new OwnVoiceError('path', 'Choose the file again with the Choose file button.')
+    const added = await addPath(input)
+    issued.delete(input.path)
+    return added
+  }
   return {
-    pick: deps.pickFile,
+    pick,
     list: async (): Promise<VoiceUpload[]> => (await store.list()).map(view),
     add,
     addRecording: async (input: {
@@ -114,7 +142,7 @@ export function createOwnVoices(deps: Deps) {
       try {
         const path = join(work, 'recording.wav')
         await writeFile(path, input.data)
-        return await add({
+        return await addPath({
           path,
           name: input.name?.trim() || 'My recording',
           rightsConfirmed: true,

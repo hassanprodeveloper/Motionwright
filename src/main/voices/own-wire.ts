@@ -33,7 +33,7 @@ const probeWith =
       '-of',
       'json',
     ]
-    const info = Probed.parse(JSON.parse(await exec(bin, [...args, file])))
+    const info = Probed.parse(JSON.parse(await exec(bin, [...args, '-i', `file:${file}`])))
     return {
       seconds: info.format?.duration ?? 0,
       hasAudio: info.streams.some((s) => s.codec_type === 'audio'),

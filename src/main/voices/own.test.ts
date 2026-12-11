@@ -4,10 +4,11 @@ import { join } from 'node:path'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { MAX_RECORDING_BYTES } from '@shared/voices'
 import { createOwnStore } from './own-store'
-import { createOwnVoices, OwnVoiceError } from './own'
+import { createOwnVoices, MAX_OWN_BYTES, OwnVoiceError } from './own'
 
 let dir: string
 let clip: string
+let next: string | undefined
 const probe = vi.fn()
 const run = vi.fn(async (_bin: string, args: string[]) => {
   await writeFile(args[args.length - 1]!, 'mono-24k')
@@ -15,15 +16,25 @@ const run = vi.fn(async (_bin: string, args: string[]) => {
 
 async function setup(ffmpeg: string | null = '/bin/ffmpeg') {
   const store = createOwnStore(join(dir, 'own'))
-  const own = createOwnVoices({
+  const raw = createOwnVoices({
     store,
     probe,
     ffmpeg: async () => ffmpeg ?? undefined,
     run,
-    pickFile: async () => clip,
+    pickFile: async () => next ?? clip,
     now: () => new Date('2026-12-10T10:00:00.000Z'),
   })
-  return { own, store }
+  // the app's own picker issues the path first; tests that are not about that go through it
+  const own = {
+    ...raw,
+    add: async (i: Parameters<typeof raw.add>[0]) => {
+      next = i.path
+      await raw.pick()
+      next = undefined
+      return raw.add(i)
+    },
+  }
+  return { own, store, raw }
 }
 
 beforeEach(async () => {
@@ -40,6 +51,45 @@ const code = async (p: Promise<unknown>): Promise<string> =>
     (e: unknown) => (e instanceof OwnVoiceError ? e.code : 'other'),
   )
 
+describe('own voices: what add accepts (review)', () => {
+  it('refuses a path main did not issue from the picker', async () => {
+    const { raw } = await setup()
+    expect(await code(raw.add({ path: clip, rightsConfirmed: true }))).toBe('path')
+    expect(probe).not.toHaveBeenCalled()
+  })
+
+  it('refuses a relative or option-like path even after a pick', async () => {
+    const { raw } = await setup()
+    await raw.pick()
+    expect(await code(raw.add({ path: '-i x.wav', rightsConfirmed: true }))).toBe('path')
+    expect(await code(raw.add({ path: 'file:/etc/x.wav', rightsConfirmed: true }))).toBe('path')
+  })
+
+  it('accepts an issued path again after a refusal, and only once after success', async () => {
+    const { raw } = await setup()
+    await raw.pick()
+    expect(await code(raw.add({ path: clip, rightsConfirmed: false }))).toBe('rights')
+    expect(await code(raw.add({ path: clip, rightsConfirmed: true }))).toBe('ok')
+    expect(await code(raw.add({ path: clip, rightsConfirmed: true }))).toBe('path')
+  })
+
+  it('refuses a file over the size cap before probing', async () => {
+    const { raw } = await setup()
+    await raw.pick()
+    await writeFile(clip, Buffer.alloc(MAX_OWN_BYTES + 1))
+    expect(await code(raw.add({ path: clip, rightsConfirmed: true }))).toBe('big')
+    expect(probe).not.toHaveBeenCalled()
+  })
+
+  it('hands the tools a file: path so it cannot be read as an option or url', async () => {
+    const { raw } = await setup()
+    await raw.pick()
+    await raw.add({ path: clip, rightsConfirmed: true })
+    expect(probe).toHaveBeenCalledWith(clip)
+    expect(run.mock.calls[0]![1]).toEqual(expect.arrayContaining(['-i', `file:${clip}`]))
+  })
+})
+
 describe('own voices', () => {
   it('adds a clip as a mono 24 kHz wav copy, stamps the rights time and leaves the original', async () => {
     const { own, store } = await setup()
@@ -50,7 +100,7 @@ describe('own voices', () => {
     expect(await readFile(store.filePath(entry!.id), 'utf8')).toBe('mono-24k')
     expect(await readFile(clip, 'utf8')).toBe('original')
     const args = run.mock.calls[0]![1]
-    expect(args).toEqual(expect.arrayContaining(['-ac', '1', '-ar', '24000', clip]))
+    expect(args).toEqual(expect.arrayContaining(['-ac', '1', '-ar', '24000', `file:${clip}`]))
   })
 
   it('uses the given name', async () => {
