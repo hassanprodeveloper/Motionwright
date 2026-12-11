@@ -84,6 +84,8 @@ describe('AC-15, AC-17, AC-18 recovery turn after a cut-off', () => {
     const note = (await b.blocks(id)).find((x) => x.type === 'note')
     expect(note).toMatchObject({ text: 'Carrying on after the app closed' })
 
+    await b.harness.settled()
+    await b.harness.stop() // a real restart: the previous run is gone before the next one starts
     const c = await restart(a, ok)
     await c.harness.settled()
     expect(c.fake.turns).toHaveLength(0)
