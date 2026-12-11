@@ -74,5 +74,6 @@ export function composePacks(deps: HarnessDeps, core: Core): PackDefinition[] {
     brandKit,
     audio,
     research,
+    ...(deps.extraPacks ?? []),
   ]
 }

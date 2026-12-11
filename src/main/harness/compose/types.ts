@@ -3,6 +3,7 @@ import type { AppInfo } from '@shared/ipc/harness/contract-app'
 import type { ImageTools } from '../../assets/attachments/store'
 import type { AppSettingsService } from '../../boot/app-settings'
 import type { Probe } from '../../elements/rules'
+import type { PackDefinition } from '../../tools/types'
 import type { Engine } from '../../engine/port'
 import type { EngineSetup } from '../../engine/setup'
 import type { ModuleService } from '../../modules/types'
@@ -61,6 +62,8 @@ export type HarnessDeps = {
     audio?: { tools: AudioToolDeps; runners: AudioRunnerDeps }
     research?: Pick<ResearchDeps, 'searcher' | 'fetcher'>
   }
+  /** Test seam: more packs (for example a resumable test runner) added after the default ones. */
+  extraPacks?: PackDefinition[]
   /** Test seams for pieces another workstream has not built yet (see `overrides.ts`). */
   overrides?: Overrides
 }
