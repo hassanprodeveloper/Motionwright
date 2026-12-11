@@ -7,6 +7,16 @@ const shared = { '@shared': resolve('src/shared') }
 export default defineConfig({
   main: {
     plugins: [externalizeDepsPlugin({ exclude: ['zod'] })],
+    // The speech engine runs in its own utility process, so it is a second entry beside the app's
+    // (ADR 0026); the host forks `out/main/stt-worker.js`.
+    build: {
+      rollupOptions: {
+        input: {
+          index: resolve('src/main/index.ts'),
+          'stt-worker': resolve('src/main/dictation/stt-worker.ts'),
+        },
+      },
+    },
     resolve: { alias: shared },
   },
   preload: {

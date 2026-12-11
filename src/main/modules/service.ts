@@ -37,6 +37,7 @@ export function createModuleService(deps: Deps): ModuleService {
     const view: ModuleView = {
       id: m.id,
       name: m.name,
+      capability: m.capability,
       purpose: m.purpose,
       version: m.version,
       license: m.license,
