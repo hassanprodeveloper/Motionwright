@@ -13,10 +13,16 @@ export function nameProblem(name: string): string | undefined {
 }
 
 /** The delete confirmation. Videos already made keep their sound; a kit or chat that names it must pick again. */
-export function deleteVoicePrompt(name: string): { title: string; body: string } {
+export function deleteVoicePrompt(
+  name: string,
+  usedBy: readonly string[] = [],
+): { title: string; body: string } {
+  const warning = usedBy.length > 0 ? `In use by ${usedBy.join(', ')}. ` : ''
   return {
     title: `Delete "${name}"?`,
-    body: 'The voice and its audio are removed. Videos already made keep their sound. A brand kit or chat that uses this voice will show "Voice no longer available" and ask you to pick another.',
+    body:
+      warning +
+      'The voice and its audio are removed. Videos already made keep their sound. A brand kit or chat that uses this voice will show "Voice no longer available" and ask you to pick another.',
   }
 }
 

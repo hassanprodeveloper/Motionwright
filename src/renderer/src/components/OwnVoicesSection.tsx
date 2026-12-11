@@ -18,7 +18,7 @@ import { DeleteVoiceDialog, RenameVoiceDialog } from './OwnVoiceDialogs'
 export function OwnVoicesSection({ voices }: { voices: OwnVoicesApi }) {
   const [adding, setAdding] = useState(false)
   const [renaming, setRenaming] = useState<VoiceUpload | undefined>()
-  const [deleting, setDeleting] = useState<VoiceUpload | undefined>()
+  const [deleting, setDeleting] = useState<(VoiceUpload & { usedBy: string[] }) | undefined>()
   return (
     <Stack gap={3}>
       <Stack direction="horizontal" gap={2} vAlign="center" hAlign="between">
@@ -45,7 +45,8 @@ export function OwnVoicesSection({ voices }: { voices: OwnVoicesApi }) {
                       { label: 'Rename', onClick: () => setRenaming(v) },
                       {
                         label: 'Delete',
-                        onClick: () => setDeleting(v),
+                        onClick: () =>
+                          void voices.usage(v.id).then((usedBy) => setDeleting({ ...v, usedBy })),
                       },
                     ]}
                   />
@@ -69,6 +70,7 @@ export function OwnVoicesSection({ voices }: { voices: OwnVoicesApi }) {
       {deleting && (
         <DeleteVoiceDialog
           name={deleting.name}
+          usedBy={deleting.usedBy}
           onCancel={() => setDeleting(undefined)}
           onConfirm={async () => {
             await voices.remove(deleting.id)

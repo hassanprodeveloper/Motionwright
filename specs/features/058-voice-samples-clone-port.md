@@ -56,3 +56,10 @@ Our own code on `origin/main` and its research `docs/research/038-voice-cloning.
 - [x] T6 feat(audio,ui): remove Kokoro presets; "Voice no longer available" replacement; picker and Library list own + sample voices (AC-1, 4)
 - [x] T7 docs: watermark note, NOTICE/THIRD-PARTY (AC-9, 10)
 - [x] T8 test: real-engine tests behind flags; e2e with a fake engine (AC-10)
+
+## Built notes (review fixes)
+
+- Python sidecars (Chatterbox, Whisper) get `pickEnv()` (the allowlist under `childEnv`) plus their own vars, not `process.env`.
+- `voices:addOwn` accepts only absolute paths that `voices:pickOwn` returned (30 min, single use after success), stats with a 50 MB cap first, and passes `file:<path>` to ffprobe and ffmpeg.
+- AC-2: new `voices:usage` lists the brand kits that name an own voice; the delete confirm opens with "In use by ...". Chats take their voice from the kit, so kits are the only reference.
+- `speech-runtime.json`: only the `kokoro_onnx` wheel and its self-check import were dropped; its other dependencies stay (shared with Whisper/Chatterbox, not proven kokoro-only).

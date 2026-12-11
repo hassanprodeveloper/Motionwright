@@ -57,5 +57,7 @@ export const voicesContract = {
     output: VoiceUpload,
   },
   /** Deletes the voice and its audio. */
+  /** Where an own voice is in use (brand kits that name it), as short phrases; empty when nothing uses it. */
+  'voices:usage': { input: z.object({ id: z.uuid() }), output: z.array(z.string()) },
   'voices:deleteOwn': { input: z.object({ id: z.uuid() }), output: z.void() },
 } as const

@@ -48,11 +48,16 @@ export function RenameVoiceDialog({ initialName, onCancel, onSave }: RenameProps
   )
 }
 
-type DeleteProps = { name: string; onCancel: () => void; onConfirm: () => Promise<void> }
+type DeleteProps = {
+  name: string
+  usedBy?: readonly string[]
+  onCancel: () => void
+  onConfirm: () => Promise<void>
+}
 
-export function DeleteVoiceDialog({ name, onCancel, onConfirm }: DeleteProps) {
+export function DeleteVoiceDialog({ name, usedBy, onCancel, onConfirm }: DeleteProps) {
   const [error, setError] = useState('')
-  const prompt = deleteVoicePrompt(name)
+  const prompt = deleteVoicePrompt(name, usedBy)
   const confirm = async () => {
     try {
       await onConfirm()

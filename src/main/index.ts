@@ -9,6 +9,8 @@ import { createClaudeEngine, createHarness } from './harness/compose'
 import type { Push } from './harness/events'
 import { createNative } from './harness/compose/native'
 import { createKeptHandlers } from './ipc/handlers'
+import { createBrandKitStore } from './tools/packs/brand-kit/store'
+import { createVoiceUsage } from './voices/usage'
 import { registerChannels } from './ipc/harness/register'
 import { registerKeptIpc } from './ipc/register'
 import { harnessContract } from '@shared/ipc/harness/contract'
@@ -85,6 +87,7 @@ void app.whenReady().then(async () => {
       machine,
       voices,
       ownVoices,
+      voiceUsage: createVoiceUsage(createBrandKitStore(dataDir)),
       dataFolder: { path: dataDir, reveal: (path) => shell.showItemInFolder(path) },
       diagnostics: createRealDiagnostics({
         claude,

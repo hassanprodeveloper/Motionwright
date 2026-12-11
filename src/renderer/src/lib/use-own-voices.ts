@@ -37,6 +37,11 @@ export function useOwnVoices(voices: ReturnType<typeof useVoices>) {
     },
     [reload],
   )
+  /** Where the voice is in use (brand kits), for the delete warning; empty when it cannot be told. */
+  const usage = useCallback(
+    (id: string) => invoke('voices:usage', { id }).catch((): string[] => []),
+    [],
+  )
   /** The playable URL of an own voice, or null when its file is gone. */
   const previewUrl = useCallback(async (id: string) => {
     const found = await invoke('voices:sampleUrl', { id: ownVoiceRef(id) })
@@ -49,6 +54,7 @@ export function useOwnVoices(voices: ReturnType<typeof useVoices>) {
     addRecording,
     rename,
     remove,
+    usage,
     previewUrl,
   }
 }

@@ -29,6 +29,7 @@ describe('voices:importPack', () => {
     const handlers = voicesHandlers(
       createVoicesService({ toolsDir, state: createStateStore(toolsDir), modules: { recheckAll } }),
       noOwn,
+      async () => [],
     )
     expect(await handlers['voices:importPack']({ path: zip })).toEqual({ imported: 1 })
     expect(recheckAll).toHaveBeenCalledOnce()
@@ -45,6 +46,7 @@ describe('voices:list and voices:sampleUrl', () => {
         modules: { recheckAll: async () => [] },
       }),
       noOwn,
+      async () => [],
     )
     return { toolsDir, handlers }
   }
@@ -90,6 +92,7 @@ describe('voices:pickPack', () => {
         pickFile,
       }),
       noOwn,
+      async () => [],
     )
     return { dir, handlers, recheckAll }
   }
@@ -137,7 +140,9 @@ describe('own voices over IPC', () => {
         modules: { recheckAll: async () => [] },
       }),
       own,
+      async (id) => (id === up.id ? ['brand kit "Acme"'] : []),
     )
+    expect(await handlers['voices:usage']({ id: up.id })).toEqual(['brand kit "Acme"'])
     expect((await handlers['voices:list']()).uploads).toEqual([up])
     expect(await handlers['voices:pickOwn']()).toBe('/clip.wav')
     expect(await handlers['voices:addOwn']({ path: '/clip.wav', rightsConfirmed: true })).toEqual(
