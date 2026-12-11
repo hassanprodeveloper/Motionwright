@@ -84,6 +84,7 @@ export function composePacks(
     createMemoryPack({
       store: memory.store,
       mode: memory.mode,
+      chatBlocks: async (sessionId) => (await core.chat.read(sessionId)).blocks,
       announce: (ctx, event) => memory.notices.announce(ctx.session.id, event),
     }),
     app,

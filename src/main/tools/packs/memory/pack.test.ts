@@ -3,6 +3,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { PackManifest, ToolManifest } from '@shared/tools/manifest'
+import type { ChatBlock } from '@shared/chat-blocks'
 import type { MemoryMode } from '@shared/memory'
 import { createMemoryStore } from '../../../memory/store'
 import type { ToolContext } from '../../types'
@@ -13,9 +14,11 @@ const setup = async (mode: MemoryMode = 'on') => {
   const store = createMemoryStore({ dataDir: await mkdtemp(join(tmpdir(), 'memtool-')) })
   const events: MemoryEvent[] = []
   const state = { mode }
+  const blocks: ChatBlock[] = []
   const pack = createMemoryPack({
     store,
     mode: () => state.mode,
+    chatBlocks: async () => blocks,
     announce: async (_ctx, e) => void events.push(e),
   })
   const tool = (name: string) => {
@@ -31,7 +34,7 @@ const setup = async (mode: MemoryMode = 'on') => {
     const t = tool(name)
     return t.run(t.input.parse(input), c)
   }
-  return { store, events, state, pack, call, ctx }
+  return { store, events, state, blocks, pack, call, ctx }
 }
 
 const save = { title: 'Calm pacing', kind: 'preference', body: 'Prefers calm pacing.' }
@@ -97,5 +100,22 @@ describe('memory pack (spec 055 AC-5)', () => {
   it('AC-12 a chat with memoryOff behaves as off', async () => {
     const { call, ctx } = await setup()
     expect(await call('memory_save', save, ctx(true))).toMatchObject({ status: 'error' })
+  })
+})
+
+describe('memory pack: outside content', () => {
+  it('refuses save and forget when the turn read outside content', async () => {
+    const { call, blocks, store } = await setup()
+    blocks.push({ type: 'tool-call', name: 'WebFetch' } as unknown as ChatBlock)
+    const saved = await call('memory_save', save)
+    expect(saved).toMatchObject({
+      status: 'error',
+      error: 'This turn read web pages or files, so nothing was saved to memory.',
+      fix: 'Ask the user to confirm in their own words; save after they reply.',
+    })
+    expect((await store.list()).memories).toHaveLength(0)
+    const forgot = await call('memory_forget', { id: '12345678' })
+    expect(forgot.status).toBe('error')
+    expect(forgot).toMatchObject({ error: expect.stringContaining('nothing was saved') })
   })
 })

@@ -4,6 +4,7 @@ import { ToolManifest } from '@shared/tools/manifest'
 import { effectiveMode, resolveMemoryId } from '../../../memory/mode'
 import { secretReason } from '../../../memory/secrets'
 import { MemoryFullError } from '../../../memory/store'
+import { readOutsideContent } from '../../outside-content'
 import { defineTool } from '../../types'
 import type { MemoryDeps } from './deps'
 
@@ -33,6 +34,13 @@ export const memorySaveManifest = ToolManifest.parse({
   risk: 'local',
 })
 
+/** Memory only keeps what the user said; a turn that read pages or files cannot save. */
+export const OUTSIDE_REFUSAL = {
+  status: 'error',
+  error: 'This turn read web pages or files, so nothing was saved to memory.',
+  fix: 'Ask the user to confirm in their own words; save after they reply.',
+} as const
+
 export const createMemorySave = (deps: MemoryDeps) =>
   defineTool({
     manifest: memorySaveManifest,
@@ -46,6 +54,7 @@ export const createMemorySave = (deps: MemoryDeps) =>
           error: 'Memory is read-only: you can use it but not change it.',
           fix: 'Tell the user they can turn memory on in Settings.',
         }
+      if (readOutsideContent(await deps.chatBlocks(ctx.session.id))) return OUTSIDE_REFUSAL
       const refused = secretReason(`${input.title}\n${input.body}`)
       if (refused) return { status: 'error', error: refused }
       let id: string | undefined

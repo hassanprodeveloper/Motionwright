@@ -1,8 +1,10 @@
 import { z } from 'zod'
 import { ToolManifest } from '@shared/tools/manifest'
 import { effectiveMode, resolveMemoryId } from '../../../memory/mode'
+import { readOutsideContent } from '../../outside-content'
 import { defineTool } from '../../types'
 import type { MemoryDeps } from './deps'
+import { OUTSIDE_REFUSAL } from './save'
 
 export const MemoryForgetInput = z.object({
   /** Id (or 8-character handle) from the <memory> block. */
@@ -38,6 +40,7 @@ export const createMemoryForget = (deps: MemoryDeps) =>
           status: 'error',
           error: mode === 'off' ? 'Memory is off.' : 'Memory is read-only: nothing was forgotten.',
         }
+      if (readOutsideContent(await deps.chatBlocks(ctx.session.id))) return OUTSIDE_REFUSAL
       const id = resolveMemoryId(given, (await deps.store.list()).memories.map((m) => m.id))
       const forgotten = id ? await deps.store.forget(id) : undefined
       if (!forgotten)
