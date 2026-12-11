@@ -7,6 +7,7 @@ import { Text } from '@astryxdesign/core/Text'
 import type { OutputDetail } from '@shared/assets/gallery'
 import type { ChatBlock } from '@shared/chat-blocks'
 import { DecisionActions } from './blocks/DecisionActions'
+import { MemoryNotice } from './blocks/MemoryNotice'
 import { QuestionsCard } from './blocks/QuestionsCard'
 import { ResearchLine, TextBubble, ThinkingLine, ToolLine, TurnLine } from './blocks/SmallBlocks'
 import type { ChatActions } from './ChatView'
@@ -50,6 +51,12 @@ function Body(props: Props): ReactNode {
       return renderJob(block)
     case 'note':
       return <Text type="supporting">{block.text}</Text>
+    case 'notice':
+      return block.topic === 'memory' ? (
+        <MemoryNotice block={block} />
+      ) : (
+        <Text type="supporting">{block.text}</Text>
+      )
     case 'plan':
       return (
         <Card>
