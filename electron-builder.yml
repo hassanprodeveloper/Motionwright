@@ -1,10 +1,10 @@
 # Packaging configuration for electron-builder 26.18.0 (spec 018).
-# Configuration only. Nothing in this repository runs electron-builder: a test checks this file
-# against the tool's own scheme.json and a guard test forbids packaging commands in scripts and CI.
-# The owner decides when to package (docs/RELEASE-CHECKLIST.md). How the packaged app behaves
-# (asar unpacking, signing, installers) is UNVERIFIED until the owner runs a package.
+# Run only by .github/workflows/package.yml (manual dispatch, one native runner per platform/arch,
+# targets and arch passed on the command line). A test checks this file against the tool's own
+# scheme.json. Signing and notarisation are still not set up (docs/RELEASE-CHECKLIST.md).
 appId: com.motionwright.app # owner to confirm the reverse-DNS id before the first release
 productName: Motionwright
+artifactName: ${productName}-${version}-${os}-${arch}.${ext} # one name per platform and arch in the release
 copyright: Copyright 2026 Motionwright contributors
 directories:
   buildResources: build
@@ -15,7 +15,7 @@ files:
   - package.json
 asar: true
 npmRebuild: false # none of our code needs a rebuild; sharp and esbuild ship prebuilt binaries
-publish: null # never publish from this config (electron-builder 26 can publish implicitly in CI)
+publish: null # never publish from electron-builder; the workflow's release job uploads the files
 # Hyperframes runs as a child process (process.execPath with ELECTRON_RUN_AS_NODE=1) from its own
 # dependency tree, so that tree and every native or binary file must sit outside app.asar.
 # scripts/asar-unpack.test.mjs checks these patterns against the installed tree and the lockfile.
@@ -133,6 +133,7 @@ win:
     - target: nsis
       arch: [x64]
 nsis:
+  artifactName: ${productName}-${version}-win-${arch}-setup.${ext}
   oneClick: false
   allowToChangeInstallationDirectory: true
   installerHeader: build/installerHeader.bmp
