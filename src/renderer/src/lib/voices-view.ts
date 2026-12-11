@@ -1,4 +1,6 @@
 import type { IpcOutput } from '@shared/ipc/contract'
+import { isRemovedPresetVoice, VOICE_NO_LONGER_AVAILABLE } from '@shared/removed-voice'
+import { ownVoiceId } from '@shared/voices'
 import {
   filterVoiceSamples,
   findVoiceSample,
@@ -24,13 +26,24 @@ export function buildVoicesView(list: VoicesList, filter: VoicesFilter): VoicesV
   return { cards, packMissing: !list.packInstalled, empty: cards.length === 0 }
 }
 
-/** The catalogue id inside a `sample:<id>` voice setting, or undefined for any other value. */
+/** The catalogue id inside a `pack-<id>` voice (or the older `sample:<id>`), or undefined for any other value. */
 export const sampleIdOf = (setting: string): string | undefined =>
-  setting.startsWith('sample:') ? setting.slice(7) : undefined
+  setting.startsWith('pack-')
+    ? setting.slice(5)
+    : setting.startsWith('sample:')
+      ? setting.slice(7)
+      : undefined
 
-/** A voice setting as words: the sample label, or the raw value when it is not a known sample. */
-export function describeVoiceSetting(setting: string): string {
-  if (!setting) return 'No voice'
+/** A voice setting as words: the sample label, the own voice's name, "no longer available" for a removed preset. */
+export function describeVoiceSetting(
+  setting: string,
+  uploads: readonly { id: string; name: string }[] = [],
+): string {
+  if (!setting) return 'No voiceover'
+  if (isRemovedPresetVoice(setting)) return VOICE_NO_LONGER_AVAILABLE
+  const mine = ownVoiceId(setting)
+  if (mine !== undefined)
+    return uploads.find((u) => u.id === mine)?.name ?? VOICE_NO_LONGER_AVAILABLE
   const sample = findVoiceSample(sampleIdOf(setting) ?? '')
   return sample ? voiceSampleLabel(sample) : setting
 }
@@ -39,7 +52,7 @@ export function describeVoiceSetting(setting: string): string {
 export function pickerAvailability(
   list: VoicesList,
 ): { canChoose: true } | { canChoose: false; reason: string } {
-  return list.packInstalled
+  return list.packInstalled || list.uploads.length > 0
     ? { canChoose: true }
     : { canChoose: false, reason: 'Install the voice pack in Setup to choose a sample voice.' }
 }
