@@ -6,6 +6,8 @@ import { Answer, Question } from './questions'
 import { ResearchBlock } from './research'
 import { JobLane } from './jobs'
 import { OutputKind, VersionId } from './outputs'
+import { PaletteOption } from './brand-palette'
+import { FontOption } from './fonts'
 import { MAX_MENTIONS_PER_MESSAGE, Mention } from './elements'
 
 const id = z.string().min(1)
@@ -72,6 +74,24 @@ export const ChatBlock = z.discriminatedUnion('type', [
     removed: z.boolean().optional(),
   }),
   ResearchBlock,
+  /** 1 to 3 checked palettes made by code (spec 057); the button sends the palette id, never a colour. */
+  z.object({
+    type: z.literal('palette-options'),
+    at: Stamp,
+    id,
+    palettes: z.array(PaletteOption).min(1).max(6),
+    /** The palette the user applied. */
+    appliedId: z.string().optional(),
+  }),
+  /** Font candidates with Use buttons (spec 057); the button sends the candidate id. */
+  z.object({
+    type: z.literal('font-options'),
+    at: Stamp,
+    id,
+    fonts: z.array(FontOption).min(1).max(8),
+    /** Candidate ids already used, by role. */
+    used: z.array(z.object({ id: z.string(), role: z.enum(['heading', 'body', 'both']) })).optional(),
+  }),
   /** A line from the harness, for example "Resumed: render finished". */
   z.object({ type: z.literal('note'), at: Stamp, id, text: z.string() }),
   /**

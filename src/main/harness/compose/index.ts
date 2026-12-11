@@ -5,6 +5,9 @@ import type { AutoResume } from '../turn/auto-resume'
 import { composeAppControl } from './app-control'
 import type { Pauser } from '../turn/pauser'
 import { composeAssets } from './assets'
+import type { Assets } from './assets'
+import { composeBrandChoices } from './brand-choices'
+import { composeFonts } from './fonts'
 import { createBusy } from './busy'
 import { composeCore } from './core'
 import { composeHandlerSet } from './handlers'
@@ -31,7 +34,13 @@ export async function createHarness(deps: HarnessDeps) {
   const busy = createBusy()
   const appControl = composeAppControl(deps, core)
   const memory = composeMemory(deps, core)
-  const packs = composePacks(deps, core, memory, appControl.pack)
+  // The font library is the element service, built with the assets after the packs: reached late.
+  const assetsRef: { current?: Assets } = {}
+  const fonts = composeFonts(deps.fontPorts, () => {
+    if (!assetsRef.current) throw new Error('The element library is not ready yet.')
+    return assetsRef.current.elementService
+  })
+  const packs = composePacks(deps, core, memory, appControl.pack, fonts.brandPorts)
   // The queue needs the outputs built in assets; assets read the queue only when called.
   const queueRef: { current?: ReturnType<typeof composeJobs> } = {}
   const lateQueue = () => {
@@ -39,6 +48,8 @@ export async function createHarness(deps: HarnessDeps) {
     return queueRef.current
   }
   const assets = composeAssets(deps, core, busy, lateQueue)
+  assetsRef.current = assets
+  const brand = composeBrandChoices(deps, core, assets, fonts)
   const queue = composeJobs(deps, core, assets, packs)
   queueRef.current = queue
   // The pauser needs the turn runner, which is built after the tools: the tools reach it late.
@@ -71,6 +82,7 @@ export async function createHarness(deps: HarnessDeps) {
     tools,
     memory,
     { autoRetry, pauser },
+    { brand, fonts },
     [appControl.handlers],
   )
   appControl.bind(set.handlers)

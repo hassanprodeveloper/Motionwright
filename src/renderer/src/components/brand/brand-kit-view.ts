@@ -6,9 +6,13 @@ export type SwatchView = { hex: string; label: string }
 export type KitCardView = {
   id: string
   name: string
-  /** "Version 3 · updated 11 Dec 2026" */
+  /** "Version 3 · updated 11 Dec 2026"; a draft says "Draft · updated ...". */
   meta: string
   swatch: SwatchView[]
+  /** A kit still being made in a chat (spec 057): shown with a Draft badge. */
+  draft: boolean
+  /** The chat that makes a draft; its card opens it. */
+  sessionId: string | null
 }
 
 export type KitDetailView = KitCardView & {
@@ -38,8 +42,10 @@ export function kitCardView(kit: BrandKitSummary, locale?: string): KitCardView 
   return {
     id: kit.id,
     name: kit.name,
-    meta: `Version ${kit.version} · updated ${day(kit.updatedAt, locale)}`,
+    meta: `${kit.status === 'draft' ? 'Draft' : `Version ${String(kit.version)}`} · updated ${day(kit.updatedAt, locale)}`,
     swatch: kit.swatch.map((hex) => ({ hex, label: hex })),
+    draft: kit.status === 'draft',
+    sessionId: kit.sessionId ?? null,
   }
 }
 
@@ -55,6 +61,7 @@ export function kitDetailView(kit: BrandKit, locale?: string): KitDetailView {
   const card = kitCardView(
     {
       id: kit.id,
+      status: 'saved',
       name: kit.name,
       version: kit.version,
       updatedAt: kit.updatedAt,

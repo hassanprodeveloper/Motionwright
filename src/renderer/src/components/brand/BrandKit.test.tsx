@@ -7,6 +7,7 @@ import { kit } from './fixtures'
 const noop = () => undefined
 const summary = {
   id: kit.id,
+  status: 'saved' as const,
   name: 'Acme',
   version: 3,
   updatedAt: kit.updatedAt,
@@ -22,6 +23,18 @@ describe('AC-41 brand kit viewer components', () => {
     expect(html).toContain('#c2410c')
     expect(html).toMatch(/>Edit in chat</)
     expect(html).toMatch(/>Open</)
+  })
+  it('a draft card has a Draft badge and opens its chat instead of the kit', () => {
+    const html = renderToStaticMarkup(
+      <BrandKitCard
+        kit={{ ...summary, status: 'draft', sessionId: kit.id }}
+        onOpen={noop}
+        onEditInChat={noop}
+      />,
+    )
+    expect(html).toContain('Draft')
+    expect(html).toMatch(/>Open chat</)
+    expect(html).not.toMatch(/>Edit in chat</)
   })
   it('detail is read-only: palette, fonts, rules, Edit in chat and Delete, no inputs', () => {
     const html = renderToStaticMarkup(

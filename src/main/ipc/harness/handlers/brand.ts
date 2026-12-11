@@ -1,10 +1,14 @@
 import { join } from 'node:path'
 import type { Trash } from '../../../harness/ports'
+import type { DraftStore } from '../../../tools/packs/brand-kit/drafts'
 import { kitsDir } from '../../../tools/packs/brand-kit/store'
 import type { BrandKitStore } from '../../../tools/packs/brand-kit/store'
 import type { HarnessHandlers } from '../register'
 
-export type BrandHandlers = Pick<HarnessHandlers, 'brand:list' | 'brand:get' | 'brand:delete'>
+export type BrandHandlers = Pick<
+  HarnessHandlers,
+  'brand:list' | 'brand:get' | 'brand:delete' | 'brand:usePalette'
+>
 
 export type BrandHandlerDeps = {
   store: BrandKitStore
@@ -12,6 +16,13 @@ export type BrandHandlerDeps = {
   dataDir: string
   /** W7's Trash (lead decision): delete moves the kit file there, so it can be restored. */
   trash: Pick<Trash, 'put'>
+  /** Kits being made in a chat (spec 057); listed with the saved kits and deletable like them. */
+  drafts: Pick<DraftStore, 'list'>
+  /** The "Use this palette" button: looks the palette up by id in the chat's options (spec 057). */
+  usePalette: (
+    sessionId: string,
+    paletteId: string,
+  ) => Promise<{ ok: boolean; message: string; saved: boolean }>
 }
 
 /**
@@ -20,18 +31,28 @@ export type BrandHandlerDeps = {
  * trash.put(<kit file>, { kind: 'brand-kit', title: kit.name }) → { deleted: true }. Restoring from the Trash
  * puts the file back; W5 registers `trash.onRestore('brand-kit', …)` in Phase 2 (nothing else to rebuild).
  */
-export function brandHandlers({ store, dataDir, trash }: BrandHandlerDeps): BrandHandlers {
+export function brandHandlers({
+  store,
+  dataDir,
+  trash,
+  drafts,
+  usePalette,
+}: BrandHandlerDeps): BrandHandlers {
   return {
-    'brand:list': () => store.list(),
+    'brand:list': async () =>
+      [...(await store.list()), ...(await drafts.list())].sort((a, b) =>
+        b.updatedAt.localeCompare(a.updatedAt),
+      ),
     'brand:get': async ({ id }) => (await store.get(id)) ?? null,
     'brand:delete': async ({ id }) => {
-      const kit = await store.get(id)
-      if (!kit) return { deleted: false }
-      await trash.put(join(kitsDir(dataDir), `${kit.id}.json`), {
+      const found = (await store.get(id)) ?? (await drafts.list()).find((d) => d.id === id)
+      if (!found) return { deleted: false }
+      await trash.put(join(kitsDir(dataDir), `${found.id}.json`), {
         kind: 'brand-kit',
-        title: kit.name,
+        title: found.name,
       })
       return { deleted: true }
     },
+    'brand:usePalette': ({ sessionId, paletteId }) => usePalette(sessionId, paletteId),
   }
 }

@@ -17,6 +17,8 @@ export default defineConfig({
     include: onlyPending ? [`src/${PENDING}`] : ['src/**/*.test.{ts,tsx}', 'scripts/**/*.test.mjs'],
     exclude: onlyPending ? ['**/node_modules/**', '.claude/**'] : ['**/node_modules/**', '.claude/**', PENDING],
     environment: 'node',
+    // The Material package ships extensionless ESM imports that Node cannot load, so vitest bundles it.
+    server: { deps: { inline: ['@material/material-color-utilities'] } },
     // Many suites spawn processes (fake CLIs, git); the default 5 s is too tight when all run in parallel.
     testTimeout: 60_000,
     hookTimeout: 60_000,

@@ -1,3 +1,5 @@
+import { COLOUR_FONT_SKILL } from './skill-colour'
+
 /** Internal guidance returned with the pack's first tool load (ADR 0021). */
 export const BRAND_SKILL = `Brand kits keep a series consistent. A kit holds: palette (roles), heading and body fonts, logo, tone, voice and do/don't rules.
 
@@ -20,4 +22,6 @@ Changing a kit (brand_update)
 
 Using kits
 - brand_list to find kits; brand_apply to switch the session's kit (null removes it). The applied kit is in your bearings every turn; you do not need brand_get unless you need the full rules text.
-- Never invent kit values. If a value is unknown, leave it out and say so.`
+- Never invent kit values. If a value is unknown, leave it out and say so.
+
+${COLOUR_FONT_SKILL}`

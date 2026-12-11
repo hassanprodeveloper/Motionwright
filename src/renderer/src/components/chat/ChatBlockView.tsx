@@ -8,9 +8,11 @@ import type { ChatBlock } from '@shared/chat-blocks'
 import { ArtifactCard } from './ArtifactCard'
 import { ConfirmCard } from './blocks/ConfirmCard'
 import { DecisionActions } from './blocks/DecisionActions'
+import { FontOptionsBlock } from './blocks/FontOptionsBlock'
 import { MemoryNotice } from './blocks/MemoryNotice'
 import { NoticeLine } from './blocks/NoticeLine'
 import type { MessageStatus } from '../../lib/chat/message-status'
+import { PaletteOptionsBlock } from './blocks/PaletteOptionsBlock'
 import { QuestionsCard } from './blocks/QuestionsCard'
 import { ResearchLine, TextBubble, ThinkingLine, ToolLine, TurnLine } from './blocks/SmallBlocks'
 import type { ChatActions } from './ChatView'
@@ -61,6 +63,10 @@ function Body(props: BlockViewProps): ReactNode {
       return <QuestionsCard block={block} onSend={onSend} />
     case 'confirm':
       return <ConfirmCard block={block} />
+    case 'palette-options':
+      return <PaletteOptionsBlock block={block} />
+    case 'font-options':
+      return <FontOptionsBlock block={block} />
     case 'job':
       return renderJob(block)
     case 'note':

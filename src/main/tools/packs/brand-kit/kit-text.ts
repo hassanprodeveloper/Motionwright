@@ -1,4 +1,4 @@
-import type { BrandKit, BrandKitSummary, PaletteRole } from '@shared/brand-kit'
+import type { BrandKit, BrandKitSummary, PaletteColor, PaletteRole } from '@shared/brand-kit'
 
 const SWATCH_ROLES: readonly PaletteRole[] = [
   'primary',
@@ -8,13 +8,24 @@ const SWATCH_ROLES: readonly PaletteRole[] = [
   'text',
 ]
 
-/** Swatch for a summary: palette hexes in role order primary, secondary, accent, background, text, at most 5. */
-export function kitSummary(kit: BrandKit): BrandKitSummary {
-  const swatch = SWATCH_ROLES.flatMap((role) => {
-    const c = kit.palette.find((p) => p.role === role)
+/** Hexes in role order primary, secondary, accent, background, text, at most 5. */
+export function swatchOf(palette: readonly PaletteColor[]): string[] {
+  return SWATCH_ROLES.flatMap((role) => {
+    const c = palette.find((p) => p.role === role)
     return c ? [c.hex] : []
   }).slice(0, 5)
-  return { id: kit.id, name: kit.name, version: kit.version, updatedAt: kit.updatedAt, swatch }
+}
+
+/** Swatch for a summary: palette hexes in role order primary, secondary, accent, background, text, at most 5. */
+export function kitSummary(kit: BrandKit): BrandKitSummary {
+  return {
+    id: kit.id,
+    status: 'saved',
+    name: kit.name,
+    version: kit.version,
+    updatedAt: kit.updatedAt,
+    swatch: swatchOf(kit.palette),
+  }
 }
 
 const font = (f: BrandKit['fonts']['heading']): string => `${f.family} (${f.weights.join(', ')})`

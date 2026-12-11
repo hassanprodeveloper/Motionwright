@@ -17,4 +17,12 @@ export const brandContract = {
    * kit; their outputs stay. `deleted` is false when the kit does not exist.
    */
   'brand:delete': { input: KitRef, output: z.object({ deleted: z.boolean() }) },
+  /**
+   * The "Use this palette" button (spec 057): sends only the palette id; main looks the palette up in the chat's
+   * options and puts its colours into the chat's draft kit, which saves itself when complete. The renderer never sends hex.
+   */
+  'brand:usePalette': {
+    input: z.object({ sessionId: z.uuid(), paletteId: z.string().min(1) }),
+    output: z.object({ ok: z.boolean(), message: z.string(), saved: z.boolean() }),
+  },
 } as const

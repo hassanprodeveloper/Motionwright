@@ -5,6 +5,7 @@ import { editInChatPrompt, kitCardView, kitDetailView } from './brand-kit-view'
 
 const summary = {
   id: kit.id,
+  status: 'saved' as const,
   name: 'Acme',
   version: 3,
   updatedAt: kit.updatedAt,
@@ -22,7 +23,14 @@ describe('AC-40 brand kit view models', () => {
         { hex: '#0b0b0f', label: '#0b0b0f' },
         { hex: '#fafafa', label: '#fafafa' },
       ],
+      draft: false,
+      sessionId: null,
     })
+  })
+  it('card of a draft says Draft and names the chat that makes it (spec 057 AC-9)', () => {
+    const chat = '11111111-1111-4111-8111-111111111111'
+    const v = kitCardView({ ...summary, status: 'draft', sessionId: chat }, 'en-GB')
+    expect(v).toMatchObject({ draft: true, sessionId: chat, meta: 'Draft · updated 11 Dec 2026' })
   })
   it('detail: palette with role and brand names, fonts line, tone, voice, rules', () => {
     const v = kitDetailView(kit, 'en-GB')
