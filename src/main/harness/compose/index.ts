@@ -2,6 +2,7 @@ import { bootHarness } from '../../boot'
 import { startRecoveryTurns } from '../../boot/recovery'
 import { wipeLegacyData } from '../../boot/legacy-wipe'
 import type { AutoResume } from '../turn/auto-resume'
+import type { Pauser } from '../turn/pauser'
 import { composeAssets } from './assets'
 import { createBusy } from './busy'
 import { composeCore } from './core'
@@ -36,8 +37,16 @@ export async function createHarness(deps: HarnessDeps) {
   const assets = composeAssets(deps, core, busy, lateQueue)
   const queue = composeJobs(deps, core, assets, packs)
   queueRef.current = queue
-  const tools = await composeTools(deps, core, assets, queue, packs)
+  // The pauser needs the turn runner, which is built after the tools: the tools reach it late.
+  const pauserRef: { current?: Pauser } = {}
+  const control = (act: 'pause' | 'continue' | 'stop') => async (sessionId: string) => {
+    if (!pauserRef.current) throw new Error('The app is still starting.')
+    await pauserRef.current[act](sessionId)
+  }
+  const sessionControl = { pause: control('pause'), continue: control('continue'), stop: control('stop') }
+  const tools = await composeTools(deps, core, assets, queue, packs, sessionControl)
   const { runner, startResume, autoRetry, pauser } = composeTurns(deps, core, assets, queue, tools)
+  pauserRef.current = pauser
   const set = composeHandlerSet(deps, core, assets, queue, runner, tools, { autoRetry, pauser })
 
   let autoResume: AutoResume | undefined

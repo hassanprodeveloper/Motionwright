@@ -3,7 +3,7 @@ import { createRequirementChecker } from '../../tools/catalog/requirements'
 import { createToolPlatform } from '../../tools/mcp/platform'
 import { createContextFactory } from '../../tools/mcp/tool-context'
 import { createJobTracker } from '../../tools/mcp/track-job'
-import type { PackDefinition } from '../../tools/types'
+import type { PackDefinition, SessionControl } from '../../tools/types'
 import type { JobQueue } from '../ports'
 import type { Assets } from './assets'
 import type { Core } from './core'
@@ -19,6 +19,7 @@ export async function composeTools(
   assets: Pick<Assets, 'outputFiles' | 'elements'>,
   queue: JobQueue,
   packs: readonly PackDefinition[],
+  sessionControl?: SessionControl,
 ) {
   const { access, chat } = core
   const modulePath = (id: string) => deps.modules.pathOf(id)
@@ -41,6 +42,7 @@ export async function composeTools(
       elements: assets.elements,
       jobs: queue,
       modulePath,
+      ...(sessionControl ? { sessionControl } : {}),
       ...(deps.now ? { now: deps.now } : {}),
       ...(deps.newId ? { newId: deps.newId } : {}),
     }),

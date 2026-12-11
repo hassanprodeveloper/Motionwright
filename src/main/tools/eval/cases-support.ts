@@ -27,4 +27,12 @@ export const SUPPORT_CASES: readonly CaseRow[] = [
   ['never mind, kill that music job', 'jobs_cancel'],
   ['stop the voiceover job', 'jobs_cancel'],
   ['abort the export that is queued', 'jobs_cancel'],
+  ['pause everything for now', 'jobs_pause_session'],
+  ['hold on, stop for now', 'jobs_pause_session'],
+  ['pause the work, I will be back later', 'jobs_pause_session'],
+  ['continue', 'jobs_continue_session'],
+  ['carry on where you stopped', 'jobs_continue_session'],
+  ['ok resume the work now', 'jobs_continue_session'],
+  ['stop everything you are doing', 'jobs_stop_session'],
+  ['cancel all the jobs in this chat', 'jobs_stop_session'],
 ]
