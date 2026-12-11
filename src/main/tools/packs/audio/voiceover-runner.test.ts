@@ -12,7 +12,7 @@ import { createVoiceoverRunner } from './voiceover-runner'
 import { VoiceoverTimings } from './schemas'
 import { parseWav } from './stitch'
 
-const lines = Array.from({ length: 100 }, (_, i) => ({
+const lines = Array.from({ length: 190 }, (_, i) => ({
   text: `Sentence number ${String(i)} says something about the launch of the product.`,
   ...(i % 7 === 0 ? { pause: 'long' as const } : {}),
 }))
@@ -46,7 +46,7 @@ const run = async (sc: FakeSidecar, dir: string, signal?: AbortSignal, withWhisp
 const tmp = () => mkdtemp(join(tmpdir(), 'mw-vo-'))
 
 describe('chunked voiceover (spec 054)', () => {
-  it('AC-4: the chunked file is as long, with the same sentence times, as one call for the whole script', async () => {
+  it('AC-4: a 10-minute script in chunks: the file is as long, with the same sentence times, as one call for the whole script', async () => {
     const sc = fakeSidecar()
     const plan = planDelivery({ lines }, 1)
     const whole = await sc.voice.speak({
