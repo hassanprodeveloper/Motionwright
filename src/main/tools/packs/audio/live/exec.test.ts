@@ -22,3 +22,19 @@ describe('speech sidecar process (spec 054)', () => {
     expect(done).toMatchObject({ ok: false, timedOut: true })
   })
 })
+
+describe('speech sidecar environment (review L3)', () => {
+  it('does not hand app secrets to the Python child', async () => {
+    process.env['MW_TEST_SECRET'] = 'hunter2'
+    try {
+      const done = await execWithInput()('env', [], '')
+      expect(done.ok).toBe(true)
+      if (done.ok) {
+        expect(done.stdout).not.toContain('MW_TEST_SECRET')
+        expect(done.stdout).toContain('PYTHONIOENCODING=utf-8')
+      }
+    } finally {
+      delete process.env['MW_TEST_SECRET']
+    }
+  })
+})

@@ -1,5 +1,6 @@
 import { spawn } from 'node:child_process'
 import { z } from 'zod'
+import { pickEnv } from '../../../../security/env-allowlist'
 import type { Transcriber } from '../ports'
 import { Word } from '../schemas'
 
@@ -24,7 +25,7 @@ export const execWithInput =
     new Promise((resolve) => {
       const child = spawn(file, args, {
         windowsHide: true,
-        env: { ...process.env, PYTHONIOENCODING: 'utf-8' },
+        env: { ...pickEnv(), PYTHONIOENCODING: 'utf-8' },
       })
       let stdout = ''
       let stderr = ''

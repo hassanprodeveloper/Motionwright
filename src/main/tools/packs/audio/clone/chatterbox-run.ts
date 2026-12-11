@@ -5,6 +5,7 @@ import type { z } from 'zod'
 import { CloneError, takeFile } from './port'
 import { CODES, Event, IDLE_MS, voiceThreads } from './run-events'
 import type { CloneRequest, CloneResult } from './port'
+import { pickEnv } from '../../../../security/env-allowlist'
 import { devicePolicy } from './device-policy'
 import { killTree, treeSpawnOptions } from './kill-tree'
 import type { EnginePaths } from './engine-paths'
@@ -36,7 +37,7 @@ export function runSidecar(
   return new Promise((resolve, reject) => {
     const child = spawn(paths.python, ['-I', deps.script], {
       ...treeSpawnOptions,
-      env: { ...process.env, PYTHONIOENCODING: 'utf-8', HF_HUB_OFFLINE: '1', ...policy.env },
+      env: { ...pickEnv(), PYTHONIOENCODING: 'utf-8', HF_HUB_OFFLINE: '1', ...policy.env },
     })
     try {
       if (child.pid) setPriority(child.pid, constants.priority.PRIORITY_BELOW_NORMAL)
