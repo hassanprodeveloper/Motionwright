@@ -65,11 +65,12 @@ describe('SpeechModelRow', () => {
     expect(out).toContain('✓ In use')
     expect(out).toContain('Delete Parakeet')
   })
-  it('a ready model that is not selected is a clickable row', () => {
+  it('a ready model that is not selected offers Use and is a clickable row (Orca)', () => {
     const out = html(
       <SpeechModelRow row={row({ id: 'm1', status: 'ready' })} active={false} {...actions} />,
     )
     expect(out).toContain('tabindex="0"')
+    expect(out).toContain('>Use<')
     expect(out).not.toContain('✓ In use')
   })
   it('asks cloud models for a key or setup', () => {

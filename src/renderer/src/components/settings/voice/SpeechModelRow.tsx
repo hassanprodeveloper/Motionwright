@@ -66,7 +66,7 @@ export function SpeechModelRow({ row, ...actions }: Props): ReactNode {
       </Text>
     )
   } else if (ready) {
-    action = null
+    action = <Button label="Use" size="sm" onClick={() => actions.onUse(manifest.id)} />
   } else if (isCloud) {
     action = (
       <Button
@@ -100,7 +100,7 @@ export function SpeechModelRow({ row, ...actions }: Props): ReactNode {
         opacity: quality?.kind === 'unsupported' ? 0.6 : undefined,
       }}
     >
-      <div style={{ minWidth: 0 }}>
+      <div style={{ minWidth: 0, display: 'flex', flexDirection: 'column', gap: 2 }}>
         <Text type="label">{manifest.label}</Text>
         <Text type="supporting" color="secondary">
           {subline(row)}
