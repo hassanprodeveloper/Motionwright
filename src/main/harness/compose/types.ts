@@ -11,6 +11,7 @@ import type { CreativeHost } from '../../verify/host'
 import type { AudioRunnerDeps, AudioToolDeps } from '../../tools/packs/audio/ports'
 import type { ResearchDeps } from '../../tools/packs/research/ports'
 import type { Push } from '../events'
+import type { SecretCipher } from '../../dictation/cloud/secret-file'
 import type { Overrides } from './overrides'
 
 /** Native pieces main supplies (Electron dialogs, image codec); tests pass plain functions. */
@@ -50,6 +51,8 @@ export type HarnessDeps = {
   newId?: () => string
   /** Streaming patch throttle (0 in tests). */
   throttleMs?: number
+  /** OS keychain for the dictation cloud keys (Electron `safeStorage` in production); absent = stored unencrypted. */
+  dictationCipher?: SecretCipher
   /** Test seams: replace the live engines of the audio pack and the web access of the research pack. */
   packPorts?: {
     audio?: { tools: AudioToolDeps; runners: AudioRunnerDeps }

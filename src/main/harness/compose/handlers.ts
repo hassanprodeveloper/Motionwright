@@ -1,8 +1,9 @@
+import { childEnv } from '../../claude/probe'
 import { harnessContract } from '@shared/ipc/harness/contract'
 import { engineHandlers } from '../../ipc/harness/handlers/engine'
 import { brandHandlers } from '../../ipc/harness/handlers/brand'
 import { dictationHandlers } from '../../ipc/harness/handlers/dictation'
-import { dictationExtrasHandlers } from '../../ipc/harness/handlers/dictation-extras'
+import { createDictationExtras } from '../../ipc/harness/handlers/dictation-extras'
 import { elementsHandlers } from '../../ipc/harness/handlers/elements'
 import { composeHandlers, createW4Handlers } from '../../ipc/harness/handlers'
 import { jobsHandlers } from '../../ipc/harness/handlers/jobs'
@@ -53,6 +54,17 @@ export function composeHandlerSet(
     trash: assets.trash,
     bus,
   })
+  const extras = createDictationExtras({
+    root: deps.root,
+    ...(deps.dictationCipher && { cipher: deps.dictationCipher }),
+    settings: () => deps.settings.current().dictation,
+    claudePath: async () => {
+      const status = await deps.engineSetup.getStatus()
+      return status.state === 'ready' ? status.path : undefined
+    },
+    env: () => childEnv(),
+    log: (message) => deps.log(message),
+  })
   const handlers = composeHandlers(harnessContract, [
     createW4Handlers({ sessions, tabs, chat, settings: deps.settings, info: deps.appInfo }),
     engineHandlers(deps.engineSetup),
@@ -70,7 +82,7 @@ export function composeHandlerSet(
       trash: assets.trash,
     }),
     dictationHandlers(),
-    dictationExtrasHandlers(),
+    extras.handlers,
   ])
-  return { handlers, sessions, tabs, chat }
+  return { handlers, sessions, tabs, chat, cloud: extras.cloud }
 }
