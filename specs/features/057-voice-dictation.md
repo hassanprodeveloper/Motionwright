@@ -70,7 +70,7 @@ All 16 kHz, files from `https://huggingface.co/<repo>/resolve/<revision>/<file>?
 - [ ] AC-8 Recognition runs in a `utilityProcess`; killing it shows a retryable error and the app keeps running.
 - [ ] AC-9 With Silero VAD present, offline models show live text at each pause; streaming models show live text as you speak.
 - [ ] AC-10 Dictation stops by itself after the chosen silence (default 60 s).
-- [x] AC-11 Filler words are removed when the setting is on (default on); vocabulary terms are spelled as entered.
+- [ ] AC-11 Filler words are removed when the setting is on (default on); vocabulary terms are spelled as entered.
 - [x] AC-12 With AI cleanup on and consented, the text is cleaned by Claude Haiku within 10 s or lands unchanged.
 - [ ] AC-13 Language: Auto-detect plus each language the selected model accepts; disabled for models that ignore it.
 - [ ] AC-14 An idle model unloads after the chosen time (default 15 min).
@@ -147,7 +147,7 @@ Vertical slices, all in v1, one stacked PR. Each slice ends with `pnpm check` gr
 - Driven with Playwright `_electron` and a WAV file as a fake microphone (`--use-file-for-fake-audio-capture`; that flag needs `--no-sandbox` to read the file, test only).
 - Seen: voice-off toast → Open Settings → Voice panel (AC-2); no-model toast (AC-3); mic permission on enable (AC-5); Whisper Tiny 46 MB download from the table, then Use (AC-6); the Silero VAD fetched itself.
 - Whisper Tiny dictation landed in the composer; Parakeet TDT v3 + VAD gave "Please make a 30-second video about coffee with a warm voice and bold captions." and Haiku cleanup returned it as one sentence (AC-7, AC-12).
-- Not yet seen in the app (unit/integration tests only): AC-4 setup pill, AC-8 worker crash, AC-9 live text, AC-10 silence stop, AC-13 language list, AC-14 idle unload; packaged-app loading of transcribe-cpp.
+- Not yet seen in the app (unit/integration tests only): AC-4 setup pill, AC-8 worker crash, AC-9 live text, AC-10 silence stop, AC-11 filler words and vocabulary, AC-13 language list, AC-14 idle unload; packaged-app loading of transcribe-cpp.
 
 ## Open questions
 
