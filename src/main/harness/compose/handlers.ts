@@ -1,6 +1,7 @@
 import { harnessContract } from '@shared/ipc/harness/contract'
 import { engineHandlers } from '../../ipc/harness/handlers/engine'
 import { brandHandlers } from '../../ipc/harness/handlers/brand'
+import type { DictationService } from '../../dictation/dictation-service'
 import { dictationHandlers } from '../../ipc/harness/handlers/dictation'
 import { dictationExtrasHandlers } from '../../ipc/harness/handlers/dictation-extras'
 import { elementsHandlers } from '../../ipc/harness/handlers/elements'
@@ -28,6 +29,7 @@ export function composeHandlerSet(
   queue: JobQueue,
   turns: TurnRunner,
   tools: Tools,
+  dictation?: DictationService,
 ) {
   const { store, bus } = core
   const chat = createChatService({
@@ -69,7 +71,7 @@ export function composeHandlerSet(
       dataDir: deps.dataDir,
       trash: assets.trash,
     }),
-    dictationHandlers(),
+    dictationHandlers(dictation),
     dictationExtrasHandlers(),
   ])
   return { handlers, sessions, tabs, chat }

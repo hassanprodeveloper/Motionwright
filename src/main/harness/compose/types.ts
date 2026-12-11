@@ -11,6 +11,7 @@ import type { CreativeHost } from '../../verify/host'
 import type { AudioRunnerDeps, AudioToolDeps } from '../../tools/packs/audio/ports'
 import type { ResearchDeps } from '../../tools/packs/research/ports'
 import type { Push } from '../events'
+import type { SpeechDeps } from './dictation'
 import type { Overrides } from './overrides'
 
 /** Native pieces main supplies (Electron dialogs, image codec); tests pass plain functions. */
@@ -55,6 +56,8 @@ export type HarnessDeps = {
     audio?: { tools: AudioToolDeps; runners: AudioRunnerDeps }
     research?: Pick<ResearchDeps, 'searcher' | 'fetcher'>
   }
+  /** On-device dictation (spec 057); without it the `dictation:*` channels answer "not built yet". */
+  speech?: SpeechDeps
   /** Test seams for pieces another workstream has not built yet (see `overrides.ts`). */
   overrides?: Overrides
 }
