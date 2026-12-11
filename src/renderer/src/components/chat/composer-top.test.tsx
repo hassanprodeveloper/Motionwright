@@ -20,12 +20,12 @@ const html = (sessionId?: string): string =>
     </ChatSessionContext>,
   )
 
-describe('AC-5 composer top actions', () => {
-  it('has a plus attach button and the element mention action on top', () => {
+describe('AC-5 composer actions', () => {
+  it('has a plus attach button and the element mention action below the input', () => {
     const out = html(SID)
     expect(out).toContain('aria-label="Attach images"')
     expect(out).toContain('@ Element')
-    expect(out.indexOf('Attach images')).toBeLessThan(out.indexOf('Message the agent'))
+    expect(out.indexOf('Attach images')).toBeGreaterThan(out.indexOf('Message the agent'))
   })
   it('keeps Stop, Send now and the input as before', () => {
     expect(html(SID)).toContain('Message the agent')

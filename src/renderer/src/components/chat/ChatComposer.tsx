@@ -35,8 +35,8 @@ type Props = {
 /**
  * AC-40, AC-5: Astryx ChatComposer driven by `composerView`, with W7's @-mentions (spec 053): Astryx's
  * `ChatComposerInput` keeps the keys and caret; W7's `mentionTrigger` is its `@` trigger (only while the
- * library has elements), and a picked element joins `draft.mentions` via `addMention`. The actions sit on
- * top (plus attach via `attachments:pick`, element menu) with the mention chips; attached images show in
+ * library has elements), and a picked element joins `draft.mentions` via `addMention`. The actions sit at the
+ * bottom left (plus attach via `attachments:pick`, element menu) with the mention chips; attached images show in
  * the drawer. Stop and "Send now" while a turn runs. Never locked.
  */
 export function ChatComposer(props: Props): ReactNode {
@@ -106,7 +106,7 @@ export function ChatComposer(props: Props): ReactNode {
           </ChatComposerDrawer>
         ) : undefined
       }
-      headerActions={
+      footerActions={
         <Stack direction="horizontal" gap={1} vAlign="center">
           <ComposerTopActions
             canAttach={sessionId !== undefined}
