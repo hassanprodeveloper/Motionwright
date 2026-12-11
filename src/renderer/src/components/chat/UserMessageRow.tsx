@@ -1,10 +1,6 @@
 import type { ReactNode } from 'react'
 import { Badge } from '@astryxdesign/core/Badge'
-import {
-  ChatMessage,
-  ChatMessageBubble,
-  ChatMessageMetadata,
-} from '@astryxdesign/core/Chat'
+import { ChatMessage, ChatMessageBubble, ChatMessageMetadata } from '@astryxdesign/core/Chat'
 import { Stack } from '@astryxdesign/core/Stack'
 import { Text } from '@astryxdesign/core/Text'
 import { Timestamp } from '@astryxdesign/core/Timestamp'

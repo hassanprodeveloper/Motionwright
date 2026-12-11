@@ -1,10 +1,9 @@
 import { useState, type ReactNode } from 'react'
 import { Button } from '@astryxdesign/core/Button'
-import { Stack } from '@astryxdesign/core/Stack'
-import { Text } from '@astryxdesign/core/Text'
 import type { ChatBlock } from '@shared/chat-blocks'
 import { invoke } from '../../../lib/ipc'
 import { errorMessage } from '../../../lib/screen-state'
+import { NoticeRow } from '../NoticeRow'
 
 type Notice = Extract<ChatBlock, { type: 'notice' }>
 
@@ -28,12 +27,11 @@ export function MemoryNotice({ block }: { block: Notice }): ReactNode {
       .finally(() => setBusy(false))
   }
   return (
-    <Stack direction="horizontal" gap={2} vAlign="center">
-      <Text type="supporting">{block.text}</Text>
+    <NoticeRow text={block.text}>
       {action && !block.done && (
         <Button label={action.label} variant="ghost" size="sm" isDisabled={isBusy} onClick={undo} />
       )}
-      {error && <Text type="supporting">{error}</Text>}
-    </Stack>
+      {error && <span>{error}</span>}
+    </NoticeRow>
   )
 }

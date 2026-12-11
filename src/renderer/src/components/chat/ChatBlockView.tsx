@@ -15,6 +15,7 @@ import { QuestionsCard } from './blocks/QuestionsCard'
 import { ResearchLine, TextBubble, ThinkingLine, ToolLine, TurnLine } from './blocks/SmallBlocks'
 import type { ChatActions } from './ChatView'
 import { defaultRenderers } from './default-renderers'
+import { NoticeRow } from './NoticeRow'
 import { UserMessageRow } from './UserMessageRow'
 
 type Of<T extends ChatBlock['type']> = Extract<ChatBlock, { type: T }>
@@ -62,7 +63,7 @@ function Body(props: Props): ReactNode {
     case 'job':
       return renderJob(block)
     case 'note':
-      return <Text type="supporting">{block.text}</Text>
+      return <NoticeRow text={block.text} />
     case 'notice':
       return block.topic === 'memory' ? (
         <MemoryNotice block={block} />
