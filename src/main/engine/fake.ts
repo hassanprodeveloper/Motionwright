@@ -1,4 +1,4 @@
-import type { EngineErrorCode, EngineEvent } from '@shared/engine'
+import type { EngineErrorCode, EngineEvent, EngineFailure } from '@shared/engine'
 import type { Engine, EngineTurnInput, McpEndpoint } from './port'
 
 export type FakeStep =
@@ -9,7 +9,7 @@ export type FakeStep =
    * then `tool-result`. A tool missing from `turn.mcp.allowedTools` gives `ok: false` "not allowed".
    */
   | { tool: string; input: unknown }
-  | { fail: string; code?: EngineErrorCode }
+  | { fail: string; code?: EngineErrorCode; failure?: EngineFailure }
   | { retry: { attempt: number; max: number } }
   /** Waits until the turn's signal aborts. */
   | { hang: true }
@@ -92,7 +92,12 @@ export const createFakeEngine = (
       } else if ('tool' in step) yield* toolCall(turn, step.tool, step.input)
       else if ('retry' in step) yield { type: 'retry', ...step.retry }
       else if ('fail' in step)
-        return yield { type: 'error', message: step.fail, code: step.code ?? 'failed' }
+        return yield {
+          type: 'error',
+          message: step.fail,
+          code: step.code ?? 'failed',
+          ...(step.failure ? { failure: step.failure } : {}),
+        }
       else await untilAborted(turn.signal)
     }
     if (turn.signal.aborted) return yield cancelled

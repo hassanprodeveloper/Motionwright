@@ -64,6 +64,18 @@ export type JobQueue = {
   onChange: (listener: (job: Job) => void) => () => void
 }
 
+/** Holding jobs back (spec 054 AC-21, AC-26). Owned by W3. */
+export type JobHold = {
+  /** Queued jobs of the chat become `paused`; a running resumable job stops at its next part. */
+  pauseSession: (sessionId: string) => Promise<void>
+  /** Held jobs go back in their original order. */
+  resumeSession: (sessionId: string) => Promise<void>
+  /** Nothing new starts app-wide; running resumable jobs stop at their next part. */
+  pauseAll: () => Promise<void>
+  resumeAll: () => Promise<void>
+  pausedAll: () => boolean
+}
+
 /** Tool catalog and discovery (ADR 0021). Owned by W2. */
 export type Catalog = {
   manifests: () => ToolManifest[]

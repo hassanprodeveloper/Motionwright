@@ -8,9 +8,15 @@ describe('AC-26 jobs pack manifest, tools and skill', () => {
     expect(pack.manifest).toMatchObject({ id: 'jobs', tier: 'free' })
   })
 
-  it('ships jobs_status (core) and jobs_cancel (on demand) with valid manifests', () => {
+  it('ships jobs_status (core) and the on-demand cancel, pause, continue and stop tools with valid manifests', () => {
     const byName = new Map(pack.tools.map((t) => [t.manifest.name, t]))
-    expect([...byName.keys()].sort()).toEqual(['jobs_cancel', 'jobs_status'])
+    expect([...byName.keys()].sort()).toEqual([
+      'jobs_cancel',
+      'jobs_continue_session',
+      'jobs_pause_session',
+      'jobs_status',
+      'jobs_stop_session',
+    ])
     for (const t of pack.tools) {
       expect(ToolManifest.parse(t.manifest)).toEqual(t.manifest)
       expect(t.manifest.pack).toBe('jobs')

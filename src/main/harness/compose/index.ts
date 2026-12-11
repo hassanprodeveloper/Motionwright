@@ -1,7 +1,9 @@
 import { bootHarness } from '../../boot'
+import { startRecoveryTurns } from '../../boot/recovery'
 import { wipeLegacyData } from '../../boot/legacy-wipe'
 import type { AutoResume } from '../turn/auto-resume'
 import { composeAppControl } from './app-control'
+import type { Pauser } from '../turn/pauser'
 import { composeAssets } from './assets'
 import { createBusy } from './busy'
 import { composeCore } from './core'
@@ -39,9 +41,17 @@ export async function createHarness(deps: HarnessDeps) {
   const assets = composeAssets(deps, core, busy, lateQueue)
   const queue = composeJobs(deps, core, assets, packs)
   queueRef.current = queue
-  const tools = await composeTools(deps, core, assets, queue, packs, memory)
-  const { runner, startResume } = composeTurns(deps, core, assets, queue, tools, memory)
-  const set = composeHandlerSet(deps, core, assets, queue, runner, tools, memory, [
+  // The pauser needs the turn runner, which is built after the tools: the tools reach it late.
+  const pauserRef: { current?: Pauser } = {}
+  const control = (act: 'pause' | 'continue' | 'stop') => async (sessionId: string) => {
+    if (!pauserRef.current) throw new Error('The app is still starting.')
+    await pauserRef.current[act](sessionId)
+  }
+  const sessionControl = { pause: control('pause'), continue: control('continue'), stop: control('stop') }
+  const tools = await composeTools(deps, core, assets, queue, packs, memory, sessionControl)
+  const { runner, startResume, autoRetry, pauser } = composeTurns(deps, core, assets, queue, tools, memory)
+  pauserRef.current = pauser
+  const set = composeHandlerSet(deps, core, assets, queue, runner, tools, memory, { autoRetry, pauser }, [
     appControl.handlers,
   ])
   appControl.bind(set.handlers)
@@ -58,18 +68,26 @@ export async function createHarness(deps: HarnessDeps) {
     trash: assets.trash,
     outputs: assets.outputFiles,
     tools,
+    autoRetry,
+    pauser,
     /** Boot order from the review: wipe, recover jobs, reset stale sessions, then start auto-resume. */
     start: async (): Promise<void> => {
       await wipeLegacyData(deps.dataDir)
       await queue.recover()
-      await bootHarness(core.store, queue)
+      const { resetIds } = await bootHarness(core.store, queue)
       stopBusy = busy.start(queue, runner)
       autoResume = await startResume()
+      await autoRetry.rearm()
+      await startRecoveryTurns(
+        { sessions: core.store, jobs: queue, chat: core.chat, runner, settings: deps.settings },
+        resetIds,
+      )
       void assets.storage.start().catch((e: unknown) => deps.log('trash sweep failed', e))
     },
     /** Quit order: auto-resume stops first, so no turn starts while jobs are shut down. */
     stop: async (): Promise<void> => {
       autoResume?.stop()
+      autoRetry.stop()
       stopBusy?.()
       await queue.shutdown()
       await tools.platform.server.close()

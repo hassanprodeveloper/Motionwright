@@ -16,7 +16,7 @@ describe('AC-48 general settings', () => {
   it('AC-48 shows the research switch and the current turn limit', () => {
     const html = renderToStaticMarkup(
       <GeneralSettings
-        settings={{ researchEnabled: true, maxConcurrentTurns: 5, voicePackSkipped: false, memory: 'on' }}
+        settings={{ researchEnabled: true, maxConcurrentTurns: 5, voicePackSkipped: false, memory: 'on', continueAfterBreak: true }}
         onChange={noop}
       />,
     )
@@ -25,6 +25,7 @@ describe('AC-48 general settings', () => {
       'Memory',
       'Read only',
       'Turns at once',
+      'Carry on after a break',
       'How many chats the agent works on at the same time',
     ])
       expect(html).toContain(t)

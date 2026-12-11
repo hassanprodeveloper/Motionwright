@@ -15,6 +15,7 @@ import { harnessContract } from '@shared/ipc/harness/contract'
 import { registerMediaProtocol, registerMediaScheme } from './media/protocol'
 import { createRealModules } from './modules/wire'
 import { createSettingsStore } from './settings/store'
+import { electronSystem } from './system/electron-system'
 import { processHost } from './verify/process'
 import { createMainWindow } from './window'
 import { isAppUrl } from './window-guards'
@@ -60,6 +61,7 @@ void app.whenReady().then(async () => {
     engines: [createClaudeEngine(claude, setup)],
     host: processHost,
     native: createNative(processHost, (id) => modules.pathOf(id)),
+    system: electronSystem,
     appInfo: () => ({
       name: app.getName(),
       version: app.getVersion(),

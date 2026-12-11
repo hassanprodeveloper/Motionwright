@@ -30,8 +30,17 @@ export type ToolContext = {
   jobs: Pick<JobQueue, 'get' | 'list' | 'cancel'>
   /** Queues a job; the harness posts the `job` chat block and, when `waitedOn`, adds it to `state.waitingOn`. */
   enqueue: (spec: JobSpec) => Promise<{ jobId: string; position: number }>
+  /** Pause, continue or stop this chat's work (spec 054); absent in tests that do not need it. */
+  sessionControl?: SessionControl
   /** Absolute path of an installed module's program or folder, or undefined when missing. */
   modulePath: (moduleId: string) => Promise<string | undefined>
+}
+
+/** What the jobs tools may do to a chat (spec 054 AC-23). */
+export type SessionControl = {
+  pause: (sessionId: string) => Promise<void>
+  continue: (sessionId: string) => Promise<void>
+  stop: (sessionId: string) => Promise<void>
 }
 
 /** A partial bearings change, or a function from the current state to one (applied under the store lock). */
@@ -74,6 +83,10 @@ export type JobRunContext = {
   modulePath: (moduleId: string) => Promise<string | undefined>
   /** Reports step text and progress to the queue sheet. */
   report: (update: { step?: string; progress?: number }) => void
+  /** True once the user paused this job's chat or the queue; a resumable runner throws `JobPaused` at its next part boundary (spec 054 AC-21). */
+  pauseRequested?: () => boolean
+  /** The id of the first job of a retry chain: stable across automatic re-runs, so a runner can reuse one scratch folder (spec 054 AC-13). */
+  rootJobId?: string
 }
 
 export type JobResult = { summary: string; handles: { outputId: string; versionId: string }[] }

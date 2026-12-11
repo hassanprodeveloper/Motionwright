@@ -58,6 +58,7 @@ export async function startAutoResume(deps: AutoResumeDeps): Promise<AutoResume>
 
   /** Unread, and `working` while another waited job is pending, else `needs-you` (decided under the lock). */
   const mark = async (sessionId: string): Promise<void> => {
+    if ((await deps.sessions.get(sessionId))?.state.paused) return // a paused chat keeps its status
     const session = await writer.update(sessionId, (s) => ({
       status: s.state.waitingOn.length > 0 ? 'working' : 'needs-you',
       unread: true,
@@ -66,8 +67,11 @@ export async function startAutoResume(deps: AutoResumeDeps): Promise<AutoResume>
     deps.bus.session({ sessionId, type: 'status', status: session.status })
     deps.bus.sessionsChanged()
   }
-  const resume = (sessionId: string, jobs: Job[]): Promise<void> =>
-    deps.runner.resume(sessionId, backgroundResultPrompt(jobs), resumeNote(jobs))
+  const resume = async (sessionId: string, jobs: Job[]): Promise<void> => {
+    // A paused chat starts no automatic turn (spec 054 AC-21); "continue" reports what ended meanwhile.
+    if ((await deps.sessions.get(sessionId))?.state.paused) return
+    await deps.runner.resume(sessionId, backgroundResultPrompt(jobs), resumeNote(jobs))
+  }
 
   const onEnded = async (job: Job): Promise<void> => {
     const sessionId = job.sessionId
@@ -133,6 +137,7 @@ async function recoverAtBoot(
     const updated = await writer.update(session.id, (s) => ({
       state: { ...s.state, waitingOn: without(s.state.waitingOn, ended) },
     }))
-    if (updated) await writer.status(session.id, { status: 'needs-you', unread: true })
+    if (updated && !session.state.paused)
+      await writer.status(session.id, { status: 'needs-you', unread: true })
   }
 }

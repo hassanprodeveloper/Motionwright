@@ -6,7 +6,7 @@ import { z } from 'zod'
 import type { Job, JobLane, LaneLimits } from '@shared/jobs'
 import type { JobRunContext, JobRunner, JobSpec } from '../tools/types'
 import { createJobQueue } from './queue'
-import type { JobQueueService } from './queue'
+import type { JobQueueDeps, JobQueueService } from './queue'
 import { createRunnerRegistry } from './registry'
 import { createJobStore } from './store'
 import { fakeClock, highEndDevice, noElements, noModulePath, noOutputs } from './test-fakes'
@@ -101,6 +101,7 @@ export async function setupQueue(
     limits?: Partial<LaneLimits>
     dataDir?: string
     deletedSessions?: string[]
+    recovery?: JobQueueDeps['recovery']
   } = {},
 ): Promise<QueueSetup> {
   const dataDir = opts.dataDir ?? (await tmpDataDir())
@@ -118,6 +119,7 @@ export async function setupQueue(
     elements: noElements,
     modulePath: noModulePath,
     sessionExists: (id) => Promise.resolve(!(opts.deletedSessions ?? []).includes(id)),
+    ...(opts.recovery ? { recovery: opts.recovery } : {}),
   })
   const changes: Job[] = []
   queue.onChange((job) => changes.push(job))

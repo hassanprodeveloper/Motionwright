@@ -81,5 +81,8 @@ export function useSessionChat(sessionId: string, status: SessionStatus) {
     cancelQueued: (queuedId: string) =>
       run(() => invoke('chat:cancelQueued', { id: sessionId, queuedId })),
     retry: () => run(() => invoke('chat:retry', { id: sessionId })),
+    cancelWait: (token: string) => run(() => invoke('chat:cancelWait', { id: sessionId, token })),
+    pause: () => run(() => invoke('jobs:pause', { sessionId })),
+    continueWork: () => run(() => invoke('jobs:continue', { sessionId })),
   }
 }

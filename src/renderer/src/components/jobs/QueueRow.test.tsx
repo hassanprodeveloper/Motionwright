@@ -15,6 +15,8 @@ const row: JobRow = {
   detail: 'Capturing frames',
   percent: 40,
   canCancel: true,
+  canPause: true,
+  canContinue: false,
   canRetry: false,
 }
 

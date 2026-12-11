@@ -9,6 +9,7 @@ import { useSessionChat } from '../../lib/chat/use-session-chat'
 import { ChatSessionContext } from '../../lib/chat/session-context'
 import { ChatView, EMPTY_DRAFT } from '../chat/ChatView'
 import { ChatMemoryToggle } from '../memory/ChatMemoryToggle'
+import { PauseButton } from '../chat/PauseButton'
 
 type Props = { sessionId: string; status: SessionStatus; elements: readonly Element[] }
 
@@ -20,6 +21,11 @@ export function SessionChat({ sessionId, status, elements }: Props): ReactNode {
     <ChatSessionContext value={sessionId}>
       <Stack gap={3} height="100%">
         <ChatMemoryToggle sessionId={sessionId} />
+        <PauseButton
+          status={chat.state?.status ?? status}
+          onPause={chat.pause}
+          onContinue={chat.continueWork}
+        />
         {chat.error && (
           <Banner status="error" title={chat.error} onDismiss={chat.clearError} isDismissable />
         )}
@@ -34,6 +40,7 @@ export function SessionChat({ sessionId, status, elements }: Props): ReactNode {
             onCancel={chat.cancel}
             onCancelQueued={chat.cancelQueued}
             onRetry={chat.retry}
+            onCancelWait={chat.cancelWait}
           />
         ) : (
           !chat.error && <Text type="supporting">Opening the chat…</Text>

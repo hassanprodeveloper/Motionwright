@@ -1,5 +1,5 @@
 import type { ChatBlock } from '@shared/chat-blocks'
-import type { EngineEvent } from '@shared/engine'
+import type { EngineEvent, EngineFailure } from '@shared/engine'
 import type { Engine, EngineTurnInput } from '../../engine/port'
 import type { Session } from '@shared/sessions'
 import type { TurnOutcome } from './end-status'
@@ -43,7 +43,7 @@ async function drive(engine: Engine, input: EngineTurnInput, blocks: StreamBlock
  * saved engine session; else make an id, save it first and start it; an engine without resume gets the
  * transcript instead. A lost session is rebuilt once under a new saved id with the transcript.
  */
-export async function runEngine(r: EngineRun): Promise<{ outcome: TurnOutcome; error?: string }> {
+export async function runEngine(r: EngineRun): Promise<{ outcome: TurnOutcome; error?: string; failure?: EngineFailure }> {
   const { session, engine, writer } = r
   const resume = engine.capabilities.resume
   const fresh = async (): Promise<string> => {
@@ -70,6 +70,10 @@ export async function runEngine(r: EngineRun): Promise<{ outcome: TurnOutcome; e
       ids = { newEngineSessionId: await fresh(), transcript: transcript(r.before) }
       continue
     }
-    return { outcome: 'failed', error: last.message }
+    return {
+      outcome: 'failed',
+      error: last.message,
+      ...(last.failure ? { failure: last.failure } : {}),
+    }
   }
 }

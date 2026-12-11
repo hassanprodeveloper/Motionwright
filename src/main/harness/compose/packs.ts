@@ -87,5 +87,6 @@ export function composePacks(
       announce: (ctx, event) => memory.notices.announce(ctx.session.id, event),
     }),
     app,
+    ...(deps.extraPacks ?? []),
   ]
 }

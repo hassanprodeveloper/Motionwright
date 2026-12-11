@@ -19,6 +19,14 @@ export type EngineCapabilities = z.infer<typeof EngineCapabilities>
 export const EngineErrorCode = z.enum(['cancelled', 'session-lost', 'not-ready', 'limit', 'failed'])
 export type EngineErrorCode = z.infer<typeof EngineErrorCode>
 
+/** A failure the harness may wait out and retry (spec 054 AC-16); anything not listed is not temporary. */
+export const EngineFailure = z.object({
+  kind: z.enum(['offline', 'usage-limit', 'transient']),
+  /** When a usage limit resets, as the engine reported it. */
+  resetAt: z.iso.datetime().optional(),
+})
+export type EngineFailure = z.infer<typeof EngineFailure>
+
 /**
  * Normalised events every engine adapter emits for one turn. A turn ends with exactly one `done` or `error`.
  * `key` groups the deltas of one streamed block; `id` is the engine's tool-use id.
@@ -38,6 +46,9 @@ export const EngineEvent = z.discriminatedUnion('type', [
       .partial()
       .optional(),
   }),
-  z.object({ type: z.literal('error'), message: z.string(), code: EngineErrorCode.optional() }),
+  z.object({ type: z.literal('error'), message: z.string(), code: EngineErrorCode.optional(),
+    /** Set only for a temporary failure (spec 054). */
+    failure: EngineFailure.optional(),
+  }),
 ])
 export type EngineEvent = z.infer<typeof EngineEvent>

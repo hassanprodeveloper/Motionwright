@@ -17,7 +17,7 @@ export const EXPECTED_TOOLS = {
   ],
   research: ['research_search_web', 'research_fetch_page'],
   studio: ['studio_check_platform_metadata', 'studio_destination_presets'],
-  jobs: ['jobs_cancel'],
+  jobs: ['jobs_cancel', 'jobs_pause_session', 'jobs_continue_session', 'jobs_stop_session'],
   app: [
     'app_navigate',
     'app_sessions',

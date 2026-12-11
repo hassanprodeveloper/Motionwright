@@ -4,6 +4,7 @@ import type { Job } from '@shared/jobs'
 import type { Session } from '@shared/sessions'
 import type { Engine, ModelImage } from '../../engine/port'
 import type { SessionStore } from '../../sessions/store'
+import type { AutoRetry } from './auto-retry'
 import type { Catalog, ChatLog, EventBus, JobQueue, ToolServer, TurnRunner } from '../ports'
 
 /** What the user sent, as `TurnRunner.send` receives it. */
@@ -40,6 +41,8 @@ export type TurnDeps = {
   settings: { current: () => Pick<AppSettings, 'maxConcurrentTurns'> }
   now: () => number
   newId: () => string
+  /** Waits out temporary failures and carries on (spec 054); absent in tests that do not need it. */
+  autoRetry?: Pick<AutoRetry, 'handle' | 'has' | 'cancel' | 'succeeded'>
   /** Streaming patch throttle; 50 ms by default, 0 in tests. */
   throttleMs?: number
 }

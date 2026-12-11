@@ -2,6 +2,7 @@ import type { Job } from '@shared/jobs'
 import { isTerminal } from './cancel'
 import { ended, persist } from './core'
 import type { QueueCore } from './core'
+import { requeueResumable } from './recover-resumable'
 import { pump } from './scheduler'
 
 /** Finished job files older than this are deleted by `recover()` at boot. */
@@ -28,13 +29,18 @@ export async function recover(core: QueueCore): Promise<void> {
       if (known.has(job.id)) continue
       if (job.status === 'running')
         await persist(core, ended(core, job, 'interrupted', INTERRUPTED))
-      else if (job.status === 'queued') {
+      else if (job.status === 'paused') {
+        // Held jobs stay held while their chat is paused; otherwise they carry on.
+        const held = (await core.deps.recovery?.isSessionPaused?.(job.sessionId)) === true
+        if (!held && runners.get(job.kind)) queued.push(await persist(core, { ...job, status: 'queued' }))
+      } else if (job.status === 'queued') {
         if (runners.get(job.kind)) queued.push(job)
         else await persist(core, ended(core, job, 'failed', NO_RUNNER))
       } else if (isTerminal(job) && job.endedAt && now - Date.parse(job.endedAt) > PRUNE_AFTER_MS)
         await store.remove(job.id)
     }
     for (const job of queued.sort(byCreated)) core.waiting[job.lane].push(job.id)
+    await requeueResumable(core, await store.list())
     await pump(core)
   })
 }

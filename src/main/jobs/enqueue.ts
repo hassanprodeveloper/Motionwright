@@ -17,6 +17,7 @@ export async function enqueueLocked(
   core: QueueCore,
   spec: JobSpec,
   retryOf?: string,
+  attempt?: number,
 ): Promise<{ job: Job; position: number }> {
   if (core.closed) throw new JobQueueError('closed')
   const runner = core.deps.runners.get(spec.kind)
@@ -25,9 +26,10 @@ export async function enqueueLocked(
   const parsed = runner.payload.safeParse(spec.payload)
   if (!parsed.success) throw new JobQueueError('invalid-payload', parsed.error.message)
   const pending = (await core.deps.store.list()).filter(
-    (j) => j.sessionId === spec.sessionId && (j.status === 'queued' || j.status === 'running'),
+    (j) => j.sessionId === spec.sessionId && (j.status === 'queued' || j.status === 'running' || j.status === 'paused'),
   )
   if (pending.length >= MAX_PENDING_JOBS_PER_SESSION) throw new JobQueueError('pending-cap')
+  const held = (await core.deps.recovery?.isSessionPaused?.(spec.sessionId)) === true
   const job = await persist(core, {
     id: (core.deps.newId ?? defaultNewId)(),
     sessionId: spec.sessionId,
@@ -35,11 +37,13 @@ export async function enqueueLocked(
     kind: spec.kind,
     payload: spec.payload,
     label: spec.label.slice(0, LABEL_MAX),
-    status: 'queued',
+    status: held ? 'paused' : 'queued',
     waitedOn: spec.waitedOn,
     createdAt: isoNow(core.deps.clock),
     ...(retryOf === undefined ? {} : { retryOf }),
+    ...(attempt === undefined ? {} : { attempt }),
   })
+  if (held) return { job, position: 1 }
   core.waiting[job.lane].push(job.id)
   await pump(core)
   return { job, position: positionOf(core, job) }

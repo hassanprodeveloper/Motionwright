@@ -1,4 +1,5 @@
 import type { Activity } from '@shared/blocks-stream'
+import type { EngineFailure } from '@shared/engine'
 import type { ChatBlock } from '@shared/chat-blocks'
 import type { TurnLimiter, Release } from './limiter'
 import type { SessionWriter } from './session-writer'
@@ -61,6 +62,7 @@ export async function runTurn(
   let release: Release | undefined
   let outcome: TurnOutcome = 'stopped'
   let error: { message: string; canRetry: boolean } | undefined
+  let failure: EngineFailure | undefined
   let close: (() => Promise<void>) | undefined
   const blocks = createStreamBlocks({
     sessionId,
@@ -111,6 +113,7 @@ export async function runTurn(
       })
       outcome = r.outcome
       if (r.error !== undefined) error = { message: r.error, canRetry: true }
+      failure = r.failure
     }
   } catch (err) {
     outcome = signal.aborted ? 'stopped' : 'failed'
@@ -118,7 +121,12 @@ export async function runTurn(
   } finally {
     await blocks.finish().catch(() => undefined)
     const at = deps.now()
-    if (outcome === 'failed' && error)
+    // A temporary failure waits and carries on (spec 054 AC-16) instead of showing an error.
+    const waiting =
+      outcome === 'failed' && error && failure && deps.autoRetry
+        ? await deps.autoRetry.handle(sessionId, failure, error.message).catch(() => false)
+        : false
+    if (outcome === 'failed' && error && !waiting)
       await deps.chat
         .add(sessionId, { type: 'error', at, id: deps.newId(), ...error })
         .catch(() => undefined)
