@@ -95,7 +95,10 @@ nav ul a:hover{color:var(--fg)}
 .hero .wrap{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:clamp(32px,5vw,72px);align-items:center}
 .hero p.lede{font-size:clamp(18px,1.6vw,21px);color:var(--soft);max-width:30ch;margin-top:24px}
 .hero .actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:36px}
-.hero .note{margin-top:20px;font-size:14px;color:var(--soft)}
+.hero .note{margin-top:16px;font-size:14px;color:var(--soft);max-width:44ch}
+.dl-other{display:flex;flex-wrap:wrap;gap:4px 18px;list-style:none;margin:8px 0 0;padding:0;font-size:14px;font-weight:600}
+.dl-other a{display:inline-flex;align-items:center;min-height:32px;color:var(--fg);text-decoration-color:var(--ember);text-underline-offset:4px}
+.dl-other li[hidden]{display:none}
 .stage{position:relative;background:var(--tint);border-radius:28px;padding:clamp(20px,3vw,36px);aspect-ratio:1/1;display:grid;grid-template-rows:minmax(0,1fr) auto}
 .stage svg{width:100%;height:100%;display:block}
 .stage .track{stroke:var(--line)}
@@ -224,7 +227,7 @@ footer a{color:var(--paper);text-decoration-color:var(--ember);text-underline-of
       <li><a href="#needs">What you need</a></li>
       <li><a href="#faq">FAQ</a></li>
     </ul>
-    <a class="btn primary small" href="https://github.com/hassanprodeveloper/Motionwright/releases/latest">Download</a>
+    <a class="btn primary small" id="dl-nav" href="https://github.com/hassanprodeveloper/Motionwright/releases/download/v0.1.0/Motionwright-0.1.0-mac-arm64.dmg">Download</a>
   </div>
 </nav>
 
@@ -235,10 +238,16 @@ footer a{color:var(--paper);text-decoration-color:var(--ember);text-underline-of
       <h1 id="h1">Describe it. Watch it move.</h1>
       <p class="lede">Motionwright is a free, open-source motion graphics app. Make it by chatting, and render it on your own computer.</p>
       <div class="actions">
-        <a class="btn primary" href="https://github.com/hassanprodeveloper/Motionwright/releases/latest">Download v0.1.0</a>
+        <a class="btn primary" id="dl" href="https://github.com/hassanprodeveloper/Motionwright/releases/download/v0.1.0/Motionwright-0.1.0-mac-arm64.dmg">Download for macOS</a>
         <a class="btn ghost" href="https://github.com/hassanprodeveloper/Motionwright">View on GitHub</a>
       </div>
-      <p class="note">An early, unsigned build for macOS (Apple Silicon and Intel) and Windows x64.</p>
+      <p class="note" id="dl-meta">Version <span id="dl-ver">0.1.0</span>, for Apple Silicon Macs.</p>
+      <ul class="dl-other" id="dl-other" aria-label="Other downloads">
+        <li><a data-k="mac-arm64" data-size="187223977" href="https://github.com/hassanprodeveloper/Motionwright/releases/download/v0.1.0/Motionwright-0.1.0-mac-arm64.dmg">macOS, Apple Silicon</a></li>
+        <li><a data-k="mac-x64" data-size="195886781" href="https://github.com/hassanprodeveloper/Motionwright/releases/download/v0.1.0/Motionwright-0.1.0-mac-x64.dmg">macOS, Intel</a></li>
+        <li><a data-k="win-x64" data-size="180525314" href="https://github.com/hassanprodeveloper/Motionwright/releases/download/v0.1.0/Motionwright-0.1.0-win-x64-setup.exe">Windows x64</a></li>
+      </ul>
+      <p class="note" id="dl-hint">These builds are not signed yet. On macOS, right-click the app and choose Open the first time. On Windows, choose More info, then Run anyway.</p>
     </div>
 
     <figure class="stage" aria-label="The Motionwright mark drawing itself: a path that carries an ember ball from describe to final" style="margin:0">
@@ -429,6 +438,61 @@ pnpm dev     <span class="c"># run the app</span></pre>
     catch(e){copy.textContent='Select and copy';}
     setTimeout(()=>{copy.textContent='Copy'},1800);
   });
+
+  // Download: pick the installer for this computer. Links work without script (v0.1.0);
+  // the script then swaps in the latest release's files when GitHub's API answers.
+  const dl={
+    btn:document.getElementById('dl'),nav:document.getElementById('dl-nav'),
+    ver:document.getElementById('dl-ver'),meta:document.getElementById('dl-meta'),
+    hint:document.getElementById('dl-hint'),other:[...document.querySelectorAll('#dl-other a')]
+  };
+  const label={'mac-arm64':'Apple Silicon Macs','mac-x64':'Intel Macs','win-x64':'Windows x64'};
+  const pick={'mac-arm64':/-mac-arm64\.dmg$/,'mac-x64':/-mac-x64\.dmg$/,'win-x64':/-win-x64-setup\.exe$/};
+  const files={};
+  dl.other.forEach(a=>{files[a.dataset.k]={url:a.href,size:Number(a.dataset.size)||0}});
+  const ua=navigator.userAgent;
+  const touchMac=/Macintosh/.test(ua)&&navigator.maxTouchPoints>1;
+  const mobile=/Android|iPhone|iPad|iPod|Mobile/.test(ua)||touchMac;
+  let key=mobile?null:/Windows/.test(ua)?'win-x64':/Mac/.test(ua)?'mac-arm64':null;
+  let version=dl.ver.textContent;
+  const mb=n=>n?` (${Math.round(n/1e6)} MB)`:'';
+  const render=()=>{
+    if(key){
+      const f=files[key];
+      dl.btn.href=f.url;dl.nav.href=f.url;
+      dl.btn.textContent=key==='win-x64'?'Download for Windows':'Download for macOS';
+      dl.meta.textContent=`Version ${version}, for ${label[key]}${mb(f.size)}.`;
+      dl.hint.textContent=key==='win-x64'
+        ?'This build is not signed yet. If Windows warns you, choose More info, then Run anyway.'
+        :'This build is not signed yet. Right-click the app and choose Open the first time.';
+    }else{
+      dl.btn.href='#dl-other';dl.nav.href='#dl-other';
+      dl.btn.textContent='Download for Mac or Windows';
+      dl.meta.textContent=`Version ${version}. Motionwright runs on macOS and Windows:`;
+    }
+    dl.other.forEach(a=>{
+      const f=files[a.dataset.k];a.href=f.url;
+      a.textContent=a.textContent.replace(/ \(\d+ MB\)$/,'')+mb(f.size);
+      a.parentElement.hidden=a.dataset.k===key;
+    });
+  };
+  render();
+  if(key==='mac-arm64'&&navigator.userAgentData?.getHighEntropyValues){
+    navigator.userAgentData.getHighEntropyValues(['architecture'])
+      .then(v=>{if(v.architecture==='x86'){key='mac-x64';render();}}).catch(()=>{});
+  }
+  fetch('https://api.github.com/repos/hassanprodeveloper/Motionwright/releases/latest',{headers:{Accept:'application/vnd.github+json'}})
+    .then(r=>r.ok?r.json():Promise.reject(r.status))
+    .then(rel=>{
+      const tag=String(rel.tag_name||'').replace(/^v/,'');
+      let found=0;
+      for(const [k,re] of Object.entries(pick)){
+        const a=(rel.assets||[]).find(x=>re.test(String(x.name)));
+        const u=a&&String(a.browser_download_url);
+        if(u&&u.startsWith('https://github.com/hassanprodeveloper/Motionwright/releases/download/')){files[k]={url:u,size:Number(a.size)||0};found++;}
+      }
+      if(found&&/^\d+\.\d+\.\d+/.test(tag)){version=tag;render();}
+    }).catch(()=>{});
 
   const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
   const path=document.getElementById('drawn');
