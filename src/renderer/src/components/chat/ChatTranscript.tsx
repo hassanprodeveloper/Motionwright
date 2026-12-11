@@ -4,7 +4,7 @@ import type { ChatBlock } from '@shared/chat-blocks'
 import type { OutputDetail } from '@shared/assets/gallery'
 import { Text } from '@astryxdesign/core/Text'
 import { newestUserStatus } from '../../lib/chat/message-status'
-import { ChatBlockView, type BlockRenderers } from './ChatBlockView'
+import { ChatBlockView, type BlockRenderers, type BlockViewProps } from './ChatBlockView'
 import type { ChatActions } from './ChatView'
 
 type Props = {
@@ -12,7 +12,8 @@ type Props = {
   isRunning: boolean
   outputs?: Readonly<Record<string, OutputDetail | null | undefined>>
 } & BlockRenderers &
-  Pick<ChatActions, 'onSend' | 'onRetry' | 'onCancelWait'>
+  Pick<ChatActions, 'onSend' | 'onRetry' | 'onCancelWait'> &
+  Pick<BlockViewProps, 'onOpenOutput'>
 
 /** AC-40: one ChatBlockView per block in order; `turn` blocks show as "Worked for <n>s". */
 export function ChatTranscript({ blocks, isRunning, ...rest }: Props): ReactNode {
