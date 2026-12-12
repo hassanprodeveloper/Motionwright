@@ -38,7 +38,7 @@ export function CollectionsPage(props: CollectionsPageProps): ReactElement {
   const close = (): void => setPending(undefined)
   const full = atLimit(collections)
   return (
-    <VStack gap={4} padding={4}>
+    <VStack gap={4}>
       <HStack gap={2} hAlign="between" vAlign="center">
         <Text type="supporting" color="secondary">
           {full
@@ -56,6 +56,13 @@ export function CollectionsPage(props: CollectionsPageProps): ReactElement {
         <EmptyState
           title="No collections yet"
           description="Make one, then add outputs to it from the Gallery."
+          actions={
+            <Button
+              label="New collection"
+              variant="primary"
+              onClick={() => setPending({ action: 'create' })}
+            />
+          }
         />
       ) : (
         <Grid columns={{ minWidth: 220, repeat: 'fill' }} gap={3}>

@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import type { ReactElement } from 'react'
+import { Button } from '@astryxdesign/core/Button'
 import { EmptyState } from '@astryxdesign/core/EmptyState'
 import { Grid } from '@astryxdesign/core/Grid'
 import { HStack } from '@astryxdesign/core/HStack'
@@ -29,6 +30,8 @@ export type GalleryPageProps = {
   onExport: (ref: OutputRef) => void
   onDelete: (ref: OutputRef) => void
   onAddToCollection: (ref: OutputRef, collectionId: string) => void
+  /** The empty state's "Start a chat" (shown only when nothing is filtered). */
+  onNewChat?: () => void
 }
 
 type Pending = { action: GalleryAction; item: GalleryItem } | undefined
@@ -46,7 +49,7 @@ export function GalleryPage(props: GalleryPageProps): ReactElement {
   const close = (): void => setPending(undefined)
   const collectionOptions = props.collections.map((c) => ({ value: c.id, label: c.name }))
   return (
-    <VStack gap={4} padding={4}>
+    <VStack gap={4}>
       <HStack gap={2} vAlign="end" wrap="wrap">
         <TextInput
           label="Search outputs"
@@ -86,6 +89,13 @@ export function GalleryPage(props: GalleryPageProps): ReactElement {
             isFiltered(filter)
               ? 'Try another search, kind or collection.'
               : 'Videos, images, logos and voiceovers from your chats show up here.'
+          }
+          actions={
+            isFiltered(filter) ? (
+              <Button label="Clear filters" onClick={() => onFilter({})} />
+            ) : props.onNewChat ? (
+              <Button label="Start a chat" variant="primary" onClick={props.onNewChat} />
+            ) : undefined
           }
         />
       ) : (

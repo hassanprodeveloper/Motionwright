@@ -1,11 +1,16 @@
-import type { ReactNode } from 'react'
+import { useState, type ReactNode } from 'react'
 import { Stack } from '@astryxdesign/core/Stack'
 import { SideNavItem, SideNavSection } from '@astryxdesign/core/SideNav'
+import type { GalleryFilter } from '@shared/assets/gallery'
 import { allNavItems, type Page } from '../../lib/nav-view'
+import { ActivityScreen } from '../activity/ActivityScreen'
 import { BrandKitsPage } from '../brand/BrandKitsPage'
+import { CollectionsScreen } from '../collections/CollectionsScreen'
+import { GalleryScreen } from '../gallery/GalleryScreen'
 import { MemoryPage } from '../memory/MemoryPage'
 import { PageHeader } from '../PageHeader'
 import { SetupPage } from '../SetupPage'
+import { StorageScreen } from '../storage/StorageScreen'
 import { VoicesLibrary } from '../VoicesLibrary'
 import { NAV_ICONS } from '../NavIcons'
 
@@ -30,8 +35,8 @@ export function ShellNav({ page, onGo }: { page: Page | null; onGo: (p: Page) =>
 }
 
 /**
- * Non-chat pages. Setup and the kept voices list work; Gallery, Collections, Library,
- * Storage and Activity belong to W5/W7 and are wired here in Phase 2 when their builds are merged.
+ * Non-chat pages. Library still shows only the kept voices list. The Gallery filter lives here so
+ * opening a collection lands on the Gallery filtered to it.
  */
 export type ShellPageProps = {
   page: Page
@@ -43,7 +48,29 @@ export type ShellPageProps = {
 }
 
 export function ShellPage({ page, onGo, onOpenChat, onStartChat }: ShellPageProps): ReactNode {
+  const [galleryFilter, setGalleryFilter] = useState<GalleryFilter>({})
   if (page === 'setup') return <SetupPage />
+  if (page === 'gallery')
+    return (
+      <GalleryScreen
+        filter={galleryFilter}
+        onFilter={setGalleryFilter}
+        onOpenSession={onOpenChat}
+        onNewChat={() => onGo('home')}
+      />
+    )
+  if (page === 'collections')
+    return (
+      <CollectionsScreen
+        onOpen={(collectionId) => {
+          setGalleryFilter({ collectionId })
+          onGo('gallery')
+        }}
+      />
+    )
+  if (page === 'storage') return <StorageScreen onOpenSession={onOpenChat} />
+  if (page === 'activity')
+    return <ActivityScreen onOpenSession={onOpenChat} onNewChat={() => onGo('home')} />
   if (page === 'memory') return <MemoryPage />
   if (page === 'brand') return <BrandKitsPage onOpenChat={onOpenChat} onStartChat={onStartChat} />
   if (page === 'library')

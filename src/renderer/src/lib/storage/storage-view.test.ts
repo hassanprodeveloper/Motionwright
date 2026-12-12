@@ -1,6 +1,13 @@
 import { describe, expect, it } from 'vitest'
 import type { StorageUsage, TrashItem } from '@shared/assets/storage'
-import { categoryBars, diskLevel, formatBytes, trashRows, treeRows } from './storage-view'
+import {
+  categoryBars,
+  diskLevel,
+  emptyTrashPrompt,
+  formatBytes,
+  trashRows,
+  treeRows,
+} from './storage-view'
 
 const sessions: StorageUsage['sessions'] = [
   { id: 's1', title: 'Small', own: 1, outputs: [] },
@@ -90,5 +97,20 @@ describe('AC-46 storage view-model', () => {
       '340 MB',
       '1.2 GB',
     ])
+  })
+})
+
+describe('emptyTrashPrompt', () => {
+  it('names everything and the size when no item is given', () => {
+    const p = emptyTrashPrompt(undefined, 2048)
+    expect(p.title).toBe('Empty the trash?')
+    expect(p.body).toContain('2.0 KB')
+    expect(p.confirm).toBe('Empty trash')
+  })
+  it('names one item', () => {
+    const p = emptyTrashPrompt('Intro video', 0)
+    expect(p.title).toBe('Delete “Intro video” now?')
+    expect(p.body).toContain('0 B')
+    expect(p.confirm).toBe('Delete now')
   })
 })
