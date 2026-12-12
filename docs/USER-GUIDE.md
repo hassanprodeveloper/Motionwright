@@ -2,7 +2,7 @@
 
 Motionwright is a desktop app where you chat with an agent that makes videos, images, logos and brand kits for you. The agent is Claude, running through the Claude Code program you already have. Everything it makes is rendered and stored on your computer.
 
-This guide covers the app as it is in this repository today. Motionwright is in **early release**: version 0.1.0 has unsigned installers for macOS and Windows, and some pages say "Not built yet." Those are listed in [What is not built yet](#what-is-not-built-yet).
+This guide covers the app as it is in this repository today. Motionwright is in **early release**: version 0.1.1 has unsigned installers for macOS and Windows, and some pages say "Not built yet." Those are listed in [What is not built yet](#what-is-not-built-yet).
 
 Contents: [Before you start](#before-you-start) · [First run](#first-run) · [Making something](#making-something) · [The composer](#the-composer) · [While the agent works](#while-the-agent-works) · [Chats and tabs](#chats-and-tabs) · [Voice dictation](#voice-dictation) · [Brand kits](#brand-kits) · [Voices](#voices) · [Memory](#memory) · [Settings](#settings) · [Your data and privacy](#your-data-and-privacy) · [Troubleshooting](#troubleshooting)
 

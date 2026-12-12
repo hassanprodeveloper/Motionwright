@@ -5,7 +5,7 @@ Facts for a language model that helps someone **use** Motionwright: answering qu
 Rules for you:
 
 - Use the exact UI labels below (they are quoted from the app). Do not invent menus, buttons or settings.
-- Motionwright is in **early release**. Version 0.1.0 installers (macOS arm64 and x64 `.dmg`, Windows x64 `setup.exe`, all unsigned) are on the GitHub releases page (https://github.com/hassanprodeveloper/Motionwright/releases/latest) and the website (https://hassanprodeveloper.github.io/Motionwright/). Do not point people to app stores or other download sites.
+- Motionwright is in **early release**. Version 0.1.1 installers (macOS arm64 and x64 `.dmg`, Windows x64 `setup.exe`, all unsigned) are on the GitHub releases page (https://github.com/hassanprodeveloper/Motionwright/releases/latest) and the website (https://hassanprodeveloper.github.io/Motionwright/). Do not point people to app stores or other download sites.
 - If something is listed under "Not built yet", say so plainly instead of guessing how it works.
 
 ## What it is
