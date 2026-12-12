@@ -247,7 +247,7 @@ footer a{color:var(--paper);text-decoration-color:var(--ember);text-underline-of
         <li><a data-k="mac-x64" data-size="195886781" href="https://github.com/hassanprodeveloper/Motionwright/releases/download/v0.1.0/Motionwright-0.1.0-mac-x64.dmg">macOS, Intel</a></li>
         <li><a data-k="win-x64" data-size="180525314" href="https://github.com/hassanprodeveloper/Motionwright/releases/download/v0.1.0/Motionwright-0.1.0-win-x64-setup.exe">Windows x64</a></li>
       </ul>
-      <p class="note" id="dl-hint">These builds are not signed yet. On macOS, right-click the app and choose Open the first time. On Windows, choose More info, then Run anyway.</p>
+      <p class="note" id="dl-hint">These builds are not signed yet. On macOS, choose Done (not Move to Bin), then open System Settings, Privacy &amp; Security and click Open Anyway. On Windows, choose More info, then Run anyway.</p>
     </div>
 
     <figure class="stage" aria-label="The Motionwright mark drawing itself: a path that carries an ember ball from describe to final" style="margin:0">
@@ -464,7 +464,7 @@ pnpm dev     <span class="c"># run the app</span></pre>
       dl.meta.textContent=`Version ${version}, for ${label[key]}${mb(f.size)}.`;
       dl.hint.textContent=key==='win-x64'
         ?'This build is not signed yet. If Windows warns you, choose More info, then Run anyway.'
-        :'This build is not signed yet. Right-click the app and choose Open the first time.';
+        :'This build is not signed yet. If macOS refuses to open it, choose Done (not Move to Bin), then System Settings, Privacy & Security, Open Anyway.';
     }else{
       dl.btn.href='#dl-other';dl.nav.href='#dl-other';
       dl.btn.textContent='Download for Mac or Windows';
