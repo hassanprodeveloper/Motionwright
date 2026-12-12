@@ -66,13 +66,13 @@ Owner, not done:
 
 1. Confirm the reverse-DNS `appId` in `electron-builder.yml` (currently `com.motionwright.app`, a placeholder) and the copyright line.
 2. Settle section 2 items that block shipping: 1, 2, 3, 4, 8.
-3. Create an Apple Developer ID certificate and a Windows code-signing certificate; store them as repository secrets; switch `mac.identity` and `hardenedRuntime` on and write entitlements; add notarisation. Everything signing-related is unwritten on purpose.
+3. **macOS signing (written, needs the owner's Apple account; this is what removes the "Move to Bin" warning).** Join the Apple Developer Program, create a "Developer ID Application" certificate, export it as `.p12`, and create an App Store Connect API key (`.p8`). Add repository secrets: `MAC_CSC_LINK` (base64 of the `.p12`), `MAC_CSC_KEY_PASSWORD`, `APPLE_API_KEY_P8` (contents of the `.p8`), `APPLE_API_KEY_ID`, `APPLE_API_ISSUER`. With `MAC_CSC_LINK` set, `package.yml` signs, enables the hardened runtime with `build/entitlements.mac.plist`, notarises, and checks the result with `codesign`, `spctl` and `stapler`. Not yet run: it has never had a certificate. A Windows code-signing certificate is still open.
 4. Partly done: the v0.1.0 mac-x64 build was downloaded and launched. Still run the arm64 and Windows builds on real machines and inspect the result: unpacked Hyperframes and libvips, `LICENSE` and `NOTICE` present, Chromium licence file present, icons and installer images.
 5. Test on a clean machine for each platform: first launch, Claude detection, tool downloads, a build and a render.
 6. Done: CI packages through `package.yml` (manual dispatch), electron-builder keeps `--publish never`, and only the opt-in release job publishes.
 7. Done for v0.1.0 (tag, GitHub release, generated notes). No changelog automation exists.
 8. Auto-update (an update feed and `electron-updater`) is deliberately not set up.
-9. Bump the version before the next release (`0.1.0` is released).
+9. Bump the version before the next release (`0.1.1` is released).
 
 ## 6. Dependency notices when anything changes
 

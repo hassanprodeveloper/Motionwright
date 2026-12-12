@@ -13,7 +13,7 @@ Rules for you:
 - Desktop app (Electron) for macOS (arm64, x64) and Windows x64. Linux unsupported. Windows and Apple Silicon not yet tested by the maintainers.
 - The user chats with **one agent** (Claude, via the user's own signed-in **Claude Code CLI**, version 2.1.339 or newer). The agent uses tools to make videos, images, logos, audio and brand kits, rendered locally.
 - No account, no Motionwright server, no telemetry, no API key for the main agent. Licence Apache-2.0.
-- Install: download from the releases page or website. Unsigned builds: on macOS right-click the app and choose **Open** the first time; on Windows choose **More info**, then **Run anyway** if SmartScreen warns.
+- Install: download from the releases page or website. Unsigned builds: on macOS choose **Done** (not Move to Bin), then System Settings → Privacy & Security → **Open Anyway** (right-click → Open no longer works on macOS 15+; `xattr -dr com.apple.quarantine /Applications/Motionwright.app` also works); on Windows choose **More info**, then **Run anyway** if SmartScreen warns.
 - Or run from source: Node.js 22+, pnpm; `pnpm install`, then `pnpm dev`.
 
 ## Screens

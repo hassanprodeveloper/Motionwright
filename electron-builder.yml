@@ -121,10 +121,12 @@ mac:
       arch: [arm64, x64]
     - target: zip
       arch: [arm64, x64]
-  identity: null # unsigned until the owner has a signing identity
+  # No identity here: package.yml passes -c.mac.identity=- (ad-hoc) when there is no signing certificate,
+  # and otherwise lets electron-builder use CSC_LINK. Signed builds add hardened runtime, the entitlements
+  # in build/entitlements.mac.plist and notarisation on the command line.
   extendInfo:
     NSMicrophoneUsageDescription: Motionwright uses the microphone only while you dictate a prompt, or when you choose Record your voice to make a voice for your videos.
-  hardenedRuntime: false # off while unsigned; entitlements are not written (unverified for v26)
+  hardenedRuntime: false # the signed CI build turns it on together with the entitlements
 dmg:
   background: build/background.png
 win:

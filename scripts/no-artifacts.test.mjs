@@ -49,14 +49,26 @@ describe('no packaging, signing or publishing anywhere', () => {
     expect(workflows.map((w) => w.file).sort()).toEqual(['check.yml', 'package.yml', 'pages.yml'])
   })
 
-  describe.each(workflows)('workflow $file', ({ text, doc }) => {
+  describe.each(workflows)('workflow $file', ({ file, text, doc }) => {
     it('is manual only', () => {
       expect(Object.keys(doc.on)).toEqual(['workflow_dispatch'])
       for (const t of FORBIDDEN_TRIGGERS) expect(doc.on[t]).toBeUndefined()
     })
-    it('has a read-only default token and no secrets', () => {
+    it('has a read-only default token and only the named macOS signing secrets', () => {
       expect(doc.permissions).toEqual({ contents: 'read' })
-      expect(text).not.toMatch(/secrets\.|CSC_|APPLE_|WIN_CSC/)
+      const secrets = new Set([...text.matchAll(/secrets\.(\w+)/g)].map((m) => m[1]))
+      const allowed =
+        file === 'package.yml'
+          ? [
+              'MAC_CSC_LINK',
+              'MAC_CSC_KEY_PASSWORD',
+              'APPLE_API_KEY_P8',
+              'APPLE_API_KEY_ID',
+              'APPLE_API_ISSUER',
+            ]
+          : []
+      for (const name of secrets) expect(allowed, name).toContain(name)
+      expect(text).not.toMatch(/WIN_CSC/)
     })
     it('pins every action to an exact version', () => {
       const uses = [...text.matchAll(/uses:\s*(\S+)/g)].map((m) => m[1])
@@ -74,7 +86,7 @@ describe('no packaging, signing or publishing anywhere', () => {
 
   it('package.yml: electron-builder says --publish never; only the opt-in release job can write', () => {
     const jobs = workflows.find((w) => w.file === 'package.yml').doc.jobs
-    for (const line of runLines(jobs.package).filter((l) => FORBIDDEN.test(l)))
+    for (const line of runLines(jobs.package).filter((l) => /electron-builder/.test(l)))
       expect(line).toContain('--publish never')
     expect(jobs.package.permissions).toBeUndefined()
     expect(jobs.release.if).toBe('${{ inputs.release }}')

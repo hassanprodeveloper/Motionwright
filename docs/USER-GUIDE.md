@@ -17,7 +17,7 @@ You need:
 
 **Install** the app with the download button on the [website](https://hassanprodeveloper.github.io/Motionwright/), which picks the right file for your computer, or from the [releases page](https://github.com/hassanprodeveloper/Motionwright/releases/latest): a `.dmg` for Apple Silicon or Intel Macs, or `setup.exe` for Windows. The builds are not signed yet:
 
-- **macOS:** right-click the app and choose **Open** the first time.
+- **macOS:** drag Motionwright to Applications and open it. When macOS says it cannot verify the app, choose **Done** (not **Move to Bin**), open **System Settings → Privacy & Security**, scroll to **Security**, click **Open Anyway** next to Motionwright and confirm. Right-click → Open no longer works on macOS 15 and later. If you prefer Terminal, or macOS says the app is "damaged", run `xattr -dr com.apple.quarantine /Applications/Motionwright.app` and open it again.
 - **Windows:** if SmartScreen warns you, choose **More info**, then **Run anyway**.
 
 Or run it from source, which needs Node.js 22 or newer and pnpm:

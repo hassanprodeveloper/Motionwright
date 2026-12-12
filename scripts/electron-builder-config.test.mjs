@@ -43,10 +43,15 @@ describe('electron-builder.yml', () => {
     expect(arches('zip')).toEqual(['arm64', 'x64'])
     expect(config.win.target).toEqual([{ target: 'nsis', arch: ['x64'] }])
   })
-  it('is unsigned: no identity, no hardened runtime, no notarize', () => {
-    expect(config.mac.identity).toBeNull()
+  it('leaves signing to the CI command line: no identity here, hardened runtime and notarize off', () => {
+    expect(config.mac.identity).toBeUndefined()
     expect(config.mac.hardenedRuntime).toBe(false)
     expect(config.mac.notarize).toBeUndefined()
+  })
+  it('has entitlements for the signed build (JIT, native libraries, microphone)', () => {
+    const plist = readFileSync('build/entitlements.mac.plist', 'utf8')
+    for (const key of ['allow-jit', 'allow-unsigned-executable-memory', 'disable-library-validation', 'audio-input'])
+      expect(plist).toContain(key)
   })
   it('points at build assets that exist', () => {
     const files = [

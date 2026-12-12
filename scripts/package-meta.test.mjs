@@ -17,7 +17,7 @@ describe('package metadata', () => {
     expect(pkg.author).toBeTruthy()
     expect(pkg.homepage).toMatch(/^https:\/\//)
     expect(pkg.repository.url).toMatch(/Motionwright\.git$/)
-    expect(pkg.version).toBe('0.1.0')
+    expect(pkg.version).toBe('0.1.1')
   })
   it('pins the release-preparation dev dependencies exactly', () => {
     expect(pkg.devDependencies['electron-builder']).toBe('26.18.0')
