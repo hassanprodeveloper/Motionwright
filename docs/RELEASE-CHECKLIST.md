@@ -72,7 +72,7 @@ Owner, not done:
 6. Done: CI packages through `package.yml` (manual dispatch), electron-builder keeps `--publish never`, and only the opt-in release job publishes.
 7. Done for v0.1.0 (tag, GitHub release, generated notes). No changelog automation exists.
 8. Auto-update (an update feed and `electron-updater`) is deliberately not set up.
-9. Bump the version before the next release (`0.1.0` is released).
+9. Bump the version before the next release (`0.1.1` is released).
 
 ## 6. Dependency notices when anything changes
 
