@@ -82,7 +82,7 @@ export function composePacks(
   return [
     studio,
     jobs,
-    createVideoPack(host),
+    createVideoPack(host, (fakeAudio ?? liveAudio).runners.transcriber),
     createImageDesignPack(host),
     createLogoPack(host),
     createBrandPack(brandPorts),

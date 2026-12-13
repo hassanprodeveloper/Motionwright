@@ -4,7 +4,15 @@
  * returns them. A pack that renames a tool updates this list and the case files in the same commit.
  */
 export const EXPECTED_TOOLS = {
-  video: ['video_write', 'video_render_draft', 'video_render_final', 'video_verify', 'video_join'],
+  video: [
+    'video_write',
+    'video_render_draft',
+    'video_render_final',
+    'video_verify',
+    'video_join',
+    'video_transcribe',
+    'video_broll',
+  ],
   'image-design': ['image_write', 'image_export', 'image_verify'],
   logo: ['logo_create', 'logo_refine', 'logo_export', 'logo_verify'],
   'brand-kit': [
