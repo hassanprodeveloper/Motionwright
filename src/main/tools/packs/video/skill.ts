@@ -52,5 +52,12 @@ Long videos (longer than the target's max, up to 30 min): build in segments
 5. video_join with the segment count, the voiceover as audio and stage final: one video with one voiceover track over the whole length. A missing segment render is named in the error; render it and join again.
 6. video_verify the joined video, then show the user.
 
+B-roll over footage (the user's own talking-head recording)
+1. Read the recipe overlay-talking-head-broll (motion_recipe_read) first.
+2. video_transcribe the uploaded video (word times, offline); end your turn and read the lines with their seconds.
+3. Plan line by line: speaker only, overlay card, or full-frame cutaway; a graphic starts 0.2 s before its key word and holds at least 1.5 s.
+4. video_write the graphics as a normal composition as long as the footage (time t of it shows at time t of the footage) and render it with video_render_final.
+5. video_broll with source (the upload), overlay (that render) and the placements; the original sound is kept. Then video_verify and show the user.
+
 Errors
 - A refused write names the bad path: fix it and resend. A failed render returns the renderer's message: fix the files, render again. Do not explain technical errors to the user.`

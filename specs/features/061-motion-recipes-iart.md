@@ -75,3 +75,13 @@ Remotion, Manim (own spec), cloud APIs, image/video generation models, After Eff
 - Q1 (decided): all of S4–S7, in order.
 - Q2 (decided): Manim later, own spec.
 - Q3: Does HyperFrames 0.10.25 render alpha directly, or do we render PNG frames and encode with ffmpeg? (checked at the start of S5)
+
+## S6 notes
+
+AC-7 status: implemented, covered by fakes (no real-ffmpeg test; no media fixtures in the repo).
+
+- `video_transcribe` (new, `video/broll-transcribe.ts`): ffmpeg extracts mono 16 kHz speech from an uploaded video element or a video/audio output, the existing Whisper `Transcriber` (audio pack port, offline) gives word times, saved as an audio output (`speech.wav` + `timings.json`, same shape as a recording, so it also feeds `video_write` captions). `audio_use_recording` only accepts voice elements, so it was not reused. The transcriber is passed as the 2nd argument of `createVideoPack`; `compose/packs.ts` passes the audio pack's.
+- `video_broll` (new, `video/broll-*.ts`): source (video element or output) + overlay (video output) + placements `{start,end,mode,position?}`; ffmpeg overlay filters with `enable='between(t,a,b)'`, original audio mapped through (copy for aac/mp3/alac, else AAC), video re-encoded H.264, saved as a video output or a new version. Cutaway and `position: full` fill the frame; an overlay is a 40% width corner card.
+- Timing rules are pure code in `broll-timing.ts` (tests first): lines from word times, graphic 0.2 s before the key word, hold >= 1.5 s, no overlap, gaps < 0.4 s closed, warnings for opening/closing and cutaways over 8 s.
+- Recipe `overlay-talking-head-broll` exported as `BROLL_RECIPE` from `motion/recipes/overlay-broll.ts`; NOT yet added to `recipes/index.ts` (lead wires it). VIDEO_SKILL has a "B-roll over footage" section; eval cases in `eval/cases-broll.ts`.
+- Skipped: real-alpha overlays (needs S5; until then use cutaways or the corner card), trimming the overlay to the footage length, a real-ffmpeg test.
