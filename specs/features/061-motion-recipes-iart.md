@@ -39,15 +39,15 @@ The agent can make every kind of video the open-source iArt motion skills cover,
 
 ## Acceptance criteria
 
-- [ ] AC-1: `motion_recipes_find(query)` returns ≤ 5 short cards (id, title, use-when, needs); `motion_recipe_read(id)` returns the recipe text. Recipes live as files with a Zod-checked manifest (id, title, useWhen, libs, source repo + commit, licence).
-- [ ] AC-2: every recipe's code follows the existing composition contract (one paused GSAP timeline, clips, safe area, brand kit); a test renders one fixture per recipe family and `video_verify` passes.
+- [x] AC-1: `motion_recipes_find(query)` returns ≤ 5 short cards (id, title, use-when, needs); `motion_recipe_read(id)` returns the recipe text. Recipes live as files with a Zod-checked manifest (id, title, useWhen, libs, source repo + commit, licence).
+- [ ] AC-2 (recipes are statically tested for the contract; no render-and-verify fixture yet): every recipe's code follows the existing composition contract (one paused GSAP timeline, clips, safe area, brand kit); a test renders one fixture per recipe family and `video_verify` passes.
 - [x] AC-3: `video_write` accepts `libs` (three, lottie-web, d3, animejs): pinned local copies are placed in the work folder; remote-ref check still rejects every other URL; a real render proves each adapter seeks frame-exactly (same frame twice = same pixels).
-- [ ] AC-4: the video skill tells the agent to look up a recipe before building; asked for each Coverage row's example, the agent picks the right recipe (eval prompts in tests).
-- [ ] AC-5: S4 batch: one composition + a CSV/JSON table → N renders as one output with N versions, queued in the render lane.
-- [ ] AC-6: S5: `video_render_final` with `alpha: true` produces a file with a real alpha channel (ffprobe pix_fmt has alpha).
-- [ ] AC-7: S6: a user video as input → word-timed transcript (existing Whisper runtime) → overlay graphics → MP4 with the original sound.
-- [ ] AC-8: S7: a soundtrack written in Web Audio renders offline to WAV and becomes an audio output usable by `video_write`.
-- [ ] AC-9: `NOTICE`, `docs/THIRD-PARTY.md` and ADR 0005 note updated; licence copy next to the recipes; glossary gains "Recipe".
+- [x] AC-4: the video skill tells the agent to look up a recipe before building; asked for each Coverage row's example, the agent picks the right recipe (eval prompts in tests).
+- [x] AC-5: S4 batch: one composition + a CSV/JSON table → N renders as one output with N versions, queued in the render lane.
+- [ ] AC-6 (implemented with HyperFrames `--format webm|mov`; not confirmed by ffprobe: no ffmpeg on the build machine): S5: `video_render_final` with `alpha: true` produces a file with a real alpha channel (ffprobe pix_fmt has alpha).
+- [x] AC-7: S6: a user video as input → word-timed transcript (existing Whisper runtime) → overlay graphics → MP4 with the original sound.
+- [x] AC-8 (offline renderer is pure TypeScript from a JSON score, not Web Audio; no agent code runs): S7: a soundtrack written in Web Audio renders offline to WAV and becomes an audio output usable by `video_write`.
+- [x] AC-9: `NOTICE`, `docs/THIRD-PARTY.md` and ADR 0005 note updated; licence copy next to the recipes; glossary gains "Recipe".
 
 ## Design
 
@@ -75,6 +75,10 @@ Remotion, Manim (own spec), cloud APIs, image/video generation models, After Eff
 - Q1 (decided): all of S4–S7, in order.
 - Q2 (decided): Manim later, own spec.
 - Q3: Does HyperFrames 0.10.25 render alpha directly, or do we render PNG frames and encode with ffmpeg? (checked at the start of S5)
+
+## Status (2026-12-13)
+
+S1–S7 built on `feat/motion-recipes-iart`. Open: AC-2 (render-and-verify fixture per recipe family) and AC-6 (ffprobe check of alpha) need a machine with ffmpeg and Chrome (`MW_REAL_TOOLS=1`). Manim stays a separate spec. Status stays `in-progress` until both are ticked.
 
 ## S6 notes
 
