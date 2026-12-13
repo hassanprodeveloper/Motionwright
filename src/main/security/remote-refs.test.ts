@@ -17,4 +17,11 @@ describe('remoteRefProblem', () => {
   ])('rejects %s', (c) => {
     expect(remoteRefProblem('index.html', c)).toBeDefined()
   })
+  it('allows a relative libs/ script and rejects a CDN copy of the same library', () => {
+    const local = '<script src="libs/three.js"></script><script src="libs/lottie.js"></script>'
+    expect(remoteRefProblem('index.html', local)).toBeUndefined()
+    const cdn =
+      '<script src="https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.min.js"></script>'
+    expect(remoteRefProblem('index.html', cdn)).toContain('remote address')
+  })
 })

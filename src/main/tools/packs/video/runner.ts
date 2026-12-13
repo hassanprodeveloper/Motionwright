@@ -13,7 +13,7 @@ import { buildRenderArgs, failureMessage, parseProgressLine, renderEnv } from '.
 
 export const VIDEO_RENDER_KIND = 'video.render'
 const SOURCE = /\.(html|css|js|mjs|svg|json)$/i
-const NOT_SOURCE = new Set(['renders', 'audio', 'assets', 'segments', 'composition.json'])
+const NOT_SOURCE = new Set(['renders', 'audio', 'assets', 'libs', 'segments', 'composition.json'])
 
 /** Composition files relative to the session folder, index.html first (the version `source`). */
 async function sourcesOf(sessionDir: string, root: string): Promise<string[]> {

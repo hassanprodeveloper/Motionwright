@@ -75,6 +75,18 @@ describe('AC-15 video.render runner', () => {
     })
     expect(r.handles).toEqual([{ outputId: ctx.outputs.all[0]!.id, versionId: 'v1' }])
   })
+  it('keeps placed libs/*.js out of the version source (not authored, not brand-checked)', async () => {
+    const { ctx, p } = await setup()
+    const libs = join(ctx.sessionDir, 'work', 'video', 'launch', 'libs')
+    await mkdir(libs, { recursive: true })
+    await writeFile(join(libs, 'three.js'), 'var THREE={}')
+    await writeFile(join(ctx.sessionDir, 'work', 'video', 'launch', 'main.js'), 'x')
+    const runner = createVideoRenderRunner(fakeHost(ok))
+    await runner.run(runner.payload.parse(p), ctx)
+    expect(ctx.outputs.added[0]!.meta).toMatchObject({
+      source: ['work/video/launch/index.html', 'work/video/launch/main.js'],
+    })
+  })
   it('final adds a version to the given output at the target frame rate', async () => {
     const t = await fakeToolContext()
     const out = await t.outputs.create({
