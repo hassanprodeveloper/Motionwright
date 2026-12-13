@@ -174,7 +174,7 @@ details.hint p{margin-top:8px}
 .acc summary,.faq summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:16px;padding:20px 0;font-size:18px;font-weight:800;letter-spacing:-.01em}
 .acc summary::-webkit-details-marker,.faq summary::-webkit-details-marker{display:none}
 .acc summary::after,.faq summary::after{content:"+";font-size:26px;font-weight:500;color:var(--ember);transition:transform .3s var(--ease);flex:none}
-details[open]>summary::after{transform:rotate(45deg)}
+details[open]:not(.closing)>summary::after{transform:rotate(45deg)}
 .acc ul{margin:0 0 20px;padding-left:20px;color:#cfc6bc}.acc li+li{margin-top:6px}.acc li::marker{color:var(--ember)}
 /* needs */
 .reqs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
@@ -348,6 +348,30 @@ pnpm dev     <span class="c"># run the app</span></pre></div>
     const text=document.getElementById('cmds').textContent.replace(/\s+# run the app/,'');
     try{await navigator.clipboard.writeText(text);copy.textContent='Copied';}catch(e){copy.textContent='Select and copy';}
     setTimeout(()=>{copy.textContent='Copy'},1800);
+  });
+  // Smooth open and close for accordions (skipped for reduced motion).
+  const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  document.querySelectorAll('.acc details,.faq details').forEach(d=>{
+    const sum=d.querySelector('summary');
+    let anim=null;
+    sum.addEventListener('click',e=>{
+      if(still)return;
+      e.preventDefault();
+      if(anim)anim.cancel();
+      const head=sum.offsetHeight;
+      d.style.overflow='hidden';
+      const done=()=>{anim=null;d.style.overflow='';d.style.height='';d.classList.remove('closing');};
+      if(d.open){
+        d.classList.add('closing');
+        anim=d.animate({height:[d.offsetHeight+'px',head+'px']},{duration:320,easing:'cubic-bezier(.22,1,.36,1)'});
+        const fin=()=>{if(!anim)return;d.open=false;done();};anim.onfinish=fin;setTimeout(fin,360);
+      }else{
+        d.open=true;
+        anim=d.animate({height:[head+'px',d.scrollHeight+'px']},{duration:380,easing:'cubic-bezier(.22,1,.36,1)'});
+        anim.onfinish=done;const a=anim;setTimeout(()=>{if(anim===a)done();},420);
+      }
+      anim.oncancel=()=>{d.style.overflow='';};
+    });
   });
   const tabs=[...document.querySelectorAll('#tabs button')];
   const show=b=>tabs.forEach(t=>{const on=t===b;t.setAttribute('aria-selected',on);document.getElementById(t.getAttribute('aria-controls')).hidden=!on;});
