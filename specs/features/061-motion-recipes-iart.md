@@ -74,4 +74,14 @@ Remotion, Manim (own spec), cloud APIs, image/video generation models, After Eff
 
 - Q1 (decided): all of S4–S7, in order.
 - Q2 (decided): Manim later, own spec.
-- Q3: Does HyperFrames 0.10.25 render alpha directly, or do we render PNG frames and encode with ffmpeg? (checked at the start of S5)
+- Q3 (decided in S5): HyperFrames 0.10.25 renders alpha directly (`--format webm|mov`); no PNG frames or keying needed. See `## S5 notes`.
+
+## S5 notes
+
+**Q3 answer.** `hyperframes render --help` (0.10.25) lists `--format mp4|webm|mov|gif|png-sequence|hls` and states "MOV/WebM render with transparency; png-sequence writes RGBA frames". The dist (`chunk-EVXBLRKV.js`, `api.d.ts`) shows `.webm` is VP9 (`libvpx-vp9`, `yuva420p`, `alpha_mode=1` tag so Chrome decodes the alpha plane) and `.mov` is ProRes 4444 with alpha (`--prores-profile 4444`). So the renderer produces real alpha itself: no chroma-green keying fallback and no PNG-to-ffmpeg step were built.
+
+**How it works.** `video_render_draft|final` take `alpha: boolean` (default false) and `alphaFormat: 'webm' | 'prores'` (default webm). The job payload carries `alpha: <format>`; `buildRenderArgs` appends `--format webm` or `--format mov --prores-profile 4444`; the runner writes `renders/<stage>.webm|.mov` and records note `final (transparent webm)`. File type decides everything downstream (no schema change): `serve-harness` already maps `.webm`/`.mov` mimes; `video_verify` treats a `.webm`/`.mov` version as transparent, adds the `alpha-background` check (error when html, body, `:root` or the root has a background) and builds keyframes composited on a checkerboard (libvpx-vp9 decoder for WebM, which the native VP9 decoder would drop alpha with). VIDEO_SKILL has a "Transparent output" section and the solid-background exception. Eval rows in `cases-alpha.ts`.
+
+**Known limits.** ProRes 4444 `.mov` cannot be played by the app's Chromium, so the gallery shows the file card with Export (`preview-view.ts` maps webm only). The in-app `<video>` shows alpha over the UI background, not a checkerboard (only the verify contact sheet has one). No "solid background" verify rule existed before; the skill text is the only place it was stated.
+
+**AC-6 status.** Code, unit tests and `pnpm check` done; NOT yet confirmed with a real render and `ffprobe` (pix_fmt `yuva420p` for webm, `yuva444p10le` for prores): this environment has no ffmpeg/ffprobe. To confirm, run `MW_REAL_TOOLS=1 MW_REAL_CHROME=... MW_REAL_FFMPEG=... MW_REAL_FFPROBE=... pnpm vitest run render.real` with a transparent composition and `alpha: 'webm'`, then ffprobe `stream=pix_fmt`.
