@@ -32,3 +32,4 @@ Format: Context, Decision, Consequences, with a status line.
 | 0024 | [`app-media://` hosts for outputs, elements and attachments](0024-media-hosts-for-outputs-elements.md) | Accepted, amends 0016 |
 | 0025 | [Navigation and external links](0025-navigation-and-external-links.md) | Accepted |
 | 0028 | [Dictation: transcribe-cpp bundled, speech models downloaded](0028-dictation-engine-bundled-models-downloaded.md) | Accepted |
+| 0029 | [Composition libraries: built once, committed, copied per composition](0029-composition-libraries.md) | Accepted |

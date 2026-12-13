@@ -13,6 +13,7 @@ export default tseslint.config(
       'node_modules',
       '.claude',
       'src/astryx-themes.ts',
+      'resources/composition-libs', // generated third-party scripts (ADR 0029)
       'src/themes/*/motionwright.*',
     ],
   },
