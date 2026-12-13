@@ -2,9 +2,9 @@
 
 Motionwright is a desktop app where you chat with an agent that makes videos, images, logos and brand kits for you. The agent is Claude, running through the Claude Code program you already have. Everything it makes is rendered and stored on your computer.
 
-This guide covers the app as it is in this repository today. Motionwright is in **early release**: version 0.1.0 has unsigned installers for macOS and Windows, and some pages say "Not built yet." Those are listed in [What is not built yet](#what-is-not-built-yet).
+This guide covers the app as it is in this repository today. Motionwright is in **early release**: version 0.1.1 has unsigned installers for macOS and Windows, and the Library shows voices only; see [What is not built yet](#what-is-not-built-yet).
 
-Contents: [Before you start](#before-you-start) · [First run](#first-run) · [Making something](#making-something) · [The composer](#the-composer) · [While the agent works](#while-the-agent-works) · [Chats and tabs](#chats-and-tabs) · [Voice dictation](#voice-dictation) · [Brand kits](#brand-kits) · [Voices](#voices) · [Memory](#memory) · [Settings](#settings) · [Your data and privacy](#your-data-and-privacy) · [Troubleshooting](#troubleshooting)
+Contents: [Before you start](#before-you-start) · [First run](#first-run) · [Making something](#making-something) · [The composer](#the-composer) · [While the agent works](#while-the-agent-works) · [Chats and tabs](#chats-and-tabs) · [Voice dictation](#voice-dictation) · [Brand kits](#brand-kits) · [Voices](#voices) · [Gallery and more](#gallery-collections-storage-and-activity) · [Memory](#memory) · [Settings](#settings) · [Your data and privacy](#your-data-and-privacy) · [Troubleshooting](#troubleshooting)
 
 ## Before you start
 
@@ -146,6 +146,13 @@ A brand kit holds the colours, fonts, logo and tone the agent uses to keep your 
 - **Add voice** adds your own: **Choose a file** (wav, mp3 or m4a, 5 to 30 seconds; a clean 10 to 20 second clip of one person works best) or **Record your voice**. Give it a name and confirm you have the right to use it.
 - Speaking in any voice needs the **voice engine** (and the voice pack). Every voice the app makes carries an inaudible watermark.
 
+## Gallery, Collections, Storage and Activity
+
+- **Gallery** lists everything your chats made, newest first. Search by title or chat, filter by kind, collection or chat, then open an output to see its versions, **Export** it, rename it, **Make current** an earlier version, or delete it. **Undo** brings a deleted output back.
+- **Collections** groups outputs (a channel, a campaign). **New collection**, rename or delete one; opening it shows its outputs in the Gallery.
+- **Storage** shows what uses disk space and the trash (**Restore**, **Delete now**, **Empty trash**), and **Export all data**.
+- **Activity** is a log of what the agent and the job queue did, newest first, for all chats or one.
+
 ## Memory
 
 The agent can remember things about you ("remember that my channel is about coffee"). The **Memory** page lists what it remembers, grouped by kind, with search, **Edit**, **Delete** and **Delete all**. Memory stays on your computer and is sent only to the agent in your chats.
@@ -188,5 +195,4 @@ Open **Settings** at the bottom of the sidebar.
 
 ## What is not built yet
 
-- **Gallery**, **Collections**, **Storage** and **Activity** pages show "Not built yet."
 - **Library** shows voices only; images, logos, music and video in the library come later.

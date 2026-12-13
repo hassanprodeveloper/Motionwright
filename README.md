@@ -4,7 +4,7 @@
 
 Free, open-source motion graphics for creators. You chat with one agent, Claude running through your own Claude Code, and it makes videos, images, logos, voiceovers and brand kits, rendered on your computer. Your files and renders stay on your machine.
 
-**Status: early release.** Version 0.1.0 is out for macOS and Windows as unsigned installers ([Download](#download) below). You can also run it from source. Nothing here promises dates for later releases.
+**Status: early release.** Version 0.1.1 is out for macOS and Windows as unsigned installers ([Download](#download) below). You can also run it from source. Nothing here promises dates for later releases.
 
 ## What it does
 
@@ -14,6 +14,7 @@ Free, open-source motion graphics for creators. You chat with one agent, Claude 
 - Brand kits (colours, fonts, logo, tone) the agent builds with you and then follows.
 - Voice dictation into the prompt box, on your computer by default (⌘E / Ctrl+E).
 - Several chats at once in tabs, a job queue for renders, memory of your preferences you can see and edit, and optional web research.
+- A Gallery of everything you made (search, versions, rollback, export), Collections to group outputs, Storage with trash and data export, and an Activity log.
 
 ## Documentation
 
@@ -23,13 +24,13 @@ Free, open-source motion graphics for creators. You chat with one agent, Claude 
 
 ## Download
 
-Get version 0.1.0 from the [website](https://hassanprodeveloper.github.io/Motionwright/), whose download button picks the right file for your computer, or from the [releases page](https://github.com/hassanprodeveloper/Motionwright/releases/latest).
+Get version 0.1.1 from the [website](https://hassanprodeveloper.github.io/Motionwright/), whose download button picks the right file for your computer, or from the [releases page](https://github.com/hassanprodeveloper/Motionwright/releases/latest).
 
 | Computer             | Installer                                                                                                                                                         |
 | -------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| macOS, Apple Silicon | [Motionwright-0.1.0-mac-arm64.dmg](https://github.com/hassanprodeveloper/Motionwright/releases/download/v0.1.0/Motionwright-0.1.0-mac-arm64.dmg) (187 MB)         |
-| macOS, Intel         | [Motionwright-0.1.0-mac-x64.dmg](https://github.com/hassanprodeveloper/Motionwright/releases/download/v0.1.0/Motionwright-0.1.0-mac-x64.dmg) (196 MB)             |
-| Windows x64          | [Motionwright-0.1.0-win-x64-setup.exe](https://github.com/hassanprodeveloper/Motionwright/releases/download/v0.1.0/Motionwright-0.1.0-win-x64-setup.exe) (181 MB) |
+| macOS, Apple Silicon | [Motionwright-0.1.1-mac-arm64.dmg](https://github.com/hassanprodeveloper/Motionwright/releases/download/v0.1.1/Motionwright-0.1.1-mac-arm64.dmg) (187 MB)         |
+| macOS, Intel         | [Motionwright-0.1.1-mac-x64.dmg](https://github.com/hassanprodeveloper/Motionwright/releases/download/v0.1.1/Motionwright-0.1.1-mac-x64.dmg) (196 MB)             |
+| Windows x64          | [Motionwright-0.1.1-win-x64-setup.exe](https://github.com/hassanprodeveloper/Motionwright/releases/download/v0.1.1/Motionwright-0.1.1-win-x64-setup.exe) (181 MB) |
 
 The release also has a `.zip` of each macOS app. The builds are not signed yet:
 
@@ -71,7 +72,7 @@ Everything is on your computer, in the app's per-user data folder (Electron's `u
 ## Known limits
 
 - Windows and Apple Silicon have not been tested on real machines by the maintainers. Linux is not supported.
-- Gallery, Collections, Storage and Activity pages are not built yet; the Library shows voices only.
+- The Library page shows voices only; images, logos, music and video in the library come later.
 - Several platform limits (for example title lengths, Reel and Ad durations) are marked unverified in the app and the specs.
 - Builds are not code-signed or notarised yet (macOS builds are ad-hoc signed); see `docs/RELEASE-CHECKLIST.md`.
 

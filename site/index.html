@@ -28,7 +28,7 @@
 <meta name="twitter:description" content="Make videos, Reels, thumbnails, logos and voiceovers by chatting. A free, open-source desktop app for macOS and Windows that renders on your computer.">
 <meta name="twitter:image" content="https://hassanprodeveloper.github.io/Motionwright/og-image.png">
 <meta name="twitter:image:alt" content="The Motionwright logo: a lowercase m drawn as one path ending in an ember ball">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Motionwright","url":"https://hassanprodeveloper.github.io/Motionwright/","description":"Make videos, Reels, thumbnails, logos and voiceovers by chatting. A free, open-source desktop app for macOS and Windows that renders on your computer.","applicationCategory":"MultimediaApplication","operatingSystem":"macOS, Windows","softwareVersion":"0.1.0","downloadUrl":"https://github.com/hassanprodeveloper/Motionwright/releases/latest","softwareRequirements":"Claude Code subscription with the Claude Code program installed","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"isAccessibleForFree":true,"license":"https://www.apache.org/licenses/LICENSE-2.0","image":"https://hassanprodeveloper.github.io/Motionwright/og-image.png","sameAs":["https://github.com/hassanprodeveloper/Motionwright"]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Motionwright","url":"https://hassanprodeveloper.github.io/Motionwright/","description":"Make videos, Reels, thumbnails, logos and voiceovers by chatting. A free, open-source desktop app for macOS and Windows that renders on your computer.","applicationCategory":"MultimediaApplication","operatingSystem":"macOS, Windows","softwareVersion":"0.1.1","downloadUrl":"https://github.com/hassanprodeveloper/Motionwright/releases/latest","softwareRequirements":"Claude Code subscription with the Claude Code program installed","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"isAccessibleForFree":true,"license":"https://www.apache.org/licenses/LICENSE-2.0","image":"https://hassanprodeveloper.github.io/Motionwright/og-image.png","sameAs":["https://github.com/hassanprodeveloper/Motionwright"]}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;700;800&display=swap" rel="stylesheet">
@@ -136,6 +136,7 @@ nav ul a:hover{color:var(--fg)}
 .make .sub{margin-top:20px;max-width:36ch;font-size:18px}
 .make ul{list-style:none;margin:0;padding:0;border-top:2px solid var(--on-ember)}
 .make li{display:grid;grid-template-columns:minmax(0,11rem) minmax(0,1fr);gap:16px;padding:18px 0;border-bottom:2px solid var(--on-ember)}
+.make li a{color:inherit;text-underline-offset:4px}
 .make li b{font-size:20px;font-weight:800;letter-spacing:-.01em}
 @media(max-width:820px){.make .wrap{grid-template-columns:minmax(0,1fr)}.make li{grid-template-columns:minmax(0,1fr);gap:4px}}
 
@@ -147,6 +148,18 @@ nav ul a:hover{color:var(--fg)}
 .feats p{color:var(--soft);margin-top:8px;font-size:16px}
 @media(max-width:900px){.feats{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:520px){.feats{grid-template-columns:minmax(0,1fr)}}
+
+/* voice */
+.voice{border-top:1px solid var(--line)}
+.voice .head{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:32px;align-items:end}
+.voice .head p{color:var(--soft);max-width:46ch}
+.vfeats{list-style:none;margin:56px 0 0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:32px}
+.vfeats li{border-top:3px solid var(--fg);padding-top:20px}
+.vfeats li:first-child{border-color:var(--ember)}
+.vfeats p{color:var(--soft);margin-top:8px;font-size:16px}
+.vnote{margin-top:40px;color:var(--soft);font-size:15px;max-width:60ch}
+@media(max-width:900px){.voice .head{grid-template-columns:minmax(0,1fr)}.vfeats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.vfeats{grid-template-columns:minmax(0,1fr)}}
 
 /* privacy (always ink) */
 .private{background:var(--ink);color:var(--paper)}
@@ -223,11 +236,12 @@ footer a{color:var(--paper);text-decoration-color:var(--ember);text-underline-of
     <ul>
       <li><a href="#how">How it works</a></li>
       <li><a href="#make">What it makes</a></li>
+      <li><a href="#voice">Voiceover</a></li>
       <li><a href="#private">Privacy</a></li>
       <li><a href="#needs">What you need</a></li>
       <li><a href="#faq">FAQ</a></li>
     </ul>
-    <a class="btn primary small" id="dl-nav" href="https://github.com/hassanprodeveloper/Motionwright/releases/download/v0.1.0/Motionwright-0.1.0-mac-arm64.dmg">Download</a>
+    <a class="btn primary small" id="dl-nav" href="https://github.com/hassanprodeveloper/Motionwright/releases/download/v0.1.1/Motionwright-0.1.1-mac-arm64.dmg">Download</a>
   </div>
 </nav>
 
@@ -238,14 +252,14 @@ footer a{color:var(--paper);text-decoration-color:var(--ember);text-underline-of
       <h1 id="h1">Describe it. Watch it move.</h1>
       <p class="lede">Motionwright is a free, open-source motion graphics app. Make it by chatting, and render it on your own computer.</p>
       <div class="actions">
-        <a class="btn primary" id="dl" href="https://github.com/hassanprodeveloper/Motionwright/releases/download/v0.1.0/Motionwright-0.1.0-mac-arm64.dmg">Download for macOS</a>
+        <a class="btn primary" id="dl" href="https://github.com/hassanprodeveloper/Motionwright/releases/download/v0.1.1/Motionwright-0.1.1-mac-arm64.dmg">Download for macOS</a>
         <a class="btn ghost" href="https://github.com/hassanprodeveloper/Motionwright">View on GitHub</a>
       </div>
-      <p class="note" id="dl-meta">Version <span id="dl-ver">0.1.0</span>, for Apple Silicon Macs.</p>
+      <p class="note" id="dl-meta">Version <span id="dl-ver">0.1.1</span>, for Apple Silicon Macs.</p>
       <ul class="dl-other" id="dl-other" aria-label="Other downloads">
-        <li><a data-k="mac-arm64" data-size="187223977" href="https://github.com/hassanprodeveloper/Motionwright/releases/download/v0.1.0/Motionwright-0.1.0-mac-arm64.dmg">macOS, Apple Silicon</a></li>
-        <li><a data-k="mac-x64" data-size="195886781" href="https://github.com/hassanprodeveloper/Motionwright/releases/download/v0.1.0/Motionwright-0.1.0-mac-x64.dmg">macOS, Intel</a></li>
-        <li><a data-k="win-x64" data-size="180525314" href="https://github.com/hassanprodeveloper/Motionwright/releases/download/v0.1.0/Motionwright-0.1.0-win-x64-setup.exe">Windows x64</a></li>
+        <li><a data-k="mac-arm64" data-size="187305285" href="https://github.com/hassanprodeveloper/Motionwright/releases/download/v0.1.1/Motionwright-0.1.1-mac-arm64.dmg">macOS, Apple Silicon</a></li>
+        <li><a data-k="mac-x64" data-size="195948103" href="https://github.com/hassanprodeveloper/Motionwright/releases/download/v0.1.1/Motionwright-0.1.1-mac-x64.dmg">macOS, Intel</a></li>
+        <li><a data-k="win-x64" data-size="180572387" href="https://github.com/hassanprodeveloper/Motionwright/releases/download/v0.1.1/Motionwright-0.1.1-win-x64-setup.exe">Windows x64</a></li>
       </ul>
       <p class="note" id="dl-hint">These builds are not signed yet. On macOS, choose Done (not Move to Bin), then open System Settings, Privacy &amp; Security and click Open Anyway. On Windows, choose More info, then Run anyway.</p>
     </div>
@@ -301,12 +315,30 @@ footer a{color:var(--paper);text-decoration-color:var(--ember);text-underline-of
       <p class="sub">One chat for everything a channel or a small business needs to look like itself.</p>
     </div>
     <ul>
-      <li><b>Videos</b><span>YouTube videos and Shorts, Instagram Reels and stories, TikTok, and video ads.</span></li>
-      <li><b>Images</b><span>Thumbnails, posts, carousels, ads and PDF documents.</span></li>
-      <li><b>Logos</b><span>SVG logos you can use anywhere.</span></li>
-      <li><b>Voice</b><span>Voiceovers in 70 sample voices or your own, with captions and background music.</span></li>
-      <li><b>Brand kits</b><span>Colours, fonts, logo and tone, built with you in a chat and then followed in everything you make.</span></li>
+      <li><b>Videos</b><span>YouTube videos and Shorts, Instagram Reels and stories, TikTok, video ads and square videos. A quick draft first, then a final MP4. Long videos are built in parts and joined.</span></li>
+      <li><b>Images</b><span>YouTube thumbnails, square, landscape and vertical ads, Instagram posts, stories and carousels, LinkedIn posts and PDF documents, and posters. Exported as PNG, JPG or PDF.</span></li>
+      <li><b>Logos</b><span>Two to six SVG concepts, then refinements, exported as SVG and PNG.</span></li>
+      <li><b>Voice and sound</b><span>Voiceovers in 70 sample voices or your own, captions, and calm, upbeat or dramatic background music. <a href="#voice">See how voiceover works.</a></span></li>
+      <li><b>Brand kits</b><span>Colours, fonts, logo, tone and voice, built with you in a chat. The agent suggests palettes and fonts as cards, saves drafts as you go, and follows the kit in everything you make.</span></li>
     </ul>
+  </div>
+</section>
+
+<section class="voice band" id="voice" aria-labelledby="voice-h">
+  <div class="wrap">
+    <div class="head">
+      <h2 id="voice-h">Voiceovers in 70 voices, or your own.</h2>
+      <p>Pick a voice, hear it first, and let the agent narrate your video. The voice engine runs on your computer, so your script and your recordings are not uploaded.</p>
+    </div>
+    <ul class="vfeats">
+      <li><h3>70 sample voices</h3><p>Search by name, style or use, filter by female or male, and press play on a card to hear the sample. “No voiceover” is always an option.</p></li>
+      <li><h3>Your own voice</h3><p>Add a wav, mp3 or m4a of 5 to 30 seconds, or record one in the app. You confirm you have the right to use it. It is copied into the app’s folder and never uploaded.</p></li>
+      <li><h3>Made on your computer</h3><p>The voice engine is an optional download of about 3.5 GB. It runs on your processor, shows progress for every line, and you can cancel. Older machines are slow.</p></li>
+      <li><h3>Captions and music</h3><p>Captions follow the spoken words, with the optional speech runtime and Whisper model. Add calm, upbeat or dramatic background music.</p></li>
+      <li><h3>Voice per brand kit</h3><p>Give a brand kit its voice, and every video made in that kit speaks in it. Deleting a voice a kit uses warns you first.</p></li>
+      <li><h3>Marked as AI</h3><p>Every voiceover carries an inaudible watermark from the voice engine, so software that knows about it can tell the audio was made by AI. It does not stop misuse, so use voices responsibly.</p></li>
+    </ul>
+    <p class="vnote">The 70 sample voices are an 18 MB optional download on the Setup page. You can skip them and use only your own voices.</p>
   </div>
 </section>
 
@@ -314,10 +346,14 @@ footer a{color:var(--paper);text-decoration-color:var(--ember);text-underline-of
   <div class="wrap">
     <h2 id="also-h">Built for working, not just demos.</h2>
     <ul class="feats">
-      <li><h3>Several chats in tabs</h3><p>Work on more than one piece at a time.</p></li>
-      <li><h3>A queue for renders</h3><p>Long jobs run in the background while you keep chatting.</p></li>
-      <li><h3>Voice dictation</h3><p>Speak into the prompt box, on your computer by default. Press ⌘E or Ctrl+E.</p></li>
-      <li><h3>Memory you can read</h3><p>Your preferences are remembered, and you can see and edit them.</p></li>
+      <li><h3>Several chats in tabs</h3><p>Keep up to 8 chats open and work on more than one piece at a time.</p></li>
+      <li><h3>A queue for renders</h3><p>Renders, exports and voiceovers run in the background while you keep chatting. Pause, cancel or retry any of them.</p></li>
+      <li><h3>Carries on after a break</h3><p>If the app closes, the connection drops or you hit a Claude usage limit, the agent picks the work up again. You can turn that off.</p></li>
+      <li><h3>Voice dictation</h3><p>Speak into the prompt box, on your computer by default, with models from Whisper Tiny (46 MB) to Parakeet. Press ⌘E or Ctrl+E.</p></li>
+      <li><h3>Gallery</h3><p>Everything your chats made, in one place. Search, filter, rename, export, roll back to an earlier version, and undo a delete.</p></li>
+      <li><h3>Collections</h3><p>Group outputs by channel or campaign and open a collection straight in the Gallery.</p></li>
+      <li><h3>Storage and Activity</h3><p>See what takes up disk space, empty the trash and export all your data. A log shows what the agent and the queue did, chat by chat.</p></li>
+      <li><h3>Memory you can read</h3><p>Ask it to remember things like “my channel is about coffee”. Review, edit or delete what it remembers, or switch memory off.</p></li>
     </ul>
   </div>
 </section>
@@ -342,7 +378,8 @@ footer a{color:var(--paper);text-decoration-color:var(--ember);text-underline-of
         <h3>What you control</h3>
         <ul>
           <li>Projects and tools live in the app's own data folder. Settings, under Storage and data, shows where.</li>
-          <li>Deleted chats and kits go to a trash you can restore from.</li>
+          <li>Voiceovers are made on your computer, and your own voice recordings are never uploaded.</li>
+          <li>Deleted chats, outputs and kits go to a trash you can restore from. Storage shows what is using space and exports all your data.</li>
           <li>Copy diagnostics leaves out your files, titles, prompts and chats.</li>
         </ul>
       </div>
@@ -358,6 +395,7 @@ footer a{color:var(--paper);text-decoration-color:var(--ember);text-underline-of
       <ul class="reqs">
         <li><h3>Claude Code</h3><p>A Claude Code subscription, with the Claude Code program (2.1.339 or newer) installed and signed in.</p></li>
         <li><h3>macOS or Windows</h3><p>macOS on Apple Silicon or Intel, or Windows x64. Linux is not supported.</p></li>
+        <li><h3>Disk space</h3><p>About 155 MB for the required tools. The voice engine alone is about 3.5 GB, so leave room for that if you want voiceovers.</p></li>
         <li><h3>Internet for setup</h3><p>For first-time downloads, Claude Code, web research and the animation library compositions load from a CDN.</p></li>
       </ul>
       <div class="sizes">
@@ -375,10 +413,14 @@ footer a{color:var(--paper);text-decoration-color:var(--ember);text-underline-of
     <h2 id="faq-h">Questions, answered.</h2>
     <dl class="qa">
       <div><dt>Is Motionwright free?</dt><dd>Yes. The app is free and open source under the Apache License 2.0. It works through your own Claude Code subscription and needs no API key.</dd></div>
-      <div><dt>What can I make with it?</dt><dd>Videos for YouTube, Shorts, Instagram Reels and stories, TikTok and ads; thumbnails, posts, carousels and PDF documents; SVG logos; and voiceovers with captions and music.</dd></div>
+      <div><dt>What can I make with it?</dt><dd>Videos for YouTube, Shorts, Instagram Reels and stories, TikTok and ads; thumbnails, posts, carousels and PDF documents; SVG logos; and voiceovers in 70 voices or your own, with captions and music.</dd></div>
       <div><dt>Which computers does it run on?</dt><dd>macOS on Apple Silicon or Intel, and Windows x64. Linux is not supported.</dd></div>
       <div><dt>Do my files leave my computer?</dt><dd>Your projects and renders stay on your machine. Your messages and the content needed to build go to Claude through your own Claude Code.</dd></div>
-      <div><dt>Can I use my own brand and voice?</dt><dd>Yes. Build a brand kit with your colours, fonts, logo and tone, and voice your videos with one of 70 sample voices or your own.</dd></div>
+      <div><dt>Can I use my own brand and voice?</dt><dd>Yes. Build a brand kit with your colours, fonts, logo and tone, and voice your videos with one of 70 sample voices or your own, uploaded or recorded in the app.</dd></div>
+      <div><dt>How do voiceovers work?</dt><dd>Install the optional voice pack (18 MB) to hear the 70 sample voices and the voice engine (about 3.5 GB) to speak a script. It runs on your computer, shows progress for every line and can be cancelled. On an older machine a short line can take over a minute.</dd></div>
+      <div><dt>Can I add a voice of my own?</dt><dd>You can add a 5 to 30 second recording of a voice you have the right to use, and you must confirm that you do. The app does not check it. Every voiceover carries an inaudible AI watermark.</dd></div>
+      <div><dt>Where do I find what I made?</dt><dd>In the Gallery, with search, filters, versions and export. Group work in Collections, and see disk use, the trash and your data export under Storage.</dd></div>
+      <div><dt>Does it keep my old versions?</dt><dd>Yes. Every edit is a new version, and you can roll an output back to an earlier one.</dd></div>
     </dl>
   </div>
 </section>
@@ -439,7 +481,7 @@ pnpm dev     <span class="c"># run the app</span></pre>
     setTimeout(()=>{copy.textContent='Copy'},1800);
   });
 
-  // Download: pick the installer for this computer. Links work without script (v0.1.0);
+  // Download: pick the installer for this computer. Links work without script (v0.1.1);
   // the script then swaps in the latest release's files when GitHub's API answers.
   const dl={
     btn:document.getElementById('dl'),nav:document.getElementById('dl-nav'),
