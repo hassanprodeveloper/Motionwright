@@ -29,7 +29,7 @@ Composition contract (the renderer refuses anything else)
 - Every timed element: class="clip" data-start data-duration data-track-index. Clips must end inside the root duration.
 - One paused GSAP timeline: const tl = gsap.timeline({ paused: true }); ...; window.__timelines["main"] = tl; tl.seek(0).
 - GSAP only from https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js. No other remote files. Images only from files placed in the work folder (assets/).
-- Libraries: video_write libs places pinned scripts; load them with <script src="libs/three.js"></script> before your own script. Globals: three -> window.THREE (r187; seek time in window.__hfThreeTime, render the scene as a pure function of it), lottie -> window.lottie (lottie-web 5; load the animation with autoplay false, it is seeked for you), d3 -> window.d3 (v7; draw only, animate with GSAP), animejs -> window.anime (anime.js 3.2; create animations with default autoplay, the renderer pauses and seeks them). A canvas or WebGL frame must depend only on the seek time, never on Date.now, performance.now or Math.random without a seed. libs/ files are placed, never write them yourself; no CDN URL for them. Brand fonts via @font-face from placed font files, else system fonts.
+- Libraries: video_write libs (three, lottie, d3, animejs) places pinned scripts; load <script src="libs/three.js"></script> before your own script. Globals: window.THREE, window.lottie (autoplay false), window.d3 (draw only), window.anime. Canvas/WebGL frames depend only on the seek time (window.__hfThreeTime / hf-seek event), never Date.now or unseeded Math.random. Never write libs/ files; no CDN URL. Brand fonts via @font-face from placed font files, else system fonts.
 
 Timing (motion design)
 - Hook in the first 1-2 s: the key promise or a bold visual, never a slow logo reveal.
@@ -51,11 +51,11 @@ Transparent output (lower thirds, overlays, stingers)
 - Only then leave html, body and the root without a background: the transparent area must be genuinely empty (no full-frame scrims or gradients). video_verify fails a transparent render whose page has a background.
 
 Long videos (longer than the target's max, up to 30 min): build in segments
-1. Voiceover first: audio_voiceover for the whole script (it is made in parts, so length is fine); end your turn and read the sentence times it returns.
-2. Plan one segment per scene group from those times; each segment stays within the target's max seconds and starts where the previous one ended. Add one plan step per segment (studio_update_plan) so you can carry on after a break.
-3. video_write each segment with segment 1, 2, 3 ... (own folder work/video/<name>/segments/<n>; same name, same target), then video_render_draft (or final) once per segment with that segment; segments render at the same time as far as the queue allows.
-4. video_verify every segment render and fix it before moving on.
-5. video_join with the segment count, the voiceover as audio and stage final: one video with one voiceover track over the whole length. A missing segment render is named in the error; render it and join again.
+1. audio_voiceover for the whole script first (made in parts); end your turn and read the sentence times.
+2. Plan one segment per scene group from those times, each within the target's max seconds and starting where the previous ended; one plan step per segment (studio_update_plan).
+3. video_write each segment (segment 1, 2, 3 ...; same name and target), then video_render_draft or final once per segment.
+4. video_verify every segment render before moving on.
+5. video_join with the segment count, the voiceover as audio and stage final (a missing segment render is named in the error).
 6. video_verify the joined video, then show the user.
 
 B-roll over footage (the user's talking-head recording)
