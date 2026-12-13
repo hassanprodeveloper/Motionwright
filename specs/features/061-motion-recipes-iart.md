@@ -75,3 +75,14 @@ Remotion, Manim (own spec), cloud APIs, image/video generation models, After Eff
 - Q1 (decided): all of S4–S7, in order.
 - Q2 (decided): Manim later, own spec.
 - Q3: Does HyperFrames 0.10.25 render alpha directly, or do we render PNG frames and encode with ffmpeg? (checked at the start of S5)
+
+## S7 notes
+
+AC-8 (code-made soundtracks): done.
+
+- Tool `audio_soundtrack` (audio pack, async job `audio.soundtrack` on the `audio` lane) takes a Zod JSON score: bpm, bars, beatsPerBar, seed, tracks (kick, snare, hat step patterns; bass, lead, pad notes with wave, ADSR, voices, filter sweep; noise risers; per-track gain, pan, beat-grid echo, fromBar/toBar). Length 5-180 s.
+- Decision: the renderer is pure TypeScript DSP in the main process (`soundtrack-render.ts`, `-voices.ts`, `-dsp.ts`), not an OfflineAudioContext in headless Chrome. It needs no browser launch, runs no agent code, is deterministic (seeded noise) and is unit-testable; 44.1 kHz stereo 16-bit WAV via `soundtrack-wav.ts`, master tanh limiter at 0.95.
+- Output files: `soundtrack.wav` (main, used by video_write `audio`) and `beats.json` (beats, downbeats, bpm).
+- `checkBeatSync(beats, cuts, tolerance = 0.06)` in `soundtrack-beats.ts`: provided and unit tested; not yet called by the video verify step (lead wires it).
+- Recipe `audio-code-soundtrack` in `motion/recipes/audio-soundtrack.ts` (`SOUNDTRACK_RECIPE`); `recipes/index.ts` not edited (lead wires it).
+- Skipped: the `script` escape hatch (arbitrary Web Audio code) was not built; no real browser render test (not needed).
