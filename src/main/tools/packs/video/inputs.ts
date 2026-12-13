@@ -2,6 +2,7 @@ import { z } from 'zod'
 import { VideoTargetId } from '@shared/design-targets'
 import { VersionId } from '@shared/outputs'
 import { OutputHandle } from '@shared/tools/manifest'
+import { CompositionLib } from '@shared/motion-recipes'
 import { FileWrite, PlacedElement, WorkName } from '../../../verify/workspace'
 import { DEFAULT_VIDEO_FRAMES } from '../../../verify/contact-sheet'
 import { SegmentNumber } from './segments'
@@ -21,6 +22,13 @@ export const VideoWriteInput = z.strictObject({
   audio: OutputHandle.optional().describe(
     'An audio output (voiceover) to use: its file and captions.json are copied to audio/.',
   ),
+  libs: z
+    .array(CompositionLib)
+    .max(4)
+    .default([])
+    .describe(
+      'Libraries to place as libs/<name>.js: three (window.THREE), lottie (window.lottie), d3 (window.d3), animejs (window.anime, v3). Load with <script src="libs/<name>.js"> before your own script.',
+    ),
 })
 export type VideoWriteInput = z.infer<typeof VideoWriteInput>
 

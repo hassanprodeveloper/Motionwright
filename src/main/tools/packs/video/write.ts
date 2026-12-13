@@ -8,6 +8,7 @@ import { placeAll, resolveElements } from '../../../verify/place'
 import { workDir, writeWorkFiles } from '../../../verify/workspace'
 import { remoteRefProblem } from '../../../security/remote-refs'
 import type { VideoWriteInput } from './inputs'
+import { placeLibs } from './libs'
 import { segmentRoot } from './segments'
 
 const badAudio = (why: string): ToolOutcome => ({
@@ -47,13 +48,21 @@ export async function videoWrite(input: VideoWriteInput, ctx: ToolContext): Prom
   if (!elements.ok) return elements.outcome
   const audio = input.audio ? await audioFiles(ctx, input.audio) : { ok: true as const, files: [] }
   if (!audio.ok) return audio.outcome
+  const owned = input.files.find((f) => /^libs[\\/]/i.test(f.path))
+  if (owned) {
+    return {
+      status: 'error',
+      error: `${owned.path} is in libs/, which holds the pinned libraries placed by the libs input.`,
+      fix: 'Pass libs: ["three"] (or lottie, d3, animejs) instead of writing files into libs/.',
+    }
+  }
   for (const f of input.files) {
     const why = remoteRefProblem(f.path, f.content)
     if (why) {
       return {
         status: 'error',
         error: why,
-        fix: 'Remove network calls and remote URLs; only the GSAP script URL is allowed.',
+        fix: 'Remove network calls and remote URLs; only the GSAP script URL is allowed; libraries come from the libs input (libs/<name>.js).',
       }
     }
   }
@@ -69,6 +78,14 @@ export async function videoWrite(input: VideoWriteInput, ctx: ToolContext): Prom
   const placed = await placeAll(root, elements.items)
   if (!placed.ok)
     return { status: 'error', error: placed.error, fix: 'Check the element and the asset name.' }
+  const libLines = await placeLibs(root, input.libs).catch(() => undefined)
+  if (!libLines) {
+    return {
+      status: 'error',
+      error: 'The composition libraries could not be copied into the work folder.',
+      fix: 'Try video_write again; if it keeps failing, the app install is damaged: ask the user to reinstall.',
+    }
+  }
   const audioLines: string[] = []
   if (audio.files.length) await mkdir(join(root, 'audio'), { recursive: true })
   for (const file of audio.files) {
@@ -86,6 +103,7 @@ export async function videoWrite(input: VideoWriteInput, ctx: ToolContext): Prom
   const lines = [
     `Wrote ${written.written.length} file${written.written.length === 1 ? '' : 's'} in work/video/${input.name}${where}: ${written.written.join(', ')}.`,
     placed.lines.length ? `Assets: ${placed.lines.join(', ')}.` : undefined,
+    libLines.length ? `Libraries: ${libLines.join(', ')}.` : undefined,
     audioLines.length ? `Audio: ${audioLines.join(', ')}.` : undefined,
     `Canvas ${t.canvas.width}×${t.canvas.height}, at most ${t.maxSeconds} s, ${t.fps} fps. ${next}`,
   ]

@@ -28,7 +28,8 @@ Composition contract (the renderer refuses anything else)
 - html, body exactly W x H, margin 0, overflow hidden, solid background (the only exception is a transparent render: see Transparent output).
 - Every timed element: class="clip" data-start data-duration data-track-index. Clips must end inside the root duration.
 - One paused GSAP timeline: const tl = gsap.timeline({ paused: true }); ...; window.__timelines["main"] = tl; tl.seek(0).
-- GSAP only from https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js. No other remote files. Images only from files placed in the work folder (assets/). Brand fonts via @font-face from placed font files, else system fonts.
+- GSAP only from https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js. No other remote files. Images only from files placed in the work folder (assets/).
+- Libraries: video_write libs places pinned scripts; load them with <script src="libs/three.js"></script> before your own script. Globals: three -> window.THREE (r187; seek time in window.__hfThreeTime, render the scene as a pure function of it), lottie -> window.lottie (lottie-web 5; load the animation with autoplay false, it is seeked for you), d3 -> window.d3 (v7; draw only, animate with GSAP), animejs -> window.anime (anime.js 3.2; create animations with default autoplay, the renderer pauses and seeks them). A canvas or WebGL frame must depend only on the seek time, never on Date.now, performance.now or Math.random without a seed. libs/ files are placed, never write them yourself; no CDN URL for them. Brand fonts via @font-face from placed font files, else system fonts.
 
 Timing (motion design)
 - Hook in the first 1-2 s: the key promise or a bold visual, never a slow logo reveal.
