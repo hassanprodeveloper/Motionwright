@@ -3,6 +3,7 @@ import { APP_CASES } from './cases-app'
 import { BRAND_CASES } from './cases-brand'
 import { IMAGE_CASES } from './cases-image'
 import { MOTION_CASES } from './cases-motion'
+import { SOUNDTRACK_CASES } from './cases-soundtrack'
 import { SUPPORT_CASES } from './cases-support'
 import { VIDEO_CASES } from './cases-video'
 import type { ExpectedTool } from './expected-tools'
@@ -23,6 +24,7 @@ export const EVAL_CASES: readonly EvalCase[] = [
   ...toCases(IMAGE_CASES),
   ...toCases(BRAND_CASES),
   ...toCases(AUDIO_CASES),
+  ...toCases(SOUNDTRACK_CASES),
   ...toCases(SUPPORT_CASES),
   ...toCases(APP_CASES),
 ]

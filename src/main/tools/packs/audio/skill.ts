@@ -9,12 +9,18 @@ Voice
 - Write for the ear: short sentences, one per line, numbers as words where they are read aloud, no symbols or URLs. Give each line a delivery and a pause; use "beat" before a key point and "long" at a scene change.
 
 Jobs
-- audio_voiceover, audio_use_recording and audio_music queue a job and return at once. End your turn; you are resumed with the output and timings.
+- audio_voiceover, audio_use_recording, audio_music and audio_soundtrack queue a job and return at once. End your turn; you are resumed with the output and timings.
 - Build the video to the voiceover's sentence times, not the other way round. Make music as long as the video.
 
 Captions
 - After a voiceover or recording, audio_captions adds captions.json to that audio output as a new version. Pass the destination so tall videos get shorter lines. Style captions; never retime them.
 - Without the Whisper module, captions follow sentence times, not words; say so once if the user cares about exact timing.
+
+Soundtrack from code
+- audio_soundtrack renders a synth track from a JSON score: bpm, bars, beatsPerBar and tracks (kick, snare, hat as step patterns like "x...x...x...x..."; bass, lead, pad as notes in beats with a wave, ADSR and optional filter; riser hits; per-track gain, pan, echo, fromBar/toBar for sections). It is data, never code. Length 5 to 180 s; the same score gives the same file.
+- Plan the arrangement first: intro (hats, pad), build (add kick, bass, a riser into the drop), drop (everything), outro. Keep the mix quiet enough: gains 0.3 to 0.8 per track, the master limiter catches peaks.
+- The output has soundtrack.wav and beats.json (beat and downbeat times). Pass the output to video_write as audio and put scene cuts on beats.json times; checkBeatSync-style tolerance is 0.06 s.
+- Use audio_music for a quick mood bed and audio_soundtrack when the music must hit exact beats or be shaped to the story.
 
 Mixing
 - Music sits under the voice; the video tools mix them. Do not ask for a mix level unless the user raises it.`

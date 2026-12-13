@@ -25,6 +25,7 @@ export const EXPECTED_TOOLS = {
     'audio_music',
     'audio_captions',
     'audio_list_voices',
+    'audio_soundtrack',
   ],
   motion: ['motion_recipes_find', 'motion_recipe_read'],
   research: ['research_search_web', 'research_fetch_page'],
