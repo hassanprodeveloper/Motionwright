@@ -1,6 +1,8 @@
 import type { PackDefinition } from '../../types'
 import type { CreativeHost } from '../../../verify/host'
 import { unwiredHost } from '../../../verify/host'
+import { createVideoBatchRunner } from './batch-runner'
+import { videoBatchTool } from './batch-tool'
 import { videoPackManifest } from './manifest'
 import { createVideoJoinRunner } from './join-runner'
 import { videoJoinTool } from './join-tool'
@@ -23,8 +25,13 @@ export const createVideoPack = (host: CreativeHost): PackDefinition => ({
     videoRenderFinalTool,
     videoVerifyTool(host),
     videoJoinTool,
+    videoBatchTool,
   ],
-  runners: [createVideoRenderRunner(host), createVideoJoinRunner(host)],
+  runners: [
+    createVideoRenderRunner(host),
+    createVideoJoinRunner(host),
+    createVideoBatchRunner(host),
+  ],
 })
 
 export const pack: PackDefinition = createVideoPack(unwiredHost)

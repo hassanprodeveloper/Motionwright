@@ -52,5 +52,9 @@ Long videos (longer than the target's max, up to 30 min): build in segments
 5. video_join with the segment count, the voiceover as audio and stage final: one video with one voiceover track over the whole length. A missing segment render is named in the error; render it and join again.
 6. video_verify the joined video, then show the user.
 
+Batch (one template, many videos: ad variants, per-person recaps)
+- Write ONE template with video_write whose index.html has <script src="row.js"></script> before your own script and reads const row = window.__ROW (row.headline, row.price ...). Column names are simple identifiers; values are plain text, never markup.
+- video_batch with rows (array of objects) or csv text, at most 50 rows, stage draft first. All videos land as versions of ONE output; labelColumn names them. Failed rows are listed by label: fix the template or the row and run again, finished rows are skipped.
+
 Errors
 - A refused write names the bad path: fix it and resend. A failed render returns the renderer's message: fix the files, render again. Do not explain technical errors to the user.`

@@ -59,6 +59,7 @@ describe('AC-3 async and requirements', () => {
       [
         'image_export',
         'logo_export',
+        'video_batch',
         'video_join',
         'video_render_draft',
         'video_render_final',
@@ -90,6 +91,7 @@ describe('AC-4 job runners', () => {
     expect(runners).toEqual([
       ['video.render', 'render'],
       ['video.join', 'render'],
+      ['video.batch', 'render'],
       ['image.export', 'still'],
       ['logo.export', 'still'],
     ])
@@ -112,6 +114,14 @@ describe('AC-4 job runners', () => {
         segments: 3,
         stage: 'final',
         target: 'youtube-video',
+      },
+      'video.batch': {
+        sessionId: id,
+        name: 'a',
+        title: 'T',
+        rows: [{ city: 'Oslo' }],
+        stage: 'draft',
+        target: 'youtube-short',
       },
       'image.export': {
         sessionId: id,
