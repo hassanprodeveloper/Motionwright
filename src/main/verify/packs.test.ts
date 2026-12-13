@@ -59,6 +59,7 @@ describe('AC-3 async and requirements', () => {
       [
         'image_export',
         'logo_export',
+        'video_batch',
         'video_join',
         'video_transcribe',
         'video_broll',
@@ -94,6 +95,7 @@ describe('AC-4 job runners', () => {
       ['video.join', 'render'],
       ['video.broll', 'render'],
       ['video.transcribe', 'render'],
+      ['video.batch', 'render'],
       ['image.export', 'still'],
       ['logo.export', 'still'],
     ])
@@ -125,6 +127,14 @@ describe('AC-4 job runners', () => {
         placements: [{ start: 1, end: 3, mode: 'cutaway' }],
       },
       'video.transcribe': { sessionId: id, title: 'T', source: { id: 'talk', kind: 'video' } },
+      'video.batch': {
+        sessionId: id,
+        name: 'a',
+        title: 'T',
+        rows: [{ city: 'Oslo' }],
+        stage: 'draft',
+        target: 'youtube-short',
+      },
       'image.export': {
         sessionId: id,
         name: 'a',

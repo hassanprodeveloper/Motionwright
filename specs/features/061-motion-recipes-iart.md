@@ -24,18 +24,18 @@ The agent can make every kind of video the open-source iArt motion skills cover,
 
 ## Coverage (56 skills)
 
-| Group | Skills | Plan |
-| --- | --- | --- |
-| Craft (no engine) | animation-principles, motion-art-direction, color-motion, shot-composition, beat-sync-editing, 60fps-animation, video-delivery-specs, brand-motion-guidelines, creative-brief, remotion-video (patterns only) | Recipes (S1) |
-| HyperFrames + GSAP | explainer, repo-launch, launch, promo, testimonial, presentation, wrapped, short-form, countdown, lower-thirds ×2, youtube-intro-outro, kinetic-typography, logo-animation, svg-animation, gsap-web, glassmorphism, whiteboard, diagram, photo-slideshow, product-demo, + UI morph (new) | Recipes (S1, S3) |
-| Needs vendored libs | javascript-animation (canvas), motion-background, chart-animation, animated-infographic (d3), threejs-animation, shader-glsl, particle-system, isometric, ascii-animation, lottie-animation, map-animation (GeoJSON/SVG path), + website flyover (new) | Libraries (S2) + recipes (S3) |
-| Needs audio/captions | caption-animation, audiogram, text-message-animation | Recipes using our audio pack (S3) |
-| Template × data | ad-creative-video, wrapped-video, text-message batch | Batch render (S4) |
-| Alpha output | lower-thirds (WebM alpha / ProRes 4444) | Transparent render (S5) |
-| Footage input | talking-head-b-roll | B-roll slice (S6) |
-| Code-made music | soundtrack | Audio slice (S7) |
-| New engine | manim | Separate spec (downloaded runtime like ADR 0015/0017) |
-| Excluded | talking-head (fal + ElevenLabs cloud, gen model: ADR 0002/0008), generative-illustration (image gen: ADR 0008), after-effects + Google Earth Studio paths (proprietary apps), page-transition, micro-interaction, accessible-animation (web-app UI, not video), motion-pricing, client-revisions (business) | — |
+| Group                | Skills                                                                                                                                                                                                                                                                                                      | Plan                                                  |
+| -------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------- |
+| Craft (no engine)    | animation-principles, motion-art-direction, color-motion, shot-composition, beat-sync-editing, 60fps-animation, video-delivery-specs, brand-motion-guidelines, creative-brief, remotion-video (patterns only)                                                                                               | Recipes (S1)                                          |
+| HyperFrames + GSAP   | explainer, repo-launch, launch, promo, testimonial, presentation, wrapped, short-form, countdown, lower-thirds ×2, youtube-intro-outro, kinetic-typography, logo-animation, svg-animation, gsap-web, glassmorphism, whiteboard, diagram, photo-slideshow, product-demo, + UI morph (new)                    | Recipes (S1, S3)                                      |
+| Needs vendored libs  | javascript-animation (canvas), motion-background, chart-animation, animated-infographic (d3), threejs-animation, shader-glsl, particle-system, isometric, ascii-animation, lottie-animation, map-animation (GeoJSON/SVG path), + website flyover (new)                                                      | Libraries (S2) + recipes (S3)                         |
+| Needs audio/captions | caption-animation, audiogram, text-message-animation                                                                                                                                                                                                                                                        | Recipes using our audio pack (S3)                     |
+| Template × data      | ad-creative-video, wrapped-video, text-message batch                                                                                                                                                                                                                                                        | Batch render (S4)                                     |
+| Alpha output         | lower-thirds (WebM alpha / ProRes 4444)                                                                                                                                                                                                                                                                     | Transparent render (S5)                               |
+| Footage input        | talking-head-b-roll                                                                                                                                                                                                                                                                                         | B-roll slice (S6)                                     |
+| Code-made music      | soundtrack                                                                                                                                                                                                                                                                                                  | Audio slice (S7)                                      |
+| New engine           | manim                                                                                                                                                                                                                                                                                                       | Separate spec (downloaded runtime like ADR 0015/0017) |
+| Excluded             | talking-head (fal + ElevenLabs cloud, gen model: ADR 0002/0008), generative-illustration (image gen: ADR 0008), after-effects + Google Earth Studio paths (proprietary apps), page-transition, micro-interaction, accessible-animation (web-app UI, not video), motion-pricing, client-revisions (business) | —                                                     |
 
 ## Acceptance criteria
 
@@ -85,3 +85,12 @@ AC-7 status: implemented, covered by fakes (no real-ffmpeg test; no media fixtur
 - Timing rules are pure code in `broll-timing.ts` (tests first): lines from word times, graphic 0.2 s before the key word, hold >= 1.5 s, no overlap, gaps < 0.4 s closed, warnings for opening/closing and cutaways over 8 s.
 - Recipe `overlay-talking-head-broll` exported as `BROLL_RECIPE` from `motion/recipes/overlay-broll.ts`; NOT yet added to `recipes/index.ts` (lead wires it). VIDEO_SKILL has a "B-roll over footage" section; eval cases in `eval/cases-broll.ts`.
 - Skipped: real-alpha overlays (needs S5; until then use cutaways or the corner card), trimming the overlay to the footage length, a real-ffmpeg test.
+
+## S4 notes
+
+AC-5 done: `video_batch` (`src/main/tools/packs/video/batch-*.ts`).
+
+- Mechanism: per row, the template folder is copied to `work/video/<name>/batch/<NNN>/` and a `row.js` (`window.__ROW = {...};`) is written there. The template must load it with `<script src="row.js"></script>`; the tool refuses otherwise and says how to fix it. Values are JSON, with `<`, U+2028 and U+2029 escaped; column names must be simple identifiers.
+- Limits: 50 rows per call (CSV text is read up to 200 rows, then the 50 limit applies), template length checked against the target, `stage` draft (default) or final, `labelColumn` or "Row N" names each version.
+- Job kind is `video.batch` (the job schema requires `<domain>.<name>`, so not `video-batch`), render lane, resumable: a row is skipped when its folder, `row.js` and render are intact. All versions are saved at the end as ONE output. Failed rows are listed by label in the summary; the job fails only when no row rendered. Progress "Rendering 3 of 12"; abort and pause stop at a row boundary.
+- Not done: a real-render test (the existing real tests need MW_REAL_TOOLS and local Chrome/ffmpeg).

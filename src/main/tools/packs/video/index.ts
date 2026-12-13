@@ -1,6 +1,8 @@
 import type { PackDefinition } from '../../types'
 import type { CreativeHost } from '../../../verify/host'
 import { unwiredHost } from '../../../verify/host'
+import { createVideoBatchRunner } from './batch-runner'
+import { videoBatchTool } from './batch-tool'
 import { videoPackManifest } from './manifest'
 import { createVideoBrollRunner } from './broll-runner'
 import { videoBrollTool, videoTranscribeTool } from './broll-tool'
@@ -33,12 +35,14 @@ export const createVideoPack = (
     videoJoinTool,
     videoTranscribeTool,
     videoBrollTool,
+    videoBatchTool,
   ],
   runners: [
     createVideoRenderRunner(host),
     createVideoJoinRunner(host),
     createVideoBrollRunner(host),
     createVideoTranscribeRunner(host, transcriber),
+    createVideoBatchRunner(host),
   ],
 })
 

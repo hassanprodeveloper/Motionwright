@@ -59,5 +59,9 @@ B-roll over footage (the user's own talking-head recording)
 4. video_write the graphics as a normal composition as long as the footage (time t of it shows at time t of the footage) and render it with video_render_final.
 5. video_broll with source (the upload), overlay (that render) and the placements; the original sound is kept. Then video_verify and show the user.
 
+Batch (one template, many videos: ad variants, per-person recaps)
+- Write ONE template with video_write whose index.html has <script src="row.js"></script> before your own script and reads const row = window.__ROW (row.headline, row.price ...). Column names are simple identifiers; values are plain text, never markup.
+- video_batch with rows (array of objects) or csv text, at most 50 rows, stage draft first. All videos land as versions of ONE output; labelColumn names them. Failed rows are listed by label: fix the template or the row and run again, finished rows are skipped.
+
 Errors
 - A refused write names the bad path: fix it and resend. A failed render returns the renderer's message: fix the files, render again. Do not explain technical errors to the user.`

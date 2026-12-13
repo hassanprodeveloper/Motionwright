@@ -1,5 +1,6 @@
 import { AUDIO_CASES } from './cases-audio'
 import { APP_CASES } from './cases-app'
+import { BATCH_CASES } from './cases-batch'
 import { BRAND_CASES } from './cases-brand'
 import { BROLL_CASES } from './cases-broll'
 import { IMAGE_CASES } from './cases-image'
@@ -22,6 +23,7 @@ export const EVAL_CASES: readonly EvalCase[] = [
   ...toCases(VIDEO_CASES),
   ...toCases(BROLL_CASES),
   ...toCases(MOTION_CASES),
+  ...toCases(BATCH_CASES),
   ...toCases(IMAGE_CASES),
   ...toCases(BRAND_CASES),
   ...toCases(AUDIO_CASES),
