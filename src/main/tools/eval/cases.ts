@@ -2,6 +2,7 @@ import { AUDIO_CASES } from './cases-audio'
 import { APP_CASES } from './cases-app'
 import { BRAND_CASES } from './cases-brand'
 import { IMAGE_CASES } from './cases-image'
+import { MOTION_CASES } from './cases-motion'
 import { SUPPORT_CASES } from './cases-support'
 import { VIDEO_CASES } from './cases-video'
 import type { ExpectedTool } from './expected-tools'
@@ -18,6 +19,7 @@ export const toCases = (rows: readonly CaseRow[]): EvalCase[] =>
 /** The golden set (ADR 0021 quality gate): at least 100 cases over every pack. */
 export const EVAL_CASES: readonly EvalCase[] = [
   ...toCases(VIDEO_CASES),
+  ...toCases(MOTION_CASES),
   ...toCases(IMAGE_CASES),
   ...toCases(BRAND_CASES),
   ...toCases(AUDIO_CASES),
