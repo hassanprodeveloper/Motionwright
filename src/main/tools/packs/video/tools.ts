@@ -78,8 +78,9 @@ async function queueRender(
     target: meta.target,
     ...(input.segment === undefined ? {} : { segment: input.segment }),
     ...(input.outputId ? { outputId: input.outputId } : {}),
+    ...(input.alpha ? { alpha: input.alphaFormat } : {}),
   }
-  const label = `Rendering ${stage} of ${input.title}${segmentLabel(input.segment)}`
+  const label = `Rendering ${stage}${input.alpha ? ' (transparent)' : ''} of ${input.title}${segmentLabel(input.segment)}`
   const { jobId, position } = await ctx.enqueue({
     sessionId: ctx.session.id,
     lane: 'render',

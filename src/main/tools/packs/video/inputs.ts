@@ -24,6 +24,8 @@ export const VideoWriteInput = z.strictObject({
 })
 export type VideoWriteInput = z.infer<typeof VideoWriteInput>
 
+export const AlphaFormat = z.enum(['webm', 'prores'])
+
 export const VideoRenderInput = z.strictObject({
   name: WorkName,
   title: z.string().trim().min(1).max(80),
@@ -34,6 +36,15 @@ export const VideoRenderInput = z.strictObject({
     .uuid()
     .optional()
     .describe('Add a version to this output instead of making a new one.'),
+  alpha: z
+    .boolean()
+    .default(false)
+    .describe(
+      'Render with a real alpha channel (lower thirds, overlays): the page must have no background.',
+    ),
+  alphaFormat: AlphaFormat.default('webm').describe(
+    'With alpha: webm (VP9, plays in the app and browsers) or prores (ProRes 4444 .mov for editors; no in-app preview).',
+  ),
 })
 export type VideoRenderInput = z.infer<typeof VideoRenderInput>
 
@@ -56,6 +67,8 @@ export const VideoRenderPayload = z.strictObject({
   target: VideoTargetId,
   segment: SegmentNumber.optional(),
   outputId: z.uuid().optional(),
+  /** Transparent render in this format; absent = the opaque MP4. */
+  alpha: AlphaFormat.optional(),
 })
 export type VideoRenderPayload = z.infer<typeof VideoRenderPayload>
 

@@ -11,9 +11,21 @@ export type RenderArgsInput = {
   outFile: string
   stage: 'draft' | 'final'
   fps: number
+  /** Transparent output: `webm` (VP9 with alpha) or `prores` (ProRes 4444 .mov). Omit for the opaque MP4. */
+  alpha?: AlphaFormat
 }
 
-/** `render <dir> -o <out> --quality draft|looks --fps 15|<fps>`: draft is always 15 fps. */
+export type AlphaFormat = 'webm' | 'prores'
+
+/** `<stage>.mp4`, or `<stage>.webm` / `<stage>.mov` for a transparent render. */
+export const alphaFileName = (stage: 'draft' | 'final', alpha: AlphaFormat | undefined): string =>
+  `${stage}.${alpha === 'webm' ? 'webm' : alpha === 'prores' ? 'mov' : 'mp4'}`
+
+/**
+ * `render <dir> -o <out> --quality draft|looks --fps 15|<fps>`: draft is always 15 fps. With `alpha`, adds
+ * `--format webm` (VP9 yuva420p) or `--format mov --prores-profile 4444` (alpha kept); HyperFrames 0.10.25
+ * captures the page with a transparent background for those formats (spec 061 Q3).
+ */
 export function buildRenderArgs(r: RenderArgsInput): string[] {
   const draft = r.stage === 'draft'
   return [
@@ -25,6 +37,8 @@ export function buildRenderArgs(r: RenderArgsInput): string[] {
     draft ? 'draft' : 'looks',
     '--fps',
     draft ? '15' : String(r.fps),
+    ...(r.alpha === 'webm' ? ['--format', 'webm'] : []),
+    ...(r.alpha === 'prores' ? ['--format', 'mov', '--prores-profile', '4444'] : []),
   ]
 }
 
