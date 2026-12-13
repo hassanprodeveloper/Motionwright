@@ -3,6 +3,7 @@ import { dirname, join } from 'node:path'
 import type { VideoTarget } from '@shared/design-targets'
 import type { ToolOutcome } from '@shared/tools/manifest'
 import type { VerifyFinding } from '@shared/verify'
+import { checkAlphaBackground } from './checks/alpha-background'
 import { checkBrand } from './checks/brand'
 import { hyperframesEnv, lintArgs, parseLintOutput } from './checks/hyperframes-lint'
 import { checkSvg } from './checks/svg'
@@ -69,6 +70,9 @@ export async function verifyVideo(
       ...(kit ? checkBrand(await brandSources(p.sources, dir), kit) : []),
     ]
     const video = versionFiles(ctx, p, /\.(mp4|mov|webm)$/i)[0]
+    // A .webm/.mov version is a transparent render (S5): the opaque-background expectation does not apply.
+    const alpha = video !== undefined && /\.(mov|webm)$/i.test(video)
+    if (alpha) findings.push(...checkAlphaBackground(html))
     if (!video) return { findings }
     const seconds = p.version.seconds ?? Number(/data-duration="([\d.]+)"/.exec(html)?.[1] ?? 1)
     const cells = []
@@ -76,7 +80,7 @@ export async function verifyVideo(
     for (const [i, t] of frameTimes(seconds, req.frames).entries()) {
       const out = join(dirname(sheet), `frame-${i + 1}.png`)
       await host.run(
-        { file: tools.tools.ffmpeg, args: keyframeArgs(video, t, out, FRAME_WIDTH) },
+        { file: tools.tools.ffmpeg, args: keyframeArgs(video, t, out, FRAME_WIDTH, alpha) },
         { signal: ctx.signal },
       )
       cells.push({ src: out, label: clock(t), ...target.canvas })

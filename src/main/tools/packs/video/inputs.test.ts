@@ -49,6 +49,15 @@ describe('AC-6 video input schemas', () => {
   })
   it('render inputs: final needs an outputId, draft does not', () => {
     expect(VideoRenderInput.safeParse({ name: 'a', title: 'Launch' }).success).toBe(true)
+    // S5: alpha is opt-in, webm unless prores is asked for
+    expect(VideoRenderInput.parse({ name: 'a', title: 'Launch' })).toMatchObject({
+      alpha: false,
+      alphaFormat: 'webm',
+    })
+    expect(
+      VideoRenderInput.safeParse({ name: 'a', title: 'L', alpha: true, alphaFormat: 'gif' })
+        .success,
+    ).toBe(false)
     expect(VideoFinalInput.safeParse({ name: 'a', title: 'Launch' }).success).toBe(false)
     expect(VideoFinalInput.safeParse({ name: 'a', title: 'Launch', outputId: id }).success).toBe(
       true,

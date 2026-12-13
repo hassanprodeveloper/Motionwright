@@ -88,21 +88,34 @@ export async function makeContactSheet(
   }
 }
 
-/** ffmpeg args that grab one frame at `seconds` as a PNG scaled to `width` px wide. */
+/** Checkerboard the same size as the frame, drawn over it so transparent areas show (S5). */
+const CHECKER =
+  "geq=r='if(mod(floor(X/16)+floor(Y/16),2),200,140)':g='if(mod(floor(X/16)+floor(Y/16),2),200,140)':b='if(mod(floor(X/16)+floor(Y/16),2),200,140)':a=255"
+
+/**
+ * ffmpeg args that grab one frame at `seconds` as a PNG scaled to `width` px wide. With `alpha` the frame is
+ * composited on a checkerboard (WebM alpha needs the libvpx-vp9 decoder; the native one drops the plane).
+ */
 export const keyframeArgs = (
   video: string,
   seconds: number,
   out: string,
   width: number,
+  alpha = false,
 ): string[] => [
   '-y',
+  ...(alpha && /\.webm$/i.test(video) ? ['-c:v', 'libvpx-vp9'] : []),
   '-ss',
   String(seconds),
   '-i',
   video,
   '-frames:v',
   '1',
-  '-vf',
-  `scale=${width}:-2`,
+  ...(alpha
+    ? [
+        '-filter_complex',
+        `[0:v]scale=${width}:-2,format=rgba,split[a][b];[b]${CHECKER}[c];[c][a]overlay=format=auto`,
+      ]
+    : ['-vf', `scale=${width}:-2`]),
   out,
 ]

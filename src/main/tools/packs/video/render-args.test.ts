@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest'
-import { buildRenderArgs, failureMessage, parseProgressLine, renderEnv } from './render-args'
+import {
+  alphaFileName,
+  buildRenderArgs,
+  failureMessage,
+  parseProgressLine,
+  renderEnv,
+} from './render-args'
 
 const tools = { script: '/hf.js', browser: '/b', ffmpeg: '/f', ffprobe: '/p' }
 
@@ -11,6 +17,41 @@ describe('AC-16 HyperFrames arguments and output parsing (ported from src/main/r
     expect(
       buildRenderArgs({ compositionDir: '/c', outFile: '/o.mp4', stage: 'final', fps: 60 }),
     ).toEqual(['render', '/c', '-o', '/o.mp4', '--quality', 'looks', '--fps', '60'])
+  })
+  it('S5 renders transparency natively: webm (VP9 alpha) or mov (ProRes 4444)', () => {
+    const base = { compositionDir: '/c', outFile: '/o', stage: 'final' as const, fps: 30 }
+    expect(buildRenderArgs({ ...base, alpha: 'webm' })).toEqual([
+      'render',
+      '/c',
+      '-o',
+      '/o',
+      '--quality',
+      'looks',
+      '--fps',
+      '30',
+      '--format',
+      'webm',
+    ])
+    expect(buildRenderArgs({ ...base, alpha: 'prores' })).toEqual([
+      'render',
+      '/c',
+      '-o',
+      '/o',
+      '--quality',
+      'looks',
+      '--fps',
+      '30',
+      '--format',
+      'mov',
+      '--prores-profile',
+      '4444',
+    ])
+    expect(buildRenderArgs({ ...base })).not.toContain('--format')
+  })
+  it('S5 names the file by stage and alpha format', () => {
+    expect(alphaFileName('final', undefined)).toBe('final.mp4')
+    expect(alphaFileName('draft', 'webm')).toBe('draft.webm')
+    expect(alphaFileName('final', 'prores')).toBe('final.mov')
   })
   it('sets our tool paths, Node mode and no telemetry', () => {
     expect(renderEnv(tools, { PATH: '/bin' })).toEqual({

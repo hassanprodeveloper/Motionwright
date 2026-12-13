@@ -92,6 +92,23 @@ describe('AC-15 video.render runner', () => {
     )
     expect(r.handles).toEqual([{ outputId: out.id, versionId: 'v2' }])
   })
+  it('S5 alpha: renders a webm (or mov) and says so in the note and summary', async () => {
+    for (const [alpha, ext] of [
+      ['webm', 'webm'],
+      ['prores', 'mov'],
+    ] as const) {
+      const { ctx, p } = await setup({ stage: 'final', alpha })
+      const host = fakeHost(ok)
+      const runner = createVideoRenderRunner(host)
+      const r = await runner.run(runner.payload.parse(p), ctx)
+      const args = host.calls[0]!.args
+      expect(args).toEqual(expect.arrayContaining(['--format', alpha === 'webm' ? 'webm' : 'mov']))
+      expect(args[args.indexOf('-o') + 1]).toMatch(new RegExp(`final\\.${ext}$`))
+      expect(ctx.outputs.added[0]!.files[0]).toMatch(new RegExp(`\\.${ext}$`))
+      expect(ctx.outputs.added[0]!.meta?.note).toBe(`final (transparent ${alpha})`)
+      expect(r.summary).toMatch(/transparent/)
+    }
+  })
   it('throws the readable failure message with paths shortened', async () => {
     const { ctx, p } = await setup()
     const dir = join(ctx.sessionDir, 'work', 'video', 'launch')

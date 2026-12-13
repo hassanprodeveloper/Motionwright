@@ -41,6 +41,15 @@ describe('AC-35 contact sheets', () => {
     )
     expect(args.join(' ')).toContain('scale=320:-2')
   })
+  it('S5 composites a transparent frame on a checkerboard, decoding webm alpha with libvpx', () => {
+    const webm = keyframeArgs('/v.webm', 1, '/o.png', 320, true)
+    expect(webm.slice(0, 6)).toEqual(['-y', '-c:v', 'libvpx-vp9', '-ss', '1', '-i'])
+    expect(webm.join(' ')).toContain('overlay=format=auto')
+    const mov = keyframeArgs('/v.mov', 1, '/o.png', 320, true)
+    expect(mov).not.toContain('libvpx-vp9')
+    expect(mov.join(' ')).toContain('geq=')
+    expect(keyframeArgs('/v.mp4', 1, '/o.png', 320)).not.toContain('-filter_complex')
+  })
   it('the sheet gets wider with more columns', async () => {
     const width = async (columns: number) => {
       const host = fakeHost()
