@@ -12,6 +12,7 @@ const targets = Object.values(VIDEO_TARGETS)
 export const VIDEO_SKILL = `Motion-graphics video with HyperFrames (HTML + CSS + GSAP rendered to MP4).
 
 Workflow
+0. Find a recipe first: motion_recipes_find, then motion_recipe_read the best match (craft-timing-easing applies to every video).
 1. Agree the idea, length, target and script before building (studio tools for questions and the plan).
 2. video_write the composition into one work folder (name like launch-video). Edits: send only changed files, each complete.
 3. video_render_draft, end your turn; you resume when it finishes.
@@ -45,10 +46,8 @@ Design
 - With a brand kit applied: only its palette colours (black and white allowed) and its heading/body fonts. Verify fails anything else.
 
 Transparent output (lower thirds, overlays, stingers)
-- Pass alpha: true to video_render_draft / video_render_final: the file is a WebM (VP9 with alpha) by default, or a ProRes 4444 .mov with alphaFormat "prores" (for editors; the app cannot preview it, export it instead).
-- Only then may html, body and the root have no background. Never set a background on html, body or the root: the transparent area must be genuinely empty. Colour only the lower third or overlay elements themselves. video_verify fails a transparent render whose page has a background.
-- Do not use full-frame scrims, vignettes or background gradients. Soft shadows and glows fade to transparent, which is fine. Render the draft and the final with the same alpha setting.
-- Previews in the app and the contact sheet show transparency as a checkerboard where the verify frames are made; the video player shows the page colour behind the clip.
+- alpha: true on video_render_draft / video_render_final gives WebM with alpha (alphaFormat "prores" gives a ProRes 4444 .mov for editors, not previewable in the app). Use the same setting for draft and final.
+- Only then leave html, body and the root without a background: the transparent area must be genuinely empty (no full-frame scrims or gradients). video_verify fails a transparent render whose page has a background.
 
 Long videos (longer than the target's max, up to 30 min): build in segments
 1. Voiceover first: audio_voiceover for the whole script (it is made in parts, so length is fine); end your turn and read the sentence times it returns.
@@ -58,16 +57,11 @@ Long videos (longer than the target's max, up to 30 min): build in segments
 5. video_join with the segment count, the voiceover as audio and stage final: one video with one voiceover track over the whole length. A missing segment render is named in the error; render it and join again.
 6. video_verify the joined video, then show the user.
 
-B-roll over footage (the user's own talking-head recording)
-1. Read the recipe overlay-talking-head-broll (motion_recipe_read) first.
-2. video_transcribe the uploaded video (word times, offline); end your turn and read the lines with their seconds.
-3. Plan line by line: speaker only, overlay card, or full-frame cutaway; a graphic starts 0.2 s before its key word and holds at least 1.5 s.
-4. video_write the graphics as a normal composition as long as the footage (time t of it shows at time t of the footage) and render it with video_render_final.
-5. video_broll with source (the upload), overlay (that render) and the placements; the original sound is kept. Then video_verify and show the user.
+B-roll over footage (the user's talking-head recording)
+motion_recipe_read overlay-talking-head-broll, then video_transcribe the upload (end your turn, read the lines with seconds), video_write graphics as long as the footage and video_render_final them, then video_broll with source, overlay and placements. The original sound is kept.
 
-Batch (one template, many videos: ad variants, per-person recaps)
-- Write ONE template with video_write whose index.html has <script src="row.js"></script> before your own script and reads const row = window.__ROW (row.headline, row.price ...). Column names are simple identifiers; values are plain text, never markup.
-- video_batch with rows (array of objects) or csv text, at most 50 rows, stage draft first. All videos land as versions of ONE output; labelColumn names them. Failed rows are listed by label: fix the template or the row and run again, finished rows are skipped.
+Batch (one template, many videos)
+Write ONE template whose index.html has <script src="row.js"></script> before your own script and reads window.__ROW (row.headline ...). video_batch with rows or csv (max 50), draft first: all videos are versions of ONE output; failed rows are listed by label, finished rows are skipped on a re-run.
 
 Errors
 - A refused write names the bad path: fix it and resend. A failed render returns the renderer's message: fix the files, render again. Do not explain technical errors to the user.`

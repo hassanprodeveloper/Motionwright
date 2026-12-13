@@ -12,6 +12,12 @@ Hook shapes and rules were rewritten into the YouTube platform guide
 (resources/platforms/youtube/). No code was used. The licence copy is in
 resources/platforms/youtube/LICENSE-youtube-agent-skill.
 
+iArt motion skills (https://github.com/iart-ai/motion-skills and its 19 pack repos)
+Copyright (c) 2026 iart.ai, MIT licence.
+The motion recipes (src/main/tools/packs/motion/recipes/) are rewritten adaptations of guidance in
+these skills, each citing its repo, skill and pinned commit. Code samples are rewritten for HyperFrames;
+no Remotion code is used. The licence copy is in src/main/tools/packs/motion/LICENSE-iart-motion-skills.
+
 Orca (https://github.com/stablyai/orca)
 Copyright (c) 2026 Lovecast Inc., MIT licence.
 Voice dictation (spec 060) is adapted from Orca's speech module: the speech
