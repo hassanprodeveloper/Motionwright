@@ -24,7 +24,7 @@ Keep all text, captions and logos inside the safe area. The platform's own butto
 
 Composition contract (the renderer refuses anything else)
 - index.html root: <div id="root" data-composition-id="main" data-start="0" data-duration="SECONDS" data-width="W" data-height="H">.
-- html, body exactly W x H, margin 0, overflow hidden, solid background.
+- html, body exactly W x H, margin 0, overflow hidden, solid background (the only exception is a transparent render: see Transparent output).
 - Every timed element: class="clip" data-start data-duration data-track-index. Clips must end inside the root duration.
 - One paused GSAP timeline: const tl = gsap.timeline({ paused: true }); ...; window.__timelines["main"] = tl; tl.seek(0).
 - GSAP only from https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js. No other remote files. Images only from files placed in the work folder (assets/). Brand fonts via @font-face from placed font files, else system fonts.
@@ -43,6 +43,12 @@ Design
 - Contrast: text 4.5:1 against what is behind it (3:1 for very large text). Add a scrim over photos.
 - No emoji as icons, no purple-to-blue default gradients, no lorem ipsum. Never copy another creator's design, text or footage.
 - With a brand kit applied: only its palette colours (black and white allowed) and its heading/body fonts. Verify fails anything else.
+
+Transparent output (lower thirds, overlays, stingers)
+- Pass alpha: true to video_render_draft / video_render_final: the file is a WebM (VP9 with alpha) by default, or a ProRes 4444 .mov with alphaFormat "prores" (for editors; the app cannot preview it, export it instead).
+- Only then may html, body and the root have no background. Never set a background on html, body or the root: the transparent area must be genuinely empty. Colour only the lower third or overlay elements themselves. video_verify fails a transparent render whose page has a background.
+- Do not use full-frame scrims, vignettes or background gradients. Soft shadows and glows fade to transparent, which is fine. Render the draft and the final with the same alpha setting.
+- Previews in the app and the contact sheet show transparency as a checkerboard where the verify frames are made; the video player shows the page colour behind the clip.
 
 Long videos (longer than the target's max, up to 30 min): build in segments
 1. Voiceover first: audio_voiceover for the whole script (it is made in parts, so length is fine); end your turn and read the sentence times it returns.

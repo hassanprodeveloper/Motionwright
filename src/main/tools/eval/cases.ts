@@ -1,3 +1,4 @@
+import { ALPHA_CASES } from './cases-alpha'
 import { AUDIO_CASES } from './cases-audio'
 import { APP_CASES } from './cases-app'
 import { BRAND_CASES } from './cases-brand'
@@ -19,6 +20,7 @@ export const toCases = (rows: readonly CaseRow[]): EvalCase[] =>
 /** The golden set (ADR 0021 quality gate): at least 100 cases over every pack. */
 export const EVAL_CASES: readonly EvalCase[] = [
   ...toCases(VIDEO_CASES),
+  ...toCases(ALPHA_CASES),
   ...toCases(MOTION_CASES),
   ...toCases(IMAGE_CASES),
   ...toCases(BRAND_CASES),
