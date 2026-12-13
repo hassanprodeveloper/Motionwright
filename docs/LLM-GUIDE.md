@@ -5,7 +5,7 @@ Facts for a language model that helps someone **use** Motionwright: answering qu
 Rules for you:
 
 - Use the exact UI labels below (they are quoted from the app). Do not invent menus, buttons or settings.
-- Motionwright is in **early release**. Version 0.1.0 installers (macOS arm64 and x64 `.dmg`, Windows x64 `setup.exe`, all unsigned) are on the GitHub releases page (https://github.com/hassanprodeveloper/Motionwright/releases/latest) and the website (https://hassanprodeveloper.github.io/Motionwright/). Do not point people to app stores or other download sites.
+- Motionwright is in **early release**. Version 0.1.1 installers (macOS arm64 and x64 `.dmg`, Windows x64 `setup.exe`, all unsigned) are on the GitHub releases page (https://github.com/hassanprodeveloper/Motionwright/releases/latest) and the website (https://hassanprodeveloper.github.io/Motionwright/). Do not point people to app stores or other download sites.
 - If something is listed under "Not built yet", say so plainly instead of guessing how it works.
 
 ## What it is
@@ -18,18 +18,21 @@ Rules for you:
 
 ## Screens
 
-| Where                                   | What it does                                                                                                           | State         |
-| --------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- | ------------- |
-| Welcome                                 | Claude Code check: Install, Update, Sign in, Re-check, Open Terminal; **Continue** when ready                          | built         |
-| Home                                    | "What do you want to make?" composer, **Blank chat**, Recent chats                                                     | built         |
-| Chat                                    | Transcript, composer, Pause/Continue, "Don't use memory in this chat"                                                  | built         |
-| Setup                                   | Claude card, "Your machine", Tools (Install, Repair, Cancel), Voice pack; **Re-check all**, **Install required tools** | built         |
-| Brand kits                              | Kit and draft grid, **New brand kit**, kit detail, Edit in chat, Delete                                                | built         |
-| Library                                 | Titled "Voices": sample voices, My voices, **Add voice**                                                               | voices only   |
-| Memory                                  | Remembered items, search, Edit, Delete, Delete all                                                                     | built         |
-| Settings (dialog)                       | General, Voice, Claude, Storage and data, Tools, Diagnostics, About                                                    | built         |
-| Gallery, Collections, Storage, Activity | Page header with "Not built yet."                                                                                      | **not built** |
-| Bottom bar                              | **Queue** (job queue sheet), tool health ("N tools need setup" opens Setup)                                            | built         |
+| Where             | What it does                                                                                                           | State       |
+| ----------------- | ---------------------------------------------------------------------------------------------------------------------- | ----------- |
+| Welcome           | Claude Code check: Install, Update, Sign in, Re-check, Open Terminal; **Continue** when ready                          | built       |
+| Home              | "What do you want to make?" composer, **Blank chat**, Recent chats                                                     | built       |
+| Chat              | Transcript, composer, Pause/Continue, "Don't use memory in this chat"                                                  | built       |
+| Setup             | Claude card, "Your machine", Tools (Install, Repair, Cancel), Voice pack; **Re-check all**, **Install required tools** | built       |
+| Brand kits        | Kit and draft grid, **New brand kit**, kit detail, Edit in chat, Delete                                                | built       |
+| Library           | Titled "Voices": sample voices, My voices, **Add voice**                                                               | voices only |
+| Memory            | Remembered items, search, Edit, Delete, Delete all                                                                     | built       |
+| Settings (dialog) | General, Voice, Claude, Storage and data, Tools, Diagnostics, About                                                    | built       |
+| Gallery           | Everything made, newest first: search, filter by kind, collection or chat, rename, export, roll back, delete and undo  | built       |
+| Collections       | New collection, rename, delete; opening one filters the Gallery                                                        | built       |
+| Storage           | Disk use, trash (Restore, Delete now, Empty trash), Export all data                                                    | built       |
+| Activity          | What the agent and the job queue did, newest first, per chat                                                           | built       |
+| Bottom bar        | **Queue** (job queue sheet), tool health ("N tools need setup" opens Setup)                                            | built       |
 
 Tabs: up to 8 open chats. Chat statuses: Working, Needs you, Done, Failed, Idle, Paused.
 
@@ -52,7 +55,7 @@ Its tools, by pack (names are internal; users just ask in plain words):
 - **Jobs**: status, cancel.
 - **App control**: navigate, list sessions, outputs, elements, storage, settings, modules, engine status. Changes that affect privacy and downloads ask the user first ("Do it" / "Cancel"). Login, install and update stay with the user.
 
-Not available: slides decks as a separate format, a gallery of past work (not built yet).
+Not available: slides decks as a separate format.
 
 ## Writing a good request for the agent
 
