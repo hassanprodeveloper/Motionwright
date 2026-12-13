@@ -94,3 +94,14 @@ AC-5 done: `video_batch` (`src/main/tools/packs/video/batch-*.ts`).
 - Limits: 50 rows per call (CSV text is read up to 200 rows, then the 50 limit applies), template length checked against the target, `stage` draft (default) or final, `labelColumn` or "Row N" names each version.
 - Job kind is `video.batch` (the job schema requires `<domain>.<name>`, so not `video-batch`), render lane, resumable: a row is skipped when its folder, `row.js` and render are intact. All versions are saved at the end as ONE output. Failed rows are listed by label in the summary; the job fails only when no row rendered. Progress "Rendering 3 of 12"; abort and pause stop at a row boundary.
 - Not done: a real-render test (the existing real tests need MW_REAL_TOOLS and local Chrome/ffmpeg).
+
+## S7 notes
+
+AC-8 (code-made soundtracks): done.
+
+- Tool `audio_soundtrack` (audio pack, async job `audio.soundtrack` on the `audio` lane) takes a Zod JSON score: bpm, bars, beatsPerBar, seed, tracks (kick, snare, hat step patterns; bass, lead, pad notes with wave, ADSR, voices, filter sweep; noise risers; per-track gain, pan, beat-grid echo, fromBar/toBar). Length 5-180 s.
+- Decision: the renderer is pure TypeScript DSP in the main process (`soundtrack-render.ts`, `-voices.ts`, `-dsp.ts`), not an OfflineAudioContext in headless Chrome. It needs no browser launch, runs no agent code, is deterministic (seeded noise) and is unit-testable; 44.1 kHz stereo 16-bit WAV via `soundtrack-wav.ts`, master tanh limiter at 0.95.
+- Output files: `soundtrack.wav` (main, used by video_write `audio`) and `beats.json` (beats, downbeats, bpm).
+- `checkBeatSync(beats, cuts, tolerance = 0.06)` in `soundtrack-beats.ts`: provided and unit tested; not yet called by the video verify step (lead wires it).
+- Recipe `audio-code-soundtrack` in `motion/recipes/audio-soundtrack.ts` (`SOUNDTRACK_RECIPE`); `recipes/index.ts` not edited (lead wires it).
+- Skipped: the `script` escape hatch (arbitrary Web Audio code) was not built; no real browser render test (not needed).

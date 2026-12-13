@@ -17,6 +17,7 @@ describe('audio pack contract (spec 052)', () => {
       'audio_captions',
       'audio_list_voices',
       'audio_music',
+      'audio_soundtrack',
       'audio_use_recording',
       'audio_voiceover',
     ])
@@ -43,6 +44,7 @@ describe('audio pack contract (spec 052)', () => {
       ['audio.voiceover', 'audio'],
       ['audio.recording', 'audio'],
       ['audio.music', 'audio'],
+      ['audio.soundtrack', 'audio'],
     ])
   })
 

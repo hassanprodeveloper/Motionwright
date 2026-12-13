@@ -7,6 +7,8 @@ import { liveAudioRunnerDeps, liveAudioToolDeps } from './ports'
 import type { AudioRunnerDeps, AudioToolDeps } from './ports'
 import { createMusicRunner, createRecordingRunner, createVoiceoverRunner } from './runners'
 import { AUDIO_SKILL } from './skill'
+import { createSoundtrackRunner } from './soundtrack-runner'
+import { soundtrack } from './soundtrack'
 import { useRecording } from './use-recording'
 import { createVoiceover } from './voiceover'
 
@@ -32,11 +34,13 @@ export const createAudioPack = (
     createMusic(tools),
     captions,
     createListVoices(tools),
+    soundtrack,
   ],
   runners: [
     createVoiceoverRunner(runners),
     createRecordingRunner(runners),
     createMusicRunner(runners),
+    createSoundtrackRunner(),
   ],
 })
 
