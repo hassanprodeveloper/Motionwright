@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 import { Badge } from '@astryxdesign/core/Badge'
+import { Markdown } from '@astryxdesign/core/Markdown'
 import { ChatMessage, ChatMessageBubble } from '@astryxdesign/core/Chat'
 import { StatusDot } from '@astryxdesign/core/StatusDot'
 import { Stack } from '@astryxdesign/core/Stack'
@@ -14,7 +15,11 @@ export function TextBubble({ block }: { block: Of<'text'> }): ReactNode {
   return (
     <ChatMessage sender={isUser ? 'user' : 'assistant'}>
       <ChatMessageBubble variant={isUser ? 'filled' : 'ghost'}>
-        <Text as="div">{block.text || (block.streaming ? '…' : '')}</Text>
+        {isUser || !block.text ? (
+          <Text as="div">{block.text || (block.streaming ? '…' : '')}</Text>
+        ) : (
+          <Markdown isStreaming={block.streaming}>{block.text}</Markdown>
+        )}
         {(block.mentions?.length ?? 0) > 0 && (
           <Stack direction="horizontal" gap={1}>
             {block.mentions?.map((m) => (
