@@ -28,6 +28,7 @@ const html = (kits: BrandKitSummary[], onMake = noop) =>
       kits={kits}
       onOpen={noop}
       onEditInChat={noop}
+      onDelete={noop}
       onOpenChat={noop}
       onMake={onMake}
     />,
