@@ -3,6 +3,8 @@ import type { BrandKit, BrandKitSummary, PaletteRole } from '@shared/brand-kit'
 /** View models for the read-only brand kit viewer (spec 051). Pure, so tests need no DOM. */
 export type SwatchView = { hex: string; label: string }
 
+export type FontView = { family: string; weights: string }
+
 export type KitCardView = {
   id: string
   name: string
@@ -19,7 +21,12 @@ export type KitDetailView = KitCardView & {
   palette: (SwatchView & { role: PaletteRole })[]
   /** "Heading: Poppins 700 · Body: Inter 400, 700" */
   fonts: string
+  /** Heading and body font as the specimen cards show them: family plus "500 · 600 · 700". */
+  headingFont: FontView
+  bodyFont: FontView
   tone: string | null
+  /** The tone split at commas and semicolons into short tags; empty without a tone. */
+  toneTags: string[]
   /** "Preset voice af_heart at 1.1x" or "Library voice"; null without one. */
   voice: string | null
   hasLogo: boolean
@@ -49,6 +56,11 @@ export function kitCardView(kit: BrandKitSummary, locale?: string): KitCardView 
   }
 }
 
+const fontView = (f: BrandKit['fonts']['heading']): FontView => ({
+  family: f.family,
+  weights: f.weights.join(' · '),
+})
+
 function voiceLine(voice: BrandKit['voice']): string | null {
   if (!voice) return null
   if (voice.kind === 'element') return 'Library voice'
@@ -77,7 +89,13 @@ export function kitDetailView(kit: BrandKit, locale?: string): KitDetailView {
       label: c.name ? `${capital(c.role)} · ${c.name}` : capital(c.role),
     })),
     fonts: `Heading: ${font(kit.fonts.heading)} · Body: ${font(kit.fonts.body)}`,
+    headingFont: fontView(kit.fonts.heading),
+    bodyFont: fontView(kit.fonts.body),
     tone: kit.tone.trim() ? kit.tone : null,
+    toneTags: kit.tone
+      .split(/[,;]/)
+      .map((t) => t.trim())
+      .filter(Boolean),
     voice: voiceLine(kit.voice),
     hasLogo: kit.logo !== undefined,
     dos: kit.rules.do,

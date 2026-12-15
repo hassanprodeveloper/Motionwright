@@ -46,7 +46,8 @@ describe('AC-41 brand kit viewer components', () => {
     )
     for (const text of [
       'Primary · Ember',
-      'Heading: Poppins 700',
+      'Poppins',
+      'Weights 700',
       'Sentence case headlines',
       'No emoji icons',
     ])

@@ -55,3 +55,15 @@ describe('AC-40 brand kit view models', () => {
     expect(p).toMatch(/brand_update/)
   })
 })
+
+describe('kit detail screen view', () => {
+  it('splits the tone into tags and shows each font with its weights', () => {
+    const v = kitDetailView({ ...kit, tone: 'premium, editorial; proof over hype' })
+    expect(v.toneTags).toEqual(['premium', 'editorial', 'proof over hype'])
+    expect(v.headingFont).toEqual({
+      family: kit.fonts.heading.family,
+      weights: kit.fonts.heading.weights.join(' · '),
+    })
+    expect(kitDetailView({ ...kit, tone: ' ' }).toneTags).toEqual([])
+  })
+})
