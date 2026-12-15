@@ -9,6 +9,7 @@ import { createImageDesignPack } from '../../tools/packs/image-design'
 import { pack as jobs } from '../../tools/packs/jobs'
 import { createLogoPack } from '../../tools/packs/logo'
 import { createMemoryPack } from '../../tools/packs/memory'
+import { pack as motion } from '../../tools/packs/motion'
 import { createResearchPack } from '../../tools/packs/research'
 import { createLiveResearch } from '../../tools/packs/research/live'
 import { createStudioPack } from '../../tools/packs/studio'
@@ -81,7 +82,7 @@ export function composePacks(
   return [
     studio,
     jobs,
-    createVideoPack(host),
+    createVideoPack(host, (fakeAudio ?? liveAudio).runners.transcriber),
     createImageDesignPack(host),
     createLogoPack(host),
     createBrandPack(brandPorts),
@@ -93,6 +94,7 @@ export function composePacks(
       chatBlocks: async (sessionId) => (await core.chat.read(sessionId)).blocks,
       announce: (ctx, event) => memory.notices.announce(ctx.session.id, event),
     }),
+    motion,
     app,
     ...(deps.extraPacks ?? []),
   ]

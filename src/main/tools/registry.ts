@@ -7,6 +7,7 @@ import { pack as imageDesign } from './packs/image-design'
 import { pack as jobs } from './packs/jobs'
 import { pack as logo } from './packs/logo'
 import { pack as memory } from './packs/memory'
+import { pack as motion } from './packs/motion'
 import { pack as research } from './packs/research'
 import { pack as studio } from './packs/studio'
 import { pack as video } from './packs/video'
@@ -28,6 +29,7 @@ export const DEFAULT_PACK_IDS = [
   'audio',
   'research',
   'memory',
+  'motion',
   'app',
 ] as const
 
@@ -101,5 +103,5 @@ export function createRegistry(
 
 /** The real packs, in DEFAULT_PACK_IDS order. */
 export function loadDefaultPacks(): PackDefinition[] {
-  return [studio, jobs, video, imageDesign, logo, brandKit, audio, research, memory, app]
+  return [studio, jobs, video, imageDesign, logo, brandKit, audio, research, memory, motion, app]
 }

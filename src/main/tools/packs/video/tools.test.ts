@@ -94,6 +94,25 @@ describe('AC-14 video_render_final', () => {
       payload: { stage: 'final', outputId: out.id },
     })
   })
+  it('S5 carries alpha and its format into the job payload', async () => {
+    const ctx = await fakeToolContext()
+    await runTool(pack, 'video_write', write, ctx)
+    const out = await ctx.outputs.create({
+      sessionId: ctx.session.id,
+      kind: 'video',
+      title: 'Lower third',
+      files: ['/r/draft.mp4'],
+    })
+    const base = { name: 'launch', title: 'Lower third', outputId: out.id }
+    await runTool(pack, 'video_render_final', { ...base, alpha: true }, ctx)
+    await runTool(pack, 'video_render_final', { ...base, alpha: true, alphaFormat: 'prores' }, ctx)
+    await runTool(pack, 'video_render_final', base, ctx)
+    expect(ctx.enqueued.map((e) => (e.payload as { alpha?: string }).alpha)).toEqual([
+      'webm',
+      'prores',
+      undefined,
+    ])
+  })
   it('refuses an unknown output or one of another kind', async () => {
     const ctx = await fakeToolContext()
     await runTool(pack, 'video_write', write, ctx)

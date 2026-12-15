@@ -4,7 +4,16 @@
  * returns them. A pack that renames a tool updates this list and the case files in the same commit.
  */
 export const EXPECTED_TOOLS = {
-  video: ['video_write', 'video_render_draft', 'video_render_final', 'video_verify', 'video_join'],
+  video: [
+    'video_write',
+    'video_render_draft',
+    'video_render_final',
+    'video_verify',
+    'video_join',
+    'video_transcribe',
+    'video_broll',
+    'video_batch',
+  ],
   'image-design': ['image_write', 'image_export', 'image_verify'],
   logo: ['logo_create', 'logo_refine', 'logo_export', 'logo_verify'],
   'brand-kit': [
@@ -25,7 +34,9 @@ export const EXPECTED_TOOLS = {
     'audio_music',
     'audio_captions',
     'audio_list_voices',
+    'audio_soundtrack',
   ],
+  motion: ['motion_recipes_find', 'motion_recipe_read'],
   research: ['research_search_web', 'research_fetch_page'],
   studio: ['studio_check_platform_metadata', 'studio_destination_presets'],
   jobs: ['jobs_cancel', 'jobs_pause_session', 'jobs_continue_session', 'jobs_stop_session'],

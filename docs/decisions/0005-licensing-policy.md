@@ -44,3 +44,7 @@ No font or logo is bundled or hosted. Users supply their own files for brand kit
 ## Note (2026-12-09, slice 17): YouTube platform pack
 
 The YouTube guide in `resources/platforms/youtube/` is adapted text (not code) from the repository `Jakeschincariol/youtube-agent-skill`, pinned at commit `a2feb2104981a375ffd4f87ee04f4f5344ac43c6` (no tags exist). Its `LICENSE` at that commit was read: MIT, "Copyright (c) 2026 Jake Schincariol"; the notice is kept in `resources/platforms/youtube/LICENSE-youtube-agent-skill` and the origin of each file is listed in `pack.json`. Only the hook shapes and rules of `skills/yt-script/hooks.json` were adapted, as short rewritten text; the Python tools were not used. The facts the app states as rules come from YouTube's own help pages (URL and fetch date in `facts.json`), not from the repository. Whether adapting MIT prompt text needs more than the notice stays on the slice 18 legal-review list.
+
+## Note (2026-12-13, spec 061): iArt motion skills audited
+
+All 19 `iart-ai/*` pack repos carry an MIT `LICENSE` (Copyright (c) 2026 iart.ai) and bundle no fonts, audio or media. This closes the slice 7 note. Their text is adapted into motion recipes (credited in `NOTICE`, commits pinned in each recipe). Most upstream samples use Remotion; they are rewritten for HyperFrames and no Remotion code is copied. Cloud (talking-head) and generation (generative-illustration) skills stay out (ADR 0002, 0008).

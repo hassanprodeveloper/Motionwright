@@ -20,6 +20,7 @@ export const CheckCode = z.enum([
   'svg-structure',
   'svg-unsafe',
   'hyperframes',
+  'alpha-background',
 ])
 export type CheckCode = z.infer<typeof CheckCode>
 

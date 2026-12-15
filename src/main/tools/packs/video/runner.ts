@@ -9,11 +9,17 @@ import { hyperframesTools } from '../../../verify/modules'
 import { workDir } from '../../../verify/workspace'
 import { CompositionMeta, VideoRenderPayload } from './inputs'
 import { segmentRoot } from './segments'
-import { buildRenderArgs, failureMessage, parseProgressLine, renderEnv } from './render-args'
+import {
+  alphaFileName,
+  buildRenderArgs,
+  failureMessage,
+  parseProgressLine,
+  renderEnv,
+} from './render-args'
 
 export const VIDEO_RENDER_KIND = 'video.render'
 const SOURCE = /\.(html|css|js|mjs|svg|json)$/i
-const NOT_SOURCE = new Set(['renders', 'audio', 'assets', 'segments', 'composition.json'])
+const NOT_SOURCE = new Set(['renders', 'audio', 'assets', 'libs', 'segments', 'composition.json'])
 
 /** Composition files relative to the session folder, index.html first (the version `source`). */
 async function sourcesOf(sessionDir: string, root: string): Promise<string[]> {
@@ -51,11 +57,17 @@ async function render(host: CreativeHost, p: VideoRenderPayload, ctx: JobRunCont
   if (!found.ok) throw new Error(found.error)
   const target = VIDEO_TARGETS[p.target]
   const root = segmentRoot(workDir(ctx.sessionDir, 'video', p.name), p.segment)
-  const outFile = join(root, 'renders', `${p.stage}.mp4`)
+  const outFile = join(root, 'renders', alphaFileName(p.stage, p.alpha))
   await mkdir(join(root, 'renders'), { recursive: true })
   const args = [
     found.tools.script,
-    ...buildRenderArgs({ compositionDir: root, outFile, stage: p.stage, fps: target.fps }),
+    ...buildRenderArgs({
+      compositionDir: root,
+      outFile,
+      stage: p.stage,
+      fps: target.fps,
+      alpha: p.alpha,
+    }),
   ]
   const onLine = (line: string): void => {
     const progress = parseProgressLine(line)
@@ -83,7 +95,7 @@ export const createVideoRenderRunner = (host: CreativeHost): JobRunner =>
       const meta = {
         ...target.canvas,
         ...(seconds ? { seconds } : {}),
-        note: p.stage,
+        note: p.alpha ? `${p.stage} (transparent ${p.alpha})` : p.stage,
         source: await sourcesOf(ctx.sessionDir, root),
       }
       const output = p.outputId
@@ -101,7 +113,7 @@ export const createVideoRenderRunner = (host: CreativeHost): JobRunner =>
             meta,
           })
       return {
-        summary: `Rendered the ${p.stage} of "${p.title}" (${output.current}). Check it with video_verify.`,
+        summary: `Rendered the ${p.alpha ? 'transparent ' : ''}${p.stage} of "${p.title}" (${output.current}). Check it with video_verify.`,
         handles: [{ outputId: output.id, versionId: output.current }],
       }
     },

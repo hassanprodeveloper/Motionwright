@@ -59,7 +59,10 @@ describe('AC-3 async and requirements', () => {
       [
         'image_export',
         'logo_export',
+        'video_batch',
         'video_join',
+        'video_transcribe',
+        'video_broll',
         'video_render_draft',
         'video_render_final',
       ].sort(),
@@ -90,6 +93,9 @@ describe('AC-4 job runners', () => {
     expect(runners).toEqual([
       ['video.render', 'render'],
       ['video.join', 'render'],
+      ['video.broll', 'render'],
+      ['video.transcribe', 'render'],
+      ['video.batch', 'render'],
       ['image.export', 'still'],
       ['logo.export', 'still'],
     ])
@@ -112,6 +118,22 @@ describe('AC-4 job runners', () => {
         segments: 3,
         stage: 'final',
         target: 'youtube-video',
+      },
+      'video.broll': {
+        sessionId: id,
+        title: 'T',
+        source: { id: 'talk', kind: 'video' },
+        overlay: { outputId: id, versionId: 'v1' },
+        placements: [{ start: 1, end: 3, mode: 'cutaway' }],
+      },
+      'video.transcribe': { sessionId: id, title: 'T', source: { id: 'talk', kind: 'video' } },
+      'video.batch': {
+        sessionId: id,
+        name: 'a',
+        title: 'T',
+        rows: [{ city: 'Oslo' }],
+        stage: 'draft',
+        target: 'youtube-short',
       },
       'image.export': {
         sessionId: id,
