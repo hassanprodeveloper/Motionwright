@@ -5,6 +5,7 @@ import { Stack } from '@astryxdesign/core/Stack'
 import { Text } from '@astryxdesign/core/Text'
 import type { OutputDetail } from '@shared/assets/gallery'
 import type { ChatBlock } from '@shared/chat-blocks'
+import { OutputPreview } from '../gallery/OutputPreview'
 import { ArtifactCard } from './ArtifactCard'
 import { ConfirmCard } from './blocks/ConfirmCard'
 import { DecisionActions } from './blocks/DecisionActions'
@@ -105,6 +106,13 @@ function Body(props: BlockViewProps): ReactNode {
     case 'output':
       return (
         <Stack gap={2}>
+          {!block.removed && props.outputs?.[block.outputId] !== null && (
+            <OutputPreview
+              detail={props.outputs?.[block.outputId]}
+              versionId={block.versionId}
+              size="block"
+            />
+          )}
           <ArtifactCard
             block={block}
             detail={props.outputs?.[block.outputId]}
