@@ -10,16 +10,23 @@ import { ArtifactCard } from './ArtifactCard'
 import { ConfirmCard } from './blocks/ConfirmCard'
 import { DecisionActions } from './blocks/DecisionActions'
 import { FontOptionsBlock } from './blocks/FontOptionsBlock'
+import { FramesStrip } from './blocks/FramesStrip'
 import { MemoryNotice } from './blocks/MemoryNotice'
 import { NoticeLine } from './blocks/NoticeLine'
 import type { MessageStatus } from '../../lib/chat/message-status'
 import { PaletteOptionsBlock } from './blocks/PaletteOptionsBlock'
+import { ProblemCard } from './blocks/ProblemCard'
 import { QuestionsCard } from './blocks/QuestionsCard'
 import { ResearchLine, TextBubble, ThinkingLine, ToolLine, TurnLine } from './blocks/SmallBlocks'
 import type { ChatActions } from './ChatView'
 import { defaultRenderers } from './default-renderers'
 import { NoticeRow } from './NoticeRow'
 import { UserMessageRow } from './UserMessageRow'
+
+import { invokeHarness } from '../../lib/sessions/harness-ipc'
+
+const retryJob = (jobId: string | undefined): Promise<unknown> =>
+  jobId ? invokeHarness('jobs:retry', { jobId }).catch(() => undefined) : Promise.resolve()
 
 type Of<T extends ChatBlock['type']> = Extract<ChatBlock, { type: T }>
 
@@ -130,6 +137,27 @@ function Body(props: BlockViewProps): ReactNode {
             />
           )}
         </Stack>
+      )
+    case 'frames':
+      return <FramesStrip block={block} />
+    case 'problem':
+      return (
+        <ProblemCard
+          block={block}
+          onFix={() =>
+            onSend(
+              {
+                kind: 'text',
+                text: `Please fix this and carry on: ${block.title}. ${block.detail}`.slice(
+                  0,
+                  1800,
+                ),
+              },
+              'queue',
+            )
+          }
+          onRetry={block.jobId ? () => void retryJob(block.jobId) : undefined}
+        />
       )
     case 'error':
       return (

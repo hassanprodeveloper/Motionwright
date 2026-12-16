@@ -43,15 +43,36 @@ describe('output chat blocks', () => {
       },
     ])
   })
-  it('adds nothing for a running or failed job', async () => {
+  it('adds nothing for a running or cancelled job', async () => {
     const { post, added } = setup()
     await post(job('running'))
-    await post(job('failed'))
+    await post(job('cancelled'))
     expect(added).toEqual([])
   })
   it('does not post the same version twice', async () => {
     const { post, added } = setup()
     await Promise.all([post(job('done')), post(job('done'))])
     expect(added).toHaveLength(1)
+  })
+})
+
+describe('problem card on failure', () => {
+  it('posts one problem block with the job error and does not repeat it', async () => {
+    const { post, added } = setup()
+    const failed = {
+      ...job('failed', []),
+      id: '33333333-3333-4333-8333-333333333333',
+      label: 'Voiceover',
+      error: 'Engine crashed',
+    } as Job
+    await post(failed)
+    await post(failed)
+    expect(added).toHaveLength(1)
+    expect(added[0]).toMatchObject({
+      type: 'problem',
+      title: 'Voiceover did not finish',
+      detail: 'Engine crashed',
+      canRetry: true,
+    })
   })
 })

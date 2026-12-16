@@ -22,6 +22,7 @@ export const ELEMENT_EXTENSIONS = [
   ...['.ttf', '.otf', '.woff2'],
   ...['.mp3', '.wav', '.m4a', '.ogg', '.flac', '.mp4', '.mov', '.webm'],
 ]
+export const PROGRESS_EXTENSIONS = ['.png', '.jpg']
 export const ATTACHMENT_EXTENSIONS = ['.png', '.jpg', '.webp', '.gif']
 
 const TYPES: Record<string, string> = {
@@ -78,6 +79,7 @@ async function elementFile(dataDir: string, id: string, file: string): Promise<s
  * Maps a W7 `app-media://` URL to a real file, or undefined (the handler answers a bare 404):
  * - `output/<sid>/<oid>/v<n>/<file…>` under `<data>/sessions/<sid>/outputs/<oid>/v<n>/`
  * - `element/<id>/<file>` (one plain name) under `<data>/library/<kind>/<id>/`, not `element.json`
+ * - `progress/<sid>/<file>` (one plain name, png or jpg) under `<data>/sessions/<sid>/progress/` (spec 062)
  * - `attachment/<sid>/<file>` (one plain name) under `<data>/sessions/<sid>/attachments/`
  * Ids must be UUIDs. Rejects `..`, `.`, empty segments, encoded separators, NUL, other extensions and any
  * real path (symlinks resolved) outside the jail folder. Wired into `serve.ts` in Phase 1 (ADR 0024).
@@ -110,6 +112,12 @@ export const resolveW7File = async (dataDir: string, url: URL): Promise<string |
     if (segments.length !== 2 || !UUID.test(sid) || !allowed(file, ATTACHMENT_EXTENSIONS))
       return undefined
     return jailed(join(dataDir, 'sessions', sid.toLowerCase(), 'attachments'), [file])
+  }
+  if (url.hostname === 'progress') {
+    const [sid = '', file = ''] = segments
+    if (segments.length !== 2 || !UUID.test(sid) || !allowed(file, PROGRESS_EXTENSIONS))
+      return undefined
+    return jailed(join(dataDir, 'sessions', sid.toLowerCase(), 'progress'), [file])
   }
   return undefined
 }

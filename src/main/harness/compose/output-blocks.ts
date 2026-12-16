@@ -11,7 +11,7 @@ export type OutputBlocksDeps = {
 }
 
 /**
- * When a job finishes with outputs, posts one `output` chat block per version it made, so the chat shows the
+ * When a job fails, posts one `problem` chat block with its error. When a job finishes with outputs, posts one `output` chat block per version it made, so the chat shows the
  * result (an inline preview card) without a trip to the Gallery. A version already in the chat is skipped, so a
  * repeated or replayed `done` change adds nothing. Failures are swallowed: a missing card never fails a job.
  */
@@ -20,10 +20,24 @@ export function createOutputBlocks(deps: OutputBlocksDeps): (job: Job) => Promis
   const newId = deps.newId ?? randomUUID
   let tail: Promise<void> = Promise.resolve()
   const post = async (job: Job): Promise<void> => {
+    const failed = job.status === 'failed' || job.status === 'interrupted'
     const handles = job.status === 'done' ? (job.result?.handles ?? []) : []
-    if (handles.length === 0) return
+    if (handles.length === 0 && !failed) return
     try {
       const { blocks } = await deps.chat.read(job.sessionId)
+      if (failed) {
+        if (blocks.some((b) => b.type === 'problem' && b.jobId === job.id)) return
+        await deps.chat.add(job.sessionId, {
+          type: 'problem',
+          at: now(),
+          id: newId(),
+          title: `${job.label} did not finish`,
+          detail: job.error ?? 'The job stopped without saying why.',
+          jobId: job.id,
+          canRetry: true,
+        })
+        return
+      }
       const seen = new Set(
         blocks.flatMap((b) => (b.type === 'output' ? [`${b.outputId}/${b.versionId}`] : [])),
       )
