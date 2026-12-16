@@ -4,6 +4,7 @@ import type { ToolOutcome } from '@shared/tools/manifest'
 import { defineTool } from '../../types'
 import { isRemovedPresetVoice, REMOVED_VOICE_MESSAGE } from '@shared/removed-voice'
 import { ownVoiceId } from '@shared/voices'
+import { ALL_VOICES } from './list-voices'
 import { kitVoiceOf } from './kit-voice'
 import type { AudioToolDeps } from './ports'
 import { ScriptLine } from './schemas'
@@ -93,7 +94,7 @@ export const createVoiceover = (deps: AudioToolDeps) =>
         if (!(await deps.ownVoices()).some((v) => v.id === own))
           return err(`"${id}" is not one of the user's own voices.`, PICK)
       } else if (id.startsWith('pack-')) {
-        const samples = await ctx.elements.search('', ['voice'])
+        const samples = await ctx.elements.search('', ['voice'], ALL_VOICES)
         if (!samples.some((e) => e.id === id && e.source === 'pack'))
           return err(`"${id}" is not an installed sample voice.`, NOT_INSTALLED)
       } else

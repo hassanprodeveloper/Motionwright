@@ -51,3 +51,17 @@ describe('AC-36 job chip view in the chat', () => {
     })
   })
 })
+
+describe('spec 062 elapsed time and actions', () => {
+  it('shows elapsed time and Cancel while running', () => {
+    const start = job({ status: 'running', startedAt: at(0) })
+    const v = chipView('x', start, Date.parse(at(0)) + 65_000)
+    expect(v.elapsed).toBe('1m 05s')
+    expect(v.canCancel).toBe(true)
+    expect(v.canRetry).toBe(false)
+  })
+  it('offers Retry, not Cancel, once failed', () => {
+    const v = chipView('x', job({ status: 'failed', error: 'x', endedAt: at(2) }))
+    expect(v).toMatchObject({ canCancel: false, canRetry: true })
+  })
+})

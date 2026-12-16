@@ -9,6 +9,7 @@ import { checkSvg } from './checks/svg'
 import { checkTiming } from './checks/timing'
 import { LOGO_PREVIEW_SIZES, frameTimes, keyframeArgs, makeContactSheet } from './contact-sheet'
 import type { CreativeHost } from './host'
+import { postFrames } from '../tools/chat-frames'
 import { hyperframesTools, requireModule } from './modules'
 import { brandSources, prepare, runPass, versionFiles } from './run-common'
 import type { VerifyRequest } from './run-common'
@@ -88,6 +89,11 @@ export async function verifyVideo(
       out: sheet,
       signal: ctx.signal,
     })
+    await postFrames(ctx, {
+      title: `Frames of ${p.output.title}`,
+      caption: `${String(cells.length)} frames spread over ${clock(seconds)}.`,
+      files: cells.slice(0, 12).map((c) => ({ path: c.src, label: c.label })),
+    }).catch(() => undefined)
     return { findings, contactSheet }
   })
 }

@@ -16,6 +16,7 @@ describe('AC-26 jobs pack manifest, tools and skill', () => {
       'jobs_pause_session',
       'jobs_status',
       'jobs_stop_session',
+      'jobs_update',
     ])
     for (const t of pack.tools) {
       expect(ToolManifest.parse(t.manifest)).toEqual(t.manifest)

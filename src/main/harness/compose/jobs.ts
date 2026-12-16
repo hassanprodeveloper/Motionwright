@@ -8,6 +8,7 @@ import type { PackDefinition } from '../../tools/types'
 import type { Assets } from './assets'
 import type { Core } from './core'
 import { jobRecovery } from './job-recovery'
+import { createOutputBlocks } from './output-blocks'
 import type { HarnessDeps } from './types'
 
 /** The job queue on the packs' runners; every saved change is pushed to the renderer as `jobs:changed`. */
@@ -31,6 +32,13 @@ export function composeJobs(
     sessionExists: async (id) => (await core.store.get(id)) !== undefined,
     ...(deps.newId ? { newId: deps.newId } : {}),
   })
-  queue.onChange((job) => core.bus.jobChanged(job))
+  const postOutputs = createOutputBlocks({
+    chat: core.chat,
+    getOutput: async (sid, oid) => (await assets.outputFiles.get(sid, oid)) ?? undefined,
+  })
+  queue.onChange((job) => {
+    core.bus.jobChanged(job)
+    void postOutputs(job)
+  })
   return queue
 }

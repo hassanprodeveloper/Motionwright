@@ -90,7 +90,9 @@ export const ChatBlock = z.discriminatedUnion('type', [
     id,
     fonts: z.array(FontOption).min(1).max(8),
     /** Candidate ids already used, by role. */
-    used: z.array(z.object({ id: z.string(), role: z.enum(['heading', 'body', 'both']) })).optional(),
+    used: z
+      .array(z.object({ id: z.string(), role: z.enum(['heading', 'body', 'both']) }))
+      .optional(),
   }),
   /** A line from the harness, for example "Resumed: render finished". */
   z.object({ type: z.literal('note'), at: Stamp, id, text: z.string() }),
@@ -125,6 +127,30 @@ export const ChatBlock = z.discriminatedUnion('type', [
     /** The turn had read web pages or files when it asked (spec 056 AC-13). */
     outsideContent: z.boolean().optional(),
     result: z.string().optional(),
+  }),
+  /** A strip of small frames or images the agent or a verify step shows while work runs (spec 062). */
+  z.object({
+    type: z.literal('frames'),
+    at: Stamp,
+    id,
+    title: z.string(),
+    /** One plain line of detail under the strip. */
+    caption: z.string().optional(),
+    jobId: z.uuid().optional(),
+    items: z
+      .array(z.object({ url: z.string().min(1), label: z.string().optional() }))
+      .min(1)
+      .max(60),
+  }),
+  /** A failed job or check, with its detail and what the user can do (spec 062). */
+  z.object({
+    type: z.literal('problem'),
+    at: Stamp,
+    id,
+    title: z.string(),
+    detail: z.string(),
+    jobId: z.uuid().optional(),
+    canRetry: z.boolean(),
   }),
   z.object({ type: z.literal('error'), at: Stamp, id, message: z.string(), canRetry: z.boolean() }),
 ])

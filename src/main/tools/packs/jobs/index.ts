@@ -4,6 +4,7 @@ import { jobsCancel } from './cancel'
 import { JOBS_SKILL } from './skill'
 import { jobsContinueSession, jobsPauseSession, jobsStopSession } from './session-control'
 import { jobsStatus } from './status'
+import { jobsUpdate } from './update'
 
 export const jobsManifest = PackManifest.parse({
   id: 'jobs',
@@ -18,5 +19,12 @@ export const jobsManifest = PackManifest.parse({
 export const pack: PackDefinition = {
   manifest: jobsManifest,
   skill: JOBS_SKILL,
-  tools: [jobsStatus, jobsCancel, jobsPauseSession, jobsContinueSession, jobsStopSession],
+  tools: [
+    jobsStatus,
+    jobsCancel,
+    jobsPauseSession,
+    jobsContinueSession,
+    jobsStopSession,
+    jobsUpdate,
+  ],
 }

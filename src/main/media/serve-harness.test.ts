@@ -74,3 +74,15 @@ describe('AC-38 app-media addresses for outputs, elements and attachments', () =
     expect(w7TypeOf('a.json')).toBeUndefined()
   })
 })
+
+describe('spec 062 progress frames', () => {
+  it('maps progress/<sid>/<file.png> into the session progress folder', async () => {
+    const file = await put(`sessions/${SID}/progress/a.png`)
+    expect(await resolve(`app-media://progress/${SID}/a.png`)).toBe(file)
+  })
+  it('refuses other extensions, traversal and nested names', async () => {
+    await put(`sessions/${SID}/progress/a.svg`)
+    for (const u of [`${SID}/a.svg`, `${SID}/..%2Fa.png`, `${SID}/x/a.png`])
+      expect(await resolve(`app-media://progress/${u}`)).toBeUndefined()
+  })
+})

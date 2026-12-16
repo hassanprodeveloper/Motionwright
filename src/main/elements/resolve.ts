@@ -75,7 +75,11 @@ export function createElementResolver(deps: ResolverDeps): ElementLibrary {
   return {
     get,
     resolve: async (ref) => (await resolveOne(ref, 'you asked for')).path,
-    search: async (query, kinds) => searchElements(await all(), query, kinds ? { kinds } : {}),
+    search: async (query, kinds, limit) =>
+      searchElements(await all(), query, {
+        ...(kinds ? { kinds } : {}),
+        ...(limit ? { limit } : {}),
+      }),
     resolveMentions: async (mentions) => {
       const seen = new Set<string>()
       const out: ResolvedElement[] = []
