@@ -36,7 +36,8 @@ export type ElementResolver = {
   get: (ref: ElementRef) => Promise<Element | undefined>
   /** Absolute file path; throws a plain-words error when the element is gone. */
   resolve: (ref: ElementRef) => Promise<string>
-  search: (query: string, kinds?: Element['kind'][]) => Promise<Element[]>
+  /** `limit` defaults to the @-mention picker size (8); pass more to list everything of a kind. */
+  search: (query: string, kinds?: Element['kind'][], limit?: number) => Promise<Element[]>
 }
 
 /** One trash for every delete (outputs, versions, elements, collections, sessions). Owned by W7. */

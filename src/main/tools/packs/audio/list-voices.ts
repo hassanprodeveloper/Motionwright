@@ -5,6 +5,9 @@ import { kitVoiceOf } from './kit-voice'
 import { ownVoiceRef } from '@shared/voices'
 import type { AudioToolDeps } from './ports'
 
+/** Voice lookups must see every voice, not just the 8 the @-picker shows. */
+export const ALL_VOICES = 1000
+
 export const ListVoicesInput = z.object({
   kind: z.enum(['all', 'voice', 'recording']).default('all'),
 })
@@ -53,7 +56,7 @@ export const createListVoices = (deps: AudioToolDeps) =>
       const kit = kitId ? await deps.brandVoice(kitId) : undefined
       const kitChoice = kit ? kitVoiceOf(kit) : undefined
       const kitRef = kitChoice?.kind === 'ref' ? kitChoice.ref : undefined
-      const voices = await ctx.elements.search('', ['voice'])
+      const voices = await ctx.elements.search('', ['voice'], ALL_VOICES)
       const samples = voices.filter((e) => e.source === 'pack')
       const recordings = voices.filter((e) => e.source !== 'pack')
       const out: string[] = []
