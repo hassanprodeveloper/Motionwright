@@ -2,15 +2,14 @@ import { useState, type ReactElement } from 'react'
 import { Banner } from '@astryxdesign/core/Banner'
 import { Button } from '@astryxdesign/core/Button'
 import { Stack } from '@astryxdesign/core/Stack'
-import { Text } from '@astryxdesign/core/Text'
 import { MAKE_KIT_PROMPT } from '../../lib/brand/brand-page-view'
 import { useBrandKits } from '../../lib/brand/use-brand-kits'
 import { screenState } from '../../lib/screen-state'
-import { AppModal } from '../AppModal'
 import { PageHeader } from '../PageHeader'
 import { DataState } from '../states/DataState'
 import { BrandKitDetail } from './BrandKitDetail'
 import { BrandKitGrid } from './BrandKitGrid'
+import { DeleteKitModal } from './DeleteKitModal'
 import { KitFontFields } from './KitFontFields'
 import { editInChatPrompt } from './brand-kit-view'
 
@@ -23,13 +22,29 @@ type Props = {
 
 /**
  * Brand kits page: the card grid of kits and drafts (`brand:list`); a kit opens its detail
- * (`brand:get`), where Delete moves it to the trash (`brand:delete`) after asking.
+ * (`brand:get`), and every card (drafts too) has Delete, which moves it to the trash (`brand:delete`) after asking.
  */
 export function BrandKitsPage({ onOpenChat, onStartChat }: Props): ReactElement {
   const b = useBrandKits()
   const [confirmId, setConfirmId] = useState<string | null>(null)
   const state = screenState({ isLoaded: b.isLoaded, error: b.error, count: 1 }) // the grid shows its own empty state
   const editInChat = (id: string, name: string): void => onStartChat(editInChatPrompt({ id, name }))
+  const ask = (id: string): void => setConfirmId(id)
+  const target = confirmId === null ? null : (b.kits.find((k) => k.id === confirmId) ?? null)
+  const modal = (
+    <DeleteKitModal
+      kit={
+        confirmId === null
+          ? null
+          : { id: confirmId, name: target?.name ?? b.open?.kit.name ?? 'this kit' }
+      }
+      onCancel={() => setConfirmId(null)}
+      onConfirm={(id) => {
+        setConfirmId(null)
+        void b.remove(id)
+      }}
+    />
+  )
   const failure = b.failure && <Banner status="error" title={b.failure} />
   if (b.open) {
     const { kit, logoUrl } = b.open
@@ -43,7 +58,7 @@ export function BrandKitsPage({ onOpenChat, onStartChat }: Props): ReactElement 
           kit={kit}
           logoUrl={logoUrl}
           onEditInChat={() => editInChat(kit.id, kit.name)}
-          onDelete={setConfirmId}
+          onDelete={ask}
           fontFields={
             <KitFontFields
               kitId={kit.id}
@@ -52,26 +67,7 @@ export function BrandKitsPage({ onOpenChat, onStartChat }: Props): ReactElement 
             />
           }
         />
-        <AppModal
-          isOpen={confirmId !== null}
-          onClose={() => setConfirmId(null)}
-          title={`Delete “${kit.name}”?`}
-          footer={
-            <>
-              <Button
-                label="Delete"
-                variant="destructive"
-                onClick={() => {
-                  if (confirmId) void b.remove(confirmId)
-                  setConfirmId(null)
-                }}
-              />
-              <Button label="Cancel" variant="ghost" onClick={() => setConfirmId(null)} />
-            </>
-          }
-        >
-          <Text>The kit moves to the trash. You can restore it from there.</Text>
-        </AppModal>
+        {modal}
       </Stack>
     )
   }
@@ -87,11 +83,13 @@ export function BrandKitsPage({ onOpenChat, onStartChat }: Props): ReactElement 
         <BrandKitGrid
           kits={b.kits}
           onOpen={(id) => void b.show(id)}
+          onDelete={ask}
           onEditInChat={(id) => editInChat(id, b.kits.find((k) => k.id === id)?.name ?? 'this kit')}
           onOpenChat={onOpenChat}
           onMake={() => onStartChat(MAKE_KIT_PROMPT)}
         />
       </DataState>
+      {modal}
     </Stack>
   )
 }

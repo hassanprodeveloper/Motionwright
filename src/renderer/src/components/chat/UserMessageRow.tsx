@@ -2,9 +2,9 @@ import type { ReactNode } from 'react'
 import { Badge } from '@astryxdesign/core/Badge'
 import { ChatMessage, ChatMessageBubble, ChatMessageMetadata } from '@astryxdesign/core/Chat'
 import { Stack } from '@astryxdesign/core/Stack'
-import { Text } from '@astryxdesign/core/Text'
 import { Timestamp } from '@astryxdesign/core/Timestamp'
 import type { ChatBlock } from '@shared/chat-blocks'
+import { CollapsibleText } from './CollapsibleText'
 import type { MessageStatus } from '../../lib/chat/message-status'
 
 type Props = { block: Extract<ChatBlock, { type: 'text' }>; status?: MessageStatus }
@@ -28,9 +28,7 @@ export function UserMessageRow({ block, status }: Props): ReactNode {
           ) : undefined
         }
       >
-        <div style={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>
-          <Text>{block.text}</Text>
-        </div>
+        <CollapsibleText text={block.text} />
         {(block.mentions?.length ?? 0) > 0 && (
           <Stack direction="horizontal" gap={1}>
             {block.mentions?.map((m) => (

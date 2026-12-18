@@ -13,18 +13,21 @@ export type BrandKitCardProps = {
   kit: BrandKitSummary
   onOpen: (id: string) => void
   onEditInChat: (id: string) => void
+  /** Asks to delete the kit (the page confirms first); drafts can only be deleted here. */
+  onDelete: (id: string) => void
   /** Opens the chat that makes a draft; drafts have no detail page yet. */
   onOpenChat?: (sessionId: string) => void
 }
 
 /**
  * One kit in the list (`Card`): name (`Heading`), colour strip from kitCardView().swatch (chips titled
- * with the hex), meta line (`Text` supporting), buttons "Open" and "Edit in chat" (`Button`). A draft (spec 057) shows a Draft badge and "Open chat".
+ * with the hex), meta line (`Text` supporting), buttons "Open", "Edit in chat" and "Delete" (`Button`). A draft (spec 057) shows a Draft badge, "Open chat" and "Delete".
  */
 export function BrandKitCard({
   kit,
   onOpen,
   onEditInChat,
+  onDelete,
   onOpenChat,
 }: BrandKitCardProps): ReactElement {
   const v = kitCardView(kit)
@@ -48,11 +51,13 @@ export function BrandKitCard({
               isDisabled={!v.sessionId || !onOpenChat}
               onClick={() => v.sessionId && onOpenChat?.(v.sessionId)}
             />
+            <Button label="Delete" variant="ghost" onClick={() => onDelete(v.id)} />
           </Stack>
         ) : (
           <Stack direction="horizontal" gap={2}>
             <Button label="Open" onClick={() => onOpen(v.id)} />
             <Button label="Edit in chat" variant="ghost" onClick={() => onEditInChat(v.id)} />
+            <Button label="Delete" variant="ghost" onClick={() => onDelete(v.id)} />
           </Stack>
         )}
       </Stack>

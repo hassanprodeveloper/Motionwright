@@ -9,6 +9,7 @@ export type BrandKitGridProps = {
   kits: readonly BrandKitSummary[]
   onOpen: (id: string) => void
   onEditInChat: (id: string) => void
+  onDelete: (id: string) => void
   onOpenChat: (sessionId: string) => void
   /** Starts a new chat that makes a kit. */
   onMake: () => void

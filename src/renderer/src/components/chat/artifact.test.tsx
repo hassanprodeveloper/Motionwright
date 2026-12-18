@@ -4,6 +4,7 @@ import type { OutputDetail } from '@shared/assets/gallery'
 import type { ChatBlock } from '@shared/chat-blocks'
 import { artifactView } from '../../lib/chat/artifact-view'
 import { ArtifactCard } from './ArtifactCard'
+import { ChatBlockView } from './ChatBlockView'
 import { PreviewPanel } from './PreviewPanel'
 
 type OutputBlock = Extract<ChatBlock, { type: 'output' }>
@@ -69,5 +70,35 @@ describe('AC-3 preview panel', () => {
     )
     expect(html).toContain('v1.png')
     expect(html).not.toContain('v2.png')
+  })
+})
+
+describe('inline preview in the chat', () => {
+  it('shows the generated image itself above the card, not only a thumbnail', () => {
+    const html = renderToStaticMarkup(
+      <ChatBlockView
+        block={block}
+        isLast
+        outputs={{ [OID]: detail }}
+        onSend={() => {}}
+        onRetry={() => {}}
+        onCancelWait={() => {}}
+      />,
+    )
+    expect(html).toContain('alt="Launch thumbnail v2"')
+    expect(html).toContain('Launch thumbnail')
+  })
+  it('shows no preview for a removed version', () => {
+    const html = renderToStaticMarkup(
+      <ChatBlockView
+        block={{ ...block, removed: true }}
+        isLast
+        outputs={{ [OID]: detail }}
+        onSend={() => {}}
+        onRetry={() => {}}
+        onCancelWait={() => {}}
+      />,
+    )
+    expect(html).not.toContain('alt="Launch thumbnail v2"')
   })
 })

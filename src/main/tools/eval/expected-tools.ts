@@ -39,7 +39,13 @@ export const EXPECTED_TOOLS = {
   motion: ['motion_recipes_find', 'motion_recipe_read'],
   research: ['research_search_web', 'research_fetch_page'],
   studio: ['studio_check_platform_metadata', 'studio_destination_presets'],
-  jobs: ['jobs_cancel', 'jobs_pause_session', 'jobs_continue_session', 'jobs_stop_session'],
+  jobs: [
+    'jobs_cancel',
+    'jobs_pause_session',
+    'jobs_continue_session',
+    'jobs_stop_session',
+    'jobs_update',
+  ],
   app: [
     'app_navigate',
     'app_sessions',

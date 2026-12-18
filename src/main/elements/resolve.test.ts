@@ -67,6 +67,21 @@ describe('AC-25 tools get an absolute file for a reference, never an invented on
     expect((await resolver.search('arlo', ['voice'])).map((e) => e.id)).toEqual(['pack-arlo'])
     expect(await resolver.search('arlo')).toHaveLength(2)
   })
+
+  it('search returns more than the picker size when a limit is given', async () => {
+    const { store } = await setup()
+    const many = Array.from({ length: 12 }, (_, i) => ({
+      ...packVoice,
+      id: `pack-v${String(i)}`,
+      name: `V${String(i)}`,
+    }))
+    const resolver = createElementResolver({
+      store,
+      packs: { list: async () => many, path: async () => undefined },
+    })
+    expect(await resolver.search('', ['voice'])).toHaveLength(8)
+    expect(await resolver.search('', ['voice'], 1000)).toHaveLength(12)
+  })
 })
 
 describe('AC-51 voice-pack samples are read-only voice elements', () => {

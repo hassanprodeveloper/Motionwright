@@ -18,12 +18,13 @@ const summary = {
 describe('AC-41 brand kit viewer components', () => {
   it('card shows the name, the colour chips and the actions', () => {
     const html = renderToStaticMarkup(
-      <BrandKitCard kit={summary} onOpen={noop} onEditInChat={noop} />,
+      <BrandKitCard kit={summary} onOpen={noop} onEditInChat={noop} onDelete={noop} />,
     )
     expect(html).toContain('Acme')
     expect(html).toContain('#c2410c')
     expect(html).toMatch(/>Edit in chat</)
     expect(html).toMatch(/>Open</)
+    expect(html).toMatch(/>Delete</)
   })
   it('a draft card has a Draft badge and opens its chat instead of the kit', () => {
     const html = renderToStaticMarkup(
@@ -31,10 +32,12 @@ describe('AC-41 brand kit viewer components', () => {
         kit={{ ...summary, status: 'draft', sessionId: kit.id }}
         onOpen={noop}
         onEditInChat={noop}
+        onDelete={noop}
       />,
     )
     expect(html).toContain('Draft')
     expect(html).toMatch(/>Open chat</)
+    expect(html).toMatch(/>Delete</)
     expect(html).not.toMatch(/>Edit in chat</)
   })
   it('detail is read-only: palette, fonts, rules, Edit in chat and Delete, no inputs', () => {
@@ -43,7 +46,8 @@ describe('AC-41 brand kit viewer components', () => {
     )
     for (const text of [
       'Primary · Ember',
-      'Heading: Poppins 700',
+      'Poppins',
+      'Weights 700',
       'Sentence case headlines',
       'No emoji icons',
     ])
