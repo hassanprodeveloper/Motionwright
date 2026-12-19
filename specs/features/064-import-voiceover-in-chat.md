@@ -36,7 +36,7 @@ The user picks an audio file from Finder/Explorer in the chat composer and the a
 
 - **UI:** `ComposerTopActions` gets an "Add voiceover" button (Astryx, mic/waveform icon); `ChatComposer` handles drop for audio; chip reuses the mention chip. Read `docs/UI-ASTRYX.md` first.
 - **Logic:** renderer `lib/chat/composer-actions.ts` gets `addVoiceFromImport(draft, batch)`; main reuses `elements:import`, no new importer. Skill text change in `src/main/tools/packs/audio/skill.ts`.
-- **IPC:** none new if `elements:import` already returns the new element ids (ImportBatch); otherwise add `elements:importVoiceForChat` in `contract-elements.ts` returning the element. Drop path needs a main-side import by path: add `elements:addFromPath` only if `elements:add` cannot take a dropped file's bytes (decide in task 1).
+- **IPC:** none new if `elements:import` already returns the new element ids (ImportBatch); otherwise add `elements:importVoiceForChat` in `contract-elements.ts` returning the element. Drop uses the existing `elements:add` (bytes); no new channel.
 - **Data:** none; a voice element is the existing record.
 
 ## Prior art
@@ -51,7 +51,7 @@ Search done first per ADR 0018: this is wiring of existing parts (elements impor
 
 - [x] T1 tests first: draft helper adds a voice mention from an import batch; refusal leaves draft unchanged.
 - [x] T2 composer "Add voiceover" button -> `elements:import` -> chip.
-- [ ] T3 drag-and-drop of audio onto the chat (decide the path-import channel here).
+- [x] T3 drag-and-drop of audio onto the chat (decide the path-import channel here).
 - [ ] T4 skill text + tool description: mentioned voice = use `audio_use_recording`.
 - [ ] T5 end-to-end test with fakes: import -> mention -> agent calls `audio_use_recording` -> video job gets the audio output.
 - [ ] T6 docs: `docs/USER-GUIDE.md` section "Use your own voiceover".

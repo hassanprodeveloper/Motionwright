@@ -15,6 +15,7 @@ import type { Element } from '@shared/elements'
 import { composerView, type ComposerDraft } from '../../lib/chat/composer'
 import { withMention, withPicked } from '../../lib/chat/composer-actions'
 import { importVoiceover } from '../../lib/chat/voiceover-import'
+import { voiceoverDropHandlers } from './voiceover-drop'
 import { ChatSessionContext } from '../../lib/chat/session-context'
 import { useComposerDictation } from '../../lib/dictation/use-composer-dictation'
 import { invoke } from '../../lib/ipc'
@@ -98,7 +99,11 @@ export function ChatComposer(props: Props): ReactNode {
     }
   }
   return (
-    <div ref={rootRef} className="mw-composer">
+    <div
+      ref={rootRef}
+      className="mw-composer"
+      {...voiceoverDropHandlers(draft, onDraftChange, setProblem)}
+    >
       <DictationController />
       <AstryxComposer
         value={draft.text}
