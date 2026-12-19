@@ -52,7 +52,7 @@ Search done first per ADR 0018: this is wiring of existing parts (elements impor
 - [x] T1 tests first: draft helper adds a voice mention from an import batch; refusal leaves draft unchanged.
 - [x] T2 composer "Add voiceover" button -> `elements:import` -> chip.
 - [x] T3 drag-and-drop of audio onto the chat (decide the path-import channel here).
-- [ ] T4 skill text + tool description: mentioned voice = use `audio_use_recording`.
+- [x] T4 skill text + tool description: mentioned voice = use `audio_use_recording`.
 - [ ] T5 end-to-end test with fakes: import -> mention -> agent calls `audio_use_recording` -> video job gets the audio output.
 - [ ] T6 docs: `docs/USER-GUIDE.md` section "Use your own voiceover".
 
