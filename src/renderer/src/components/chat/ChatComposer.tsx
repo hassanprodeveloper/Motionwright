@@ -14,6 +14,7 @@ import type { SendMode } from '@shared/blocks-stream'
 import type { Element } from '@shared/elements'
 import { composerView, type ComposerDraft } from '../../lib/chat/composer'
 import { withMention, withPicked } from '../../lib/chat/composer-actions'
+import { importVoiceover } from '../../lib/chat/voiceover-import'
 import { ChatSessionContext } from '../../lib/chat/session-context'
 import { useComposerDictation } from '../../lib/dictation/use-composer-dictation'
 import { invoke } from '../../lib/ipc'
@@ -83,6 +84,13 @@ export function ChatComposer(props: Props): ReactNode {
       (e: unknown) => setProblem(errorMessage(e)),
     )
   }
+  const addVoiceover = (): void => {
+    setProblem(null)
+    void importVoiceover(draft, (i) => invoke('elements:import', i)).then((next) => {
+      onDraftChange(next.draft)
+      if (next.problem) setProblem(next.problem)
+    })
+  }
   const detach = (id: string): void => {
     onDraftChange({ ...draft, attachmentIds: draft.attachmentIds.filter((x) => x !== id) })
     if (sessionId) {
@@ -122,6 +130,7 @@ export function ChatComposer(props: Props): ReactNode {
             <ComposerTopActions
               canAttach={sessionId !== undefined}
               onAttach={attach}
+              onAddVoiceover={addVoiceover}
               elements={elements}
               onMention={(e) => onDraftChange(withMention(draft, e))}
             />
