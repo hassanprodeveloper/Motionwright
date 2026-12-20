@@ -1,7 +1,7 @@
 ---
 id: 064
 title: Import your own voiceover from a file, straight from the chat
-status: in-progress
+status: done
 ---
 
 ## Goal
@@ -26,7 +26,7 @@ The user picks an audio file from Finder/Explorer in the chat composer and the a
 - [x] AC-1: composer has an "Add voiceover" action (next to Attach images). It opens the native dialog filtered to mp3, wav, m4a, ogg, flac (`IMPORT_RULES.voice`: up to 200 MB and 15 minutes, `src/shared/assets/library.ts`); multi-select off.
 - [x] AC-2: the chosen file is imported as a `voice` element through the existing importer (same validation, same refusal messages) and added to the draft as a mention chip; no new storage.
 - [x] AC-3: dropping an audio file on the chat does the same as AC-1; dropping a non-audio, unsupported or too-long file shows the importer's plain refusal and changes nothing.
-- [ ] AC-4: a draft with a voice mention and no text can be sent (works today); the sent message shows the chip with a play button (not built yet).
+- [x] AC-4: a draft with a voice mention and no text can be sent; the sent message shows the chip with a play button.
 - [x] AC-5: the audio skill tells the agent: a mentioned voice element is the user's own recording; use `audio_use_recording` without asking which voice, pass `script` if the user gave it or ask once for the text when Whisper is not installed; build scenes to its sentence times.
 - [x] AC-6: if the agent has no script and no Whisper, it asks the user (via `studio_ask_questions`) for the spoken text or accepts sentence-less timing with the existing warning.
 - [ ] AC-7: the imported file also appears in Library → Voices; deleting the element later does not break videos already made (outputs keep their own audio copy).

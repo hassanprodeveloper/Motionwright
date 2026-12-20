@@ -8,9 +8,21 @@ const noop = (): void => {}
 const actions = { onSend: noop, onCancel: noop, onCancelQueued: noop, onRetry: noop }
 const draft = { text: '', mentions: [], attachmentIds: [] }
 
-const render = (isRunning: boolean): string => {
+const render = (
+  isRunning: boolean,
+  mentions?: { id: string; kind: string; name: string }[],
+): string => {
   const state = fromOpened(SID, 'working', {
-    blocks: [{ type: 'text', id: 'u', role: 'user', text: 'Make a logo', at: 1_700_000_000_000 }],
+    blocks: [
+      {
+        type: 'text',
+        id: 'u',
+        role: 'user',
+        text: 'Make a logo',
+        at: 1_700_000_000_000,
+        ...(mentions ? { mentions } : {}),
+      } as never,
+    ],
     lastSeq: 1,
     queue: [],
     isRunning,
@@ -29,5 +41,18 @@ describe('AC-1 user message row', () => {
   })
   it('shows Delivered once the turn runs', () => {
     expect(render(true)).toContain('Delivered')
+  })
+})
+
+describe('spec 064 AC-4 voiceover chip in a sent message', () => {
+  it('shows a Play button for a mentioned voice', () => {
+    const html = render(false, [{ id: 'v1', kind: 'voice', name: 'Intro' }])
+    expect(html).toContain('@Intro')
+    expect(html).toContain('aria-label="Play Intro"')
+  })
+  it('shows no Play button for other mentions', () => {
+    const html = render(false, [{ id: 'l1', kind: 'logo', name: 'Acme' }])
+    expect(html).toContain('@Acme')
+    expect(html).not.toContain('aria-label="Play')
   })
 })

@@ -6,6 +6,7 @@ import { Text } from '@astryxdesign/core/Text'
 import { Timestamp } from '@astryxdesign/core/Timestamp'
 import type { ChatBlock } from '@shared/chat-blocks'
 import type { MessageStatus } from '../../lib/chat/message-status'
+import { VoiceMentionPlay } from './VoiceMentionPlay'
 
 type Props = { block: Extract<ChatBlock, { type: 'text' }>; status?: MessageStatus }
 
@@ -34,7 +35,10 @@ export function UserMessageRow({ block, status }: Props): ReactNode {
         {(block.mentions?.length ?? 0) > 0 && (
           <Stack direction="horizontal" gap={1}>
             {block.mentions?.map((m) => (
-              <Badge key={m.id} label={`@${m.name}`} variant="blue" />
+              <Stack key={m.id} direction="horizontal" gap={1} vAlign="center">
+                <Badge label={`@${m.name}`} variant="blue" />
+                {m.kind === 'voice' && <VoiceMentionPlay mention={m} />}
+              </Stack>
             ))}
           </Stack>
         )}
