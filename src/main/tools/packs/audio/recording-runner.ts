@@ -3,6 +3,7 @@ import { extname, join } from 'node:path'
 import { defineRunner } from '../../types'
 import { sentencesFromWords, spreadSentences, wordsFromSentences } from './align'
 import { saveAudio, scratchDir, seconds1 } from './audio-output'
+import { timesSummary } from './times-summary'
 import type { AudioRunnerDeps } from './ports'
 import { RECORDING_BASENAME, RecordingPayload, TIMINGS_FILE } from './schemas'
 import type { VoiceoverTimings } from './schemas'
@@ -54,9 +55,7 @@ export const createRecordingRunner = (deps: AudioRunnerDeps) =>
       } else timings = { seconds: length, sentences: [], words: [], precision: 'none' }
       const timingsFile = join(dir, TIMINGS_FILE)
       await writeFile(timingsFile, JSON.stringify(timings), 'utf8')
-      const times = timings.sentences
-        .map((s) => `${seconds1(s.start)}-${seconds1(s.end)} s: ${s.text}`)
-        .join('\n')
+      const times = timesSummary(timings.sentences)
       const warning = heard ? '' : `\n${NO_WHISPER_WARNING}`
       return saveAudio(ctx, {
         sessionId: p.sessionId,
