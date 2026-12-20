@@ -27,6 +27,9 @@ describe('AC-5 composer actions', () => {
     expect(out).toContain('@ Element')
     expect(out.indexOf('Attach images')).toBeGreaterThan(out.indexOf('Message the agent'))
   })
+  it('has an Add voiceover action next to attach (spec 064)', () => {
+    expect(html(SID)).toContain('aria-label="Add voiceover"')
+  })
   it('keeps Stop, Send now and the input as before', () => {
     expect(html(SID)).toContain('Message the agent')
   })

@@ -13,12 +13,12 @@ import type { AttachmentRef } from '@shared/attachments'
 import type { SendMode } from '@shared/blocks-stream'
 import type { Element } from '@shared/elements'
 import { composerView, type ComposerDraft } from '../../lib/chat/composer'
-import { withMention, withPicked } from '../../lib/chat/composer-actions'
+import { withMention } from '../../lib/chat/composer-actions'
+import { useComposerActions } from './use-composer-actions'
+import { voiceoverDropHandlers } from './voiceover-drop'
 import { ChatSessionContext } from '../../lib/chat/session-context'
 import { useComposerDictation } from '../../lib/dictation/use-composer-dictation'
-import { invoke } from '../../lib/ipc'
 import { addMention } from '../../lib/mentions/mention-view'
-import { errorMessage } from '../../lib/screen-state'
 import { DictationButton } from '../dictation/DictationButton'
 import { DictationController } from '../dictation/DictationController'
 import { mentionTrigger } from '../mentions/mention-trigger'
@@ -70,27 +70,19 @@ export function ChatComposer(props: Props): ReactNode {
   const { rootRef, inputRef, sendAfterDictation } = useComposerDictation<SendMode>((mode) =>
     send(mode ?? view.enterMode),
   )
-  const attach = (): void => {
-    if (!sessionId) return
-    setProblem(null)
-    invoke('attachments:pick', { sessionId }).then(
-      (batch) => {
-        const next = withPicked(draft, batch)
-        setPicked((p) => [...p, ...batch.added])
-        onDraftChange(next.draft)
-        if (next.problem) setProblem(next.problem)
-      },
-      (e: unknown) => setProblem(errorMessage(e)),
-    )
-  }
-  const detach = (id: string): void => {
-    onDraftChange({ ...draft, attachmentIds: draft.attachmentIds.filter((x) => x !== id) })
-    if (sessionId) {
-      invoke('attachments:discard', { sessionId, attachmentId: id }).catch(() => undefined)
-    }
-  }
+  const { attach, addVoiceover, detach } = useComposerActions({
+    draft,
+    sessionId,
+    onDraftChange,
+    setPicked,
+    setProblem,
+  })
   return (
-    <div ref={rootRef} className="mw-composer">
+    <div
+      ref={rootRef}
+      className="mw-composer"
+      {...voiceoverDropHandlers(draft, onDraftChange, setProblem)}
+    >
       <DictationController />
       <AstryxComposer
         value={draft.text}
@@ -122,6 +114,7 @@ export function ChatComposer(props: Props): ReactNode {
             <ComposerTopActions
               canAttach={sessionId !== undefined}
               onAttach={attach}
+              onAddVoiceover={addVoiceover}
               elements={elements}
               onMention={(e) => onDraftChange(withMention(draft, e))}
             />

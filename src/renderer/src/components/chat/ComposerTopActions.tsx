@@ -10,9 +10,17 @@ type Props = {
   /** Undefined while no session is open: attach is off. */
   canAttach: boolean
   onAttach: () => void
+  /** Spec 064: pick an audio file as the voiceover. */
+  onAddVoiceover: () => void
   elements: readonly Element[]
   onMention: (element: Element) => void
 }
+
+const WaveIcon = (props: SVGProps<SVGSVGElement>): ReactNode => (
+  <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" {...props}>
+    <path d="M2 8h1M5 5v6M8 3v10M11 5v6M14 8h-1" strokeLinecap="round" />
+  </svg>
+)
 
 const PlusIcon = (props: SVGProps<SVGSVGElement>): ReactNode => (
   <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" {...props}>
@@ -21,7 +29,13 @@ const PlusIcon = (props: SVGProps<SVGSVGElement>): ReactNode => (
 )
 
 /** AC-5: the composer's actions on top, as in the template: plus to attach, element mentions, research switch. */
-export function ComposerTopActions({ canAttach, onAttach, elements, onMention }: Props): ReactNode {
+export function ComposerTopActions({
+  canAttach,
+  onAttach,
+  onAddVoiceover,
+  elements,
+  onMention,
+}: Props): ReactNode {
   return (
     <Stack direction="horizontal" gap={1} vAlign="center">
       <IconButton
@@ -32,6 +46,14 @@ export function ComposerTopActions({ canAttach, onAttach, elements, onMention }:
         size="sm"
         isDisabled={!canAttach}
         onClick={onAttach}
+      />
+      <IconButton
+        label="Add voiceover"
+        tooltip="Add your own voiceover (audio file)"
+        icon={<Icon icon={WaveIcon} />}
+        variant="ghost"
+        size="sm"
+        onClick={onAddVoiceover}
       />
       <DropdownMenu
         button={{

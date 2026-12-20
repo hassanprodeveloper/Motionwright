@@ -8,6 +8,7 @@ import { splitIntoChunks } from './chunks'
 import { planDelivery } from './live/delivery'
 import { checkpointDir, speakPart } from './parts'
 import { partReporter } from './part-reporter'
+import { timesSummary } from './times-summary'
 import type { AudioRunnerDeps } from './ports'
 import { TIMINGS_FILE, VOICEOVER_FILE, VoiceoverPayload } from './schemas'
 import type { VoiceoverTimings } from './schemas'
@@ -86,9 +87,7 @@ export const createVoiceoverRunner = (deps: AudioRunnerDeps) =>
       }
       const timingsFile = join(dir, TIMINGS_FILE)
       await writeFile(timingsFile, JSON.stringify(timings), 'utf8')
-      const times = sentences
-        .map((s) => `${seconds1(s.start)}-${seconds1(s.end)} s: ${s.text}`)
-        .join('\n')
+      const times = timesSummary(sentences)
       return saveAudio(ctx, {
         sessionId: p.sessionId,
         title: p.title,

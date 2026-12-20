@@ -69,6 +69,7 @@ The box at the bottom of a chat.
 
 - **Enter** sends. If the agent is busy, your message is **queued** and sent when it finishes. Queued messages show above the box with **Remove**.
 - **+ (Attach images)** adds pictures for the agent to use.
+- **Add voiceover** (waveform icon) picks an audio file from your computer (mp3, wav, m4a, ogg or flac, up to 15 minutes) and mentions it in your message. You can also drop the file on the box. See [Use your own voiceover](#use-your-own-voiceover).
 - **@ Element** picks something from your library to mention. Typing `@` does the same.
 - **Web research** lets the agent search the web for this work. It is the same switch as in Settings.
 - **Mic** starts voice dictation. See [Voice dictation](#voice-dictation).
@@ -145,6 +146,13 @@ A brand kit holds the colours, fonts, logo and tone the agent uses to keep your 
 - Install the **voice pack** (Setup or the banner) to hear the 70 sample voices. Search by name, style or use case, and filter by Female or Male.
 - **Add voice** adds your own: **Choose a file** (wav, mp3 or m4a, 5 to 30 seconds; a clean 10 to 20 second clip of one person works best) or **Record your voice**. Give it a name and confirm you have the right to use it.
 - Speaking in any voice needs the **voice engine** (and the voice pack). Every voice the app makes carries an inaudible watermark.
+
+### Use your own voiceover
+
+Press **Add voiceover** in the composer (or drop an audio file on it), then say what you want, for example "make a 30 second launch video to this narration". The agent plays your recording as it is, builds the scenes to its timing and can add captions. The file is also saved in **Library > Voices**, so you can mention it again later.
+
+- One voiceover per message. The agent cannot change what your recording says.
+- If the speech-to-text module is not installed, the agent may ask what the recording says, to time the scenes and captions.
 
 ## Gallery, Collections, Storage and Activity
 
